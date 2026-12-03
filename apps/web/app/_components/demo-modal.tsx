@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { createPortal } from "react-dom";
+import { ArrowUpRight } from "lucide-react";
 import posthog from "posthog-js";
 
 type FormData = {
@@ -28,6 +29,7 @@ export function DemoModal() {
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState<FormData>(INITIAL);
   const [submitted, setSubmitted] = useState(false);
+  const [failed, setFailed] = useState(false);
   const [loading, setLoading] = useState(false);
 
   const set = (field: keyof FormData) => (
@@ -36,9 +38,10 @@ export function DemoModal() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setFailed(false);
     setLoading(true);
     try {
-      await fetch("/api/landing/demo-request", {
+      const response = await fetch("/api/landing/demo-request", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -51,8 +54,11 @@ export function DemoModal() {
             .join(" | ") || null,
         }),
       });
+      if (!response.ok) throw new Error("Submission failed");
     } catch {
-      // Non-blocking — still show success to user
+      setFailed(true);
+      setLoading(false);
+      return;
     }
     posthog.capture("demo_request_submitted", {
       restaurant_type: form.restaurantType || null,
@@ -64,6 +70,7 @@ export function DemoModal() {
 
   const handleClose = () => {
     setOpen(false);
+    setFailed(false);
     setTimeout(() => {
       setForm(INITIAL);
       setSubmitted(false);
@@ -76,9 +83,9 @@ export function DemoModal() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="inline-flex items-center justify-center px-8 py-3.5 text-base font-semibold text-white bg-[#3C096C] hover:bg-[#240046] rounded-xl transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#3C096C] focus-visible:ring-offset-2 min-w-[160px] cursor-pointer shadow-lg shadow-[#3C096C]/20"
+        className="demo-trigger"
       >
-        Book a demo
+        Book a demo <ArrowUpRight size={18}/>
       </button>
 
       {/* Backdrop — rendered in document.body via portal to escape stacking contexts */}
@@ -90,10 +97,10 @@ export function DemoModal() {
           {/* Modal */}
           <div className="relative w-full max-w-lg bg-white rounded-2xl shadow-2xl overflow-hidden">
             {/* Header */}
-            <div className="bg-[#3C096C] px-6 py-5">
+            <div className="bg-[#0D5C45] px-6 py-5">
               <h2
                 className="text-xl font-semibold text-white"
-                style={{ fontFamily: "Poppins, system-ui, sans-serif" }}
+                style={{ fontFamily: "Gabarito, system-ui, sans-serif" }}
               >
                 Book a free demo
               </h2>
@@ -116,23 +123,23 @@ export function DemoModal() {
             <div className="px-6 py-6 max-h-[70vh] overflow-y-auto">
               {submitted ? (
                 <div className="flex flex-col items-center justify-center py-10 text-center gap-4">
-                  <div className="w-14 h-14 rounded-full bg-[#3C096C]/10 flex items-center justify-center">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="w-7 h-7 text-[#3C096C]">
+                  <div className="w-14 h-14 rounded-full bg-[#0D5C45]/10 flex items-center justify-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="w-7 h-7 text-[#0D5C45]">
                       <path fillRule="evenodd" d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143z" clipRule="evenodd" />
                     </svg>
                   </div>
                   <div>
-                    <p className="text-lg font-semibold text-[#1e1b1c]" style={{ fontFamily: "Poppins, system-ui, sans-serif" }}>
+                    <p className="text-lg font-semibold text-[#12271F]" style={{ fontFamily: "Gabarito, system-ui, sans-serif" }}>
                       Request received!
                     </p>
-                    <p className="text-sm text-[#1e1b1c]/50 mt-1">
+                    <p className="text-sm text-[#12271F]/50 mt-1">
                       We&apos;ll be in touch within 24 hours.
                     </p>
                   </div>
                   <button
                     type="button"
                     onClick={handleClose}
-                    className="mt-2 px-6 py-2.5 text-sm font-semibold text-white bg-[#3C096C] hover:bg-[#240046] rounded-xl transition-colors cursor-pointer"
+                    className="mt-2 px-6 py-2.5 text-sm font-semibold text-white bg-[#0D5C45] hover:bg-[#0A4836] rounded-xl transition-colors cursor-pointer"
                   >
                     Close
                   </button>
@@ -142,7 +149,7 @@ export function DemoModal() {
                   {/* Row: Name + Phone */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-xs font-semibold text-[#1e1b1c]/70 mb-1.5" htmlFor="name">
+                      <label className="block text-xs font-semibold text-[#12271F]/70 mb-1.5" htmlFor="name">
                         Full name <span className="text-red-500">*</span>
                       </label>
                       <input
@@ -152,11 +159,11 @@ export function DemoModal() {
                         placeholder="e.g. John Doe"
                         value={form.name}
                         onChange={set("name")}
-                        className="w-full rounded-lg border border-gray-200 px-3.5 py-2.5 text-sm text-[#1e1b1c] placeholder:text-gray-400 focus:outline-none focus:border-[#3C096C] focus:ring-1 focus:ring-[#3C096C] transition-colors min-h-[44px]"
+                        className="w-full rounded-lg border border-gray-200 px-3.5 py-2.5 text-sm text-[#12271F] placeholder:text-gray-400 focus:outline-none focus:border-[#0D5C45] focus:ring-1 focus:ring-[#0D5C45] transition-colors min-h-[44px]"
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold text-[#1e1b1c]/70 mb-1.5" htmlFor="phone">
+                      <label className="block text-xs font-semibold text-[#12271F]/70 mb-1.5" htmlFor="phone">
                         Phone number <span className="text-red-500">*</span>
                       </label>
                       <input
@@ -166,14 +173,14 @@ export function DemoModal() {
                         placeholder="e.g. 08012345678"
                         value={form.phone}
                         onChange={set("phone")}
-                        className="w-full rounded-lg border border-gray-200 px-3.5 py-2.5 text-sm text-[#1e1b1c] placeholder:text-gray-400 focus:outline-none focus:border-[#3C096C] focus:ring-1 focus:ring-[#3C096C] transition-colors min-h-[44px]"
+                        className="w-full rounded-lg border border-gray-200 px-3.5 py-2.5 text-sm text-[#12271F] placeholder:text-gray-400 focus:outline-none focus:border-[#0D5C45] focus:ring-1 focus:ring-[#0D5C45] transition-colors min-h-[44px]"
                       />
                     </div>
                   </div>
 
                   {/* Email */}
                   <div>
-                    <label className="block text-xs font-semibold text-[#1e1b1c]/70 mb-1.5" htmlFor="email">
+                    <label className="block text-xs font-semibold text-[#12271F]/70 mb-1.5" htmlFor="email">
                       Email address <span className="text-red-500">*</span>
                     </label>
                     <input
@@ -183,13 +190,13 @@ export function DemoModal() {
                       placeholder="you@restaurant.com"
                       value={form.email}
                       onChange={set("email")}
-                      className="w-full rounded-lg border border-gray-200 px-3.5 py-2.5 text-sm text-[#1e1b1c] placeholder:text-gray-400 focus:outline-none focus:border-[#3C096C] focus:ring-1 focus:ring-[#3C096C] transition-colors min-h-[44px]"
+                      className="w-full rounded-lg border border-gray-200 px-3.5 py-2.5 text-sm text-[#12271F] placeholder:text-gray-400 focus:outline-none focus:border-[#0D5C45] focus:ring-1 focus:ring-[#0D5C45] transition-colors min-h-[44px]"
                     />
                   </div>
 
                   {/* Restaurant name */}
                   <div>
-                    <label className="block text-xs font-semibold text-[#1e1b1c]/70 mb-1.5" htmlFor="restaurantName">
+                    <label className="block text-xs font-semibold text-[#12271F]/70 mb-1.5" htmlFor="restaurantName">
                       Restaurant name <span className="text-red-500">*</span>
                     </label>
                     <input
@@ -199,13 +206,13 @@ export function DemoModal() {
                       placeholder="e.g. Drizzy's Kitchen"
                       value={form.restaurantName}
                       onChange={set("restaurantName")}
-                      className="w-full rounded-lg border border-gray-200 px-3.5 py-2.5 text-sm text-[#1e1b1c] placeholder:text-gray-400 focus:outline-none focus:border-[#3C096C] focus:ring-1 focus:ring-[#3C096C] transition-colors min-h-[44px]"
+                      className="w-full rounded-lg border border-gray-200 px-3.5 py-2.5 text-sm text-[#12271F] placeholder:text-gray-400 focus:outline-none focus:border-[#0D5C45] focus:ring-1 focus:ring-[#0D5C45] transition-colors min-h-[44px]"
                     />
                   </div>
 
                   {/* Restaurant address */}
                   <div>
-                    <label className="block text-xs font-semibold text-[#1e1b1c]/70 mb-1.5" htmlFor="restaurantAddress">
+                    <label className="block text-xs font-semibold text-[#12271F]/70 mb-1.5" htmlFor="restaurantAddress">
                       Restaurant address <span className="text-red-500">*</span>
                     </label>
                     <input
@@ -215,14 +222,14 @@ export function DemoModal() {
                       placeholder="e.g. 5 Gana St, Maitama, Abuja"
                       value={form.restaurantAddress}
                       onChange={set("restaurantAddress")}
-                      className="w-full rounded-lg border border-gray-200 px-3.5 py-2.5 text-sm text-[#1e1b1c] placeholder:text-gray-400 focus:outline-none focus:border-[#3C096C] focus:ring-1 focus:ring-[#3C096C] transition-colors min-h-[44px]"
+                      className="w-full rounded-lg border border-gray-200 px-3.5 py-2.5 text-sm text-[#12271F] placeholder:text-gray-400 focus:outline-none focus:border-[#0D5C45] focus:ring-1 focus:ring-[#0D5C45] transition-colors min-h-[44px]"
                     />
                   </div>
 
                   {/* Row: Restaurant type + Daily orders */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-xs font-semibold text-[#1e1b1c]/70 mb-1.5" htmlFor="restaurantType">
+                      <label className="block text-xs font-semibold text-[#12271F]/70 mb-1.5" htmlFor="restaurantType">
                         Restaurant type
                       </label>
                       <div className="relative">
@@ -230,7 +237,7 @@ export function DemoModal() {
                           id="restaurantType"
                           value={form.restaurantType}
                           onChange={set("restaurantType")}
-                          className="w-full appearance-none rounded-lg border border-gray-200 pl-3.5 pr-9 py-2.5 text-sm text-[#1e1b1c] focus:outline-none focus:border-[#3C096C] focus:ring-1 focus:ring-[#3C096C] transition-colors min-h-[44px] bg-white cursor-pointer"
+                          className="w-full appearance-none rounded-lg border border-gray-200 pl-3.5 pr-9 py-2.5 text-sm text-[#12271F] focus:outline-none focus:border-[#0D5C45] focus:ring-1 focus:ring-[#0D5C45] transition-colors min-h-[44px] bg-white cursor-pointer"
                         >
                           <option value="">Select type</option>
                           <option>Quick service (QSR)</option>
@@ -247,7 +254,7 @@ export function DemoModal() {
                       </div>
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold text-[#1e1b1c]/70 mb-1.5" htmlFor="dailyOrders">
+                      <label className="block text-xs font-semibold text-[#12271F]/70 mb-1.5" htmlFor="dailyOrders">
                         Est. daily orders
                       </label>
                       <div className="relative">
@@ -255,7 +262,7 @@ export function DemoModal() {
                           id="dailyOrders"
                           value={form.dailyOrders}
                           onChange={set("dailyOrders")}
-                          className="w-full appearance-none rounded-lg border border-gray-200 pl-3.5 pr-9 py-2.5 text-sm text-[#1e1b1c] focus:outline-none focus:border-[#3C096C] focus:ring-1 focus:ring-[#3C096C] transition-colors min-h-[44px] bg-white cursor-pointer"
+                          className="w-full appearance-none rounded-lg border border-gray-200 pl-3.5 pr-9 py-2.5 text-sm text-[#12271F] focus:outline-none focus:border-[#0D5C45] focus:ring-1 focus:ring-[#0D5C45] transition-colors min-h-[44px] bg-white cursor-pointer"
                         >
                           <option value="">Select range</option>
                           <option>1 – 20</option>
@@ -271,11 +278,11 @@ export function DemoModal() {
                     </div>
                   </div>
 
-                  {/* Submit */}
+                  {failed && <p role="alert">We couldn’t send your request. Please try again.</p>}
                   <button
                     type="submit"
                     disabled={loading}
-                    className="w-full mt-2 flex items-center justify-center gap-2 py-3 text-sm font-semibold text-white bg-[#3C096C] hover:bg-[#240046] disabled:opacity-60 rounded-xl transition-colors duration-200 cursor-pointer min-h-[48px]"
+                    className="w-full mt-2 flex items-center justify-center gap-2 py-3 text-sm font-semibold text-white bg-[#0D5C45] hover:bg-[#0A4836] disabled:opacity-60 rounded-xl transition-colors duration-200 cursor-pointer min-h-[48px]"
                   >
                     {loading ? (
                       <>

@@ -89,11 +89,11 @@ const FILTER_ORDER: TimeFilter[] = [
 
 const STATUS_COLORS: Record<string, string> = {
   pending: "#F4A261",
-  confirmed: "#7B2CBF",
-  preparing: "#9D4EDD",
-  ready_for_pickup: "#5A189A",
-  assigned_to_rider: "#3C096C",
-  in_transit: "#240046",
+  confirmed: "#1F8A66",
+  preparing: "#57AB89",
+  ready_for_pickup: "#147457",
+  assigned_to_rider: "#0D5C45",
+  in_transit: "#0A4836",
   delivered: "#2D6A4F",
   cancelled: "#E63946",
 };

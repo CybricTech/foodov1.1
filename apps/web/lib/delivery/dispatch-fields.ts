@@ -7,7 +7,7 @@
  * dispatch_type, dispatch_state and rider_requested_at.
  *
  * Clients used to guess at them in their optimistic update and guess wrong, so
- * the "Kitchyn rider handling" pill never appeared and the merchant was left
+ * the "Foodo rider handling" pill never appeared and the merchant was left
  * tapping a button that had already done its job. Returning the row as it
  * actually stands after the write removes the guess: the client applies facts,
  * not predictions, and is correct even when Realtime is down or the tab is

@@ -3,7 +3,7 @@ import { existsSync } from "fs";
 import { join } from "path";
 
 /**
- * Expo app configuration for the Kitchyn Merchant app.
+ * Expo app configuration for the Foodo Merchant app.
  *
  * Store-review notes:
  *   - Permissions are kept to what the app actually uses: notifications (new
@@ -18,10 +18,10 @@ import { join } from "path";
  */
 
 // Accent used for notification tint.
-const KITCHYN_PURPLE = "#7B2CBF";
+const FOODO_LEAF = "#1F8A66";
 // Background of the app icon artwork — shared by splash + adaptive icon so the
 // launch transition is seamless.
-const ICON_BACKGROUND = "#440B8C";
+const ICON_BACKGROUND = "#0D5C45";
 
 // Firebase config for Android FCM (delivery of Expo pushes on Android). The
 // file is provided out-of-band by the build operator and is REQUIRED for a real
@@ -33,7 +33,7 @@ const hasGoogleServices = existsSync(join(__dirname, "google-services.json"));
 
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
-  name: "Kitchyn Merchant",
+  name: "Foodo Merchant",
   slug: "kitchyn-merchant",
   scheme: "kitchyn",
   version: "1.0.0",
@@ -119,7 +119,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       {
         // Android status-bar icon must be a white silhouette on transparent.
         icon: "./assets/notification-icon.png",
-        color: KITCHYN_PURPLE,
+        color: FOODO_LEAF,
         // Bundle the custom new-order chime so the "orders" channel / iOS alert
         // can use it. Falls back to the system default sound if unsupported.
         // NOTE: filename must be a valid Android resource name ([a-z0-9_], no
@@ -131,7 +131,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       "expo-image-picker",
       {
         photosPermission:
-          "Kitchyn uses your photo library so you can choose images for your menu items and store profile.",
+          "Foodo uses your photo library so you can choose images for your menu items and store profile.",
         cameraPermission: false,
         microphonePermission: false,
       },

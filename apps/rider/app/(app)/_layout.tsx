@@ -32,7 +32,7 @@ export default function AppLayout() {
           height: 64,
           paddingBottom: 8,
         },
-        tabBarActiveTintColor: "#FF6B35",
+        tabBarActiveTintColor: "#0D5C45",
         tabBarInactiveTintColor: "rgba(255,255,255,0.4)",
         tabBarLabelStyle: { fontSize: 11, fontWeight: "600" },
       }}

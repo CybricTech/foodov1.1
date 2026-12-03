@@ -6,7 +6,7 @@ import { ConnectionProvider } from "@/lib/connection-context";
 import { ConnectionBanner } from "@/components/dashboard/connection-banner";
 import { RouterAutoRefresh } from "@/components/shared/router-auto-refresh";
 
-export const metadata: Metadata = { title: "Kitchyn Admin" };
+export const metadata: Metadata = { title: "Foodo Admin" };
 
 export default async function AdminLayout({
   children,

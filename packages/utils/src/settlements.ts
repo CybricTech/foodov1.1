@@ -213,12 +213,12 @@ export function computeOrderNet(order: SettleableOrder, settings: FeeSettings): 
  *
  * Unlike a paid {@link PayoutBreakdown}-style view, this one DELIBERATELY surfaces
  * the platform's cut so the merchant can see, before they're paid, exactly what
- * Kitchyn takes and why. The service fee never appears — it's charged to the
+ * Foodo takes and why. The service fee never appears — it's charged to the
  * customer and is none of the merchant's concern.
  *
  * Presentation (every line reconciles to net):
  *   earnings:   foodKobo (post-discount food + VAT)  +  deliveryFeesKobo (all fees collected)
- *   platform:   − platformRiderFeesKobo  (the rides Kitchyn handled & paid for)
+ *   platform:   − platformRiderFeesKobo  (the rides Foodo handled & paid for)
  *               − deliveryCommissionKobo (our % on the merchant's own deliveries)
  *               − merchantChargeKobo     (payment processing)
  *   = netKobo   (the expected payout)
@@ -229,9 +229,9 @@ export interface PendingPayoutBreakdown {
   foodKobo: number;
   /** Every delivery fee the customer paid, across own- and platform-rider orders. */
   deliveryFeesKobo: number;
-  /** Number of orders Kitchyn delivered with its own riders. */
+  /** Number of orders Foodo delivered with its own riders. */
   platformRiderCount: number;
-  /** Delivery fees on those Kitchyn-handled rides — entirely the platform's. */
+  /** Delivery fees on those Foodo-handled rides — entirely the platform's. */
   platformRiderFeesKobo: number;
   /** Our commission on deliveries the merchant's own team handled. */
   deliveryCommissionKobo: number;

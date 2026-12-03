@@ -4,7 +4,7 @@
  * ONE source of truth for two things:
  *   1. What a given Host header MEANS (storefront? apex? dashboard?) — consumed
  *      by middleware.ts for routing and by robots.ts / sitemap.ts for indexing.
- *   2. How a Kitchyn URL is SPELLED in metadata, sitemaps and structured data.
+ *   2. How a Foodo URL is SPELLED in metadata, sitemaps and structured data.
  *
  * ── Why the canonical storefront URL is the subdomain ──────────────────────
  * Every storefront is reachable at three URLs that all return identical HTML:
@@ -128,7 +128,7 @@ export function isHostRootPath(pathname: string): boolean {
 
 /**
  * Public support mailbox. The ONE place it is spelled — used by /support,
- * /privacy, /terms and /delete-account, which the Kitchyn Merchant app and the
+ * /privacy, /terms and /delete-account, which the Foodo Merchant app and the
  * App Store / Google Play listings link to.
  */
 export const SUPPORT_EMAIL = "admin@kitchyn.app";
@@ -155,7 +155,7 @@ const RESERVED_SLUGS = new Set([
   "logout",
   "offline",
   "restaurants",
-  // Public legal / account pages — linked from the Kitchyn Merchant app and the
+  // Public legal / account pages — linked from the Foodo Merchant app and the
   // app-store listings at these exact paths.
   "privacy",
   "terms",

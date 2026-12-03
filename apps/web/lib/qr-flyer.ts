@@ -20,9 +20,9 @@ export function storefrontQrUrl(slug: string): string {
   return `https://${storefrontHost(slug)}?utm_source=qr_flyer&utm_medium=print`;
 }
 
-const KITCHYN_PURPLE = "#3C096C";
+const KITCHYN_PURPLE = "#0D5C45";
 
-/** Normalise a stored brand colour to a `#rrggbb` hex, falling back to Kitchyn purple. */
+/** Normalise a stored brand colour to a `#rrggbb` hex, falling back to Foodo purple. */
 export function sanitizeBrandColor(color: string | null | undefined): string {
   if (!color) return KITCHYN_PURPLE;
   let c = color.trim().toLowerCase();

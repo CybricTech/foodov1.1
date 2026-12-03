@@ -165,7 +165,7 @@ export function WhatsNew({ userId }: { userId: string }) {
               <>
                 {/* Branded gradient header */}
                 <LinearGradient
-                  colors={["#10002B", "#3C096C", "#7B2CBF"]}
+                  colors={["#0A3D2E", "#0D5C45", "#1F8A66"]}
                   start={{ x: 0, y: 0 }}
                   end={{ x: 1, y: 1 }}
                   style={{ paddingHorizontal: 24, paddingTop: 22, paddingBottom: 24 }}
@@ -203,7 +203,7 @@ export function WhatsNew({ userId }: { userId: string }) {
                       letterSpacing: -0.5,
                     }}
                   >
-                    KITCHYN
+                    Foodo
                   </Text>
                   {shown.length > 1 ? (
                     <Text style={{ fontSize: 11, color: "rgba(255,255,255,0.5)", marginTop: 4 }}>

@@ -5,7 +5,7 @@
  * "spicesenz abuja delivery" — where the competition is the merchant's own
  * Instagram page and the aggregators. Two things follow from that:
  *
- *   1. The merchant's name leads every title. Never "Kitchyn" first; a searcher
+ *   1. The merchant's name leads every title. Never "Foodo" first; a searcher
  *      looking for the restaurant must see the restaurant.
  *   2. The intent word the searcher actually typed ("menu", "order", "delivery")
  *      has to appear, because a bare restaurant name matches thousands of pages.

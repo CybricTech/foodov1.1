@@ -23,14 +23,14 @@ const STATUS_META: Record<string, { label: string; bg: string; fg: string }> = {
   draft: { label: "Preparing", bg: theme.colors.black[100], fg: theme.colors.black[500] },
   sent: { label: "Awaiting your signature", bg: theme.colors.primary[50], fg: theme.colors.brandDark },
   merchant_signed: {
-    label: "Awaiting Kitchyn countersignature",
+    label: "Awaiting Foodo countersignature",
     bg: theme.colors.dixie[100],
     fg: theme.colors.black[900],
   },
   completed: { label: "Signed", bg: theme.colors.viridian[100], fg: theme.colors.viridian[500] },
   declined: { label: "Declined", bg: theme.colors.cinnabar[100], fg: theme.colors.cinnabar[500] },
-  expired: { label: "Expired — contact Kitchyn", bg: theme.colors.black[100], fg: theme.colors.black[500] },
-  voided: { label: "Voided — contact Kitchyn", bg: theme.colors.black[100], fg: theme.colors.black[500] },
+  expired: { label: "Expired — contact Foodo", bg: theme.colors.black[100], fg: theme.colors.black[500] },
+  voided: { label: "Voided — contact Foodo", bg: theme.colors.black[100], fg: theme.colors.black[500] },
 };
 
 export function AgreementSection() {
@@ -101,7 +101,7 @@ export function AgreementSection() {
           <ErrorText>{error}</ErrorText>
         ) : (
           <Text style={styles.muted}>
-            Kitchyn hasn&rsquo;t sent your Merchant Agreement yet — you&rsquo;ll see it here as soon
+            Foodo hasn&rsquo;t sent your Merchant Agreement yet — you&rsquo;ll see it here as soon
             as it&rsquo;s ready to sign.
           </Text>
         )}

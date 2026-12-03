@@ -135,8 +135,8 @@ export async function POST(request: NextRequest) {
       {
         error:
           policy === "in_house"
-            ? "Your store handles its own deliveries. Switch your dispatch setting to Platform or Hybrid to request a Kitchyn rider."
-            : "Your store is set to Kitchyn delivery — a rider is requested automatically before the food is ready.",
+            ? "Your store handles its own deliveries. Switch your dispatch setting to Platform or Hybrid to request a Foodo rider."
+            : "Your store is set to Foodo delivery — a rider is requested automatically before the food is ready.",
         policy,
       },
       { status: 409 }

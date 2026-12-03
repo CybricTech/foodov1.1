@@ -88,7 +88,7 @@ import { SchedulingSection } from "./scheduling-section";
 const DISPATCH_POLICY_OPTIONS: { value: DispatchPolicy; label: string; hint: string }[] = [
   {
     value: "platform",
-    label: "Kitchyn delivers for me",
+    label: "Foodo delivers for me",
     hint: "We send you a rider automatically, timed to arrive as the food is ready. You just cook and mark it ready.",
   },
   {
@@ -135,7 +135,7 @@ export function SettingsScreen({ restaurantId }: { restaurantId: string }) {
   const [phone, setPhone] = useState("");
   const [city, setCity] = useState("");
   const [stateField, setStateField] = useState("");
-  const [primaryColor, setPrimaryColor] = useState("#7B2CBF");
+  const [primaryColor, setPrimaryColor] = useState("#1F8A66");
   const [minOrderNgn, setMinOrderNgn] = useState("");
   const [vatPercentage, setVatPercentage] = useState("");
   const [dispatchPolicy, setDispatchPolicy] = useState<DispatchPolicy>("platform");
@@ -230,7 +230,7 @@ export function SettingsScreen({ restaurantId }: { restaurantId: string }) {
     setPhone(row.phone ?? "");
     setCity(row.city ?? "");
     setStateField(row.state ?? "");
-    setPrimaryColor(row.primary_color ?? "#7B2CBF");
+    setPrimaryColor(row.primary_color ?? "#1F8A66");
     setMinOrderNgn(row.min_order_amount ? String(row.min_order_amount / 100) : "");
     setVatPercentage(row.vat_percentage != null ? String(row.vat_percentage) : "");
     setDispatchPolicy(resolveDispatchPolicy(row.dispatch_policy));
@@ -493,7 +493,7 @@ export function SettingsScreen({ restaurantId }: { restaurantId: string }) {
               </Field>
             </View>
           </View>
-          <Field label="Brand colour" hint="Hex value, e.g. #7B2CBF">
+          <Field label="Brand colour" hint="Hex value, e.g. #1F8A66">
             <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
               <View
                 style={{
@@ -649,7 +649,7 @@ export function SettingsScreen({ restaurantId }: { restaurantId: string }) {
             </View>
             <Text style={styles.toggleSub}>
               {dispatchPolicyLocked
-                ? "This is set by your Kitchyn account manager. Get in touch to change it."
+                ? "This is set by your Foodo account manager. Get in touch to change it."
                 : DISPATCH_POLICY_OPTIONS.find((o) => o.value === dispatchPolicy)?.hint}
             </Text>
           </Field>

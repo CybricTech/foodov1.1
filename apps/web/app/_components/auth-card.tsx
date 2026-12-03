@@ -21,8 +21,8 @@ export function AuthCard({
     <div className="min-h-screen bg-black-50 flex flex-col items-center justify-center px-4 py-12">
       <div className="w-full max-w-sm">
         <div className="text-center mb-8">
-          <Link href="/" aria-label="Kitchyn home" className="inline-block">
-            <Image src="/logo.png" alt="Kitchyn" width={120} height={40} className="h-10 w-auto mx-auto mb-6" />
+          <Link href="/" aria-label="Foodo home" className="inline-block">
+            <Image src="/logo.png" alt="Foodo" width={120} height={40} className="h-10 w-auto mx-auto mb-6" />
           </Link>
           <h1 className="text-2xl font-bold text-black-900">{title}</h1>
           {subtitle && <p className="text-sm text-black-400 mt-2">{subtitle}</p>}

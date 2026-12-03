@@ -156,7 +156,7 @@ export function WhatsNew({
             {/* Branded gradient header */}
             <div
               className="relative px-6 pt-6 pb-7 overflow-hidden"
-              style={{ background: "linear-gradient(140deg, #10002B 0%, #3C096C 55%, #7B2CBF 100%)" }}
+              style={{ background: "linear-gradient(140deg, #0A3D2E 0%, #0D5C45 55%, #1F8A66 100%)" }}
             >
               <div
                 className="absolute -top-10 -right-8 w-44 h-44 rounded-full pointer-events-none"
@@ -181,7 +181,7 @@ export function WhatsNew({
                   <X size={18} className="text-white/80" />
                 </button>
               </div>
-              <p className="relative mt-4 text-2xl font-black text-white tracking-tight">KITCHYN</p>
+              <p className="relative mt-4 text-2xl font-black text-white tracking-tight">Foodo</p>
               {shown.length > 1 && (
                 <p className="relative mt-1 text-[11px] text-white/50">
                   {page + 1} of {shown.length}

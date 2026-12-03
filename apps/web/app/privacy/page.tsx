@@ -11,7 +11,7 @@ import {
 
 const TITLE = "Privacy Policy";
 const DESCRIPTION =
-  "How Kitchyn Technologies Limited collects, uses, shares and protects personal data across Kitchyn storefronts, the merchant dashboard and the Kitchyn Merchant app.";
+  "How Kitchyn Technologies Limited collects, uses, shares and protects personal data across Foodo storefronts, the merchant dashboard and the Foodo Merchant app.";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -31,7 +31,7 @@ const TOC: TocItem[] = [
   { id: "who-we-are", label: "Who we are" },
   { id: "roles", label: "Our role and restaurants’ role" },
   { id: "information-we-collect", label: "Information we collect" },
-  { id: "mobile-app", label: "The Kitchyn Merchant app" },
+  { id: "mobile-app", label: "The Foodo Merchant app" },
   { id: "how-we-use", label: "How we use information" },
   { id: "sharing", label: "Who we share information with" },
   { id: "service-providers", label: "Our service providers" },
@@ -56,11 +56,11 @@ export default function PrivacyPage() {
       intro={
         <>
           <p>
-            This Privacy Policy explains how {KITCHYN_COMPANY.legalName} (&ldquo;Kitchyn&rdquo;,
+            This Privacy Policy explains how {KITCHYN_COMPANY.legalName} (&ldquo;Foodo&rdquo;,
             &ldquo;we&rdquo;, &ldquo;us&rdquo;) collects, uses, shares and protects personal data
-            when you use the Kitchyn platform: restaurant storefronts (for example{" "}
+            when you use the Foodo platform: restaurant storefronts (for example{" "}
             <em>restaurant-name</em>.kitchyn.app), the kitchyn.app website, the merchant web
-            dashboard, and the <strong>Kitchyn Merchant</strong> mobile app for iOS and Android
+            dashboard, and the <strong>Foodo Merchant</strong> mobile app for iOS and Android
             (together, the &ldquo;Platform&rdquo;).
           </p>
           <p>Effective date: {LEGAL_EFFECTIVE_DATE}.</p>
@@ -69,7 +69,7 @@ export default function PrivacyPage() {
     >
       <LegalSection id="who-we-are" number={1} title="Who we are">
         <p>
-          Kitchyn is operated by {KITCHYN_COMPANY.legalName}, a private limited liability company
+          Foodo is operated by {KITCHYN_COMPANY.legalName}, a private limited liability company
           incorporated under the Companies and Allied Matters Act, 2020, with its registered address
           at {KITCHYN_COMPANY.address}.
         </p>
@@ -86,14 +86,14 @@ export default function PrivacyPage() {
 
       <LegalSection id="roles" number={2} title="Our role and restaurants’ role">
         <p>
-          Kitchyn provides technology that lets restaurants and food businesses
+          Foodo provides technology that lets restaurants and food businesses
           (&ldquo;merchants&rdquo;) run online storefronts, take orders and accept payments. When you
-          order from a storefront, <strong>you are buying from the merchant</strong>. Kitchyn is the
+          order from a storefront, <strong>you are buying from the merchant</strong>. Foodo is the
           technology provider and collects payment on the merchant&apos;s behalf.
         </p>
         <ul>
           <li>
-            <strong>Kitchyn</strong> is a data controller for the personal data it processes to run
+            <strong>Foodo</strong> is a data controller for the personal data it processes to run
             the Platform, including account data, order and payment records, and analytics.
           </li>
           <li>
@@ -163,7 +163,7 @@ export default function PrivacyPage() {
           <li>
             <strong>Payment information:</strong> payment status, amount, method type and transaction
             reference. <strong>Card and bank credentials are entered with and handled by our payment
-            processors. Kitchyn does not receive or store your full card number, CVV or PIN.</strong>
+            processors. Foodo does not receive or store your full card number, CVV or PIN.</strong>
           </li>
         </ul>
         <p>
@@ -188,9 +188,9 @@ export default function PrivacyPage() {
         </p>
       </LegalSection>
 
-      <LegalSection id="mobile-app" number={4} title="The Kitchyn Merchant app">
+      <LegalSection id="mobile-app" number={4} title="The Foodo Merchant app">
         <p>
-          The Kitchyn Merchant app is for restaurant owners and staff. In addition to the information
+          The Foodo Merchant app is for restaurant owners and staff. In addition to the information
           described above:
         </p>
         <ul>
@@ -277,10 +277,10 @@ export default function PrivacyPage() {
           <li>
             <strong>Authorities and professional advisers</strong> where required by law or needed to
             establish, exercise or defend legal claims, or to protect the rights, property or safety of
-            Kitchyn, merchants, customers or others.
+            Foodo, merchants, customers or others.
           </li>
           <li>
-            <strong>A successor business</strong> if Kitchyn is involved in a merger, acquisition,
+            <strong>A successor business</strong> if Foodo is involved in a merger, acquisition,
             reorganisation or sale of assets, subject to this policy.
           </li>
         </ul>
@@ -306,18 +306,18 @@ export default function PrivacyPage() {
             <strong>DocuSeal:</strong> electronic signing of the Kitchyn Merchant Agreement.
           </li>
           <li>
-            <strong>Sentry:</strong> error and crash diagnostics for the website and the Kitchyn
+            <strong>Sentry:</strong> error and crash diagnostics for the website and the Foodo
             Merchant app. Reports can include IP address, device and browser details, and the
             signed-in user.
           </li>
           <li>
             <strong>PostHog</strong> (EU hosting): product analytics on the website, dashboard and
-            Kitchyn Merchant app.
+            Foodo Merchant app.
           </li>
           <li>
             <strong>Expo</strong>, <strong>Firebase Cloud Messaging</strong> (Google) and{" "}
             <strong>Apple Push Notification service</strong>: delivery of push notifications to the
-            Kitchyn Merchant app, using your device push token.
+            Foodo Merchant app, using your device push token.
           </li>
           <li>
             <strong>SendChamp:</strong> SMS messages, such as order updates to customers and order
@@ -340,7 +340,7 @@ export default function PrivacyPage() {
             locations, recipient name, contact phone number and order reference.
           </li>
           <li>
-            <strong>Telegram:</strong> internal operations alerts to the Kitchyn team, which can
+            <strong>Telegram:</strong> internal operations alerts to the Foodo team, which can
             include order and delivery details (such as customer name, phone number and delivery
             address) needed to coordinate dispatch.
           </li>
@@ -454,7 +454,7 @@ export default function PrivacyPage() {
 
       <LegalSection id="account-deletion" number={14} title="Deleting your account">
         <p>
-          You can request deletion of your account in the Kitchyn Merchant app or by email. Customers
+          You can request deletion of your account in the Foodo Merchant app or by email. Customers
           can also ask us to delete their order data. See{" "}
           <Link href="/delete-account">Delete your account</Link> for step-by-step instructions, what
           we delete, and what we must keep.

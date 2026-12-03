@@ -1,3 +1,5 @@
+@font-face { font-family: Inter; src: url("/foodo/inter.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: Gabarito; src: url("/foodo/gabarito.woff2") format("woff2"); font-weight: 400 900; font-display: swap; }
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -12,16 +14,16 @@ html {
   by injecting the restaurant's primary_color as an inline style.
 */
 :root {
-  --brand-color: #3C096C;   /* Primary purple — Foodo brand */
-  --brand-secondary: #FFC629;
-  --brand-tertiary: #FF4900;
-  --brand-neutral: #231F20;
+  --brand-color: #0D5C45;   /* Primary Leaf — Foodo brand */
+  --brand-secondary: #F5B52E;
+  --brand-tertiary: #F5B52E;
+  --brand-neutral: #12271F;
 
   /* Semantic colors */
   --color-success: #2D6A4F;
-  --color-danger: #E63946;
+  --color-danger: #B93219;
   --color-warning: #F4A261;
-  --color-info: #457B9D;
+  --color-info: #1F5FA8;
 
   /* Spacing scale */
   --page-padding: 1rem;
@@ -38,18 +40,18 @@ a, button, label, [role="button"] {
   -webkit-tap-highlight-color: transparent;
 }
 
-/* Body font: Plus Jakarta Sans per brand guidelines */
+/* Body font: Inter per brand guidelines */
 body {
-  font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  font-family: "Inter", system-ui, -apple-system, sans-serif;
   font-display: swap;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  color: #231F20;
+  color: #12271F;
 }
 
 /* Headline font utility */
 .font-headline {
-  font-family: "Poppins", system-ui, -apple-system, sans-serif;
+  font-family: "Gabarito", system-ui, -apple-system, sans-serif;
 }
 
 /* Prevent layout shift on images */

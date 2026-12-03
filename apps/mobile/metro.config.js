@@ -1,4 +1,4 @@
-// Metro configuration for the Kitchyn Merchant app inside the foodo monorepo.
+// Metro configuration for the Foodo Merchant app inside the foodo monorepo.
 //
 // This config teaches Metro to resolve and transpile the workspace packages
 // (`@foodo/utils`, `@foodo/database`, `@foodo/tokens`) which export raw TS

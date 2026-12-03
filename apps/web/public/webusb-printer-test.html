@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Kitchyn · Thermal Printer Feasibility Test (WebUSB / Web Serial)</title>
+<title>Foodo · Thermal Printer Feasibility Test (WebUSB / Web Serial)</title>
 <style>
   body { font: 14px/1.5 system-ui, sans-serif; max-width: 760px; margin: 24px auto; padding: 0 16px; color: #111; }
   h1 { font-size: 18px; } h2 { font-size: 15px; margin-top: 28px; }
@@ -17,7 +17,7 @@
 </style>
 </head>
 <body>
-  <h1>🖨️ Kitchyn — Thermal Printer Feasibility Test</h1>
+  <h1>🖨️ Foodo — Thermal Printer Feasibility Test</h1>
   <p class="dim">Desktop Chrome/Edge, over <b>http://localhost</b> or <b>https</b>. Connect the printer (Method A or B) first, then use Method C to print a receipt with a real merchant logo.</p>
 
   <h2>Method A — WebUSB (raw USB)</h2>
@@ -94,7 +94,7 @@ function buildReceipt(logoBytes) {
   line();
   raw(ESC, 0x61, 0x01);                 // center
   raw(ESC, 0x4d, 0x01);                 // small font (Font B)
-  text("powered by Kitchyn\n");
+  text("powered by Foodo\n");
   raw(ESC, 0x4d, 0x00);
   raw(0x0a, 0x0a, 0x0a, 0x0a);          // feed
   raw(GS, 0x56, 0x00);                  // cut (ignored if no cutter)

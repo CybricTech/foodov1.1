@@ -7,9 +7,9 @@ import {
   SupportEmailLink,
 } from "../_components/legal-page";
 
-const TITLE = "Delete your Kitchyn account";
+const TITLE = "Delete your Foodo account";
 const DESCRIPTION =
-  "How to request deletion of your Kitchyn Merchant account or your personal data, what we delete, and what we must keep.";
+  "How to request deletion of your Foodo Merchant account or your personal data, what we delete, and what we must keep.";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -26,15 +26,15 @@ export default function DeleteAccountPage() {
       lastUpdated={LEGAL_EFFECTIVE_DATE}
       intro={
         <p>
-          You can ask us to delete your Kitchyn account, including an account you use in the{" "}
-          <strong>Kitchyn Merchant</strong> app, at any time. This page explains how to make a
+          You can ask us to delete your Foodo account, including an account you use in the{" "}
+          <strong>Foodo Merchant</strong> app, at any time. This page explains how to make a
           request, what happens next, and the limited information we are required to keep.
         </p>
       }
     >
-      <LegalSection id="in-the-app" number={1} title="Request deletion in the Kitchyn Merchant app">
+      <LegalSection id="in-the-app" number={1} title="Request deletion in the Foodo Merchant app">
         <ol>
-          <li>Open the Kitchyn Merchant app and sign in.</li>
+          <li>Open the Foodo Merchant app and sign in.</li>
           <li>
             <strong>Restaurant owners:</strong> go to{" "}
             <strong>More → Account &amp; help → Delete account</strong>.
@@ -82,7 +82,7 @@ export default function DeleteAccountPage() {
             the Agreement allows us to hold for chargebacks and refunds.
           </li>
           <li>
-            Closing an account ends your use of Kitchyn but does not cancel obligations that
+            Closing an account ends your use of Foodo but does not cancel obligations that
             already exist, such as fees owed under the Merchant Agreement.
           </li>
         </ul>
@@ -118,7 +118,7 @@ export default function DeleteAccountPage() {
 
       <LegalSection id="customers" number={5} title="Customers who ordered from a restaurant">
         <p>
-          If you ordered from a restaurant on Kitchyn, including as a guest without an account, you
+          If you ordered from a restaurant on Foodo, including as a guest without an account, you
           can ask us to delete your personal data (such as your name, phone number, email address and
           saved delivery addresses). Email <SupportEmailLink subject="Customer data deletion request" />{" "}
           with the phone number or email address you used at checkout and, if you can, an order

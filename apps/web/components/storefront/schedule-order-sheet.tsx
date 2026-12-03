@@ -54,7 +54,7 @@ export function ScheduleOrderSheet({
     allowNow ? initialMode : "later"
   );
   const [draftSlot, setDraftSlot] = useState<string | null>(initialSlot);
-  const accent = brandColor ?? "#7B2CBF";
+  const accent = brandColor ?? "#1F8A66";
 
   // This sheet is only mounted while it is open, so the lock is simply its
   // lifetime. It had none at all, which on a long checkout page meant the form

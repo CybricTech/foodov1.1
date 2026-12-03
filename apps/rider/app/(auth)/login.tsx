@@ -92,7 +92,7 @@ export default function LoginScreen() {
               autoFocus
             />
             <TouchableOpacity
-              className="bg-[#FF6B35] rounded-btn py-4 items-center"
+              className="bg-[#0D5C45] rounded-btn py-4 items-center"
               onPress={sendOtp}
               disabled={loading || phone.length < 10}
               style={{ opacity: loading || phone.length < 10 ? 0.5 : 1 }}
@@ -125,7 +125,7 @@ export default function LoginScreen() {
               autoFocus
             />
             <TouchableOpacity
-              className="bg-[#FF6B35] rounded-btn py-4 items-center mb-3"
+              className="bg-[#0D5C45] rounded-btn py-4 items-center mb-3"
               onPress={verifyOtp}
               disabled={loading || otp.length < 6}
               style={{ opacity: loading || otp.length < 6 ? 0.5 : 1 }}

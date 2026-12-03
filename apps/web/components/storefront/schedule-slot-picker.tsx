@@ -86,7 +86,7 @@ export function ScheduleSlotPicker({
     );
   }
 
-  const accent = brandColor ?? "#7B2CBF";
+  const accent = brandColor ?? "#1F8A66";
 
   return (
     <div className="space-y-3">

@@ -10,7 +10,7 @@
  *
  *   - "Assign Rider" (gated on !rider_requested_at) never went away, and the
  *     merchant re-tapped it indefinitely on an order that already had a rider
- *   - "Kitchyn rider handling" (gated on rider_requested_at) could never render
+ *   - "Foodo rider handling" (gated on rider_requested_at) could never render
  *   - "Hand to Rider" stayed on screen for a platform-lane order and the API
  *     answered 403 to every tap
  *

@@ -5,9 +5,9 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        primary: "#FF6B35",
-        "primary-dark": "#E55A25",
-        online: "#2D6A4F",
+        primary: "#0D5C45",
+        "primary-dark": "#0A3D2E",
+        online: "#0D5C45",
         cinnabar: {
           500: "#E63946",
         },

@@ -98,7 +98,7 @@ export function AdminNav({ userName }: { userName: string }) {
       {/* ── Desktop sidebar (untouched) ──────────────────────────────────── */}
       <nav className="hidden md:flex flex-col fixed left-0 top-0 bottom-0 w-60 bg-white border-r border-black-200 z-30">
         <div className="px-4 py-5 border-b border-black-200">
-          <p className="font-bold text-black-900 text-sm">Kitchyn Admin</p>
+          <p className="font-bold text-black-900 text-sm">Foodo Admin</p>
           <p className="text-xs text-black-500 mt-0.5 truncate">{userName}</p>
         </div>
 

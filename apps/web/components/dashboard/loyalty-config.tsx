@@ -26,7 +26,7 @@ import { formatLoyaltyReward } from "@foodo/utils";
 import type { LoyaltyProgram } from "@foodo/database";
 import { StampGrid } from "@/components/storefront/loyalty-progress-card";
 
-const BRAND_GRADIENT = "linear-gradient(140deg, #10002B 0%, #3C096C 55%, #7B2CBF 100%)";
+const BRAND_GRADIENT = "linear-gradient(140deg, #0A3D2E 0%, #0D5C45 55%, #1F8A66 100%)";
 
 const INPUT_CLS =
   "w-full px-3.5 py-2.5 rounded-xl border border-black-200 text-sm text-black-900 focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-100 bg-white transition";

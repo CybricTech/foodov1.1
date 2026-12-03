@@ -39,7 +39,7 @@ export function LandingBlogEditorClient({ mode, initial }: Props) {
   const [excerpt, setExcerpt] = useState(initial?.excerpt ?? "");
   const [content, setContent] = useState(initial?.content ?? "");
   const [coverImageUrl, setCoverImageUrl] = useState(initial?.cover_image_url ?? "");
-  const [authorName, setAuthorName] = useState(initial?.author_name ?? "Kitchyn Team");
+  const [authorName, setAuthorName] = useState(initial?.author_name ?? "Foodo Team");
   const [readMinutes, setReadMinutes] = useState<string>(
     initial?.read_minutes != null ? String(initial.read_minutes) : ""
   );
@@ -82,7 +82,7 @@ export function LandingBlogEditorClient({ mode, initial }: Props) {
       excerpt: excerpt.trim() || null,
       content,
       coverImageUrl: coverImageUrl.trim() || null,
-      authorName: authorName.trim() || "Kitchyn Team",
+      authorName: authorName.trim() || "Foodo Team",
       readMinutes: readMinutes ? Number(readMinutes) : null,
       isPublished,
     };

@@ -9,9 +9,9 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
-const TITLE = "Kitchyn — Online Ordering for Restaurants in Nigeria";
+const TITLE = "Foodo — Online Ordering for Restaurants in Nigeria";
 const DESCRIPTION =
-  "Your own branded storefront for direct online orders. Built for independent restaurants in Nigeria — 1% per order, no aggregator commissions.";
+  "Your own branded storefront for direct online orders. Built for independent restaurants in Nigeria — verified payments, delivery and a customer list of your own.";
 
 export function generateMetadata(): Metadata {
   return {
@@ -29,14 +29,14 @@ export function generateMetadata(): Metadata {
     title: {
       default: TITLE,
       // Storefront routes replace this template with the merchant's own.
-      template: "%s | Kitchyn",
+      template: "%s | Foodo",
     },
     description: DESCRIPTION,
-    applicationName: "Kitchyn",
+    applicationName: "Foodo",
     alternates: { canonical: "/" },
     openGraph: {
       type: "website",
-      siteName: "Kitchyn",
+      siteName: "Foodo",
       locale: "en_NG",
       url: "/",
       title: TITLE,
@@ -60,19 +60,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en-NG">
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link
-          rel="preconnect"
-          href="https://fonts.gstatic.com"
-          crossOrigin="anonymous"
-        />
-        {/* eslint-disable-next-line @next/next/no-page-custom-font */}
-        <link
-          href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap"
-          rel="stylesheet"
-        />
-      </head>
+
       <body>
         <Providers>{children}</Providers>
         {/* Vercel Web Analytics — page views and visitors, server-side sampled

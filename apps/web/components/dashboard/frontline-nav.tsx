@@ -74,7 +74,7 @@ export function FrontlineNav({
           {!collapsed && (
             <Image
               src="/logo.png"
-              alt="Kitchyn"
+              alt="Foodo"
               width={100}
               height={34}
               className="h-7 w-auto object-contain"

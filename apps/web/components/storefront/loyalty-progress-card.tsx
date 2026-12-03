@@ -14,11 +14,11 @@ import { useEffect, useState } from "react";
 import { Gift, Plus, Sparkles, Check } from "lucide-react";
 import { useCartStore } from "@/lib/stores/cart";
 
-const BRAND_GRADIENT = "linear-gradient(140deg, #10002B 0%, #3C096C 55%, #7B2CBF 100%)";
+const BRAND_GRADIENT = "linear-gradient(140deg, #0A3D2E 0%, #0D5C45 55%, #1F8A66 100%)";
 
-/** Normalise to #rrggbb, falling back to the Kitchyn purple. */
+/** Normalise to #rrggbb, falling back to the Foodo purple. */
 function hex(color: string | undefined): string {
-  return color && /^#?[0-9a-fA-F]{6}$/.test(color) ? `#${color.replace("#", "")}` : "#7B2CBF";
+  return color && /^#?[0-9a-fA-F]{6}$/.test(color) ? `#${color.replace("#", "")}` : "#1F8A66";
 }
 /** Append a 2-hex alpha to a #rrggbb color for tints/borders. */
 function tint(color: string, alpha: string): string {
@@ -313,7 +313,7 @@ export function StampGrid({
   filled: number;
   /** "dark" = on a coloured surface; "light" = on a white surface. */
   variant: "dark" | "light";
-  /** Optional merchant brand colour (#rrggbb); defaults to the Kitchyn purple. */
+  /** Optional merchant brand colour (#rrggbb); defaults to the Foodo purple. */
   brandColor?: string;
 }) {
   // Cap the rendered slots so very large programs stay tidy; the count badge

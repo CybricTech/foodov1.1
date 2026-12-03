@@ -2,13 +2,13 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Kitchyn",
-    short_name: "Kitchyn",
+    name: "Foodo",
+    short_name: "Foodo",
     description: "Order directly from your favourite restaurants",
     start_url: "/",
     display: "standalone",
-    background_color: "#ffffff",
-    theme_color: "#2D6A4F",
+    background_color: "#F8F3E8",
+    theme_color: "#0D5C45",
     icons: [
       {
         src: "/icons/icon-192.png",

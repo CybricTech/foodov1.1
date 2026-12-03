@@ -1,66 +1,27 @@
-/**
- * Brand typography for the Kitchyn Merchant app.
- *
- * The web app uses Geist for body/UI text and Poppins / Plus Jakarta Sans for
- * display headings (see `apps/web/app/layout.tsx` + `tailwind.config.ts`). React
- * Native does NOT synthesise weights from a single font file — every weight is a
- * separate family (e.g. `Geist_700Bold`). So we:
- *
- *   1. Load every weight we need with `useFonts` (see `useBrandFonts`).
- *   2. Patch the default `Text` / `TextInput` render ONCE at startup so the
- *      correct `fontFamily` is injected based on the element's resolved
- *      `fontWeight`. This applies the brand font globally while respecting each
- *      screen's existing inline `fontWeight`, so we don't have to edit ~25
- *      screens.
- *
- * Body font: **Geist** — `@expo-google-fonts/geist` exists and bundles the
- * actual .ttf files, so we match the web app exactly (Geist). Plus Jakarta Sans
- * (the web's secondary display font) is deliberately NOT loaded: nothing in the
- * app selects it, and every font file loaded here sits on the cold-start path.
- *
- * Display font: **Poppins** — used for the big bold titles (the web display
- * family). Headings in the app are expressed via heavy `fontWeight` (700/800);
- * those map to the Poppins family below so titles read as Poppins, while normal
- * UI text reads as Geist.
- */
 import { Text, TextInput, type TextStyle } from "react-native";
 
-import {
-  useFonts,
-  Geist_400Regular,
-  Geist_500Medium,
-  Geist_600SemiBold,
-  Geist_700Bold,
-  Geist_800ExtraBold,
-} from "@expo-google-fonts/geist";
-import {
-  Poppins_400Regular,
-  Poppins_500Medium,
-  Poppins_600SemiBold,
-  Poppins_700Bold,
-  Poppins_800ExtraBold,
-} from "@expo-google-fonts/poppins";
+import { useFonts } from "expo-font";
 
 /**
  * Resolved native family names, grouped by role. These are the strings RN's
  * font system looks up — they MUST match the keys passed to `useFonts`.
  */
 export const fonts = {
-  /** Body / UI — Geist (matches the web `sans` family). */
+  /** Body / UI — Inter (matches the web `sans` family). */
   body: {
-    regular: "Geist_400Regular",
-    medium: "Geist_500Medium",
-    semibold: "Geist_600SemiBold",
-    bold: "Geist_700Bold",
-    extrabold: "Geist_800ExtraBold",
+    regular: "Inter_400Regular",
+    medium: "Inter_500Medium",
+    semibold: "Inter_600SemiBold",
+    bold: "Inter_700Bold",
+    extrabold: "Inter_800ExtraBold",
   },
-  /** Display / headings — Poppins (matches the web display family). */
+  /** Display / headings — Gabarito (matches the web display family). */
   display: {
-    regular: "Poppins_400Regular",
-    medium: "Poppins_500Medium",
-    semibold: "Poppins_600SemiBold",
-    bold: "Poppins_700Bold",
-    extrabold: "Poppins_800ExtraBold",
+    regular: "Gabarito_400Regular",
+    medium: "Gabarito_500Medium",
+    semibold: "Gabarito_600SemiBold",
+    bold: "Gabarito_700Bold",
+    extrabold: "Gabarito_800ExtraBold",
   },
 } as const;
 
@@ -69,18 +30,16 @@ export const fonts = {
  * above (for any role) must be present here so the lookup succeeds.
  */
 const fontAssets = {
-  Geist_400Regular,
-  Geist_500Medium,
-  Geist_600SemiBold,
-  Geist_700Bold,
-  Geist_800ExtraBold,
-  Poppins_400Regular,
-  Poppins_500Medium,
-  Poppins_600SemiBold,
-  Poppins_700Bold,
-  Poppins_800ExtraBold,
-  // Plus Jakarta Sans used to load here too (5 files, ~480 KB) on every cold
-  // start, but no role ever selected it. Removed to shorten the font gate.
+  Inter_400Regular: require("../../assets/fonts/inter-400.ttf"),
+  Inter_500Medium: require("../../assets/fonts/inter-500.ttf"),
+  Inter_600SemiBold: require("../../assets/fonts/inter-600.ttf"),
+  Inter_700Bold: require("../../assets/fonts/inter-700.ttf"),
+  Inter_800ExtraBold: require("../../assets/fonts/inter-800.ttf"),
+  Gabarito_400Regular: require("../../assets/fonts/gabarito-400.ttf"),
+  Gabarito_500Medium: require("../../assets/fonts/gabarito-500.ttf"),
+  Gabarito_600SemiBold: require("../../assets/fonts/gabarito-600.ttf"),
+  Gabarito_700Bold: require("../../assets/fonts/gabarito-700.ttf"),
+  Gabarito_800ExtraBold: require("../../assets/fonts/gabarito-800.ttf"),
 };
 
 /**
@@ -118,7 +77,7 @@ function bucketForWeight(
 
 /**
  * Picks the brand `fontFamily` for a given flattened style. Headings (weight
- * ≥700) render in the Poppins display family; everything else renders in Geist.
+ * ≥700) render in the Gabarito display family; everything else renders in Inter.
  * If the style already sets a `fontFamily` (e.g. an icon font), we leave it
  * alone.
  */

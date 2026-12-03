@@ -9,7 +9,7 @@ import { PaymentLinkResume } from "@/components/storefront/payment-link-resume";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Your prepared order", robots: { index: false, follow: false }, referrer: "no-referrer",
-  openGraph: { title: "Your order is ready to review", description: "Confirm your details and pay securely with Kitchyn." },
+  openGraph: { title: "Your order is ready to review", description: "Confirm your details and pay securely with Foodo." },
 };
 
 export default async function PaymentLinkPage({ params }: { params: { restaurant_slug: string; token: string } }) {

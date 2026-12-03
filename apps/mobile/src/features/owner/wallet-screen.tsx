@@ -811,7 +811,7 @@ function PayoutDetailModal({
 
   function dispatchLabel(o: OrderRow): string {
     if (o.fulfillment_type === "pickup") return "Pickup";
-    if (o.dispatch_type === "platform_rider") return "Kitchyn delivery";
+    if (o.dispatch_type === "platform_rider") return "Foodo delivery";
     if (o.dispatch_type === "own_rider" || o.dispatch_type === "third_party")
       return "Your delivery";
     return "Delivery";
@@ -957,7 +957,7 @@ function PayoutDetailModal({
   );
 }
 
-/* ---- Pending payout modal (read-only) — Kitchyn's cut shown explicitly ---- */
+/* ---- Pending payout modal (read-only) — Foodo's cut shown explicitly ---- */
 function PendingBreakdownRow({
   label,
   hint,
@@ -1087,7 +1087,7 @@ function PendingPayoutModal({
                     textTransform: "uppercase",
                   }}
                 >
-                  Kitchyn&rsquo;s cut
+                  Foodo&rsquo;s cut
                 </Text>
                 {breakdown.platformRiderFeesKobo > 0 ? (
                   <PendingBreakdownRow

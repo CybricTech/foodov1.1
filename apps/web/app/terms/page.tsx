@@ -11,7 +11,7 @@ import {
 
 const TITLE = "Terms of Service";
 const DESCRIPTION =
-  "The terms that apply when you use Kitchyn: restaurant storefronts, the merchant dashboard and the Kitchyn Merchant app.";
+  "The terms that apply when you use Foodo: restaurant storefronts, the merchant dashboard and the Foodo Merchant app.";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -30,7 +30,7 @@ export const metadata: Metadata = {
 
 const TOC: TocItem[] = [
   { id: "about", label: "About these Terms" },
-  { id: "kitchyn-role", label: "What Kitchyn does" },
+  { id: "kitchyn-role", label: "What Foodo does" },
   { id: "accounts", label: "Accounts and security" },
   { id: "merchants", label: "Merchants and their staff" },
   { id: "ordering", label: "Ordering from a storefront" },
@@ -63,11 +63,11 @@ export default function TermsPage() {
       intro={
         <>
           <p>
-            These Terms of Service (&ldquo;Terms&rdquo;) govern your use of the Kitchyn platform: the
-            kitchyn.app website, restaurant storefronts hosted by Kitchyn, the merchant web dashboard,
-            the <strong>Kitchyn Merchant</strong> mobile app, and related services (together, the
+            These Terms of Service (&ldquo;Terms&rdquo;) govern your use of the Foodo platform: the
+            kitchyn.app website, restaurant storefronts hosted by Foodo, the merchant web dashboard,
+            the <strong>Foodo Merchant</strong> mobile app, and related services (together, the
             &ldquo;Platform&rdquo;). The Platform is operated by {KITCHYN_COMPANY.legalName}{" "}
-            (&ldquo;Kitchyn&rdquo;, &ldquo;we&rdquo;, &ldquo;us&rdquo;).
+            (&ldquo;Foodo&rdquo;, &ldquo;we&rdquo;, &ldquo;us&rdquo;).
           </p>
           <p>
             By using the Platform, you agree to these Terms. If you do not agree, please do not use
@@ -96,22 +96,22 @@ export default function TermsPage() {
         </p>
       </LegalSection>
 
-      <LegalSection id="kitchyn-role" number={2} title="What Kitchyn does">
+      <LegalSection id="kitchyn-role" number={2} title="What Foodo does">
         <p>
-          Kitchyn provides technology that enables merchants to run online storefronts, receive and
-          manage Orders, accept payments through Kitchyn&apos;s payment partners and, where selected,
+          Foodo provides technology that enables merchants to run online storefronts, receive and
+          manage Orders, accept payments through Foodo&apos;s payment partners and, where selected,
           access delivery coordination.
         </p>
         <ul>
           <li>
             <strong>The merchant is the seller.</strong> When you place an Order, the contract for the
-            sale of the Products is between you and the merchant. Kitchyn is not the seller of the
+            sale of the Products is between you and the merchant. Foodo is not the seller of the
             Products and is not a party to that contract of sale.
           </li>
           <li>
-            <strong>Kitchyn is a technology facilitator and the merchant&apos;s limited payment
-            collection agent.</strong> When you pay for an Order through the Platform, Kitchyn collects
-            the payment on the merchant&apos;s behalf, and a successful payment to Kitchyn fully
+            <strong>Foodo is a technology facilitator and the merchant&apos;s limited payment
+            collection agent.</strong> When you pay for an Order through the Platform, Foodo collects
+            the payment on the merchant&apos;s behalf, and a successful payment to Foodo fully
             discharges your obligation to pay the merchant for that Order.
           </li>
           <li>
@@ -146,7 +146,7 @@ export default function TermsPage() {
         <p>
           <strong>
             A merchant&apos;s use of the Platform is governed by the Kitchyn Merchant Agreement signed
-            with Kitchyn, together with its Fee Schedule, these Terms and our Privacy Policy. If
+            with Foodo, together with its Fee Schedule, these Terms and our Privacy Policy. If
             anything in these Terms conflicts with the Merchant Agreement, the Merchant Agreement
             prevails.
           </strong>
@@ -214,8 +214,8 @@ export default function TermsPage() {
             before you pay.
           </li>
           <li>
-            Payments are processed by Kitchyn&apos;s payment partners (such as Paystack and Monnify).
-            Your card or bank details are entered with, and handled by, those partners. Kitchyn does not
+            Payments are processed by Foodo&apos;s payment partners (such as Paystack and Monnify).
+            Your card or bank details are entered with, and handled by, those partners. Foodo does not
             store your full card details. Their terms may also apply to your payment.
           </li>
           <li>
@@ -233,7 +233,7 @@ export default function TermsPage() {
       <LegalSection id="delivery" number={7} title="Delivery and pickup">
         <ul>
           <li>
-            Orders may be delivered by riders arranged by Kitchyn (including through third-party
+            Orders may be delivered by riders arranged by Foodo (including through third-party
             ride and logistics providers), delivered by the merchant or its own riders, or collected by
             you, depending on the options the merchant offers.
           </li>
@@ -251,7 +251,7 @@ export default function TermsPage() {
             an unreasonable time may be disposed of, and a refund may not be available.
           </li>
           <li>
-            If an Order delivered by a rider arranged by Kitchyn is lost, damaged or not delivered after
+            If an Order delivered by a rider arranged by Foodo is lost, damaged or not delivered after
             the rider collected it, contact us and we will arrange an appropriate remedy, such as a
             refund or replacement.
           </li>
@@ -260,7 +260,7 @@ export default function TermsPage() {
 
       <LegalSection id="cancellations-refunds" number={8} title="Cancellations and refunds">
         <p>
-          This section is Kitchyn&apos;s published refund policy. It applies to Orders placed through
+          This section is Foodo&apos;s published refund policy. It applies to Orders placed through
           the Platform.
         </p>
         <ul>
@@ -277,7 +277,7 @@ export default function TermsPage() {
             hours) with your order number, a description and, where possible, photos.
           </li>
           <li>
-            <strong>How we handle complaints:</strong> merchants authorise Kitchyn to investigate
+            <strong>How we handle complaints:</strong> merchants authorise Foodo to investigate
             customer complaints and, acting reasonably, to issue refunds, credits or replacements on
             their behalf. We may ask for information to assess a complaint.
           </li>
@@ -306,7 +306,7 @@ export default function TermsPage() {
           <li>
             If you have a food allergy or dietary requirement, contact the merchant before ordering to
             confirm that a Product is suitable. Add relevant notes to your Order, but do not rely on
-            notes alone. Kitchyn cannot guarantee that any Product is free from allergens.
+            notes alone. Foodo cannot guarantee that any Product is free from allergens.
           </li>
           <li>
             Where a merchant sells age-restricted Products, it is the merchant&apos;s responsibility to
@@ -329,7 +329,7 @@ export default function TermsPage() {
         <p>You must not:</p>
         <ul>
           <li>use the Platform for any unlawful, fraudulent or deceptive purpose, including placing fake Orders or making unauthorised payments;</li>
-          <li>harass, threaten or abuse merchants, their staff, riders, customers or Kitchyn staff;</li>
+          <li>harass, threaten or abuse merchants, their staff, riders, customers or Foodo staff;</li>
           <li>upload content that is unlawful, misleading, infringing, offensive or harmful;</li>
           <li>
             interfere with or disrupt the Platform, attempt to gain unauthorised access to any account,
@@ -346,17 +346,17 @@ export default function TermsPage() {
       <LegalSection id="content-ip" number={12} title="Content and intellectual property">
         <ul>
           <li>
-            The Platform, including the Kitchyn name, logo, software, design and databases, is owned by
-            Kitchyn or its licensors. We grant you a limited, revocable, non-exclusive, non-transferable
+            The Platform, including the Foodo name, logo, software, design and databases, is owned by
+            Foodo or its licensors. We grant you a limited, revocable, non-exclusive, non-transferable
             right to use the Platform in line with these Terms. No ownership rights are transferred to
             you.
           </li>
           <li>
             Merchants keep ownership of their names, logos, menus, images and other content they upload,
-            and license it to Kitchyn as set out in the Merchant Agreement.
+            and license it to Foodo as set out in the Merchant Agreement.
           </li>
           <li>
-            If you submit a review, rating or other content, you give Kitchyn and the relevant merchant a
+            If you submit a review, rating or other content, you give Foodo and the relevant merchant a
             non-exclusive, royalty-free licence to display it on the Platform in connection with that
             merchant. You must have the right to share it.
           </li>
@@ -393,12 +393,12 @@ export default function TermsPage() {
             excluded or limited under applicable law, including your statutory rights as a consumer.
           </li>
           <li>
-            Subject to the point above and to the fullest extent permitted by law, Kitchyn is not liable
+            Subject to the point above and to the fullest extent permitted by law, Foodo is not liable
             for: (a) indirect, incidental, special or consequential losses, including loss of profit,
             revenue, goodwill or business opportunity; (b) service interruptions, technical failures or
             downtime; (c) the acts or omissions of merchants, including the quality, safety or
             preparation of Products, or disputes between a merchant and a customer, except as stated in
-            section 7 for deliveries arranged by Kitchyn; or (d) losses caused by your failure to keep
+            section 7 for deliveries arranged by Foodo; or (d) losses caused by your failure to keep
             your account secure.
           </li>
           <li>
@@ -406,7 +406,7 @@ export default function TermsPage() {
             to you for any claim relating to an Order is limited to the amount you paid for that Order.
           </li>
           <li>
-            <strong>Merchants:</strong> Kitchyn&apos;s liability to merchants is set out in, and limited
+            <strong>Merchants:</strong> Foodo&apos;s liability to merchants is set out in, and limited
             by, the Merchant Agreement.
           </li>
         </ul>
@@ -414,7 +414,7 @@ export default function TermsPage() {
 
       <LegalSection id="indemnity" number={16} title="Your responsibility for misuse">
         <p>
-          To the extent permitted by law, you are responsible for, and agree to compensate Kitchyn for,
+          To the extent permitted by law, you are responsible for, and agree to compensate Foodo for,
           reasonable losses, costs and claims that arise from your fraud, your unlawful use of the
           Platform, or your breach of these Terms. Merchants&apos; indemnity obligations are set out in
           the Merchant Agreement.
@@ -446,7 +446,7 @@ export default function TermsPage() {
       <LegalSection id="privacy" number={18} title="Privacy">
         <p>
           Our <Link href="/privacy">Privacy Policy</Link> explains what personal data we collect, how we
-          use and share it, and your rights under the Nigeria Data Protection Act, 2023. Kitchyn and each
+          use and share it, and your rights under the Nigeria Data Protection Act, 2023. Foodo and each
           merchant act as independent data controllers for the personal data each processes for its own
           purposes.
         </p>
@@ -503,11 +503,11 @@ export default function TermsPage() {
           </li>
           <li>
             Nothing in these Terms creates a partnership, joint venture or employment relationship between
-            you and Kitchyn.
+            you and Foodo.
           </li>
           <li>
             For customers, these Terms and our Privacy Policy are the entire agreement between you and
-            Kitchyn about the Platform. For merchants, the entire agreement consists of the Merchant
+            Foodo about the Platform. For merchants, the entire agreement consists of the Merchant
             Agreement, its Fee Schedule, these Terms and our Privacy Policy, with the Merchant Agreement
             prevailing in any conflict.
           </li>

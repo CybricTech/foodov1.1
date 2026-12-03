@@ -20,7 +20,7 @@ export function OnlineToggle() {
       <View className="flex-row items-center gap-3">
         <View
           className="w-3 h-3 rounded-full"
-          style={{ backgroundColor: isOnline ? "#2D6A4F" : "rgba(255,255,255,0.2)" }}
+          style={{ backgroundColor: isOnline ? "#0D5C45" : "rgba(255,255,255,0.2)" }}
         />
         <View>
           <Text className="text-white font-semibold text-sm">
@@ -39,7 +39,7 @@ export function OnlineToggle() {
         disabled={toggling}
         className="px-4 py-2 rounded-chip"
         style={{
-          backgroundColor: isOnline ? "rgba(230,57,70,0.15)" : "#2D6A4F",
+          backgroundColor: isOnline ? "rgba(230,57,70,0.15)" : "#0D5C45",
         }}
       >
         {toggling ? (

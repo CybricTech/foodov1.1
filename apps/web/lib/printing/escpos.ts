@@ -38,7 +38,7 @@ export interface ReceiptOptions {
   restaurantName: string;
   /** Pre-rendered ESC/POS raster bytes for the merchant logo (see ./logo.ts). */
   logoBytes?: Uint8Array | null;
-  /** Print a small "powered by Kitchyn" footer. Off for full white-label. */
+  /** Print a small "powered by Foodo" footer. Off for full white-label. */
   poweredBy?: boolean;
   /** Characters per line. 32 for 58mm (default), 48 for 80mm. */
   width?: number;
@@ -104,7 +104,7 @@ export function buildReceiptBytes(order: ReceiptOrder, opts: ReceiptOptions): Ui
 
   raw(ESC, 0x40); // initialise
 
-  // ── Header: merchant logo + name (no Kitchyn branding) ──
+  // ── Header: merchant logo + name (no Foodo branding) ──
   if (opts.logoBytes && opts.logoBytes.length) {
     raw(ESC, 0x61, 0x01); // center
     chunks.push(opts.logoBytes);
@@ -166,7 +166,7 @@ export function buildReceiptBytes(order: ReceiptOrder, opts: ReceiptOptions): Ui
   // ── Footer ──
   if (opts.poweredBy) {
     raw(ESC, 0x61, 0x01); raw(ESC, 0x4d, 0x01); // center + small font
-    text("powered by Kitchyn\n");
+    text("powered by Foodo\n");
     raw(ESC, 0x4d, 0x00); raw(ESC, 0x61, 0x00);
   }
   raw(0x0a, 0x0a, 0x0a, 0x0a); // feed clear of the tear bar

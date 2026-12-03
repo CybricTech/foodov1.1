@@ -497,7 +497,7 @@ export function FrontlineOrdersClient({
         }
         // Mark Ready at a platform merchant requests a rider inside this same
         // call. Apply the rider track the server reports so the card swaps to
-        // "Kitchyn rider handling" now, without waiting on a Realtime event.
+        // "Foodo rider handling" now, without waiting on a Realtime event.
         const dispatch = (data as { dispatch?: Partial<OrderRow> }).dispatch;
         if (dispatch) {
           setOrders((prev) =>
@@ -1183,7 +1183,7 @@ function FrontlineOrderCard({
   const [confirmMinutes, setConfirmMinutes] = useState(DEFAULT_PREP_MINUTES);
   const itemCount = getItemCount(order);
 
-  // A Kitchyn rider is on this one, so the merchant gets a status, not a button.
+  // A Foodo rider is on this one, so the merchant gets a status, not a button.
   // The SAME predicate the API uses to reject a merchant's in_transit/delivered:
   // when the two disagreed, this card rendered actions the server answered 403
   // to and the order could not be advanced by anybody.
@@ -1372,7 +1372,7 @@ function FrontlineOrderCard({
                 (riderEngaged &&
                   ["ready_for_pickup", "in_transit"].includes(order.status))) && (
                 <span className="flex-1 text-center text-xs text-purple-600 font-semibold py-2 bg-purple-50 rounded-lg">
-                  Kitchyn rider handling
+                  Foodo rider handling
                 </span>
               )}
             </>

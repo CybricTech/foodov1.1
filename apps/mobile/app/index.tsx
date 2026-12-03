@@ -32,7 +32,7 @@ export default function Index() {
         }}
       >
         <Text style={{ color: "#fff", fontSize: 28, fontWeight: "800", marginBottom: 16 }}>
-          Kitchyn
+          Foodo
         </Text>
         <ActivityIndicator color="#fff" />
         {!configured && (

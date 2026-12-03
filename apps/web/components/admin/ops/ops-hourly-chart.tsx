@@ -24,8 +24,8 @@ import type { OpsHourlyRow } from "@/lib/admin/ops-types";
  *   default (useState(false)); expand button ≥ 40×40px with aria-expanded.
  * - ComposedChart exactly per the finance-overview precedent — raw hex
  *   literals are the existing chart language:
- *   today = purple #7B2CBF bars + solid green #0E9F6E line; yesterday =
- *   light purple #E0AAFF bars (behind today's) + dashed gray #9E9E9E line.
+ *   today = purple #1F8A66 bars + solid green #0E9F6E line; yesterday =
+ *   light purple #DCEFE6 bars (behind today's) + dashed gray #9E9E9E line.
  * - All-zero day ⇒ "No orders yet today" empty state, no chart, no legend.
  */
 
@@ -161,14 +161,14 @@ export function OpsHourlyChart({
                   <Bar
                     dataKey="ordersToday"
                     name="Orders today"
-                    fill="#7B2CBF"
+                    fill="#1F8A66"
                     radius={[4, 4, 0, 0]}
                     maxBarSize={14}
                   />
                   <Bar
                     dataKey="ordersYesterday"
                     name="Orders yesterday"
-                    fill="#E0AAFF"
+                    fill="#DCEFE6"
                     radius={[4, 4, 0, 0]}
                     maxBarSize={14}
                   />
@@ -197,11 +197,11 @@ export function OpsHourlyChart({
 
             <div className="flex flex-wrap items-center gap-4 mt-3 text-xs text-black-400">
               <span className="flex items-center gap-1.5">
-                <span className="w-3 h-3 rounded-sm bg-[#7B2CBF]" /> Orders
+                <span className="w-3 h-3 rounded-sm bg-[#1F8A66]" /> Orders
                 today
               </span>
               <span className="flex items-center gap-1.5">
-                <span className="w-3 h-3 rounded-sm bg-[#E0AAFF]" /> Orders
+                <span className="w-3 h-3 rounded-sm bg-[#DCEFE6]" /> Orders
                 yesterday
               </span>
               <span className="flex items-center gap-1.5">

@@ -2,7 +2,7 @@ import Image from "next/image";
 
 /**
  * Shared storefront footer: "© {year} {restaurant}. All rights reserved."
- * plus the "Powered by Kitchyn" mark. Rendered at the bottom of both the
+ * plus the "Powered by Foodo" mark. Rendered at the bottom of both the
  * landing page (via the location section) and the menu page.
  */
 export function StorefrontFooter({ restaurantName }: { restaurantName: string }) {
@@ -16,7 +16,7 @@ export function StorefrontFooter({ restaurantName }: { restaurantName: string })
         <div className="relative h-[18px] w-[68px]">
           <Image
             src="/logo.png"
-            alt="Kitchyn"
+            alt="Foodo"
             fill
             className="object-contain object-center"
           />

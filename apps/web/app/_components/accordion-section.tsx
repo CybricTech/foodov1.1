@@ -6,7 +6,7 @@ const ACCORDION_ITEMS = [
   {
     id: 1,
     title: "Scale your business indefinitely",
-    body: "Kitchyn is built to grow with you — from a single-location cafe to a national restaurant chain. Add new branches, menus, and team members without hitting platform limits or paying per-seat fees.",
+    body: "Foodo is built to grow with you — from a single-location cafe to a national restaurant chain. Add new branches, menus, and team members without hitting platform limits or paying per-seat fees.",
   },
   {
     id: 2,
@@ -21,7 +21,7 @@ const ACCORDION_ITEMS = [
   {
     id: 4,
     title: "Experience superior customer support",
-    body: "A dedicated success manager is assigned to every Kitchyn partner. Reach us via live chat, email, or phone. Average first-response time is under 2 minutes during business hours.",
+    body: "A dedicated success manager is assigned to every Foodo partner. Reach us via live chat, email, or phone. Average first-response time is under 2 minutes during business hours.",
   },
   {
     id: 5,
@@ -36,17 +36,17 @@ export function AccordionSection() {
   const toggle = (id: number) => setOpenId((prev) => (prev === id ? null : id));
 
   return (
-    <section className="py-24 bg-[#240046]">
+    <section className="py-24 bg-[#0A4836]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-start">
           {/* Left — heading + device mockup */}
           <div className="lg:sticky lg:top-24">
             <h2
               className="text-4xl font-bold text-white mb-6 leading-tight"
-              style={{ fontFamily: "Poppins, system-ui, sans-serif" }}
+              style={{ fontFamily: "Gabarito, system-ui, sans-serif" }}
             >
               What sets{" "}
-              <span className="text-[#FFC629]">Kitchyn</span> apart
+              <span className="text-[#F5B52E]">Foodo</span> apart
             </h2>
             <p className="text-white/60 text-lg mb-10">
               Every feature is purpose-built for food businesses. No bloated
@@ -57,7 +57,7 @@ export function AccordionSection() {
               <div className="absolute -inset-3 bg-white/5 rounded-3xl blur-xl" />
               <img
                 src="/hero-mockup.png"
-                alt="Kitchyn restaurant dashboard"
+                alt="Foodo restaurant dashboard"
                 className="relative w-full rounded-2xl shadow-2xl border border-white/10"
                 draggable={false}
               />
@@ -72,19 +72,19 @@ export function AccordionSection() {
                 <div key={item.id} className="py-1">
                   <button
                     onClick={() => toggle(item.id)}
-                    className="w-full flex items-center justify-between py-5 text-left group focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FFC629] focus-visible:ring-offset-2 focus-visible:ring-offset-[#240046] rounded-sm"
+                    className="w-full flex items-center justify-between py-5 text-left group focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F5B52E] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0A4836] rounded-sm"
                     aria-expanded={isOpen}
                     aria-controls={`accordion-body-${item.id}`}
                   >
                     <span className="flex items-center gap-4">
-                      <span className="flex-shrink-0 w-8 h-8 rounded-full bg-white/10 text-[#FFC629] font-bold text-sm flex items-center justify-center group-hover:bg-white/20 transition-colors">
+                      <span className="flex-shrink-0 w-8 h-8 rounded-full bg-white/10 text-[#F5B52E] font-bold text-sm flex items-center justify-center group-hover:bg-white/20 transition-colors">
                         {item.id}
                       </span>
                       <span
                         className={`text-lg font-semibold transition-colors ${
                           isOpen
-                            ? "text-[#FFC629]"
-                            : "text-white group-hover:text-[#FFC629]"
+                            ? "text-[#F5B52E]"
+                            : "text-white group-hover:text-[#F5B52E]"
                         }`}
                       >
                         {item.title}
@@ -93,8 +93,8 @@ export function AccordionSection() {
                     <span
                       className={`flex-shrink-0 ml-4 w-6 h-6 flex items-center justify-center rounded-full border transition-all duration-200 ${
                         isOpen
-                          ? "border-[#FFC629] bg-[#FFC629] text-[#231F20] rotate-180"
-                          : "border-white/30 text-white/50 group-hover:border-[#FFC629] group-hover:text-[#FFC629]"
+                          ? "border-[#F5B52E] bg-[#F5B52E] text-[#12271F] rotate-180"
+                          : "border-white/30 text-white/50 group-hover:border-[#F5B52E] group-hover:text-[#F5B52E]"
                       }`}
                       aria-hidden="true"
                     >

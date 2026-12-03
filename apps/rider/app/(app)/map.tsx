@@ -37,7 +37,7 @@ export default function MapScreen() {
                   latitude: latitude! + 0.002,
                   longitude: longitude! + 0.002,
                 }}
-                pinColor="#FF6B35"
+                pinColor="#0D5C45"
                 title={active.order.restaurant.name}
                 description="Pickup"
               />

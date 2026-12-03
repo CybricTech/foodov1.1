@@ -1,5 +1,5 @@
 /**
- * Auth + session context for the Kitchyn Merchant app.
+ * Auth + session context for the Foodo Merchant app.
  *
  * Mirrors the web `getDashboardUser` contract: after a Supabase session exists,
  * we load the caller's `user_profiles` row (role, restaurant_id, full_name) and

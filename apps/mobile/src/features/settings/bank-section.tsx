@@ -62,7 +62,7 @@ export function BankSection({ restaurantId }: { restaurantId: string }) {
 
       <View style={styles.note}>
         <Text style={styles.noteText}>
-          To add or change your payout account, sign in to the Kitchyn dashboard on the web.
+          To add or change your payout account, sign in to the Foodo dashboard on the web.
         </Text>
         <Pressable onPress={() => openLink(DASHBOARD_URL)} hitSlop={6} accessibilityRole="link">
           <Text style={styles.linkText}>Open web dashboard</Text>

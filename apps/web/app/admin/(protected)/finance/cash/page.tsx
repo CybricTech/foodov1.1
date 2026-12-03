@@ -116,7 +116,7 @@ export default async function AdminFinanceCashPage() {
           {netCashIn30d != null ? formatKobo(netCashIn30d) : "—"}
         </p>
         <p className="text-xs text-black-400 mt-0.5">
-          Kitchyn net (contribution) over the last 30 days — service fees + merchant
+          Foodo net (contribution) over the last 30 days — service fees + merchant
           charge + delivery margin − gateway fees. Paystack-integrated merchants only.
         </p>
       </div>

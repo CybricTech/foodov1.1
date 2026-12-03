@@ -7,8 +7,8 @@ import { syncAgreement } from "@/lib/agreements/sync";
 export const dynamic = "force-dynamic";
 
 // GET /api/admin/agreements/[id] — re-syncs against DocuSeal (if applicable)
-// and returns the agreement plus the merchant / Kitchyn signing links so the
-// admin UI can offer a live "Countersign" link once it's Kitchyn's turn.
+// and returns the agreement plus the merchant / Foodo signing links so the
+// admin UI can offer a live "Countersign" link once it's Foodo's turn.
 export async function GET(_request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const guard = await requireAdmin();
   if (guard.error) return guard.error;

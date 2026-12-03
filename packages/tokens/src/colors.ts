@@ -1,5 +1,5 @@
 /**
- * Kitchyn brand color tokens — platform-agnostic.
+ * Foodo brand color tokens — platform-agnostic.
  *
  * These are the canonical brand colors ported from the web platform
  * (`apps/web/tailwind.config.ts`). They are consumed by:
@@ -9,23 +9,23 @@
  * Keep this the single source of truth so web and mobile stay brand-identical.
  */
 
-/** Primary brand purple. */
+/** Primary Foodo Leaf scale. */
 export const primary = {
-  50: "#F5EEFF",
-  100: "#E0AAFF",
-  200: "#C77DFF",
-  400: "#9D4EDD",
-  500: "#7B2CBF",
-  600: "#5A189A",
-  700: "#3C096C",
-  800: "#240046",
-  900: "#10002B",
+  50: "#EFF7F2",
+  100: "#DCEFE6",
+  200: "#A9DAC4",
+  400: "#57AB89",
+  500: "#1F8A66",
+  600: "#147457",
+  700: "#0D5C45",
+  800: "#0A4836",
+  900: "#0A3D2E",
 } as const;
 
 /** Error / destructive — cinnabar. */
 export const cinnabar = {
   100: "#FDEAEA",
-  500: "#E63946",
+  500: "#B93219",
 } as const;
 
 /** Warning — dixie. */
@@ -41,7 +41,7 @@ export const viridian = {
 } as const;
 
 /** Accent gold. */
-export const gold = "#FFC629" as const;
+export const gold = "#F5B52E" as const;
 
 /** Neutral black scale. */
 export const black = {

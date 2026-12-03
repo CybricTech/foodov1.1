@@ -1,7 +1,7 @@
 /**
  * POST /api/merchant/account/deletion-request
  *
- * Mobile-facing (Bearer or cookie auth). The Kitchyn Merchant app's "Delete
+ * Mobile-facing (Bearer or cookie auth). The Foodo Merchant app's "Delete
  * account" action calls this so a merchant owner or staff member can ask for
  * their account to be closed — the in-app deletion path both app stores
  * require. Fulfilment is manual (within the 30 days promised on

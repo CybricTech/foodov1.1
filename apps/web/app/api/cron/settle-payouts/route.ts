@@ -329,7 +329,7 @@ export async function POST(request: NextRequest) {
         const transfer = await initiateTransfer({
           amountKobo: netKobo,
           recipientCode,
-          reason: `Kitchyn payout — ${computed.orderCount} order(s) · ${periodDate}`,
+          reason: `Foodo payout — ${computed.orderCount} order(s) · ${periodDate}`,
           reference,
         });
 

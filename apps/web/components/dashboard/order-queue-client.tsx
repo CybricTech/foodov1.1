@@ -75,16 +75,16 @@ type OrderRow = Database["public"]["Tables"]["orders"]["Row"] & {
 };
 
 /**
- * What the merchant is told about the Kitchyn rider, keyed on the order's
+ * What the merchant is told about the Foodo rider, keyed on the order's
  * rider-side state (migration 101). Shown alongside their own cooking actions,
  * not instead of them.
  */
 const RIDER_PROGRESS_LABELS: Record<string, string> = {
-  requested: "Getting you a Kitchyn rider",
-  booked: "Finding a Kitchyn rider",
-  driver_assigned: "Kitchyn rider on the way to you",
-  picked_up: "Kitchyn rider has the order",
-  delivered: "Delivered by Kitchyn rider",
+  requested: "Getting you a Foodo rider",
+  booked: "Finding a Foodo rider",
+  driver_assigned: "Foodo rider on the way to you",
+  picked_up: "Foodo rider has the order",
+  delivered: "Delivered by Foodo rider",
   failed: "Trouble finding a rider — we're on it",
 };
 
@@ -114,7 +114,7 @@ interface OrderQueueClientProps {
   /**
    * How this merchant's deliveries are handled (migration 101). Decides whether
    * the "who delivers this?" picker appears at all:
-   *   platform  never — a Kitchyn rider is requested automatically before the
+   *   platform  never — a Foodo rider is requested automatically before the
    *             food is ready, so there is nothing to ask
    *   in_house  never — their own rider always takes it
    *   hybrid    always — they choose per order
@@ -282,7 +282,7 @@ export function OrderQueueClient({
       }
       // Mark Ready at a platform merchant requests a rider inside that same
       // call, so the response carries the resulting rider track. Applying it
-      // here is what turns the button into the "Kitchyn rider handling" pill
+      // here is what turns the button into the "Foodo rider handling" pill
       // immediately, rather than leaving it to a Realtime event that may be
       // seconds away — or, on a flaky kitchen tablet, never arrive.
       const dispatch = (data as { dispatch?: Partial<OrderRow> }).dispatch;
@@ -351,7 +351,7 @@ export function OrderQueueClient({
     //
     // dispatch_type and rider_requested_at are set here too, not just
     // dispatch_state: together they are what makes platformRiderHandling true,
-    // which is what swaps the picker for the "Kitchyn rider handling" pill.
+    // which is what swaps the picker for the "Foodo rider handling" pill.
     // Setting dispatch_state alone left the merchant staring at the same two
     // buttons after a successful dispatch.
     const isPlatform = dispatchType === "platform_rider";
@@ -799,7 +799,7 @@ function OrderCard({
   const isScheduled = getOrderQueueBucket(order) === "scheduled";
   const capacity = schedulingSettings.capacity_per_slot;
 
-  // Once a Kitchyn rider has the order, completion is handled exclusively from
+  // Once a Foodo rider has the order, completion is handled exclusively from
   // the admin riders page. The merchant sees a status pill, not an action.
   //
   // Keyed off the rider request rather than orders.status, because since
@@ -829,7 +829,7 @@ function OrderCard({
   };
 
   // The rider being on their way does NOT mean the merchant is finished. Under
-  // time-driven requests a Kitchyn rider is sought up to a lead time before the
+  // time-driven requests a Foodo rider is sought up to a lead time before the
   // food is ready, so the merchant must keep Mark Ready while it cooks; only
   // once the food is out of their hands do they have nothing left to do. Taking
   // the button away at request time is precisely the lock-out migration 101
@@ -855,7 +855,7 @@ function OrderCard({
     !platformRiderHandling;
 
   /* ── The one button on a ready delivery order ───────────────────────────────
-   * A cooked delivery order that no Kitchyn rider is on yet. Which lane that
+   * A cooked delivery order that no Foodo rider is on yet. Which lane that
    * single button commits it to is decided by the merchant's policy, never by
    * the button's own wording:
    *
@@ -899,7 +899,7 @@ function OrderCard({
     readyDeliveryLane === "own_rider"
       ? "Hand to Rider"
       : readyDeliveryLane === "platform_rider"
-        ? "Request a Kitchyn rider"
+        ? "Request a Foodo rider"
         : actionLabel[order.status];
 
   const canCancel = ["pending", "confirmed"].includes(order.status);
@@ -1258,7 +1258,7 @@ function OrderCard({
                 <div className="flex-1">
                   <p className="text-xs font-bold leading-tight">
                     {RIDER_PROGRESS_LABELS[order.dispatch_state ?? ""] ??
-                      "Kitchyn rider handling delivery"}
+                      "Foodo rider handling delivery"}
                   </p>
                   <p className="text-[11px] text-purple-500 mt-0.5 leading-snug">
                     {platformRiderLocksActions

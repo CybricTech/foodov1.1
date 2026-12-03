@@ -6,7 +6,7 @@ import type { Json } from "@foodo/database";
 export const dynamic = "force-dynamic";
 
 // POST /api/admin/agreements/[id]/void — admin cancels a draft/sent/
-// merchant_signed agreement (e.g. terms changed before Kitchyn countersigns).
+// merchant_signed agreement (e.g. terms changed before Foodo countersigns).
 // Completed agreements are final and cannot be voided.
 export async function POST(_request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const guard = await requireAdmin();

@@ -1,5 +1,5 @@
 /**
- * Rider contact: the number a Kitchyn rider calls when they arrive to collect.
+ * Rider contact: the number a Foodo rider calls when they arrive to collect.
  * RN port of `RiderContactSection` in web components/dashboard/settings-client.tsx;
  * read that for the canonical behaviour.
  *
@@ -121,7 +121,7 @@ export function RiderContactSection({ whatsappNumber }: { whatsappNumber: string
       </View>
 
       <Text style={styles.body}>
-        When a Kitchyn rider arrives to collect an order, this is the number they call. The
+        When a Foodo rider arrives to collect an order, this is the number they call. The
         customer&apos;s number is already in the rider&apos;s instructions for the drop-off, so
         you&apos;ll only hear from riders about pickups.
       </Text>
@@ -129,7 +129,7 @@ export function RiderContactSection({ whatsappNumber }: { whatsappNumber: string
       {!status.live && (
         <View style={styles.infoBox}>
           <Text style={styles.infoText}>
-            For now, riders call Kitchyn and we pass the message on. Set your number now and
+            For now, riders call Foodo and we pass the message on. Set your number now and
             we&apos;ll start using it as soon as your store is switched over.
           </Text>
         </View>
@@ -188,7 +188,7 @@ export function RiderContactSection({ whatsappNumber }: { whatsappNumber: string
       ) : (
         <View style={styles.warnBox}>
           <Text style={styles.warnText}>
-            Without a working number, riders will keep calling Kitchyn. Add a WhatsApp number above
+            Without a working number, riders will keep calling Foodo. Add a WhatsApp number above
             or choose a different number.
           </Text>
         </View>

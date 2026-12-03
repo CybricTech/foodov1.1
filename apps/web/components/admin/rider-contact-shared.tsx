@@ -39,7 +39,7 @@ export function displayPhone(raw: string): string {
 /**
  * Why a store's own number can't be used, in a sentence an admin can act on,
  * or null when it can. Selecting such a store is allowed, since the number can
- * be fixed afterwards, but its drivers keep calling Kitchyn until it is.
+ * be fixed afterwards, but its drivers keep calling Foodo until it is.
  */
 export function merchantPhoneProblem(
   merchant: MerchantRiderPhone,

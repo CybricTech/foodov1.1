@@ -115,7 +115,7 @@ export function FinanceOverviewClient({
           sub="service fees + merchant charge + delivery margin"
         />
         <Metric
-          label="Kitchyn net (contribution)"
+          label="Foodo net (contribution)"
           value={formatKobo(summary.foodo_net_kobo)}
           sub="net revenue − gateway fees"
         />
@@ -185,16 +185,16 @@ export function FinanceOverviewClient({
                     ]}
                   />
                   <Line type="monotone" dataKey="gmv" name="GMV" stroke="#9E9E9E" strokeWidth={2} dot={false} />
-                  <Line type="monotone" dataKey="netRevenue" name="Net revenue" stroke="#7B2CBF" strokeWidth={2} dot={false} />
-                  <Line type="monotone" dataKey="kitchynNet" name="Kitchyn net" stroke="#0E9F6E" strokeWidth={2} dot={false} />
+                  <Line type="monotone" dataKey="netRevenue" name="Net revenue" stroke="#1F8A66" strokeWidth={2} dot={false} />
+                  <Line type="monotone" dataKey="kitchynNet" name="Foodo net" stroke="#0E9F6E" strokeWidth={2} dot={false} />
                 </ComposedChart>
               </ResponsiveContainer>
             </div>
           )}
           <div className="flex items-center gap-4 mt-3 text-xs text-black-400">
             <span className="flex items-center gap-1.5"><span className="w-3 h-0.5 bg-[#9E9E9E]" /> GMV</span>
-            <span className="flex items-center gap-1.5"><span className="w-3 h-0.5 bg-[#7B2CBF]" /> Net revenue</span>
-            <span className="flex items-center gap-1.5"><span className="w-3 h-0.5 bg-[#0E9F6E]" /> Kitchyn net</span>
+            <span className="flex items-center gap-1.5"><span className="w-3 h-0.5 bg-[#1F8A66]" /> Net revenue</span>
+            <span className="flex items-center gap-1.5"><span className="w-3 h-0.5 bg-[#0E9F6E]" /> Foodo net</span>
           </div>
         </div>
       </section>
@@ -224,7 +224,7 @@ export function FinanceOverviewClient({
                     width={40}
                   />
                   <Tooltip formatter={(value) => [String(value), "Orders"]} />
-                  <Bar dataKey="orders" name="Orders" fill="#7B2CBF" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="orders" name="Orders" fill="#1F8A66" radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -249,7 +249,7 @@ export function FinanceOverviewClient({
                     <th className="px-5 py-3 text-right text-xs font-semibold text-black-500 uppercase tracking-wide">Orders</th>
                     <th className="px-5 py-3 text-right text-xs font-semibold text-black-500 uppercase tracking-wide">GMV</th>
                     <th className="px-5 py-3 text-right text-xs font-semibold text-black-500 uppercase tracking-wide">Net revenue</th>
-                    <th className="px-5 py-3 text-right text-xs font-semibold text-black-500 uppercase tracking-wide">Kitchyn net</th>
+                    <th className="px-5 py-3 text-right text-xs font-semibold text-black-500 uppercase tracking-wide">Foodo net</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -286,7 +286,7 @@ export function FinanceOverviewClient({
 
       <p className="text-xs text-black-400">
         Figures cover Paystack-integrated merchants only — the same scope as the
-        Settlements “Kitchyn P&amp;L” tab — and reconcile with it. Range: {rangeLabel}.
+        Settlements “Foodo P&amp;L” tab — and reconcile with it. Range: {rangeLabel}.
       </p>
     </>
   );

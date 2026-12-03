@@ -33,11 +33,11 @@ import {
 const SOURCE_LABEL: Record<RiderContactSource, string> = {
   merchant_custom: "Store's rider number",
   merchant_whatsapp: "Store's WhatsApp number",
-  ops: "Kitchyn dispatch line",
+  ops: "Foodo dispatch line",
 };
 
 const FALLBACK_LABEL: Record<RiderContactFallbackReason, string> = {
-  rollout_off: "Settings › Dispatch is set to the Kitchyn line for every store.",
+  rollout_off: "Settings › Dispatch is set to the Foodo line for every store.",
   not_selected: "This store isn't selected to use its own number.",
   no_number: "The store has no rider number and no WhatsApp number.",
   invalid_number: "The store's number isn't a Nigerian mobile a rider can ring.",
@@ -47,7 +47,7 @@ const FALLBACK_LABEL: Record<RiderContactFallbackReason, string> = {
 const MODE_HINT: Record<RiderContactMode, string> = {
   selected:
     "Takes effect from the next booking. You can also pick stores from one list in Settings › Dispatch.",
-  ops: "Settings › Dispatch is set to the Kitchyn line for every store, so this takes effect once it's back on selected stores.",
+  ops: "Settings › Dispatch is set to the Foodo line for every store, so this takes effect once it's back on selected stores.",
   merchant:
     "Every store currently gives drivers its own number, so this switch has no effect right now.",
 };
@@ -146,7 +146,7 @@ export function MerchantRiderContactCard({
             merchantIsContact ? "bg-viridian-100 text-viridian-500" : "bg-black-100 text-black-500"
           )}
         >
-          {merchantIsContact ? "Calls the store" : "Calls Kitchyn"}
+          {merchantIsContact ? "Calls the store" : "Calls Foodo"}
         </span>
       </div>
 
@@ -179,7 +179,7 @@ export function MerchantRiderContactCard({
           ops. Harmless, but not what the switch looks like it did. */}
       {problem && (
         <p className="text-xs text-black-900 bg-dixie-100 border border-dixie-500/40 rounded-xl px-3 py-2">
-          {problem}, so this store&apos;s drivers will keep calling Kitchyn. Set a rider number below
+          {problem}, so this store&apos;s drivers will keep calling Foodo. Set a rider number below
           to fix it.
         </p>
       )}

@@ -1,12 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192">
-  <rect width="192" height="192" rx="40" fill="#FF6B35"/>
-  <text
-    x="96"
-    y="136"
-    font-family="'DM Sans', -apple-system, sans-serif"
-    font-size="110"
-    font-weight="900"
-    text-anchor="middle"
-    fill="white"
-  >f</text>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="Foodo"><rect width="1024" height="1024" rx="230" fill="#0D5C45"/><path fill="#FFFFFF" transform="translate(252.3 824.8) scale(0.9)" d="M81 0V-515Q81 -571 102.5 -611.5Q124 -652 163.5 -674.5Q203 -697 256 -697Q284 -697 305.5 -693.5Q327 -690 339 -688V-541Q331 -543 320.5 -545.5Q310 -548 294 -548Q268 -548 256.0 -533.5Q244 -519 244 -488V0ZM328 -320H18V-469H328Z"/><circle cx="665.5" cy="734.8" r="130.5" fill="#F5B52E" opacity=".26"/><circle cx="665.5" cy="734.8" r="90.0" fill="#F5B52E"/></svg>

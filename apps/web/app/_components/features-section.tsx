@@ -16,7 +16,7 @@ const TABS = [
     label: "More Direct Sales",
     badge: "Low commission",
     headline: "Just 1% per order. No hidden fees.",
-    body: "Unlike Glovo or Jumia Food who take up to 30%, Kitchyn charges just 1% per order. No setup fees, no hidden charges. The more you sell, the more you earn.",
+    body: "Unlike Glovo or Jumia Food who take up to 30%, Foodo charges just 1% per order. No setup fees, no hidden charges. The more you sell, the more you earn.",
     image: "/Group 7.png",
   },
   {
@@ -46,10 +46,10 @@ export function FeaturesSection() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Heading */}
         <h2
-          className="text-4xl md:text-5xl font-semibold text-[#1e1b1c] leading-tight mb-12 max-w-3xl"
-          style={{ fontFamily: "Poppins, system-ui, sans-serif" }}
+          className="text-4xl md:text-5xl font-semibold text-[#12271F] leading-tight mb-12 max-w-3xl"
+          style={{ fontFamily: "Gabarito, system-ui, sans-serif" }}
         >
-          With Kitchyn, you get more traffic, more sales, more repeat customers.
+          With Foodo, you get more traffic, more sales, more repeat customers.
         </h2>
 
         {/* Tab nav */}
@@ -63,8 +63,8 @@ export function FeaturesSection() {
                 onClick={() => setActiveId(tab.id)}
                 className={`flex-shrink-0 pb-3 px-5 text-sm font-medium transition-colors duration-200 border-b-2 cursor-pointer whitespace-nowrap ${
                   isActive
-                    ? "border-[#3C096C] text-[#3C096C]"
-                    : "border-transparent text-[#1e1b1c]/40 hover:text-[#1e1b1c]/70"
+                    ? "border-[#0D5C45] text-[#0D5C45]"
+                    : "border-transparent text-[#12271F]/40 hover:text-[#12271F]/70"
                 }`}
               >
                 {tab.label}
@@ -78,14 +78,14 @@ export function FeaturesSection() {
           {/* Left — text content */}
           <div className="flex flex-col justify-center px-8 md:px-14 py-12 md:py-16 md:w-[55%] z-10">
             <span
-              className="inline-block text-xs font-semibold text-[#FFC629] uppercase tracking-widest mb-4"
-              style={{ fontFamily: "Poppins, system-ui, sans-serif" }}
+              className="inline-block text-xs font-semibold text-[#F5B52E] uppercase tracking-widest mb-4"
+              style={{ fontFamily: "Gabarito, system-ui, sans-serif" }}
             >
               {active.badge}
             </span>
             <h3
               className="text-2xl md:text-3xl font-semibold text-white leading-snug mb-5"
-              style={{ fontFamily: "Poppins, system-ui, sans-serif" }}
+              style={{ fontFamily: "Gabarito, system-ui, sans-serif" }}
             >
               {active.headline}
             </h3>
@@ -99,13 +99,13 @@ export function FeaturesSection() {
             <div
               className="absolute inset-0 opacity-40"
               style={{
-                background: "radial-gradient(ellipse at 50% 30%, #7B2CBF 0%, transparent 70%)",
+                background: "radial-gradient(ellipse at 50% 30%, #1F8A66 0%, transparent 70%)",
               }}
               aria-hidden="true"
             />
             <img
               src={active.image}
-              alt="Kitchyn restaurant app interface"
+              alt="Foodo restaurant app interface"
               className="relative w-[260px] md:w-[300px] h-auto drop-shadow-2xl flex-shrink-0"
               draggable={false}
             />

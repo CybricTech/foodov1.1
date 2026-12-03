@@ -6,10 +6,10 @@
  * fallbacks) and maps them in the NativeWind theme.
  */
 export const fontFamily = {
-  /** Body / UI text. Geist on web; system stack fallback elsewhere. */
-  sans: ["Geist", "system-ui", "sans-serif"],
-  /** Display / headings. Poppins or Plus Jakarta Sans. */
-  display: ["Poppins", "Plus Jakarta Sans", "system-ui", "sans-serif"],
+  /** Body / UI text. Inter on web; system stack fallback elsewhere. */
+  sans: ["Inter", "system-ui", "sans-serif"],
+  /** Display / headings. Gabarito or Plus Jakarta Sans. */
+  display: ["Gabarito", "system-ui", "sans-serif"],
 } as const;
 
 export type FontFamilyTokens = typeof fontFamily;
@@ -21,21 +21,21 @@ export type FontFamilyTokens = typeof fontFamily;
  * consumed by the mobile runtime. Web continues to use `fontFamily` above.
  */
 export const nativeFontFamily = {
-  /** Body / UI — Geist (matches web `sans`). */
+  /** Body / UI — Inter (matches web `sans`). */
   body: {
-    regular: "Geist_400Regular",
-    medium: "Geist_500Medium",
-    semibold: "Geist_600SemiBold",
-    bold: "Geist_700Bold",
-    extrabold: "Geist_800ExtraBold",
+    regular: "Inter_400Regular",
+    medium: "Inter_500Medium",
+    semibold: "Inter_600SemiBold",
+    bold: "Inter_700Bold",
+    extrabold: "Inter_800ExtraBold",
   },
-  /** Display / headings — Poppins (matches web display family). */
+  /** Display / headings — Gabarito (matches web display family). */
   display: {
-    regular: "Poppins_400Regular",
-    medium: "Poppins_500Medium",
-    semibold: "Poppins_600SemiBold",
-    bold: "Poppins_700Bold",
-    extrabold: "Poppins_800ExtraBold",
+    regular: "Gabarito_400Regular",
+    medium: "Gabarito_500Medium",
+    semibold: "Gabarito_600SemiBold",
+    bold: "Gabarito_700Bold",
+    extrabold: "Gabarito_800ExtraBold",
   },
 } as const;
 

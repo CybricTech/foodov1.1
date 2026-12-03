@@ -69,7 +69,7 @@ export async function POST(request: NextRequest) {
       excerpt: input.excerpt ?? null,
       content: input.content,
       cover_image_url: input.coverImageUrl ?? null,
-      author_name: input.authorName ?? "Kitchyn Team",
+      author_name: input.authorName ?? "Foodo Team",
       read_minutes: input.readMinutes ?? null,
       is_published: isPublished,
       published_at: isPublished ? new Date().toISOString() : null,

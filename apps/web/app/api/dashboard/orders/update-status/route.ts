@@ -130,7 +130,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json(
       {
         error:
-          "A Kitchyn rider is handling this order. Only the admin riders page can mark it delivered.",
+          "A Foodo rider is handling this order. Only the admin riders page can mark it delivered.",
       },
       { status: 403 }
     );

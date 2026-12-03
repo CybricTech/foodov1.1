@@ -3,7 +3,7 @@
  *
  * Hosts the store-required surfaces: support contact, privacy policy, terms,
  * and in-app account deletion — plus sign out and the app version. Deletion
- * files a request (POST /api/merchant/account/deletion-request) that Kitchyn
+ * files a request (POST /api/merchant/account/deletion-request) that Foodo
  * processes within 30 days, then signs the user out.
  */
 import { useState } from "react";
@@ -75,7 +75,7 @@ export default function AccountScreen() {
     Alert.alert(
       "Delete your account?",
       (isOwner
-        ? "This closes your restaurant's Kitchyn account, including staff logins. "
+        ? "This closes your restaurant's Foodo account, including staff logins. "
         : "This removes your staff login. ") +
         "Your personal data will be deleted within 30 days. Order and payment records we're required by law to keep are retained. You'll be signed out.",
       [
@@ -121,7 +121,7 @@ export default function AccountScreen() {
         },
         {
           label: "Delete account",
-          description: isOwner ? "Close your restaurant's Kitchyn account" : "Remove your staff login",
+          description: isOwner ? "Close your restaurant's Foodo account" : "Remove your staff login",
           icon: Trash2,
           onPress: confirmDeletion,
           destructive: true,
@@ -149,7 +149,7 @@ export default function AccountScreen() {
           ))}
 
           <Text style={styles.version}>
-            Kitchyn Merchant v{Constants.expoConfig?.version ?? "1.0.0"}
+            Foodo Merchant v{Constants.expoConfig?.version ?? "1.0.0"}
           </Text>
         </View>
       </ScrollView>

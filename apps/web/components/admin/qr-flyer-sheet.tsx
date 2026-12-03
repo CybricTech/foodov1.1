@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
-import { KITCHYN_LOGO_DATA_URI } from "@/lib/kitchyn-logo";
+import { FOODO_LOGO_DATA_URI } from "@/lib/foodo-logo";
 
 /**
  * Print-exact reproduction of the "Skip the Queue" flyer (A4 portrait).
@@ -143,10 +143,10 @@ export function QrFlyerSheet({
         <div className="qf-pt qf-pt--t1 qf-pt--t1r">NEED HELP?</div>
         <div className="qf-pt qf-pt--t2r">Ask our staff</div>
 
-        {/* Powered by Kitchyn */}
+        {/* Powered by Foodo */}
         <div className="qf-powered-by">POWERED BY</div>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className="qf-kitchyn-logo" src={KITCHYN_LOGO_DATA_URI} alt="Kitchyn" />
+        <img className="qf-kitchyn-logo" src={FOODO_LOGO_DATA_URI} alt="Foodo" />
         <div className="qf-bottom-line qf-bottom-line--l" />
         <div className="qf-bottom-line qf-bottom-line--r" />
       </div>
@@ -161,7 +161,7 @@ const SHEET_CSS = `
   height: 297mm;
   background: #fff;
   overflow: hidden;
-  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  font-family: "Inter", system-ui, sans-serif;
   color: #000;
   /* Force brand backgrounds/colours to print even when "Background graphics" is off. */
   -webkit-print-color-adjust: exact;

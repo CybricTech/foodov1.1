@@ -33,7 +33,7 @@ export default async function AdminLandingOverviewPage() {
         <h1 className="text-2xl font-bold text-black-900">Landing Page</h1>
       </div>
       <p className="text-black-500 text-sm mb-8">
-        Manage the public Kitchyn landing page: blog posts and demo requests.
+        Manage the public Foodo landing page: blog posts and demo requests.
       </p>
 
       <div className="grid md:grid-cols-2 gap-4">

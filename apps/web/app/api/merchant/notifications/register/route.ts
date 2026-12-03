@@ -1,7 +1,7 @@
 /**
  * POST /api/merchant/notifications/register
  *
- * Mobile-facing (Bearer or cookie auth). The Kitchyn Merchant app calls this
+ * Mobile-facing (Bearer or cookie auth). The Foodo Merchant app calls this
  * after login / session restore with its Expo push token. We re-derive the
  * caller's restaurant from their own `user_profiles` row (never trusting a
  * client-supplied restaurant_id) and UPSERT the token into `device_tokens`,

@@ -41,7 +41,7 @@ export interface RiderContactStoreRow {
  * Each row shows the number drivers would get once the store is selected, or
  * why there isn't one. Selecting a store with no usable number is allowed (the
  * number can be fixed afterwards), but it's flagged, because until then its
- * drivers keep calling Kitchyn, whatever the switch shows.
+ * drivers keep calling Foodo, whatever the switch shows.
  */
 export function RiderContactStoreList({
   stores,
@@ -123,7 +123,7 @@ export function RiderContactStoreList({
       {mode !== "selected" && (
         <p className="text-xs text-black-500 bg-black-50 rounded-xl px-3 py-2 leading-relaxed">
           {mode === "ops"
-            ? "With “Kitchyn line for every store” chosen above, these switches are remembered but not used. Every driver calls the Kitchyn line."
+            ? "With “Foodo line for every store” chosen above, these switches are remembered but not used. Every driver calls the Foodo line."
             : "With “Every store calls the merchant” chosen above, every store uses its own number whether it's switched on here or not."}
         </p>
       )}
@@ -163,7 +163,7 @@ export function RiderContactStoreList({
                     ) : (
                       <p className="mt-1">
                         <span className="inline-block text-[11px] text-black-900 bg-dixie-100 border border-dixie-500/40 rounded-md px-1.5 py-0.5">
-                          {problem}. Drivers keep calling Kitchyn.
+                          {problem}. Drivers keep calling Foodo.
                         </span>
                       </p>
                     )}

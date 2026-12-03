@@ -1,5 +1,5 @@
 /**
- * Supabase client for the Kitchyn Merchant app.
+ * Supabase client for the Foodo Merchant app.
  *
  * - Reuses the SHARED `createMobileClient` factory from `@foodo/database`, which
  *   is purpose-built for Expo (accepts a SupportedStorage and enables session

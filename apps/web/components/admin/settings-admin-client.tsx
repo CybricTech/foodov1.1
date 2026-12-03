@@ -11,7 +11,7 @@ import {
 const RIDER_CONTACT_MODE_OPTIONS: { value: RiderContactMode; title: string; detail: string }[] = [
   {
     value: "ops",
-    title: "Kitchyn line for every store",
+    title: "Foodo line for every store",
     detail:
       "Every driver calls the dispatch line below, whatever's switched on in the list. Use this to turn the feature off everywhere at once.",
   },
@@ -19,13 +19,13 @@ const RIDER_CONTACT_MODE_OPTIONS: { value: RiderContactMode; title: string; deta
     value: "selected",
     title: "Selected stores call the merchant",
     detail:
-      "Only the stores switched on below give drivers their own number. Everyone else stays on the Kitchyn line.",
+      "Only the stores switched on below give drivers their own number. Everyone else stays on the Foodo line.",
   },
   {
     value: "merchant",
     title: "Every store calls the merchant",
     detail:
-      "Each store's rider number, or their WhatsApp number if they haven't set one. Stores with no usable number fall back to the Kitchyn line.",
+      "Each store's rider number, or their WhatsApp number if they haven't set one. Stores with no usable number fall back to the Foodo line.",
   },
 ];
 
@@ -608,7 +608,7 @@ export function SettingsAdminClient({ settings, riderContactStores }: SettingsAd
                 Request riders on a timer
               </span>
               <span className="block text-xs text-black-400 mt-0.5 leading-relaxed">
-                For merchants set to &ldquo;Kitchyn delivers&rdquo;, go and get a
+                For merchants set to &ldquo;Foodo delivers&rdquo;, go and get a
                 rider shortly before the food is ready instead of waiting for the
                 merchant to mark it ready. Off = riders are requested exactly as
                 they were before — this is the kill switch.
@@ -735,7 +735,7 @@ export function SettingsAdminClient({ settings, riderContactStores }: SettingsAd
             {!riderContactAvailable && (
               <p className="text-xs text-black-500 bg-black-50 rounded-xl px-3 py-2 mt-2">
                 Available once migration 20261002120000 has been applied. Until then every driver
-                calls the Kitchyn line.
+                calls the Foodo line.
               </p>
             )}
           </fieldset>
@@ -746,7 +746,7 @@ export function SettingsAdminClient({ settings, riderContactStores }: SettingsAd
 
           <div>
             <label className="block text-xs font-semibold text-black-500 mb-1">
-              Kitchyn dispatch line
+              Foodo dispatch line
             </label>
             <input
               type="tel"

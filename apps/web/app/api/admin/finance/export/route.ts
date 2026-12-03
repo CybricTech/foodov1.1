@@ -76,7 +76,7 @@ export async function GET(request: NextRequest) {
       "Delivery Margin (NGN)",
       "Net Revenue (NGN)",
       "Gateway Fees (NGN)",
-      "Kitchyn Net (NGN)",
+      "Foodo Net (NGN)",
       "Take Rate (%)",
       "VAT Collected (NGN)",
       "Merchant-funded Discounts (NGN)",
@@ -125,7 +125,7 @@ export async function GET(request: NextRequest) {
       "Merchant Charge (NGN)",
       "Delivery Margin (NGN)",
       "Gateway Fee (NGN)",
-      "Kitchyn Net (NGN)",
+      "Foodo Net (NGN)",
       "Platform Delivery Pending",
     ].join(",");
     const rows = data.map((o) =>

@@ -6,7 +6,7 @@
  * pricing breakdown) — no tap-to-expand, so staff see the full order the moment
  * it arrives. Tap-to-call customer, tap-to-open delivery address in maps.
  * Status/dispatch actions mirror the web column logic EXACTLY, including the
- * platform-rider "Kitchyn rider handling" lock state.
+ * platform-rider "Foodo rider handling" lock state.
  */
 import { memo, useMemo, useState } from "react";
 import { Modal, Pressable, ScrollView, Text, TextInput, View } from "react-native";
@@ -776,7 +776,7 @@ function ActionButton({
   onDispatchReady: (order: OrderRow) => void;
   onAccept: () => void;
 }) {
-  // A Kitchyn rider is on this one, so the merchant gets a status, not a button.
+  // A Foodo rider is on this one, so the merchant gets a status, not a button.
   // The SAME predicate the API uses to reject a merchant's in_transit/delivered,
   // so the card can never render an action the server will answer 403 to.
   const riderEngaged = isPlatformRiderEngaged(order);
@@ -862,7 +862,7 @@ function ActionButton({
           }}
         >
           <Text style={{ fontSize: 13, fontWeight: "700", color: theme.colors.brand }}>
-            Kitchyn rider handling
+            Foodo rider handling
           </Text>
         </View>
       );

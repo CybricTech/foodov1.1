@@ -122,11 +122,11 @@ const FILTER_LABELS: Record<TimeFilter, string> = {
 
 const STATUS_COLORS: Record<string, string> = {
   pending: "#F4A261",
-  confirmed: "#7B2CBF",
-  preparing: "#9D4EDD",
-  ready_for_pickup: "#5A189A",
-  assigned_to_rider: "#3C096C",
-  in_transit: "#240046",
+  confirmed: "#1F8A66",
+  preparing: "#57AB89",
+  ready_for_pickup: "#147457",
+  assigned_to_rider: "#0D5C45",
+  in_transit: "#0A4836",
   delivered: "#2D6A4F",
   cancelled: "#E63946",
 };
@@ -143,7 +143,7 @@ const STATUS_LABELS: Record<string, string> = {
 };
 
 const FULFILLMENT_COLORS: Record<string, string> = {
-  delivery: "#7B2CBF",
+  delivery: "#1F8A66",
   pickup: "#2D6A4F",
 };
 
@@ -862,8 +862,8 @@ export function AnalyticsClient({ restaurantId }: { restaurantId: string }) {
                 <AreaChart data={dailyData}>
                   <defs>
                     <linearGradient id="revGradient" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#7B2CBF" stopOpacity={0.15} />
-                      <stop offset="95%" stopColor="#7B2CBF" stopOpacity={0} />
+                      <stop offset="5%" stopColor="#1F8A66" stopOpacity={0.15} />
+                      <stop offset="95%" stopColor="#1F8A66" stopOpacity={0} />
                     </linearGradient>
                   </defs>
                   <CartesianGrid strokeDasharray="3 3" stroke="#F2F2F2" />
@@ -889,7 +889,7 @@ export function AnalyticsClient({ restaurantId }: { restaurantId: string }) {
                     type="monotone"
                     dataKey="revenue"
                     name="Revenue"
-                    stroke="#7B2CBF"
+                    stroke="#1F8A66"
                     strokeWidth={2}
                     fill="url(#revGradient)"
                   />

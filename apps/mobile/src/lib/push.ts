@@ -1,5 +1,5 @@
 /**
- * Push notifications for the Kitchyn Merchant app (Expo Push service).
+ * Push notifications for the Foodo Merchant app (Expo Push service).
  *
  * Flow:
  *   1. After login, `registerForPushNotifications()` asks permission, gets the
@@ -49,7 +49,7 @@ async function ensureAndroidChannel(): Promise<void> {
       importance: Notifications.AndroidImportance.MAX,
       sound: "default",
       vibrationPattern: [0, 250, 250, 250],
-      lightColor: "#7B2CBF",
+      lightColor: "#1F8A66",
       lockscreenVisibility: Notifications.AndroidNotificationVisibility.PUBLIC,
     });
   } catch (e) {
@@ -61,7 +61,7 @@ function explainNotificationPrompt(): Promise<void> {
   return new Promise((resolve) => {
     Alert.alert(
       "Get alerted about new orders",
-      "Kitchyn sends a notification with a sound when a customer places an order, even when the app is closed.",
+      "Foodo sends a notification with a sound when a customer places an order, even when the app is closed.",
       [{ text: "Continue", onPress: () => resolve() }],
       { cancelable: false }
     );

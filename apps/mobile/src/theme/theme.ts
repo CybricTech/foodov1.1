@@ -26,9 +26,9 @@ export const theme = {
     gold,
     black,
     white,
-    /** Brand purple used for the app shell / splash. */
-    brand: primary[500],
-    brandDark: primary[600],
+    /** Foodo Leaf used for the app shell / splash. */
+    brand: primary[700],
+    brandDark: primary[900],
     background: white,
     foreground: black[900],
     muted: black[500],

@@ -126,7 +126,7 @@ export interface BoltSettings {
   shadow: boolean;
   environment: BoltEnvironment;
   /**
-   * Kitchyn's ops line. The registered contact on every booking while the
+   * Foodo's ops line. The registered contact on every booking while the
    * rider-contact rollout is off, and the fallback for any store without a
    * usable number once it's on. See loadRiderContact.
    */

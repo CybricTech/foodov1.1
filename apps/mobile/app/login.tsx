@@ -65,7 +65,7 @@ export default function LoginScreen() {
             source={require("../assets/logo.png")}
             style={{ width: 180, height: 62 }}
             resizeMode="contain"
-            accessibilityLabel="Kitchyn"
+            accessibilityLabel="Foodo"
           />
           <Text style={{ fontSize: 22, fontWeight: "800", color: theme.colors.black[900], marginTop: 16 }}>
             Merchant Login
@@ -171,7 +171,7 @@ export default function LoginScreen() {
             lineHeight: 19,
           }}
         >
-          Kitchyn Merchant is for restaurants on Kitchyn. Your login is created when your
+          Foodo Merchant is for restaurants on Foodo. Your login is created when your
           restaurant joins, and staff logins are added by the restaurant owner.{" "}
           <Text
             onPress={() => openLink(MARKETING_URL)}

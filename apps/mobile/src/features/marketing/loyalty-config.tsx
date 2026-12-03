@@ -171,7 +171,7 @@ export function LoyaltyConfig({ restaurantId }: { restaurantId: string }) {
     <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 48, gap: 16 }}>
       {/* Preview card */}
       <LinearGradient
-        colors={["#10002B", "#3C096C", "#7B2CBF"]}
+        colors={["#0A3D2E", "#0D5C45", "#1F8A66"]}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
         style={{ borderRadius: 24, padding: 20 }}

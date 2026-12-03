@@ -4,7 +4,7 @@
  * The Ride Booker API has exactly one contact slot per ride: `user: {name,
  * phone}`, the "client" the driver treats as the person at the pickup. There is
  * no sender/receiver split like Bolt Send has in the consumer app. Historically
- * that slot held Kitchyn's ops line, so every "I'm outside, where are you?" call
+ * that slot held Foodo's ops line, so every "I'm outside, where are you?" call
  * landed on ops, who then had to phone the merchant anyway.
  *
  * Putting the merchant in that slot gives the driver what Bolt Send's "Receive"
@@ -43,7 +43,7 @@ export const RIDER_CONTACT_MODES: readonly RiderContactMode[] = [
 /**
  * Anything unrecognised — a missing column before the migration lands, a null
  * from a failed read — resolves to "ops": the pre-feature behaviour, where every
- * driver calls Kitchyn. Failing toward ops means a misconfiguration can only
+ * driver calls Foodo. Failing toward ops means a misconfiguration can only
  * ever reroute calls to us, never silently to a merchant who didn't expect them.
  */
 export function resolveRiderContactMode(raw: unknown): RiderContactMode {

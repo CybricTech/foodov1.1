@@ -19,7 +19,7 @@ export function ActiveDeliveryBar() {
   return (
     <TouchableOpacity
       onPress={() => router.push("/(app)/map")}
-      className="bg-[#FF6B35] mx-4 mb-3 rounded-card px-4 py-3 flex-row items-center justify-between shadow-lg"
+      className="bg-[#0D5C45] mx-4 mb-3 rounded-card px-4 py-3 flex-row items-center justify-between shadow-lg"
       activeOpacity={0.85}
     >
       <View>

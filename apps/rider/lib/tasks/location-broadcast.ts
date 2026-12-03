@@ -56,7 +56,7 @@ export async function startBroadcast(): Promise<void> {
     foregroundService: {
       notificationTitle: "Foodo Rider",
       notificationBody: "Tracking your location for active delivery",
-      notificationColor: "#FF6B35",
+      notificationColor: "#0D5C45",
     },
   });
 }

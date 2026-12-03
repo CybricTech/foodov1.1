@@ -182,7 +182,7 @@ function buildOrderEmailHtml(props: OrderEmailProps, isAdmin: boolean): { subjec
 
       <!-- Header -->
       <tr><td style="background:#1a1a2e;padding:28px 32px;text-align:center">
-        <h1 style="margin:0;color:#ffffff;font-size:22px;font-weight:700;letter-spacing:-0.3px">Kitchyn</h1>
+        <h1 style="margin:0;color:#ffffff;font-size:22px;font-weight:700;letter-spacing:-0.3px">Foodo</h1>
         <p style="margin:6px 0 0;color:#a0a0c0;font-size:13px">Order Management Platform</p>
       </td></tr>
 
@@ -244,7 +244,7 @@ function buildOrderEmailHtml(props: OrderEmailProps, isAdmin: boolean): { subjec
 
       <!-- Footer -->
       <tr><td style="background:#f8f9fa;padding:18px 32px;text-align:center;border-top:1px solid #e9ecef">
-        <p style="margin:0;color:#aaa;font-size:12px">Powered by <strong style="color:#1a1a2e">Kitchyn</strong></p>
+        <p style="margin:0;color:#aaa;font-size:12px">Powered by <strong style="color:#1a1a2e">Foodo</strong></p>
       </td></tr>
 
     </table>
@@ -289,11 +289,11 @@ function buildSettlementPayoutHtml(props: SettlementPayoutProps): { subject: str
 
       <!-- Header -->
       <tr>
-        <td style="background:#10002B;padding:32px 40px">
+        <td style="background:#0A3D2E;padding:32px 40px">
           <table width="100%" cellpadding="0" cellspacing="0">
             <tr>
               <td>
-                <p style="margin:0;font-size:22px;font-weight:700;color:#ffffff;letter-spacing:-0.5px">Kitchyn</p>
+                <p style="margin:0;font-size:22px;font-weight:700;color:#ffffff;letter-spacing:-0.5px">Foodo</p>
                 <p style="margin:4px 0 0;font-size:12px;color:#9d7fc9;letter-spacing:0.5px;text-transform:uppercase">Payment Confirmation</p>
               </td>
               <td align="right">
@@ -307,10 +307,10 @@ function buildSettlementPayoutHtml(props: SettlementPayoutProps): { subject: str
 
       <!-- Payout amount hero -->
       <tr>
-        <td style="background:#3C096C;padding:28px 40px;text-align:center">
-          <p style="margin:0 0 6px;font-size:13px;color:#c77dff;letter-spacing:0.5px;text-transform:uppercase">Amount Transferred</p>
+        <td style="background:#0D5C45;padding:28px 40px;text-align:center">
+          <p style="margin:0 0 6px;font-size:13px;color:#A9DAC4;letter-spacing:0.5px;text-transform:uppercase">Amount Transferred</p>
           <p style="margin:0;font-size:40px;font-weight:700;color:#ffffff;letter-spacing:-1px">${formatKobo(props.netPayoutKobo)}</p>
-          <p style="margin:8px 0 0;font-size:13px;color:#c77dff">to ${props.restaurantName}</p>
+          <p style="margin:8px 0 0;font-size:13px;color:#A9DAC4">to ${props.restaurantName}</p>
         </td>
       </tr>
 
@@ -319,7 +319,7 @@ function buildSettlementPayoutHtml(props: SettlementPayoutProps): { subject: str
         <td style="padding:36px 40px">
 
           <p style="margin:0 0 24px;font-size:15px;color:#444;line-height:1.6">
-            Hi <strong style="color:#10002B">${props.restaurantName}</strong>, your settlement for <strong style="color:#10002B">${periodFormatted}</strong> has been processed and the funds have been transferred to your registered bank account.
+            Hi <strong style="color:#0A3D2E">${props.restaurantName}</strong>, your settlement for <strong style="color:#0A3D2E">${periodFormatted}</strong> has been processed and the funds have been transferred to your registered bank account.
           </p>
 
           <!-- Settlement summary card -->
@@ -329,7 +329,7 @@ function buildSettlementPayoutHtml(props: SettlementPayoutProps): { subject: str
                 <table width="100%" cellpadding="0" cellspacing="0">
                   <tr>
                     <td style="font-size:13px;color:#7b6d8d">Settlement period</td>
-                    <td align="right" style="font-size:13px;font-weight:600;color:#10002B">${periodFormatted}</td>
+                    <td align="right" style="font-size:13px;font-weight:600;color:#0A3D2E">${periodFormatted}</td>
                   </tr>
                 </table>
               </td>
@@ -339,7 +339,7 @@ function buildSettlementPayoutHtml(props: SettlementPayoutProps): { subject: str
                 <table width="100%" cellpadding="0" cellspacing="0">
                   <tr>
                     <td style="font-size:13px;color:#7b6d8d">Orders included</td>
-                    <td align="right" style="font-size:13px;font-weight:600;color:#10002B">${props.orderCount} order${props.orderCount !== 1 ? "s" : ""}</td>
+                    <td align="right" style="font-size:13px;font-weight:600;color:#0A3D2E">${props.orderCount} order${props.orderCount !== 1 ? "s" : ""}</td>
                   </tr>
                 </table>
               </td>
@@ -349,7 +349,7 @@ function buildSettlementPayoutHtml(props: SettlementPayoutProps): { subject: str
                 <table width="100%" cellpadding="0" cellspacing="0">
                   <tr>
                     <td style="font-size:13px;color:#7b6d8d">Gross sales</td>
-                    <td align="right" style="font-size:13px;color:#10002B">${formatKobo(props.grossTotalKobo)}</td>
+                    <td align="right" style="font-size:13px;color:#0A3D2E">${formatKobo(props.grossTotalKobo)}</td>
                   </tr>
                 </table>
               </td>
@@ -359,17 +359,17 @@ function buildSettlementPayoutHtml(props: SettlementPayoutProps): { subject: str
                 <table width="100%" cellpadding="0" cellspacing="0">
                   <tr>
                     <td style="font-size:13px;color:#7b6d8d">Platform fees</td>
-                    <td align="right" style="font-size:13px;color:#10002B">${formatKobo(props.grossTotalKobo - props.netPayoutKobo)}</td>
+                    <td align="right" style="font-size:13px;color:#0A3D2E">${formatKobo(props.grossTotalKobo - props.netPayoutKobo)}</td>
                   </tr>
                 </table>
               </td>
             </tr>
             <tr>
-              <td style="padding:16px 20px;background:#3C096C">
+              <td style="padding:16px 20px;background:#0D5C45">
                 <table width="100%" cellpadding="0" cellspacing="0">
                   <tr>
                     <td style="font-size:14px;font-weight:700;color:#ffffff">Net payout</td>
-                    <td align="right" style="font-size:16px;font-weight:700;color:#FFC629">${formatKobo(props.netPayoutKobo)}</td>
+                    <td align="right" style="font-size:16px;font-weight:700;color:#F5B52E">${formatKobo(props.netPayoutKobo)}</td>
                   </tr>
                 </table>
               </td>
@@ -377,9 +377,9 @@ function buildSettlementPayoutHtml(props: SettlementPayoutProps): { subject: str
           </table>
 
           <!-- Bank reference -->
-          <div style="background:#f8f7ff;border-left:3px solid #3C096C;border-radius:0 8px 8px 0;padding:12px 16px;margin-bottom:28px">
+          <div style="background:#f8f7ff;border-left:3px solid #0D5C45;border-radius:0 8px 8px 0;padding:12px 16px;margin-bottom:28px">
             <p style="margin:0 0 2px;font-size:11px;color:#9d7fc9;text-transform:uppercase;letter-spacing:0.5px">Bank Transfer Reference</p>
-            <p style="margin:0;font-size:15px;font-weight:700;color:#10002B;font-family:monospace,monospace">${props.bankReference}</p>
+            <p style="margin:0;font-size:15px;font-weight:700;color:#0A3D2E;font-family:monospace,monospace">${props.bankReference}</p>
           </div>
 
           <!-- Note -->
@@ -387,7 +387,7 @@ function buildSettlementPayoutHtml(props: SettlementPayoutProps): { subject: str
             Please allow up to 24 hours for the amount to reflect in your account depending on your bank. If you have not received the funds after 24 hours, please contact us immediately.
           </p>
           <p style="margin:0;font-size:13px;color:#888;line-height:1.6">
-            You can view your full payout history in your dashboard under <strong style="color:#10002B">Wallet → Payouts</strong>.
+            You can view your full payout history in your dashboard under <strong style="color:#0A3D2E">Wallet → Payouts</strong>.
           </p>
 
         </td>
@@ -399,7 +399,7 @@ function buildSettlementPayoutHtml(props: SettlementPayoutProps): { subject: str
       <!-- Footer -->
       <tr>
         <td style="padding:24px 40px;text-align:center">
-          <p style="margin:0 0 6px;font-size:13px;font-weight:600;color:#10002B">Kitchyn</p>
+          <p style="margin:0 0 6px;font-size:13px;font-weight:600;color:#0A3D2E">Foodo</p>
           <p style="margin:0;font-size:11px;color:#aaa">Operated by Cybric Technology Ltd &nbsp;·&nbsp; This is an automated payment confirmation</p>
           <p style="margin:8px 0 0;font-size:11px;color:#ccc">Ref ${invoiceRef}</p>
         </td>
@@ -419,18 +419,18 @@ function buildHtml(payload: EmailPayload): { subject: string; html: string } {
     case "merchant-onboarding": {
       const p = payload.props as Record<string, string>;
       return {
-        subject: `Welcome to Kitchyn — Your restaurant is live, ${p.restaurantName}`,
+        subject: `Welcome to Foodo — Your restaurant is live, ${p.restaurantName}`,
         html: `
 <!DOCTYPE html>
 <html>
 <body style="font-family:sans-serif;background:#f4f4f4;padding:20px">
 <div style="max-width:520px;margin:0 auto;background:white;border-radius:16px;overflow:hidden">
   <div style="background:#1a1a2e;padding:32px 24px;text-align:center">
-    <h1 style="color:white;margin:0;font-size:22px">Welcome to Kitchyn! 🎉</h1>
+    <h1 style="color:white;margin:0;font-size:22px">Welcome to Foodo! 🎉</h1>
   </div>
   <div style="padding:24px">
     <p style="color:#333">Hi ${p.restaurantName},</p>
-    <p style="color:#555">Your restaurant has been set up on Kitchyn. Here are your login details:</p>
+    <p style="color:#555">Your restaurant has been set up on Foodo. Here are your login details:</p>
     <div style="background:#f8f8f8;border-radius:12px;padding:16px;margin:16px 0">
       <p style="margin:4px 0;font-size:14px"><strong>Email:</strong> ${p.email}</p>
       <p style="margin:4px 0;font-size:14px"><strong>Temporary password:</strong> ${p.temporaryPassword}</p>
@@ -453,7 +453,7 @@ function buildHtml(payload: EmailPayload): { subject: string; html: string } {
     case "password-reset": {
       const p = payload.props as Record<string, string>;
       return {
-        subject: "Reset your Kitchyn password",
+        subject: "Reset your Foodo password",
         html: `
 <!DOCTYPE html>
 <html>
@@ -473,7 +473,7 @@ function buildHtml(payload: EmailPayload): { subject: string; html: string } {
     case "super-admin-alert": {
       const p = payload.props as Record<string, string>;
       return {
-        subject: `⚠️ Kitchyn Admin Alert: ${p.title}`,
+        subject: `⚠️ Foodo Admin Alert: ${p.title}`,
         html: `
 <!DOCTYPE html>
 <html>

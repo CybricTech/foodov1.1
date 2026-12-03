@@ -81,7 +81,7 @@ export function PrinterIndicator() {
             />
           </label>
           <label className="flex items-center justify-between py-1.5">
-            <span>&ldquo;powered by Kitchyn&rdquo; footer</span>
+            <span>&ldquo;powered by Foodo&rdquo; footer</span>
             <input
               type="checkbox"
               checked={p.poweredBy}

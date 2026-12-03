@@ -1,5 +1,5 @@
 /**
- * Root layout for the Kitchyn Merchant app.
+ * Root layout for the Foodo Merchant app.
  *
  * - `react-native-url-polyfill/auto` MUST be the first import so supabase-js URL
  *   parsing works in the RN runtime.
@@ -34,7 +34,7 @@ applyBrandFontPatch();
 
 // Matches the native splash background (app.config.ts ICON_BACKGROUND) so the
 // hand-off from native splash to this font-loading screen is seamless.
-const SPLASH_BACKGROUND = "#440B8C";
+const SPLASH_BACKGROUND = "#0D5C45";
 
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useBrandFonts();
@@ -97,7 +97,7 @@ export default function RootLayout() {
               }}
             >
               <Text style={{ color: "#fff", fontSize: 28, fontWeight: "800", marginBottom: 16 }}>
-                Kitchyn
+                Foodo
               </Text>
               <ActivityIndicator color="#fff" />
             </View>

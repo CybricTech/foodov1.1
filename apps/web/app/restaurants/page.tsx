@@ -11,7 +11,7 @@ import { apexUrl, storefrontHost, storefrontUrl } from "@/lib/site";
 import { JsonLd } from "@/components/seo/json-ld";
 
 /**
- * "Restaurants growing with Kitchyn" — the merchant roster on the apex.
+ * "Restaurants growing with Foodo" — the merchant roster on the apex.
  *
  * Two jobs, in this order:
  *
@@ -33,9 +33,9 @@ import { JsonLd } from "@/components/seo/json-ld";
  */
 export const revalidate = 3600;
 
-const TITLE = "Restaurants on Kitchyn";
+const TITLE = "Restaurants on Foodo";
 const DESCRIPTION =
-  "Independent restaurants across Abuja taking direct online orders through their own Kitchyn storefronts.";
+  "Independent restaurants across Abuja taking direct online orders through their own Foodo storefronts.";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -84,12 +84,12 @@ export default async function RestaurantsPage() {
       <main>
         <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 pb-12 text-center">
           <h1
-            className="text-4xl md:text-6xl font-semibold text-[#3C096C] leading-[1.05] tracking-tight mb-6"
-            style={{ fontFamily: "Poppins, system-ui, sans-serif" }}
+            className="text-4xl md:text-6xl font-semibold text-[#0D5C45] leading-[1.05] tracking-tight mb-6"
+            style={{ fontFamily: "Gabarito, system-ui, sans-serif" }}
           >
-            <span className="text-[#1e1b1c]">Restaurants</span> growing with Kitchyn.
+            <span className="text-[#12271F]">Restaurants</span> growing with Foodo.
           </h1>
-          <p className="max-w-2xl mx-auto text-base md:text-lg text-[#1e1b1c]/60 leading-relaxed">
+          <p className="max-w-2xl mx-auto text-base md:text-lg text-[#12271F]/60 leading-relaxed">
             {merchants.length > 0
               ? `${merchants.length} independent brands taking direct orders on their own branded storefronts — no aggregator commissions.`
               : DESCRIPTION}
@@ -105,7 +105,7 @@ export default async function RestaurantsPage() {
               <li key={m.slug}>
                 <Link
                   href={storefrontUrl(m.slug)}
-                  className="group h-full flex flex-col gap-3 p-5 rounded-2xl border border-gray-100 hover:border-[#3C096C]/30 hover:shadow-lg transition-all duration-200 cursor-pointer"
+                  className="group h-full flex flex-col gap-3 p-5 rounded-2xl border border-gray-100 hover:border-[#0D5C45]/30 hover:shadow-lg transition-all duration-200 cursor-pointer"
                 >
                   <div className="flex items-center gap-3">
                     {m.logo_url ? (
@@ -120,29 +120,29 @@ export default async function RestaurantsPage() {
                         />
                       </div>
                     ) : (
-                      <div className="w-12 h-12 rounded-xl bg-[#3C096C]/10 flex items-center justify-center flex-shrink-0">
-                        <span className="text-[#3C096C] font-bold text-lg">
+                      <div className="w-12 h-12 rounded-xl bg-[#0D5C45]/10 flex items-center justify-center flex-shrink-0">
+                        <span className="text-[#0D5C45] font-bold text-lg">
                           {m.name.charAt(0)}
                         </span>
                       </div>
                     )}
                     <div className="min-w-0">
-                      <h2 className="text-base font-semibold text-[#1e1b1c] leading-tight truncate">
+                      <h2 className="text-base font-semibold text-[#12271F] leading-tight truncate">
                         {m.name}
                       </h2>
                       {m.city && (
-                        <p className="text-xs text-[#1e1b1c]/50 mt-0.5">{m.city}</p>
+                        <p className="text-xs text-[#12271F]/50 mt-0.5">{m.city}</p>
                       )}
                     </div>
                   </div>
 
                   {m.description && (
-                    <p className="text-sm text-[#1e1b1c]/60 leading-relaxed line-clamp-2">
+                    <p className="text-sm text-[#12271F]/60 leading-relaxed line-clamp-2">
                       {m.description}
                     </p>
                   )}
 
-                  <span className="mt-auto text-xs font-medium text-[#3C096C]/70 group-hover:text-[#3C096C] transition-colors truncate">
+                  <span className="mt-auto text-xs font-medium text-[#0D5C45]/70 group-hover:text-[#0D5C45] transition-colors truncate">
                     {storefrontHost(m.slug)} →
                   </span>
                 </Link>
@@ -151,7 +151,7 @@ export default async function RestaurantsPage() {
           </ul>
 
           {merchants.length === 0 && (
-            <p className="text-center text-sm text-[#1e1b1c]/50 py-12">
+            <p className="text-center text-sm text-[#12271F]/50 py-12">
               Our restaurant roster is loading. Please check back shortly.
             </p>
           )}

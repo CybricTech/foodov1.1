@@ -21,7 +21,7 @@ const OG_HEIGHT = 630;
  *
  * Covers two jobs that have to agree with each other:
  *   - the share card used by WhatsApp/iMessage/Twitter (how the storefront looks
- *     when a customer forwards it, which is how most Kitchyn traffic spreads), and
+ *     when a customer forwards it, which is how most Foodo traffic spreads), and
  *   - `alternates.canonical`, which is what collapses the three URLs each
  *     storefront answers on down to one. `path` is relative to the merchant's own
  *     root and resolves against the metadataBase set in

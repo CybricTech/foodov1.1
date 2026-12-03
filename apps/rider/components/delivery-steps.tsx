@@ -52,9 +52,9 @@ export function DeliverySteps({ assignment }: DeliveryStepsProps) {
                   className="w-7 h-7 rounded-full items-center justify-center"
                   style={{
                     backgroundColor: isCompleted
-                      ? "#2D6A4F"
+                      ? "#0D5C45"
                       : isActive
-                      ? "#FF6B35"
+                      ? "#0D5C45"
                       : "rgba(255,255,255,0.1)",
                   }}
                 >
@@ -65,7 +65,7 @@ export function DeliverySteps({ assignment }: DeliveryStepsProps) {
                 <Text
                   className="text-xs mt-1 text-center"
                   style={{
-                    color: isActive ? "#FF6B35" : isCompleted ? "rgba(255,255,255,0.7)" : "rgba(255,255,255,0.3)",
+                    color: isActive ? "#0D5C45" : isCompleted ? "rgba(255,255,255,0.7)" : "rgba(255,255,255,0.3)",
                     fontWeight: isActive ? "700" : "400",
                   }}
                 >
@@ -76,7 +76,7 @@ export function DeliverySteps({ assignment }: DeliveryStepsProps) {
                 <View
                   className="flex-1 h-0.5 mx-2 mb-5"
                   style={{
-                    backgroundColor: isCompleted ? "#2D6A4F" : "rgba(255,255,255,0.1)",
+                    backgroundColor: isCompleted ? "#0D5C45" : "rgba(255,255,255,0.1)",
                   }}
                 />
               )}
@@ -88,7 +88,7 @@ export function DeliverySteps({ assignment }: DeliveryStepsProps) {
       {/* CTA */}
       {currentStep?.action && (
         <TouchableOpacity
-          className="bg-[#FF6B35] rounded-btn py-4 items-center"
+          className="bg-[#0D5C45] rounded-btn py-4 items-center"
           onPress={handleAction}
           disabled={loading}
           style={{ opacity: loading ? 0.7 : 1 }}

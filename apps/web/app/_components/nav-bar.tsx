@@ -4,11 +4,9 @@ import Link from "next/link";
 import { useState } from "react";
 
 const NAV_LINKS = [
-  { label: "Platform", href: "#" },
-  { label: "Solutions", href: "#" },
-  { label: "Resources", href: "#" },
-  { label: "Pricing", href: "#" },
-  { label: "Help Center", href: "#" },
+  { label: "Platform", href: "/#platform" },
+  { label: "Questions", href: "/#questions" },
+  { label: "Restaurants", href: "/restaurants" },
 ];
 
 export function NavBar() {
@@ -23,7 +21,7 @@ export function NavBar() {
         <Link href="/" className="flex items-center flex-shrink-0">
           <img
             src="/logo.png"
-            alt="Kitchyn"
+            alt="Foodo"
             className="h-8 w-auto object-contain"
             draggable={false}
           />
@@ -34,7 +32,7 @@ export function NavBar() {
             <li key={link.label}>
               <Link
                 href={link.href}
-                className="text-sm font-medium text-[#1e1b1c]/70 hover:text-[#3C096C] transition-colors duration-200 cursor-pointer"
+                className="text-sm font-medium text-[#12271F]/70 hover:text-[#0D5C45] transition-colors duration-200 cursor-pointer"
               >
                 {link.label}
               </Link>
@@ -45,13 +43,13 @@ export function NavBar() {
         <div className="hidden md:flex items-center gap-3">
           <Link
             href="/dashboard/login"
-            className="text-sm font-medium text-[#1e1b1c]/70 hover:text-[#3C096C] transition-colors duration-200 border border-gray-200 hover:border-[#3C096C]/30 rounded-lg px-3 py-1.5 cursor-pointer"
+            className="text-sm font-medium text-[#12271F]/70 hover:text-[#0D5C45] transition-colors duration-200 border border-gray-200 hover:border-[#0D5C45]/30 rounded-lg px-3 py-1.5 cursor-pointer"
           >
             Login
           </Link>
           <Link
             href="/dashboard/login"
-            className="inline-flex items-center justify-center px-4 py-2 text-sm font-semibold text-white bg-[#3C096C] hover:bg-[#240046] rounded-lg transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#3C096C] focus-visible:ring-offset-2 cursor-pointer"
+            className="inline-flex items-center justify-center px-4 py-2 text-sm font-semibold text-white bg-[#0D5C45] hover:bg-[#0A4836] rounded-lg transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0D5C45] focus-visible:ring-offset-2 cursor-pointer"
           >
             Try for free
           </Link>
@@ -59,7 +57,7 @@ export function NavBar() {
 
         <button
           type="button"
-          className="md:hidden flex items-center justify-center w-11 h-11 rounded-lg text-[#1e1b1c] hover:bg-gray-100 transition-colors duration-200 cursor-pointer"
+          className="md:hidden flex items-center justify-center w-11 h-11 rounded-lg text-[#12271F] hover:bg-gray-100 transition-colors duration-200 cursor-pointer"
           aria-expanded={menuOpen}
           aria-controls="mobile-menu"
           aria-label={menuOpen ? "Close menu" : "Open menu"}
@@ -104,7 +102,7 @@ export function NavBar() {
             <Link
               key={link.label}
               href={link.href}
-              className="flex items-center py-3 px-3 text-sm font-medium text-[#1e1b1c]/80 hover:text-[#3C096C] hover:bg-gray-50 rounded-lg transition-colors duration-200 cursor-pointer min-h-[44px]"
+              className="flex items-center py-3 px-3 text-sm font-medium text-[#12271F]/80 hover:text-[#0D5C45] hover:bg-gray-50 rounded-lg transition-colors duration-200 cursor-pointer min-h-[44px]"
               onClick={() => setMenuOpen(false)}
             >
               {link.label}
@@ -113,14 +111,14 @@ export function NavBar() {
           <div className="pt-3 pb-1 flex flex-col gap-2 border-t border-gray-100 mt-2">
             <Link
               href="/dashboard/login"
-              className="flex items-center justify-center py-2.5 px-3 text-sm font-medium text-[#3C096C] border border-[#3C096C]/30 rounded-lg hover:bg-[#3C096C]/5 transition-colors duration-200 cursor-pointer min-h-[44px]"
+              className="flex items-center justify-center py-2.5 px-3 text-sm font-medium text-[#0D5C45] border border-[#0D5C45]/30 rounded-lg hover:bg-[#0D5C45]/5 transition-colors duration-200 cursor-pointer min-h-[44px]"
               onClick={() => setMenuOpen(false)}
             >
               Login
             </Link>
             <Link
               href="/dashboard/login"
-              className="flex items-center justify-center py-2.5 px-3 text-sm font-semibold text-white bg-[#3C096C] hover:bg-[#240046] rounded-lg transition-colors duration-200 cursor-pointer min-h-[44px]"
+              className="flex items-center justify-center py-2.5 px-3 text-sm font-semibold text-white bg-[#0D5C45] hover:bg-[#0A4836] rounded-lg transition-colors duration-200 cursor-pointer min-h-[44px]"
               onClick={() => setMenuOpen(false)}
             >
               Try for free

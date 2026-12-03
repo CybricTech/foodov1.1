@@ -9,7 +9,7 @@ import {
 
 const TITLE = "Support";
 const DESCRIPTION =
-  "Get help with Kitchyn — the Kitchyn Merchant app, the merchant dashboard, or an order you placed from a restaurant on Kitchyn.";
+  "Get help with Foodo — the Foodo Merchant app, the merchant dashboard, or an order you placed from a restaurant on Foodo.";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -25,8 +25,8 @@ export default function SupportPage() {
       title="How can we help?"
       intro={
         <p>
-          Email us at <SupportEmailLink subject="Kitchyn support request" /> and a member of the
-          Kitchyn team will get back to you. To help us sort things out quickly, please write from
+          Email us at <SupportEmailLink subject="Foodo support request" /> and a member of the
+          Foodo team will get back to you. To help us sort things out quickly, please write from
           the email address linked to your account (if you have one) and include the details listed
           below.
         </p>
@@ -34,7 +34,7 @@ export default function SupportPage() {
     >
       <LegalSection id="merchants" title="Restaurants and staff">
         <p>
-          For help with the <strong>Kitchyn Merchant app</strong>, the web dashboard, your
+          For help with the <strong>Foodo Merchant app</strong>, the web dashboard, your
           storefront, menu, orders, payouts or settlements, email{" "}
           <SupportEmailLink subject="Merchant support" />. Please include:
         </p>
@@ -50,13 +50,13 @@ export default function SupportPage() {
         <p>
           Reset it on our <Link href="/forgot-password">password reset page</Link>.
           We&apos;ll email you a link that works on any device. The new password works in both the
-          Kitchyn Merchant app and the web dashboard.
+          Foodo Merchant app and the web dashboard.
         </p>
       </LegalSection>
 
       <LegalSection id="customers" title="Customers">
         <p>
-          When you order from a restaurant on Kitchyn, you are buying from that restaurant. For
+          When you order from a restaurant on Foodo, you are buying from that restaurant. For
           questions about your food, such as ingredients, allergens, missing or incorrect items, or
           preparation time, the quickest route is usually to contact the restaurant directly using
           the contact details on its storefront.
@@ -80,14 +80,14 @@ export default function SupportPage() {
             To learn how we handle personal data, read our <Link href="/privacy">Privacy Policy</Link>.
           </li>
           <li>
-            The rules for using Kitchyn are in our <Link href="/terms">Terms of Service</Link>.
+            The rules for using Foodo are in our <Link href="/terms">Terms of Service</Link>.
           </li>
         </ul>
       </LegalSection>
 
       <LegalSection id="company" title="Company details">
         <p>
-          Kitchyn is operated by {KITCHYN_COMPANY.legalName}, a private limited liability company
+          Foodo is operated by {KITCHYN_COMPANY.legalName}, a private limited liability company
           incorporated in Nigeria, with its registered address at {KITCHYN_COMPANY.address}.
         </p>
       </LegalSection>

@@ -49,11 +49,11 @@ export type MerchantAgreementRow = {
 const AGREEMENT_STATUS_META: Record<string, { label: string; className: string }> = {
   draft: { label: "Preparing", className: "bg-black-100 text-black-500" },
   sent: { label: "Awaiting your signature", className: "bg-purple-100 text-purple-600" },
-  merchant_signed: { label: "Awaiting Kitchyn countersignature", className: "bg-dixie-100 text-dixie-600" },
+  merchant_signed: { label: "Awaiting Foodo countersignature", className: "bg-dixie-100 text-dixie-600" },
   completed: { label: "Signed", className: "bg-viridian-100 text-viridian-600" },
   declined: { label: "Declined", className: "bg-cinnabar-100 text-cinnabar-600" },
-  expired: { label: "Expired — contact Kitchyn", className: "bg-black-100 text-black-400" },
-  voided: { label: "Voided — contact Kitchyn", className: "bg-black-100 text-black-400" },
+  expired: { label: "Expired — contact Foodo", className: "bg-black-100 text-black-400" },
+  voided: { label: "Voided — contact Foodo", className: "bg-black-100 text-black-400" },
 };
 
 function AgreementSection({ agreement }: { agreement: MerchantAgreementRow | null }) {
@@ -83,7 +83,7 @@ function AgreementSection({ agreement }: { agreement: MerchantAgreementRow | nul
     return (
       <Section title="Merchant agreement">
         <p className="text-sm text-black-400">
-          Kitchyn hasn&rsquo;t sent your Merchant Agreement yet — you&rsquo;ll see it here as soon as it&rsquo;s ready to sign.
+          Foodo hasn&rsquo;t sent your Merchant Agreement yet — you&rsquo;ll see it here as soon as it&rsquo;s ready to sign.
         </p>
       </Section>
     );
@@ -549,10 +549,10 @@ function RiderPickupPointSection({
 }
 
 /**
- * The number a Kitchyn rider calls when they arrive to collect.
+ * The number a Foodo rider calls when they arrive to collect.
  *
  * Bolt gives a ride one contact, and the driver treats it as the person at the
- * pickup. Until this existed that was always Kitchyn's ops line, so riders rang
+ * pickup. Until this existed that was always Foodo's ops line, so riders rang
  * ops, and ops rang the merchant. This makes it the merchant, defaulting to
  * their WhatsApp alert number because that's already a number they watch during
  * service.
@@ -636,7 +636,7 @@ function RiderContactSection({
     <Section title="Rider contact">
       <div className="flex items-start justify-between gap-3">
         <p className="text-xs text-black-400 leading-relaxed">
-          When a Kitchyn rider arrives to collect an order, this is the number they call. The
+          When a Foodo rider arrives to collect an order, this is the number they call. The
           customer&apos;s number is already in the rider&apos;s instructions for the drop-off, so
           you&apos;ll only hear from riders about pickups.
         </p>
@@ -658,7 +658,7 @@ function RiderContactSection({
 
       {!status.live && (
         <p className="text-xs text-black-500 bg-black-50 rounded-xl px-3 py-2.5 leading-relaxed">
-          For now, riders call Kitchyn and we pass the message on. Set your number now and
+          For now, riders call Foodo and we pass the message on. Set your number now and
           we&apos;ll start using it as soon as your store is switched over.
         </p>
       )}
@@ -745,7 +745,7 @@ function RiderContactSection({
           </p>
         ) : (
           <p className="text-xs text-black-900 bg-dixie-100 border border-dixie-500/40 rounded-xl px-3 py-2">
-            Without a working number, riders will keep calling Kitchyn. Add a WhatsApp number above
+            Without a working number, riders will keep calling Foodo. Add a WhatsApp number above
             or choose a different number.
           </p>
         )}
@@ -1316,7 +1316,7 @@ export function SettingsClient({
                 </p>
               )}
               {/* Only once it's true. Before the rollout reaches this store,
-                  riders still call Kitchyn whatever this field says. */}
+                  riders still call Foodo whatever this field says. */}
               {riderContact?.live && !riderContact.customPhone && (
                 <p className="text-xs text-black-400 mt-1">
                   Riders collecting your orders also call this number, unless you choose a
@@ -1414,13 +1414,13 @@ export function SettingsClient({
                 onChange={(e) => setDispatchPolicy(e.target.value as DispatchPolicy)}
                 className={cn(inputCls, "bg-white", dispatchPolicyLocked && "opacity-60")}
               >
-                <option value="platform">Kitchyn delivers for me</option>
+                <option value="platform">Foodo delivers for me</option>
                 <option value="in_house">I use my own riders</option>
                 <option value="hybrid">Both — I choose per order</option>
               </select>
               <p className="text-[11px] text-black-400 mt-1.5 leading-relaxed">
                 {dispatchPolicyLocked
-                  ? "This is set by your Kitchyn account manager. Get in touch to change it."
+                  ? "This is set by your Foodo account manager. Get in touch to change it."
                   : DISPATCH_POLICY_HINTS[dispatchPolicy]}
               </p>
             </Field>

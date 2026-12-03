@@ -50,7 +50,7 @@ export function AssignmentCard({ assignment }: AssignmentCardProps) {
       <View className="mb-4 gap-2">
         {/* Pickup */}
         <View className="flex-row items-start gap-3">
-          <View className="w-2 h-2 rounded-full bg-[#FF6B35] mt-1.5 flex-shrink-0" />
+          <View className="w-2 h-2 rounded-full bg-[#0D5C45] mt-1.5 flex-shrink-0" />
           <View className="flex-1">
             <Text className="text-white/40 text-xs uppercase tracking-wide mb-0.5">
               Pickup
@@ -104,7 +104,7 @@ export function AssignmentCard({ assignment }: AssignmentCardProps) {
         </TouchableOpacity>
 
         <TouchableOpacity
-          className="flex-2 bg-[#FF6B35] rounded-btn py-3 items-center"
+          className="flex-2 bg-[#0D5C45] rounded-btn py-3 items-center"
           style={{ flex: 2, opacity: accepting ? 0.7 : 1 }}
           onPress={handleAccept}
           disabled={accepting || declining}

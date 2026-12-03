@@ -23,7 +23,7 @@ import { storefrontOrigin } from "@/lib/site";
  * headers() here would opt the whole segment into dynamic rendering and silently
  * destroy the ISR that generateStaticParams() below exists to enable.
  *
- * It also replaces the root "%s | Kitchyn" title template with the merchant's
+ * It also replaces the root "%s | Foodo" title template with the merchant's
  * own, so sub-pages read "Checkout | Spicesenz" — a white-label storefront must
  * never advertise our brand in its title. The two indexable pages set
  * `title.absolute` to bypass the template entirely and control their full string.

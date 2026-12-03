@@ -273,7 +273,7 @@ function OverviewTab({
           sub={`${kpi.ordersAllTimeCount} orders lifetime`}
         />
         <KpiCard
-          label="Kitchyn Revenue"
+          label="Foodo Revenue"
           value={formatKobo(kpi.kitchynRevenue)}
           sub="service charges + logistics"
         />
@@ -1793,7 +1793,7 @@ function GenerateAgreementForm({
   const [legalName, setLegalName] = useState(restaurant.name);
   const [rcNumber, setRcNumber] = useState("");
   const [legalStatus, setLegalStatus] = useState("incorporated_company");
-  // Standard Kitchyn commercial terms. These defaults are deliberately kept in
+  // Standard Foodo commercial terms. These defaults are deliberately kept in
   // step with the Merchant Agreement's own wording and with platform_settings,
   // so a generated Schedule 1 never contradicts the clauses above it:
   //   commission 1%            → platform_settings.merchant_charge_pct (0.01)

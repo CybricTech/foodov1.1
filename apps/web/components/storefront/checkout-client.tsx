@@ -1498,7 +1498,7 @@ export default function CheckoutClient({ preparedLink }: { preparedLink?: Prepar
                 <LoyaltyProgressCard
                   restaurantId={restaurant.id}
                   restaurantSlug={restaurant.slug}
-                  brandColor={restaurant.primary_color ?? "#7B2CBF"}
+                  brandColor={restaurant.primary_color ?? "#1F8A66"}
                   phone={isValidNigerianPhone(phone) ? normalizeToE164(phone) : phone}
                   phoneValid={isValidNigerianPhone(phone)}
                   subtotalKobo={subtotal}

@@ -170,7 +170,7 @@ export function ScheduledOrdersClient({
             </span>
           </div>
           <p className="text-black-500 text-sm mt-1">
-            Every pre-order booked across Kitchyn — paid up front, waiting on its slot
+            Every pre-order booked across Foodo — paid up front, waiting on its slot
           </p>
         </div>
 

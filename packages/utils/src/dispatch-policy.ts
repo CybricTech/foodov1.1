@@ -12,7 +12,7 @@
  * which is what makes the transport switch safe to flip mid-service.
  *
  * Everything here is pure. It is the highest-consequence logic in the feature —
- * {@link laneForPolicy} decides, on every delivery order, whether Kitchyn or the
+ * {@link laneForPolicy} decides, on every delivery order, whether Foodo or the
  * merchant is charged for the last mile, and a wrong answer is a silent revenue
  * leak rather than an error. Hence `dispatch-policy.test.ts`.
  *
@@ -181,12 +181,12 @@ export const DISPATCH_STATES: readonly DispatchState[] = [
 ] as const;
 
 /**
- * Is a Kitchyn rider actually on the hook for this order?
+ * Is a Foodo rider actually on the hook for this order?
  *
  * THE definition of "the platform lane owns this delivery", and deliberately
  * the only one. It decides two things that must agree exactly:
  *
- *   - the UI: show the "Kitchyn rider handling" pill instead of a hand-over
+ *   - the UI: show the "Foodo rider handling" pill instead of a hand-over
  *     button, and stop asking a hybrid merchant who delivers
  *   - the API: refuse a merchant's in_transit / delivered / completed, because
  *     only the admin Riders page may close out a platform ride
@@ -269,7 +269,7 @@ function dispatchRank(state: DispatchState): number {
  *   1. a no-op write is not a move
  *   2. nothing leaves 'delivered' or 'cancelled'
  *   3. an off-ramp ('failed' / 'cancelled') is reachable from anywhere still live
- *   4. 'not_required' — "this order never wanted a Kitchyn rider" — is only
+ *   4. 'not_required' — "this order never wanted a Foodo rider" — is only
  *      reachable before one has been asked for. Past that, a live ride exists
  *      and hiding it would strand a rider nobody is tracking.
  *   5. recovery from 'failed' resumes at 'requested' or later, never back at

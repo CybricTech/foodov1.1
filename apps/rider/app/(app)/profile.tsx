@@ -70,8 +70,8 @@ export default function ProfileScreen() {
 
         {/* Avatar + info */}
         <View className="items-center mb-6">
-          <View className="w-20 h-20 rounded-full bg-[#FF6B35]/20 items-center justify-center mb-3">
-            <Text className="text-[#FF6B35] text-2xl font-black">{initials}</Text>
+          <View className="w-20 h-20 rounded-full bg-[#0D5C45]/20 items-center justify-center mb-3">
+            <Text className="text-[#0D5C45] text-2xl font-black">{initials}</Text>
           </View>
           <Text className="text-white text-xl font-bold">{rider?.name ?? "—"}</Text>
           <Text className="text-white/40 text-sm mt-1">{rider?.phone ?? "—"}</Text>

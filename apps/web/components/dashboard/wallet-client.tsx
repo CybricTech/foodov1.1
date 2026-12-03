@@ -163,7 +163,7 @@ export function WalletClient({
   // Pending payout — every billable order not yet attached to a settlement. The
   // headline figure stays the authoritative server-recomputed balance; this
   // breakdown itemises the loaded un-settled orders so the merchant sees, before
-  // they're paid, what they've earned and exactly what Kitchyn takes.
+  // they're paid, what they've earned and exactly what Foodo takes.
   const pendingOrders = useMemo(
     () => orders.filter((o) => !o.settlement_id),
     [orders]
@@ -246,7 +246,7 @@ export function WalletClient({
       <div
         className="mx-4 md:mx-0 mb-4 rounded-3xl overflow-hidden relative"
         style={{
-          background: "linear-gradient(140deg, #10002B 0%, #3C096C 55%, #7B2CBF 100%)",
+          background: "linear-gradient(140deg, #0A3D2E 0%, #0D5C45 55%, #1F8A66 100%)",
           animation: "walletFadeUp 0.45s cubic-bezier(0.22,1,0.36,1) both",
         }}
       >
@@ -290,7 +290,7 @@ export function WalletClient({
               </span>
             </div>
             <span className="text-[11px] font-semibold" style={{ color: "rgba(255,255,255,0.25)" }}>
-              KITCHYN
+              Foodo
             </span>
           </div>
         </div>
@@ -542,7 +542,7 @@ type PayoutBreakdown = {
 };
 
 /**
- * Decompose a payout into the figures the MERCHANT cares about. Kitchyn-rider
+ * Decompose a payout into the figures the MERCHANT cares about. Foodo-rider
  * (platform) delivery fees and our delivery commission are deliberately not
  * surfaced: for a platform delivery the fee is entirely ours, so it cancels out
  * of net and has no place in the merchant's payout. The remaining lines always
@@ -572,7 +572,7 @@ function computeMerchantBreakdown(
     // way (via total_kobo); we just label them separately.
     if (o.loyalty_redeemed) b.loyaltyKobo += discount;
     else b.discountKobo += discount;
-    // Anything that isn't a Kitchyn rider is delivery the merchant keeps, after
+    // Anything that isn't a Foodo rider is delivery the merchant keeps, after
     // our commission. Platform-rider fees are ours and excluded entirely.
     if (o.dispatch_type !== "platform_rider" && fee > 0) {
       b.ownDeliveryKobo += fee - n.deliveryCommission;
@@ -586,7 +586,7 @@ function computeMerchantBreakdown(
 /** Plain-language label for how an order was fulfilled (no fees exposed). */
 function dispatchLabel(o: OrderRow): string {
   if (o.fulfillment_type === "pickup") return "Pickup";
-  if (o.dispatch_type === "platform_rider") return "Kitchyn delivery";
+  if (o.dispatch_type === "platform_rider") return "Foodo delivery";
   if (IN_HOUSE_DISPATCH.has(o.dispatch_type ?? "")) return "Your delivery";
   return "Delivery";
 }
@@ -788,7 +788,7 @@ function PayoutDetailModal({
 
 /* ------------------------------------------------------------------ */
 /*  Pending Payout Modal — what the merchant has earned but not yet     */
-/*  been paid, with Kitchyn's cut shown explicitly.                     */
+/*  been paid, with Foodo's cut shown explicitly.                     */
 /* ------------------------------------------------------------------ */
 
 function PendingPayoutModal({
@@ -846,7 +846,7 @@ function PendingPayoutModal({
             </span>
           </div>
 
-          {/* Breakdown — what you earned, then what Kitchyn takes */}
+          {/* Breakdown — what you earned, then what Foodo takes */}
           <div className="bg-black-50 rounded-xl px-4 py-3 space-y-2.5 text-sm">
             <BreakdownRow
               label="Food sales"
@@ -863,7 +863,7 @@ function PendingPayoutModal({
 
             <div className="border-t border-black-200 pt-2.5 space-y-2.5">
               <p className="text-[11px] font-semibold text-black-400 uppercase tracking-wide">
-                Kitchyn&rsquo;s cut
+                Foodo&rsquo;s cut
               </p>
               {breakdown.platformRiderFeesKobo > 0 && (
                 <BreakdownRow

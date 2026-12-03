@@ -108,7 +108,7 @@ export function FinanceUnitEconomicsClient({
         <Metric
           label="Avg contribution / order"
           value={formatKobo(avg(summary.foodo_net_kobo, orderCount))}
-          sub="Kitchyn net per order"
+          sub="Foodo net per order"
         />
       </div>
 
@@ -142,7 +142,7 @@ export function FinanceUnitEconomicsClient({
                   <th className="px-4 py-3 font-medium text-right">Merchant charge</th>
                   <th className="px-4 py-3 font-medium text-right">Delivery margin</th>
                   <th className="px-4 py-3 font-medium text-right">Gateway fee</th>
-                  <th className="px-4 py-3 font-medium text-right">Kitchyn net</th>
+                  <th className="px-4 py-3 font-medium text-right">Foodo net</th>
                   <th className="px-4 py-3 font-medium">Status</th>
                 </tr>
               </thead>

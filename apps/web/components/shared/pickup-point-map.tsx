@@ -46,7 +46,7 @@ const PREVIEW_DEBOUNCE_MS = 350;
  */
 const SNAP_MARGIN_M = 2;
 
-const BRAND = "#7B2CBF"; // purple-500
+const BRAND = "#1F8A66"; // purple-500
 
 export function PickupPointMap({
   options,

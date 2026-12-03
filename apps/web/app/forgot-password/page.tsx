@@ -6,7 +6,7 @@ import { ForgotPasswordForm } from "./forgot-password-form";
 export const metadata: Metadata = {
   title: "Forgot password",
   description:
-    "Reset the password for your Kitchyn merchant account. We'll email you a secure link.",
+    "Reset the password for your Foodo merchant account. We'll email you a secure link.",
   alternates: { canonical: "/forgot-password" },
   robots: { index: false, follow: true },
 };

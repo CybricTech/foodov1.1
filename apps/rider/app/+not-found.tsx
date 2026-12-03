@@ -10,7 +10,7 @@ export default function NotFoundScreen() {
         The screen you're looking for doesn't exist.
       </Text>
       <Link href="/(app)" asChild>
-        <TouchableOpacity className="bg-[#FF6B35] rounded-btn px-6 py-3">
+        <TouchableOpacity className="bg-[#0D5C45] rounded-btn px-6 py-3">
           <Text className="text-white font-bold">Go home</Text>
         </TouchableOpacity>
       </Link>

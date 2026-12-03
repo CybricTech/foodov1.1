@@ -844,7 +844,7 @@ export function LiveOpsClient({
             )}
           </div>
           <p className="text-black-500 text-sm mt-1">
-            Every merchant and every order on Kitchyn, right now
+            Every merchant and every order on Foodo, right now
             {/* Declutter (§10.1): the sync stamp's only job is explaining
                 staleness — hidden while the stream is healthy. */}
             {!live && (

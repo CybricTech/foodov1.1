@@ -9,7 +9,7 @@
  * `next`. This deliberately avoids the PKCE `?code=` flow: PKCE needs the code
  * verifier stored by the browser that REQUESTED the email, and reset emails are
  * routinely opened on a different device (a phone mail app, often launched
- * from the Kitchyn Merchant app's "Forgot password").
+ * from the Foodo Merchant app's "Forgot password").
  *
  * Requires the Supabase "Reset Password" email template to link here with
  * {{ .TokenHash }} instead of {{ .ConfirmationURL }}.

@@ -1,4 +1,4 @@
-// Babel configuration for the Kitchyn Merchant app.
+// Babel configuration for the Foodo Merchant app.
 //
 // - `babel-preset-expo` with the NativeWind jsxImportSource handles RN + NativeWind.
 // - `react-native-worklets/plugin` MUST be listed last (it replaces the old

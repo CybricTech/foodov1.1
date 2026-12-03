@@ -1,5 +1,5 @@
 /**
- * NativeWind (Tailwind) configuration for the Kitchyn Merchant app.
+ * NativeWind (Tailwind) configuration for the Foodo Merchant app.
  *
  * Brand tokens are imported from the shared `@foodo/tokens` package so the
  * mobile palette stays byte-identical to web. We require the compiled token
@@ -42,8 +42,8 @@ module.exports = {
         "3xl": `${radius["3xl"]}px`,
       },
       fontFamily: {
-        sans: ["Geist", "System"],
-        display: ["Poppins", "System"],
+        sans: ["Inter_400Regular", "System"],
+        display: ["Gabarito_700Bold", "System"],
       },
     },
   },

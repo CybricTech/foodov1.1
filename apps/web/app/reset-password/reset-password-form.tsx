@@ -78,7 +78,7 @@ export function ResetPasswordForm() {
       <div className="space-y-4 text-center" role="status">
         <p className="text-sm font-semibold text-black-900">Your password has been updated.</p>
         <p className="text-sm text-black-500">
-          You can now sign in on the Kitchyn Merchant app or the web dashboard.
+          You can now sign in on the Foodo Merchant app or the web dashboard.
         </p>
         <Link
           href="/dashboard/login"
