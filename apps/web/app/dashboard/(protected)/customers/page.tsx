@@ -22,6 +22,7 @@ export default async function CustomersPage() {
     <CustomersClient
       restaurantId={restaurantId}
       initialCustomers={customers ?? []}
+      now={Date.now()}
     />
   );
 }

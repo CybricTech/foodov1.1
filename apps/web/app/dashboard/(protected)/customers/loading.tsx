@@ -1,24 +1,30 @@
+/** Mirrors the Customers layout: title, group chips, search, then rows. */
 export default function CustomersLoading() {
   return (
-    <div className="md:p-6 p-4 space-y-4 animate-pulse">
-      <div className="bg-surface md:rounded-2xl border border-ink-100 px-4 py-4 flex justify-between items-center">
-        <div className="h-5 w-24 bg-ink-100 rounded-lg" />
-        <div className="h-9 w-28 bg-ink-100 rounded-xl" />
-      </div>
-      <div className="bg-surface rounded-2xl border border-ink-100 overflow-hidden">
-        <div className="px-4 py-3 border-b border-ink-100 flex gap-4">
-          {[1, 2, 3, 4].map((i) => (
-            <div key={i} className="h-3 w-20 bg-ink-100 rounded-lg" />
+    <div className="min-h-screen bg-canvas pb-28 md:pb-12" aria-busy="true" aria-label="Loading customers">
+      <div className="mx-auto max-w-3xl animate-pulse px-4 md:px-8">
+        <div className="pt-5 pb-4 md:pt-8">
+          <div className="h-8 w-40 rounded-lg bg-ink-100" />
+          <div className="mt-2 h-4 w-56 rounded-lg bg-ink-100" />
+        </div>
+        <div className="flex gap-2">
+          {[64, 92, 64, 150].map((w) => (
+            <div key={w} className="h-9 rounded-full bg-ink-100" style={{ width: w }} />
           ))}
         </div>
-        {[1, 2, 3, 4, 5, 6].map((i) => (
-          <div key={i} className="px-4 py-3 border-b border-ink-50 flex gap-4">
-            <div className="h-4 w-32 bg-ink-100 rounded-lg" />
-            <div className="h-4 w-28 bg-ink-100 rounded-lg" />
-            <div className="h-4 w-16 bg-ink-100 rounded-lg" />
-            <div className="h-4 w-20 bg-ink-100 rounded-lg" />
-          </div>
-        ))}
+        <div className="mt-3 h-11 rounded-full bg-ink-100" />
+        <div className="mt-4 overflow-hidden rounded-3xl border border-ink-200/70 bg-surface divide-y divide-ink-100">
+          {[1, 2, 3, 4, 5, 6].map((i) => (
+            <div key={i} className="flex items-center gap-3 px-4 py-3.5">
+              <div className="size-10 rounded-full bg-ink-100" />
+              <div className="flex-1 space-y-2">
+                <div className="h-4 w-36 rounded bg-ink-100" />
+                <div className="h-3 w-48 rounded bg-ink-100" />
+              </div>
+              <div className="h-4 w-16 rounded bg-ink-100" />
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   );
