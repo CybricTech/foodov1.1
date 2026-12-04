@@ -9,7 +9,6 @@ import {
   ChevronRight,
   MapPin,
   PackageCheck,
-  RotateCcw,
   Store,
   Utensils,
   Bike,
@@ -19,30 +18,10 @@ import { FlightScene } from "./flight-scene";
 import { paintKitchenWorld, deliveryStatus } from "./kitchen-world";
 
 const chapters = [
-  {
-    label: "Incoming",
-    title: "Take orders direct.",
-    emphasis: "Keep your regulars.",
-    copy: "Give customers a link to your menu. Foodo verifies their payment, sends the ticket to your kitchen and keeps their order history in your hands.",
-  },
-  {
-    label: "Preparing",
-    title: "Payment confirmed.",
-    emphasis: "Send it to the pass.",
-    copy: "The kitchen sees two portions of jollof and chicken, one chilled zobo and a paid ticket. Everyone prepares from the same order.",
-  },
-  {
-    label: "Ready",
-    title: "Packed and sealed.",
-    emphasis: "Ready for pickup.",
-    copy: "Mark the order ready when the bag reaches the counter. The rider gets the pickup details while the kitchen moves on to the next ticket.",
-  },
-  {
-    label: "Delivery",
-    title: "One handoff.",
-    emphasis: "Delivery tracked.",
-    copy: "Follow the rider from pickup to delivery. Once the bag leaves the kitchen, the order stays on your records for the customer’s next visit.",
-  },
+  { label: "Confirmed", caption: "Order confirmed" },
+  { label: "Preparing", caption: "Preparing order" },
+  { label: "Ready", caption: "Ready for pickup" },
+  { label: "Delivery", caption: "Delivery" },
 ];
 const chapterStops = [0, 0.2, 0.4, 0.6];
 const deliveryStart = chapterStops[3];
@@ -52,7 +31,7 @@ const actions = [
   "Call the rider",
   "Replay order",
 ];
-const states = ["Order received", "Preparing lunch", "Ready for pickup"];
+
 const icons = [Store, Utensils, PackageCheck, Bike];
 
 export function KitchenStory() {
@@ -61,9 +40,10 @@ export function KitchenStory() {
   const art = useRef<HTMLCanvasElement>(null);
   const [chapter, setChapter] = useState(0);
   const [delivery, setDelivery] = useState("Rider arriving");
-  const status = chapter === 3 ? delivery : states[chapter];
+  const status = chapter === 3 ? delivery : chapters[chapter].caption;
   const Icon = status === "Delivered" ? Check : icons[chapter];
-  const scene = chapters[chapter];
+  const cover = useRef<HTMLDivElement>(null);
+  const sceneBody = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const root = track.current,
       screen = stage.current,
@@ -85,19 +65,16 @@ export function KitchenStory() {
         0,
         Math.min(1, -trackBounds.top / Math.max(1, range)),
       );
+      // Reserve the opening scroll for the HTML page to pass the camera.
+      const flight = Math.min(1, progress / 0.16);
+      const story = Math.max(0, (progress - 0.16) / 0.84);
       const index =
-        progress >= deliveryStart
-          ? 3
-          : progress >= 0.3
-            ? 2
-            : progress >= 0.1
-              ? 1
-              : 0;
+        story >= deliveryStart ? 3 : story >= 0.3 ? 2 : story >= 0.1 ? 1 : 0;
       const deliveryProgress = Math.max(
         0,
-        (progress - deliveryStart) / (1 - deliveryStart),
+        (story - deliveryStart) / (1 - deliveryStart),
       );
-      const cameraProgress = Math.min(1, progress / deliveryStart);
+      const cameraProgress = Math.min(1, story / deliveryStart);
 
       const now = performance.now();
       if (index !== lastChapter) {
@@ -107,6 +84,19 @@ export function KitchenStory() {
       }
       const seconds = (now - entered) / 1000;
       const reduced = media.matches && !root.closest("[data-touring]");
+      if (cover.current && sceneBody.current) {
+        const gone = flight >= 1;
+        cover.current.inert = gone;
+        sceneBody.current.inert = !gone;
+        cover.current.style.visibility = gone ? "hidden" : "visible";
+        const eased = flight * flight * (3 - 2 * flight);
+        cover.current.style.transform = reduced
+          ? "none"
+          : `perspective(1200px) translate3d(0,${-105 * eased}%,${-580 * eased}px) rotateX(${62 * eased}deg)`;
+        cover.current.style.opacity = String(
+          1 - (reduced ? flight : Math.pow(flight, 3)),
+        );
+      }
       const phase = deliveryStatus(deliveryProgress);
       if (index === 3) setDelivery(phase);
       const visible =
@@ -142,12 +132,11 @@ export function KitchenStory() {
         seconds,
         reduced,
         deliveryProgress,
+        reduced
+          ? Number(index >= 2)
+          : Math.min(1, Math.max(0, (story - 0.3) / 0.18)),
       );
       canvas.dataset.painted = "true";
-
-      const bank = reduced ? 0 : Math.sin(cameraProgress * 3 * Math.PI * 2);
-      screen.style.setProperty("--bank", bank * 7 + "deg");
-      screen.style.setProperty("--recede", -Math.abs(bank) * 46 + "px");
     }
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(draw);
@@ -196,7 +185,7 @@ export function KitchenStory() {
       top:
         window.scrollY +
         track.current.getBoundingClientRect().top +
-        Math.ceil(fraction * distance),
+        Math.ceil((0.16 + 0.84 * fraction) * distance),
       behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
         ? "instant"
         : "smooth",
@@ -228,40 +217,57 @@ export function KitchenStory() {
         <style>{`.kitchen-track{height:auto;min-height:0}.kitchen-stage{position:relative}.chapter-rail,.order-console,.story-copy .hero-actions{display:none}`}</style>
       </noscript>
       <div className="kitchen-stage" ref={stage} data-order-status={status}>
-        <div className="story-content">
+        <div className="fly-cover" ref={cover}>
+          <FlightScene stationary>
+            <div className="fly-intro">
+              <div className="fly-copy">
+                <p className="kicker">
+                  Online ordering for Nigerian restaurants
+                </p>
+                <h1>
+                  Your restaurant.
+                  <br />
+                  <em>Your customers.</em>
+                </h1>
+                <p>
+                  Take orders, confirm payments and manage delivery from your
+                  own storefront.
+                </p>
+                <div className="hero-actions">
+                  <DemoModal />
+                  <button className="tour-trigger" onClick={() => go(0)}>
+                    Follow an order <ArrowDown size={16} />
+                  </button>
+                </div>
+              </div>
+              <div className="fly-ticket">
+                <div className="fly-ticket-head">
+                  <Store size={21} /> Nkechi’s Kitchen
+                </div>
+                <small>Kitchen ticket · #1042</small>
+                <h2>Order confirmed</h2>
+                <div className="fly-item">
+                  <span>2 × Jollof &amp; chicken</span>
+                  <b>₦ 13,000</b>
+                </div>
+                <div className="fly-item">
+                  <span>1 × Chilled zobo</span>
+                  <b>₦ 1,200</b>
+                </div>
+                <div className="fly-total">
+                  <span>
+                    <Check size={15} /> Paid
+                  </span>
+                  <strong>₦ 14,200</strong>
+                </div>
+              </div>
+            </div>
+          </FlightScene>
+        </div>
+        <div className="story-content" ref={sceneBody}>
           <div className="story-copy">
-            <div className="chapter-label">
-              <span className="live-dot" />
-              {chapter === 0
-                ? "Online ordering for Nigerian restaurants"
-                : scene.label + " · Order #1042"}
-            </div>
-            {chapter === 0 ? (
-              <h1>
-                {scene.title}
-                <br />
-                <em>{scene.emphasis}</em>
-              </h1>
-            ) : (
-              <h2 key={chapter}>
-                {scene.title}
-                <br />
-                <em>{scene.emphasis}</em>
-              </h2>
-            )}
-            <p>{scene.copy}</p>
-            <div className="hero-actions">
-              <DemoModal />
-              {chapter === 0 ? (
-                <button data-start-tour className="tour-trigger">
-                  Follow an order <ArrowDown size={16} />
-                </button>
-              ) : (
-                <button className="tour-trigger" onClick={() => go(0)}>
-                  <RotateCcw size={15} /> Start again
-                </button>
-              )}
-            </div>
+            <div className="chapter-label">Order #1042</div>
+            <h2 key={status}>{status}</h2>
           </div>
           <div className="street">
             <div className="street-top">
@@ -278,29 +284,27 @@ export function KitchenStory() {
               aria-label={`Nkechi’s Kitchen. ${status}.`}
             />
             <div className="order-console">
-              <FlightScene stationary>
-                <div className="order-note">
-                  <div className="order-status" aria-live="polite">
-                    <span className="state-icon">
-                      <Icon size={18} />
-                    </span>
-                    <div>
-                      <small>Demo #1042 · Jollof &amp; chicken</small>
-                      <strong>{status}</strong>
-                    </div>
+              <div className="order-note">
+                <div className="order-status" aria-live="polite">
+                  <span className="state-icon">
+                    <Icon size={18} />
+                  </span>
+                  <div>
+                    <small>Demo #1042 · Jollof &amp; chicken</small>
+                    <strong>Nkechi’s Kitchen</strong>
                   </div>
-                  <button onClick={advance} className="order-action">
-                    {chapter === 3 && status !== "Delivered"
-                      ? delivery === "Rider arriving"
-                        ? "Pick up package"
-                        : delivery === "Loading the bike"
-                          ? "Ride away"
-                          : "Finish delivery"
-                      : actions[chapter]}{" "}
-                    <ArrowRight size={15} />
-                  </button>
                 </div>
-              </FlightScene>
+                <button onClick={advance} className="order-action">
+                  {chapter === 3 && status !== "Delivered"
+                    ? delivery === "Rider arriving"
+                      ? "Pick up package"
+                      : delivery === "Loading the bike"
+                        ? "Ride away"
+                        : "Finish delivery"
+                    : actions[chapter]}{" "}
+                  <ArrowRight size={15} />
+                </button>
+              </div>
             </div>
           </div>
         </div>

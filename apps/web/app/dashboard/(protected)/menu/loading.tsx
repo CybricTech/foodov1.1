@@ -1,50 +1,35 @@
+/** Mirrors MenuBoard's layout so nothing jumps when the menu arrives. */
 export default function MenuLoading() {
   return (
-    <div className="md:p-6 pb-24 animate-pulse">
-      {/* Header */}
-      <div className="bg-surface md:rounded-2xl border-b md:border border-ink-100 px-4 py-4 flex items-center justify-between">
-        <div className="space-y-1.5">
-          <div className="h-5 w-16 bg-ink-100 rounded-lg" />
-          <div className="h-3 w-28 bg-ink-100 rounded-lg" />
-        </div>
-        <div className="h-9 w-24 bg-ink-100 rounded-xl" />
-      </div>
-
-      {/* Two-column layout */}
-      <div className="flex mt-0 md:mt-4">
-        {/* Category sidebar */}
-        <div className="w-44 flex-shrink-0 border-r border-ink-100 bg-surface md:rounded-l-2xl md:border md:border-r-0 py-2 space-y-0.5">
-          {[1, 2, 3, 4].map((i) => (
-            <div key={i} className="flex items-center gap-2 px-3 py-3">
-              <div className="flex-1 space-y-1.5">
-                <div className={`h-3.5 bg-ink-100 rounded-lg ${i === 1 ? "w-16" : i === 2 ? "w-20" : i === 3 ? "w-14" : "w-18"}`} />
-                <div className="h-2.5 w-10 bg-ink-50 rounded-lg" />
-              </div>
-            </div>
-          ))}
-        </div>
-
-        {/* Items panel */}
-        <div className="flex-1 bg-surface md:rounded-r-2xl md:border md:border-l-0 border-ink-100 overflow-hidden">
-          {/* Panel sub-header */}
-          <div className="px-4 py-3 border-b border-ink-50">
-            <div className="h-4 w-24 bg-ink-100 rounded-lg" />
+    <div className="min-h-screen bg-canvas pb-28 md:pb-12" aria-busy="true" aria-label="Loading menu">
+      <div className="max-w-6xl animate-pulse px-4 md:px-8">
+        <div className="flex items-end justify-between pt-7 pb-5">
+          <div>
+            <div className="h-9 w-28 rounded-lg bg-ink-100" />
+            <div className="mt-2 h-4 w-36 rounded bg-ink-100" />
           </div>
-          {/* Item rows */}
-          <div className="divide-y divide-ink-50">
-            {[1, 2, 3, 4, 5].map((i) => (
-              <div key={i} className="flex items-center gap-3 px-4 py-3">
-                <div className="w-14 h-14 bg-ink-100 rounded-xl flex-shrink-0" />
-                <div className="flex-1 space-y-2">
-                  <div className="h-4 w-32 bg-ink-100 rounded-lg" />
-                  <div className="h-3 w-48 bg-ink-50 rounded-lg" />
-                  <div className="h-3 w-16 bg-ink-100 rounded-lg" />
-                </div>
-                <div className="flex items-center gap-2 flex-shrink-0">
-                  <div className="w-10 h-5 bg-ink-100 rounded-full" />
-                  <div className="w-8 h-8 bg-ink-50 rounded-lg" />
-                  <div className="w-8 h-8 bg-ink-50 rounded-lg" />
-                </div>
+          <div className="flex gap-2">
+            <div className="hidden h-11 w-64 rounded-xl bg-ink-100 md:block" />
+            <div className="size-11 rounded-xl bg-ink-100" />
+            <div className="h-11 w-28 rounded-xl bg-ink-100" />
+          </div>
+        </div>
+        <div className="overflow-hidden rounded-2xl border border-ink-200/70 bg-surface md:flex">
+          <div className="hidden w-60 flex-shrink-0 space-y-2 border-r border-ink-100 p-2 md:block">
+            {Array.from({ length: 5 }).map((_, i) => (
+              <div key={i} className="h-11 rounded-xl bg-ink-50" />
+            ))}
+          </div>
+          <div className="flex-1">
+            <div className="border-b border-ink-100 px-5 py-4">
+              <div className="h-6 w-40 rounded bg-ink-100" />
+              <div className="mt-2 h-4 w-24 rounded bg-ink-100" />
+            </div>
+            {Array.from({ length: 4 }).map((_, i) => (
+              <div key={i} className="flex items-center gap-3 border-b border-ink-100 px-5 py-3 last:border-0">
+                <div className="size-14 rounded-xl bg-ink-100" />
+                <div className="h-4 flex-1 rounded bg-ink-100" />
+                <div className="h-[30px] w-[50px] rounded-full bg-ink-100" />
               </div>
             ))}
           </div>

@@ -28,6 +28,7 @@ export function paintKitchenWorld(
   seconds: number,
   reduced: boolean,
   deliveryProgress: number,
+  release: number,
 ) {
   const angle =
     0.65 -
@@ -330,9 +331,37 @@ export function paintKitchenWorld(
         0.018,
       );
     }
-    box(0.76, 0.05, 0.24, 1.14, 1.61, 0.08, "#395746", "#315644", "#2c493e");
-    box(0.88, 0.49, 0.33, 0.89, 1.0, 0.035, "#8b9c7d", "#799785", "#526c59");
-    box(1.58, 0.62, 0.38, 0.055, 0.24, 0.04, "#f8d57d", "#f5b52e", "#ad8c51");
+    // The leaf swings outward on its left jamb; the opening stays recessed.
+    box(0.76, 0.05, 0.24, 1.14, 1.61, 0.08, "#395746", "#1c3329", "#2c493e");
+    const swing =
+      ease(release / 0.28) *
+      (1 - ease((release - 0.72) / 0.28)) *
+      Math.PI *
+      0.49;
+    const doorPoint = (u: number, y: number): Point => [
+      0.78 + u * Math.cos(swing),
+      y,
+      0.33 + u * Math.sin(swing),
+    ];
+    const panel = (
+      left: number,
+      right: number,
+      bottom: number,
+      top: number,
+      colour: string,
+    ) =>
+      polygon(
+        [
+          doorPoint(left, bottom),
+          doorPoint(right, bottom),
+          doorPoint(right, top),
+          doorPoint(left, top),
+        ],
+        colour,
+      );
+    panel(0, 1.1, 0.12, 1.62, "#315644");
+    panel(0.1, 0.99, 0.5, 1.49, "#799785");
+    line(doorPoint(0.86, 0.65), doorPoint(0.86, 0.84), "#f5b52e", 0.055);
     box(-2.64, 1.79, 0.26, 4.68, 0.39, 0.12, "#38684d", "#154c38", "#1a3a2c");
     lettering(-2.09, 1.87, 0.4, "NKECHI’S KITCHEN", 0.315, "#f9edd4");
     for (let n = 0; n < 15; n++) {
@@ -442,12 +471,24 @@ export function paintKitchenWorld(
       ellipse([x + 0.15, 1.21, z], 0.118, 0.13, "#885c3d");
       ellipse([x + 0.15, 1.29, z], 0.145, 0.105, "#f7bc42");
     });
-  if (chapter === 2 || (chapter === 3 && deliveryProgress < LEAVE)) {
+  if (
+    (chapter === 2 && release > 0.22) ||
+    (chapter === 3 && deliveryProgress < LEAVE)
+  ) {
     const t = chapter === 2 ? 0 : loading;
     const x = 1.44 * (1 - t) + (riderX - 0.3) * t;
-    const z = 0.94 + 1.57 * t;
-    const y = 0.12 + 0.53 * t + Math.sin(t * Math.PI) * 1.12;
+    const glide = ease((release - 0.22) / 0.53);
+    const z = 0.17 + 0.77 * glide + 1.57 * t;
+    const y =
+      0.12 +
+      0.35 * (1 - glide) +
+      0.34 * Math.sin(glide * Math.PI) +
+      0.53 * t +
+      Math.sin(t * Math.PI) * 1.12;
     object(x, z + 0.65, () => {
+      ctx.save();
+      const reveal = ease((release - 0.22) / 0.13);
+      ctx.globalAlpha = reveal;
       ellipse([x, 0.11, z], 0.32, 0.12, "#38463244");
       box(
         x - 0.24,
@@ -485,6 +526,7 @@ export function paintKitchenWorld(
       line([x - 0.12, y + 0.55, z], [x - 0.1, y + 0.69, z], "#865e34", 0.026);
       line([x - 0.1, y + 0.69, z], [x + 0.1, y + 0.69, z], "#865e34", 0.026);
       line([x + 0.1, y + 0.69, z], [x + 0.12, y + 0.55, z], "#865e34", 0.026);
+      ctx.restore();
     });
   }
   queue.sort((a, b) => a.depth - b.depth).forEach((item) => item.draw());
