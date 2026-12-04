@@ -2,90 +2,96 @@
 
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@foodo/ui";
-import type { MenuCategory } from "@foodo/database";
 
-interface CategoryTabsProps {
-  categories: MenuCategory[];
-  /** Categories whose items are all switched off — shown muted. */
-  soldOutCategoryIds?: string[];
+export interface CategoryTab {
+  id: string;
+  name: string;
+  /** Everything in it is sold out today — shown muted, still tappable. */
+  soldOut?: boolean;
 }
 
-export function CategoryTabs({
-  categories,
-  soldOutCategoryIds = [],
-}: CategoryTabsProps) {
-  const [activeId, setActiveId] = useState<string>(categories[0]?.id ?? "");
-  const tabsRef = useRef<HTMLDivElement>(null);
-  const soldOut = new Set(soldOutCategoryIds);
+/** Height of this bar, so a jump lands the section title just below it. */
+const BAR_OFFSET = 64;
+
+/**
+ * The sticky category bar. Follows the scroll (the section under the bar is
+ * the active one) and jumps to a section on tap.
+ */
+export function CategoryTabs({ tabs }: { tabs: CategoryTab[] }) {
+  const [activeId, setActiveId] = useState<string>(tabs[0]?.id ?? "");
+  const barRef = useRef<HTMLDivElement>(null);
+  // While a tap-triggered smooth scroll runs, ignore the observer so the
+  // highlight doesn't flicker through every section on the way.
+  const jumping = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
-    const observers: IntersectionObserver[] = [];
+    const sections = tabs
+      .map((t) => document.getElementById(`cat-${t.id}`))
+      .filter((el): el is HTMLElement => !!el);
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (jumping.current) return;
+        const visible = entries.filter((e) => e.isIntersecting);
+        if (visible.length === 0) return;
+        const top = visible.sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
+        setActiveId(top.target.id.replace(/^cat-/, ""));
+      },
+      { rootMargin: `-${BAR_OFFSET + 1}px 0px -60% 0px` }
+    );
+    sections.forEach((s) => observer.observe(s));
+    return () => observer.disconnect();
+  }, [tabs]);
 
-    categories.forEach((cat) => {
-      const section = document.getElementById(`cat-${cat.id}`);
-      if (!section) return;
+  // Keep the active chip in view as the page scrolls.
+  useEffect(() => {
+    const chip = barRef.current?.querySelector<HTMLElement>(`[data-id="${activeId}"]`);
+    const bar = barRef.current;
+    if (!chip || !bar) return;
+    const left = chip.offsetLeft - bar.clientWidth / 2 + chip.clientWidth / 2;
+    bar.scrollTo({ left, behavior: "smooth" });
+  }, [activeId]);
 
-      const observer = new IntersectionObserver(
-        ([entry]) => {
-          if (entry.isIntersecting) setActiveId(cat.id);
-        },
-        { rootMargin: "-30% 0px -65% 0px" }
-      );
-
-      observer.observe(section);
-      observers.push(observer);
-    });
-
-    return () => observers.forEach((o) => o.disconnect());
-  }, [categories]);
-
-  function scrollToCategory(id: string) {
+  function jumpTo(id: string) {
     const section = document.getElementById(`cat-${id}`);
-    if (section) {
-      const offset = 80;
-      const top = section.getBoundingClientRect().top + window.scrollY - offset;
-      window.scrollTo({ top, behavior: "smooth" });
-    }
+    if (!section) return;
     setActiveId(id);
-
-    const tab = tabsRef.current?.querySelector(`[data-id="${id}"]`);
-    tab?.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
+    if (jumping.current) clearTimeout(jumping.current);
+    jumping.current = setTimeout(() => (jumping.current = null), 700);
+    const top = section.getBoundingClientRect().top + window.scrollY - BAR_OFFSET;
+    window.scrollTo({ top, behavior: "smooth" });
   }
 
+  if (tabs.length < 2) return null;
+
   return (
-    <div className="sticky top-0 z-20 bg-white/95 backdrop-blur-sm border-b border-ink-100 shadow-sm">
-      <div
-        ref={tabsRef}
-        className="flex gap-1.5 overflow-x-auto scrollbar-hide px-4 py-2.5"
-      >
-        {categories.map((cat) => {
-          const isSoldOut = soldOut.has(cat.id);
-          const isActive = activeId === cat.id && !isSoldOut;
+    <nav
+      aria-label="Menu categories"
+      className="sticky top-0 z-20 border-b border-ink-100 bg-surface/95 backdrop-blur supports-[backdrop-filter]:bg-surface/85"
+    >
+      <div ref={barRef} className="scrollbar-hide flex gap-2 overflow-x-auto px-4 py-2.5 md:px-0">
+        {tabs.map((tab) => {
+          const active = activeId === tab.id;
           return (
             <button
-              key={cat.id}
+              key={tab.id}
               type="button"
-              data-id={cat.id}
-              onClick={() => !isSoldOut && scrollToCategory(cat.id)}
-              aria-disabled={isSoldOut || undefined}
-              aria-label={isSoldOut ? `${cat.name} — sold out` : undefined}
+              data-id={tab.id}
+              onClick={() => jumpTo(tab.id)}
+              aria-current={active ? "true" : undefined}
               className={cn(
-                // min-h keeps a comfortable touch target on iOS/Android.
-                "flex-shrink-0 inline-flex items-center min-h-[38px] px-4 py-1.5 rounded-full text-sm font-semibold whitespace-nowrap transition-colors duration-150",
-                isActive
-                  ? "bg-primary text-white shadow-sm cursor-pointer"
-                  : isSoldOut
-                    // Sold out → soft dashed "ghost" chip: muted and clearly
-                    // unavailable without a strikethrough, and not tappable.
-                    ? "border border-dashed border-ink-200 bg-ink-50 text-ink-400 cursor-default"
-                    : "bg-ink-100 text-ink-500 hover:bg-ink-200 hover:text-ink-900 cursor-pointer"
+                "inline-flex min-h-[40px] flex-shrink-0 cursor-pointer items-center whitespace-nowrap rounded-full px-4 text-[14px] font-semibold transition-colors",
+                active
+                  ? "bg-ink-900 text-white"
+                  : tab.soldOut
+                    ? "bg-ink-50 text-ink-400"
+                    : "bg-ink-100 text-ink-700 hover:bg-ink-200"
               )}
             >
-              {cat.name}
+              {tab.name}
             </button>
           );
         })}
       </div>
-    </div>
+    </nav>
   );
 }

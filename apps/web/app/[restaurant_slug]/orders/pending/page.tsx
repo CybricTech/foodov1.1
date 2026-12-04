@@ -2,7 +2,7 @@
 
 import { useEffect, useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { CheckCircle, Loader2, Clock, ArrowLeft, XCircle } from "lucide-react";
+import { Loader2, Clock, XCircle } from "lucide-react";
 import { useRestaurant } from "@/components/storefront/restaurant-context";
 
 function PendingOrderContent() {
@@ -52,7 +52,7 @@ function PendingOrderContent() {
               JSON.stringify({ orderId: json.orderId, savedAt: Date.now() })
             );
           } catch {}
-          router.replace(`/${restaurant.slug}/orders/success/${json.orderId}`);
+          router.replace(`/${restaurant.slug}/orders/${json.orderId}?placed=1`);
           return;
         }
 
@@ -91,77 +91,63 @@ function PendingOrderContent() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ref]);
 
+  // Looks like the top of the order page it hands over to, so paying feels
+  // like one screen, not three (4 Dec 2026).
   if (paymentFailed) {
     return (
-      <div className="min-h-screen bg-canvas flex flex-col items-center justify-center px-4">
-        <div className="bg-surface rounded-2xl border border-ink-100 p-8 max-w-sm w-full space-y-6 shadow-sm">
-          <div className="flex justify-center">
-            <div className="w-20 h-20 rounded-full bg-pepper-50 flex items-center justify-center">
-              <XCircle size={40} className="text-pepper-500" strokeWidth={1.5} />
-            </div>
-          </div>
-          <div className="space-y-2 text-center">
-            <h1 className="text-xl font-bold text-ink-900">Payment unsuccessful</h1>
-            <p className="text-sm text-ink-500 leading-relaxed">
-              Your payment could not be completed. You have not been charged. Please try again.
-            </p>
-          </div>
-          <button
-            onClick={() => router.replace(`/${restaurant.slug}`)}
-            className="w-full py-3 rounded-xl bg-primary text-white text-sm font-medium hover:bg-primary/90 transition-colors flex items-center justify-center gap-2 cursor-pointer"
-          >
-            Try again
-          </button>
-        </div>
-      </div>
+      <Shell>
+        <span className="flex size-16 items-center justify-center rounded-full bg-pepper-50">
+          <XCircle size={32} className="text-pepper-500" strokeWidth={1.75} />
+        </span>
+        <h1 className="mt-5 text-[24px] font-bold tracking-tight text-ink-900">Payment didn&rsquo;t go through</h1>
+        <p className="mt-2 text-[15px] leading-relaxed text-ink-500">
+          You haven&rsquo;t been charged. Please place your order again.
+        </p>
+        <button
+          type="button"
+          onClick={() => router.replace(`/${restaurant.slug}`)}
+          className="mt-8 flex h-12 w-full items-center justify-center rounded-2xl bg-primary text-[16px] font-semibold text-white"
+        >
+          Back to {restaurant.name}
+        </button>
+      </Shell>
     );
   }
 
   return (
-    <div className="min-h-screen bg-canvas flex flex-col items-center justify-center px-4">
-      <div className="bg-surface rounded-2xl border border-ink-100 p-8 max-w-sm w-full space-y-6 shadow-sm">
-
-        {/* Success icon */}
-        <div className="flex justify-center">
-          <div className="w-20 h-20 rounded-full bg-primary/10 flex items-center justify-center">
-            <CheckCircle size={40} className="text-primary" strokeWidth={1.5} />
-          </div>
-        </div>
-
-        <div className="space-y-2 text-center">
-          <h1 className="text-xl font-bold text-ink-900">Payment successful!</h1>
-          <p className="text-sm text-ink-500 leading-relaxed">
-            Your order has been received. We&apos;ll notify you as soon as the restaurant accepts it.
-          </p>
-        </div>
-
-        {/* Polling status */}
-        <div className="bg-ink-50 rounded-xl px-4 py-3.5 flex items-center gap-3">
-          {timedOut ? (
-            <>
-              <Clock size={16} className="text-saffron-500 flex-shrink-0" />
-              <p className="text-xs text-ink-500 text-left leading-relaxed">
-                Taking a little longer than usual — you&apos;ll get an SMS confirmation shortly.
-              </p>
-            </>
-          ) : (
-            <>
-              <Loader2 size={16} className="animate-spin text-primary flex-shrink-0" />
-              <p className="text-xs text-ink-500 text-left">
-                Confirming your order with the restaurant…
-              </p>
-            </>
-          )}
-        </div>
-
+    <Shell>
+      <span className="flex size-16 items-center justify-center rounded-full bg-primary/10">
+        {timedOut ? (
+          <Clock size={30} className="text-primary" strokeWidth={1.75} />
+        ) : (
+          <Loader2 size={30} className="animate-spin text-primary" strokeWidth={2} />
+        )}
+      </span>
+      <h1 className="mt-5 text-[24px] font-bold tracking-tight text-ink-900">
+        {timedOut ? "Still confirming your payment" : "Confirming your payment"}
+      </h1>
+      <p className="mt-2 text-[15px] leading-relaxed text-ink-500" aria-live="polite">
+        {timedOut
+          ? "This is taking longer than usual. You’ll get a text as soon as it’s confirmed. There’s no need to pay again."
+          : "This usually takes a few seconds. Please keep this page open."}
+      </p>
+      {timedOut && (
         <button
+          type="button"
           onClick={() => router.replace(`/${restaurant.slug}`)}
-          className="w-full py-3 rounded-xl border border-ink-200 text-sm font-medium text-ink-600 hover:bg-ink-50 transition-colors flex items-center justify-center gap-2 cursor-pointer"
+          className="mt-8 flex h-12 w-full items-center justify-center rounded-2xl bg-ink-100 text-[16px] font-semibold text-ink-900"
         >
-          <ArrowLeft size={14} />
-          Back to menu
+          Back to {restaurant.name}
         </button>
-      </div>
+      )}
+    </Shell>
+  );
+}
+
+function Shell({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="flex min-h-[100dvh] items-center justify-center bg-canvas px-6">
+      <div className="flex w-full max-w-sm flex-col items-center text-center">{children}</div>
     </div>
   );
 }

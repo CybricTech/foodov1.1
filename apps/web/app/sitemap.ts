@@ -38,18 +38,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const lastModified = new Date(restaurant.updated_at);
     return [
       {
+        // The menu lives on the store page itself (4 Dec 2026); /menu renders
+        // the same page with "/" canonical, so it isn't listed separately.
         url: storefrontUrl(host.slug, "/"),
         lastModified,
-        changeFrequency: "weekly",
-        priority: 1,
-      },
-      {
-        url: storefrontUrl(host.slug, "/menu"),
-        lastModified,
-        // Prices and sold-out state move daily; the menu is also the page that
-        // actually ranks for "<brand> menu".
         changeFrequency: "daily",
-        priority: 0.9,
+        priority: 1,
       },
     ];
   }
@@ -84,12 +78,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
             lastModified,
             changeFrequency: "weekly" as const,
             priority: 0.9,
-          },
-          {
-            url: storefrontUrl(m.slug, "/menu"),
-            lastModified,
-            changeFrequency: "daily" as const,
-            priority: 0.8,
           },
         ];
       }),

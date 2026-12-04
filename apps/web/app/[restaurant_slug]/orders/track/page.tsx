@@ -101,20 +101,20 @@ export default function TrackOrderPage() {
         cache: "no-store",
       });
       if (res.status === 429) {
-        setError("Too many attempts. Please wait a moment and try again.");
+        setError("Too many tries. Wait a moment, then try again.");
         setSearching(false);
         return;
       }
       if (!res.ok) throw new Error("lookup failed");
       data = ((await res.json()) as { orders: ActiveOrder[] }).orders;
     } catch {
-      setError("Something went wrong. Please try again.");
+      setError("Something went wrong. Try again.");
       setSearching(false);
       return;
     }
 
     if (!data || data.length === 0) {
-      setError("No active orders found for that phone number. Please check and try again.");
+      setError("No orders in progress for that number. Check it and try again.");
       setSearching(false);
       return;
     }
@@ -131,13 +131,13 @@ export default function TrackOrderPage() {
           <button
             onClick={() => router.push(`/${restaurant.slug}`)}
             className="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center hover:bg-white/30 transition-colors cursor-pointer"
-            aria-label="Back to menu"
+            aria-label={`Back to ${restaurant.name}`}
           >
             <ArrowLeft size={16} className="text-white" />
           </button>
           <div>
             <p className="text-xs text-white/70 font-medium">{restaurant.name}</p>
-            <h1 className="font-bold text-white text-xl leading-tight">Track your order</h1>
+            <h1 className="font-bold text-white text-xl leading-tight">Track an order</h1>
           </div>
         </div>
       </div>
@@ -155,9 +155,9 @@ export default function TrackOrderPage() {
                 >
                   <PackageSearch size={32} style={{ color: brandColor }} strokeWidth={1.5} />
                 </div>
-                <h2 className="text-lg font-bold text-ink-900">Enter your phone number</h2>
+                <h2 className="text-lg font-bold text-ink-900">Your phone number</h2>
                 <p className="text-sm text-ink-400 mt-1 max-w-xs leading-relaxed">
-                  We’ll find all your active orders linked to this number.
+                  Use the number you ordered with. We’ll show every order still in progress.
                 </p>
               </div>
 
@@ -216,7 +216,7 @@ export default function TrackOrderPage() {
                       Searching…
                     </>
                   ) : (
-                    "Find My Orders"
+                    "Find my orders"
                   )}
                 </button>
               </form>

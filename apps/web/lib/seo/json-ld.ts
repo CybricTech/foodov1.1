@@ -180,7 +180,7 @@ export function restaurantJsonLd({
             worstRating: 1,
           }
         : undefined,
-    hasMenu: `${origin}/menu`,
+    hasMenu: `${origin}/`,
     // The storefront takes orders for immediate fulfilment; it is not a booking
     // system, and saying so prevents Google offering a reservation affordance.
     acceptsReservations: false,
@@ -245,9 +245,9 @@ export function menuJsonLd({
   return compact({
     "@context": "https://schema.org",
     "@type": "Menu",
-    "@id": `${origin}/menu#menu`,
+    "@id": `${origin}/#menu`,
     name: `${r.name} Menu`,
-    url: `${origin}/menu`,
+    url: `${origin}/`,
     inLanguage: "en-NG",
     // Ties the menu back to the Restaurant node declared on the home page.
     provider: { "@id": `${origin}/#restaurant` },

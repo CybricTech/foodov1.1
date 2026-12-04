@@ -1,4 +1,3 @@
-import Link from "next/link";
 import type { Restaurant } from "@foodo/database";
 import { StorefrontFooter } from "./storefront-footer";
 
@@ -12,10 +11,10 @@ type RestaurantExtended = Restaurant & {
 
 interface LocationSectionProps {
   restaurant: Restaurant;
-  restaurantSlug: string;
+  restaurantSlug?: string;
 }
 
-export function LocationSection({ restaurant, restaurantSlug }: LocationSectionProps) {
+export function LocationSection({ restaurant }: LocationSectionProps) {
   const r = restaurant as RestaurantExtended;
   const addressParts = [r.address, r.city, r.state].filter(Boolean);
   const socialLinks = [
@@ -36,8 +35,8 @@ export function LocationSection({ restaurant, restaurantSlug }: LocationSectionP
   const mapQuery = encodeURIComponent(addressParts.join(", "));
 
   return (
-    <section className="mt-10 px-4 pb-8">
-      <h2 className="text-2xl font-bold text-ink-900 mb-5">Our location</h2>
+    <section className="mt-12 px-4 pb-8 md:px-0">
+      <h2 className="text-[20px] font-bold tracking-tight text-ink-900 mb-4">Find us</h2>
 
       <div className="bg-ink-50 rounded-2xl overflow-hidden border border-ink-100">
         {/* Map embed */}
@@ -109,15 +108,6 @@ export function LocationSection({ restaurant, restaurantSlug }: LocationSectionP
             </div>
           )}
 
-          {/* Divider + CTA */}
-          <div className="border-t border-ink-200 pt-4">
-            <Link
-              href={`/${restaurantSlug}/menu`}
-              className="block w-full bg-primary text-white text-center py-3.5 rounded-2xl font-semibold text-sm hover:opacity-90 transition-opacity"
-            >
-              Order online
-            </Link>
-          </div>
         </div>
       </div>
 

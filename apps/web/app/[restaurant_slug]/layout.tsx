@@ -3,7 +3,6 @@ import { notFound } from "next/navigation";
 import { getCachedRestaurant } from "@/lib/supabase/storefront-cache";
 import { RestaurantProvider } from "@/components/storefront/restaurant-context";
 import { CartGuard } from "@/components/storefront/cart-guard";
-import { ClosedNotice } from "@/components/storefront/closed-notice";
 import { ActiveOrderBanner } from "@/components/storefront/active-order-banner";
 import { StorefrontSplash } from "@/components/storefront/storefront-splash";
 import { storefrontOrigin } from "@/lib/site";
@@ -88,7 +87,6 @@ export default async function StorefrontLayout({
       />
       <RestaurantProvider restaurant={restaurant}>
         <ActiveOrderBanner />
-        <ClosedNotice />
         <CartGuard />
         {children}
       </RestaurantProvider>

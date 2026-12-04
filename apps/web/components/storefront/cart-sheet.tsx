@@ -1,169 +1,174 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { X, UtensilsCrossed, ArrowRight, Minus, Plus } from "lucide-react";
+import Link from "next/link";
+import { X, UtensilsCrossed, Minus, Plus, Trash2 } from "lucide-react";
 import { formatKobo } from "@foodo/utils";
-import { useCartStore } from "@/lib/stores/cart";
+import { cn } from "@foodo/ui";
+import { useCartStore, type CartItem } from "@/lib/stores/cart";
 import { useScrollLock } from "@/lib/hooks/use-scroll-lock";
 import { transformImage } from "@/lib/images";
+import { itemCountLabel } from "@/lib/storefront/copy";
 import { useRestaurant } from "./restaurant-context";
+import { useStoreStatus, type StoreStatus } from "./store-status";
 
-interface CartSheetProps {
-  open: boolean;
-  onClose: () => void;
+/** What the checkout button can honestly promise right now. */
+export function checkoutGate(status: StoreStatus, storeName: string): string | null {
+  if (status.hardClosed) return `${storeName} isn’t taking orders right now`;
+  if (status.scheduleClosed && !status.canOrderAhead) {
+    return status.nextOpen ? `Closed · ${status.nextOpen}` : "Closed right now";
+  }
+  return null;
 }
 
-export function CartSheet({ open, onClose }: CartSheetProps) {
-  const router = useRouter();
+function optionsSummary(item: CartItem): string {
+  return item.selectedOptions
+    .flatMap((opt) =>
+      opt.choices.map((c) => ((c.quantity ?? 1) > 1 ? `${c.quantity}× ${c.choiceName}` : c.choiceName))
+    )
+    .join(", ");
+}
+
+/**
+ * The order's lines and its checkout button. Shared by the phone sheet and
+ * the desktop side panel so both always agree.
+ */
+export function CartContents({ onCheckout }: { onCheckout?: () => void }) {
   const { restaurant } = useRestaurant();
+  const status = useStoreStatus();
   const items = useCartStore((s) => s.items);
   const subtotal = useCartStore((s) => s.subtotalKobo)();
-  const slug = useCartStore((s) => s.restaurantSlug);
   const updateQuantity = useCartStore((s) => s.updateQuantity);
-  const isOpen = restaurant.accepts_orders;
+  const gate = checkoutGate(status, restaurant.name);
 
-  // overflow:hidden here was a no-op on iOS Safari, so the menu kept scrolling
-  // behind the open cart on most of our traffic. Shared hook, same technique as
-  // the item sheet, and reference-counted so the two can overlap safely.
+  return (
+    <>
+      <ul className="min-h-0 flex-1 divide-y divide-ink-100 overflow-y-auto overscroll-contain">
+        {items.map((item) => {
+          const summary = optionsSummary(item);
+          return (
+            <li key={item.optionsKey} className="flex items-start gap-3 px-5 py-4">
+              {item.imageUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={transformImage(item.imageUrl, { width: 112, height: 112 })}
+                  alt=""
+                  className="size-14 flex-shrink-0 rounded-xl bg-ink-100 object-cover"
+                />
+              ) : (
+                <div className="flex size-14 flex-shrink-0 items-center justify-center rounded-xl bg-ink-50">
+                  <UtensilsCrossed size={20} className="text-ink-300" />
+                </div>
+              )}
+
+              <div className="min-w-0 flex-1">
+                <div className="flex items-start justify-between gap-3">
+                  <p className="text-[15px] font-semibold leading-snug text-ink-900">{item.name}</p>
+                  <p className="flex-shrink-0 text-[15px] font-semibold tabular-nums text-ink-900">
+                    {formatKobo(item.lineTotal)}
+                  </p>
+                </div>
+                {summary && <p className="mt-0.5 line-clamp-2 text-[13px] text-ink-500">{summary}</p>}
+                {item.specialRequest && (
+                  <p className="mt-0.5 line-clamp-1 text-[13px] italic text-ink-500">
+                    &ldquo;{item.specialRequest}&rdquo;
+                  </p>
+                )}
+
+                <div className="mt-2.5 inline-flex h-10 items-center rounded-full border border-ink-200">
+                  <button
+                    type="button"
+                    onClick={() => updateQuantity(item.menuItemId, item.optionsKey, item.quantity - 1)}
+                    aria-label={item.quantity === 1 ? `Remove ${item.name}` : `One less ${item.name}`}
+                    className="flex size-10 items-center justify-center rounded-full text-ink-700 hover:bg-ink-50"
+                  >
+                    {item.quantity === 1 ? (
+                      <Trash2 size={16} className="text-pepper-600" />
+                    ) : (
+                      <Minus size={16} strokeWidth={2.5} />
+                    )}
+                  </button>
+                  <span className="w-6 text-center text-[15px] font-semibold tabular-nums text-ink-900">
+                    {item.quantity}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => updateQuantity(item.menuItemId, item.optionsKey, item.quantity + 1)}
+                    aria-label={`One more ${item.name}`}
+                    className="flex size-10 items-center justify-center rounded-full text-ink-900 hover:bg-ink-50"
+                  >
+                    <Plus size={16} strokeWidth={2.5} />
+                  </button>
+                </div>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+
+      <div
+        className="flex-shrink-0 space-y-3 border-t border-ink-100 bg-surface px-5 pt-4"
+        style={{ paddingBottom: "calc(1rem + env(safe-area-inset-bottom))" }}
+      >
+        <div className="flex items-baseline justify-between">
+          <span className="text-[15px] text-ink-600">Subtotal</span>
+          <span className="text-[17px] font-semibold tabular-nums text-ink-900">{formatKobo(subtotal)}</span>
+        </div>
+        <p className="text-[13px] text-ink-500">Delivery and any fees are added at checkout.</p>
+        {gate ? (
+          <p className="flex min-h-12 items-center justify-center rounded-2xl bg-ink-100 px-4 text-center text-[15px] font-semibold text-ink-500">
+            {gate}
+          </p>
+        ) : (
+          <Link
+            href={`/${restaurant.slug}/checkout`}
+            onClick={onCheckout}
+            prefetch
+            className="flex h-12 w-full items-center justify-center rounded-2xl bg-primary text-[16px] font-semibold text-white transition-[filter] hover:brightness-110 active:brightness-95"
+          >
+            Go to checkout
+          </Link>
+        )}
+      </div>
+    </>
+  );
+}
+
+/** The cart on phones: a bottom sheet over the menu. */
+export function CartSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const totalItems = useCartStore((s) => s.totalItems)();
   useScrollLock(open);
 
   if (!open) return null;
 
-  function handleCheckout() {
-    onClose();
-    router.push(`/${slug}/checkout`);
-  }
-
-  function optionsSummary(item: typeof items[number]) {
-    const parts = item.selectedOptions.flatMap((opt) =>
-      opt.choices.map((c) =>
-        (c.quantity ?? 1) > 1 ? `${c.quantity}× ${c.choiceName}` : c.choiceName
-      )
-    );
-    return parts.join(", ");
-  }
-
   return (
     <>
-      {/* Backdrop */}
+      <div className="fixed inset-0 z-40 bg-scrim/50 animate-fade-in" onClick={onClose} />
       <div
-        className="fixed inset-0 bg-scrim/50 z-40 animate-fade-in"
-        onClick={onClose}
-      />
-
-      {/* Sheet */}
-      <div className="fixed bottom-0 left-0 right-0 z-50 bg-surface rounded-t-2xl max-h-[92vh] flex flex-col animate-slide-up">
-        {/* Header */}
-        <div className="flex items-center justify-between px-5 pt-5 pb-4 flex-shrink-0">
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="cart-title"
+        className={cn(
+          "fixed inset-x-0 bottom-0 z-50 flex max-h-[88dvh] flex-col rounded-t-3xl bg-surface animate-slide-up",
+          "md:inset-x-auto md:right-6 md:bottom-6 md:w-[420px] md:rounded-3xl md:shadow-2xl"
+        )}
+      >
+        <div className="flex flex-shrink-0 items-center justify-between px-5 pb-2 pt-5">
           <div>
-            <h2 className="text-xl font-bold text-ink-900">Your cart</h2>
-            <p className="text-xs text-ink-400 mt-0.5">
-              {items.reduce((s, i) => s + i.quantity, 0)} item{items.reduce((s, i) => s + i.quantity, 0) !== 1 ? "s" : ""}
-            </p>
+            <h2 id="cart-title" className="text-[22px] font-bold tracking-tight text-ink-900">
+              Your order
+            </h2>
+            <p className="text-[13px] text-ink-500">{itemCountLabel(totalItems)}</p>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="w-9 h-9 rounded-full bg-ink-100 flex items-center justify-center text-ink-500 hover:bg-ink-200 transition-colors cursor-pointer"
-            aria-label="Close cart"
+            className="flex size-10 items-center justify-center rounded-full bg-ink-100 text-ink-700 hover:bg-ink-200"
+            aria-label="Close"
           >
-            <X size={16} />
+            <X size={18} />
           </button>
         </div>
-
-        {/* Cart items */}
-        <div className="flex-1 overflow-y-auto divide-y divide-ink-50">
-          {items.map((item) => {
-            const summary = optionsSummary(item);
-            return (
-              <div
-                key={item.optionsKey}
-                className="flex items-start gap-3 px-5 py-4"
-              >
-                {/* Thumbnail */}
-                {item.imageUrl ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={transformImage(item.imageUrl, { width: 56, height: 56 })}
-                    alt={item.name}
-                    className="w-14 h-14 rounded-xl object-cover flex-shrink-0 bg-ink-100"
-                  />
-                ) : (
-                  <div className="w-14 h-14 rounded-xl bg-ink-50 flex-shrink-0 flex items-center justify-center">
-                    <UtensilsCrossed size={20} className="text-ink-200" />
-                  </div>
-                )}
-
-                {/* Info */}
-                <div className="flex-1 min-w-0">
-                  <p className="font-semibold text-sm text-ink-900 leading-snug">
-                    {item.name}
-                  </p>
-                  {summary && (
-                    <p className="text-xs text-ink-400 mt-0.5 line-clamp-1">{summary}</p>
-                  )}
-                  {item.specialRequest && (
-                    <p className="text-xs text-ink-400 mt-0.5 italic line-clamp-1">
-                      &ldquo;{item.specialRequest}&rdquo;
-                    </p>
-                  )}
-
-                  {/* Quantity stepper */}
-                  <div className="flex items-center gap-2 mt-2">
-                    <div className="flex items-center gap-1 border border-ink-200 rounded-xl overflow-hidden">
-                      <button
-                        onClick={() =>
-                          updateQuantity(item.menuItemId, item.optionsKey, item.quantity - 1)
-                        }
-                        className="w-8 h-8 flex items-center justify-center text-ink-500 hover:bg-ink-50 transition-colors cursor-pointer"
-                        aria-label="Decrease quantity"
-                      >
-                        <Minus size={13} />
-                      </button>
-                      <span className="w-6 text-center text-sm font-semibold text-ink-900 select-none">
-                        {item.quantity}
-                      </span>
-                      <button
-                        onClick={() =>
-                          updateQuantity(item.menuItemId, item.optionsKey, item.quantity + 1)
-                        }
-                        className="w-8 h-8 flex items-center justify-center text-primary hover:bg-primary/5 transition-colors cursor-pointer"
-                        aria-label="Increase quantity"
-                      >
-                        <Plus size={13} />
-                      </button>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Line total */}
-                <p className="text-sm font-bold text-ink-900 flex-shrink-0 pt-0.5">
-                  {formatKobo(item.lineTotal)}
-                </p>
-              </div>
-            );
-          })}
-        </div>
-
-        {/* Footer */}
-        <div className="flex-shrink-0 px-5 pt-4 pb-6 border-t border-ink-100 bg-surface space-y-4">
-          <div className="flex items-center justify-between">
-            <span className="text-base font-semibold text-ink-600">Subtotal</span>
-            <span className="text-base font-bold text-ink-900">{formatKobo(subtotal)}</span>
-          </div>
-          {!isOpen && (
-            <p className="text-xs text-center text-pepper-500 font-medium -mb-1">
-              This restaurant is currently closed
-            </p>
-          )}
-          <button
-            onClick={handleCheckout}
-            disabled={!isOpen}
-            className="w-full bg-primary hover:bg-primary/90 disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold py-4 rounded-2xl transition-colors flex items-center justify-center gap-2 cursor-pointer"
-          >
-            Go to checkout
-            <ArrowRight size={16} />
-          </button>
-        </div>
+        <CartContents onCheckout={onClose} />
       </div>
     </>
   );

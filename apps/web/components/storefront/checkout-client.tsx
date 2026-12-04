@@ -2,16 +2,17 @@
 
 import { useState, useEffect, useMemo, useRef } from "react";
 import { useRouter } from "next/navigation";
-import Image from "next/image";
-import { ArrowLeft, Store, ShoppingBag, MapPin, Loader2, Ticket, X, Check, Navigation, Gift, CalendarClock, ChevronRight, Lock } from "lucide-react";
+import { ArrowLeft, Store, Bike, MapPin, Loader2, Ticket, X, Check, Navigation, Gift, CalendarClock, ChevronRight, Lock } from "lucide-react";
 import { z } from "zod";
 import posthog from "posthog-js";
 import type { PaymentLinkLine } from "@foodo/utils";
 import { useCartStore } from "@/lib/stores/cart";
-import { transformImage } from "@/lib/images";
 import { useRestaurant } from "@/components/storefront/restaurant-context";
 import { LoyaltyProgressCard } from "@/components/storefront/loyalty-progress-card";
 import { ScheduleOrderSheet } from "@/components/storefront/schedule-order-sheet";
+import { useStoreStatus } from "@/components/storefront/store-status";
+import { checkoutGate } from "@/components/storefront/cart-sheet";
+import { itemCountLabel, noticeText } from "@/lib/storefront/copy";
 import {
   normalizeToE164,
   formatKobo,
@@ -24,10 +25,10 @@ import {
 import { cn } from "@foodo/ui";
 
 const CustomerSchema = z.object({
-  phone: z.string().refine(isValidNigerianPhone, "Enter a valid Nigerian number (e.g. 08012345678)"),
-  firstName: z.string().min(1, "First name is required"),
-  lastName: z.string().min(1, "Last name is required"),
-  email: z.string().email("Invalid email").optional().or(z.literal("")),
+  phone: z.string().refine(isValidNigerianPhone, "Enter a Nigerian mobile number, like 0812 345 6789."),
+  firstName: z.string().trim().min(1, "Add your first name."),
+  lastName: z.string().trim().min(1, "Add your last name."),
+  email: z.string().email("That email doesn’t look right.").optional().or(z.literal("")),
 });
 
 /**
@@ -143,7 +144,9 @@ export default function CheckoutClient({ preparedLink }: { preparedLink?: Prepar
   const [firstName, setFirstName] = useState(preparedLink?.customerName.split(" ")[0] ?? "");
   const [lastName, setLastName] = useState(preparedLink?.customerName.split(" ").slice(1).join(" ") ?? "");
   const [email, setEmail] = useState("");
-  const [step, setStep] = useState<"phone" | "checkout">(preparedLink ? "checkout" : "phone");
+  // Set when a returning customer's number is recognised ("Welcome back, Ada.").
+  const [welcomeName, setWelcomeName] = useState("");
+  const storeStatus = useStoreStatus();
 
   // ── Scheduled orders (pre-ordering) ────────────────────────────────────────
   // scheduling_settings/opening_hours were added after type generation, so they
@@ -189,11 +192,7 @@ export default function CheckoutClient({ preparedLink }: { preparedLink?: Prepar
   const [showClosedToast, setShowClosedToast] = useState(false);
   const autoOpenedForClosedRef = useRef(false);
   useEffect(() => {
-    // Gate on the checkout step actually being visible — the phone gate
-    // overlay sits on top of this same tree, so without this the toast/sheet
-    // could fire (and its 2.4s timer burn down) while still hidden behind it.
     if (
-      step === "checkout" &&
       scheduleClosed &&
       schedulingEnabled &&
       !autoOpenedForClosedRef.current
@@ -207,7 +206,7 @@ export default function CheckoutClient({ preparedLink }: { preparedLink?: Prepar
         clearTimeout(openTimer);
       };
     }
-  }, [step, scheduleClosed, schedulingEnabled]);
+  }, [scheduleClosed, schedulingEnabled]);
 
   // Made to Order (088): re-verified live against the CURRENT menu config on
   // every cart change — carts persist indefinitely in localStorage, so an
@@ -255,11 +254,18 @@ export default function CheckoutClient({ preparedLink }: { preparedLink?: Prepar
     window.scrollTo(0, 0);
   }, []);
 
+  // Checkout opens straight onto the page — no phone screen first (4 Dec
+  // 2026). checkout_started fires on arrival, as it did when the phone
+  // screen was passed.
   useEffect(() => {
-    if (step === "checkout") {
-      window.scrollTo(0, 0);
-    }
-  }, [step]);
+    posthog.capture("checkout_started", {
+      restaurant_id: restaurant.id,
+      restaurant_name: restaurant.name,
+      item_count: items.reduce((s, i) => s + i.quantity, 0),
+      subtotal_kobo: subtotal,
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     fetch("/api/checkout/service-fee")
@@ -559,16 +565,31 @@ export default function CheckoutClient({ preparedLink }: { preparedLink?: Prepar
     }
   }, [items.length, restaurant.slug, router, loading]);
 
+  // As soon as a valid number is typed, recognise the customer: fill their
+  // name, email and saved addresses, and join this browser session to the
+  // same PostHog person the server's checkout events use. Once per number.
+  const lookedUpRef = useRef("");
+  useEffect(() => {
+    if (preparedLink || !isValidNigerianPhone(phone)) return;
+    const e164 = normalizeToE164(phone);
+    if (lookedUpRef.current === e164) return;
+    const t = setTimeout(() => {
+      lookedUpRef.current = e164;
+      posthog.identify(e164, { phone: e164 });
+      void lookupCustomer();
+    }, 350);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phone, preparedLink]);
+
   if (items.length === 0) return null;
 
   async function lookupCustomer() {
     if (!isValidNigerianPhone(phone)) return;
     setPhoneLoading(true);
     const normalized = normalizeToE164(phone);
-    // Hard ceiling on the phone gate. The lookup is purely an autofill
-    // convenience — when the API stalls (cold start + cross-region + a
-    // contended DB), the user must still be able to proceed. 3s is well above
-    // the p50 (~630ms) and well below "the page is broken".
+    // Hard ceiling. The lookup is purely an autofill convenience; it never
+    // blocks the customer, who can keep typing while it runs.
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 3000);
     try {
@@ -579,11 +600,13 @@ export default function CheckoutClient({ preparedLink }: { preparedLink?: Prepar
       if (res.ok) {
         const data = await res.json();
         if (data.full_name) {
-          const parts = (data.full_name as string).split(" ");
-          setFirstName(parts[0] ?? "");
-          setLastName(parts.slice(1).join(" "));
+          // Fill only what the customer hasn't typed themselves.
+          const parts = (data.full_name as string).trim().split(/\s+/);
+          setFirstName((v) => v || (parts[0] ?? ""));
+          setLastName((v) => v || parts.slice(1).join(" "));
+          if (parts[0]) setWelcomeName(parts[0]);
         }
-        if (data.email) setEmail(data.email);
+        if (data.email) setEmail((v) => v || data.email);
         if (data.addresses) {
           setSavedAddresses(data.addresses);
         }
@@ -619,34 +642,15 @@ export default function CheckoutClient({ preparedLink }: { preparedLink?: Prepar
     }
     if (fulfillmentType === "delivery") {
       if (!addressInput.trim()) {
-        errors.deliveryAddress = "Enter your delivery address";
+        errors.deliveryAddress = "Add your delivery address.";
       } else if (selectedLat === null || deliveryFeeKobo === null) {
         // A registered place must be selected (suggestion / saved / GPS) — typed
         // text alone is never accepted, so it can't resolve to the wrong place.
-        errors.deliveryAddress = "Pick your address from the suggestions below";
+        errors.deliveryAddress = "Choose your address from the list.";
       }
     }
     setFieldErrors(errors);
     return Object.keys(errors).length === 0;
-  }
-
-  // Move from the phone step into checkout. Identifies the PostHog person by the
-  // E.164 phone — the platform's canonical customer identity — so the browser
-  // session merges with the same person our SERVER events (checkout initiated /
-  // order created, both keyed on the phone) are attributed to. Without this the
-  // checkout funnel can't join client + server steps and reads 0%.
-  function enterCheckout() {
-    if (isValidNigerianPhone(phone)) {
-      const e164 = normalizeToE164(phone);
-      posthog.identify(e164, { phone: e164 });
-    }
-    setStep("checkout");
-    posthog.capture("checkout_started", {
-      restaurant_id: restaurant.id,
-      restaurant_name: restaurant.name,
-      item_count: items.reduce((s, i) => s + i.quantity, 0),
-      subtotal_kobo: subtotal,
-    });
   }
 
   async function handlePay() {
@@ -729,7 +733,7 @@ export default function CheckoutClient({ preparedLink }: { preparedLink?: Prepar
       // charge — go straight to its confirmation page.
       if (initData.provider === "test" && initData.orderId) {
         clearCart();
-        router.push(`/${restaurant.slug}/orders/${initData.orderId}`);
+        router.push(`/${restaurant.slug}/orders/${initData.orderId}?placed=1`);
         return;
       }
 
@@ -920,149 +924,125 @@ export default function CheckoutClient({ preparedLink }: { preparedLink?: Prepar
     subtotal + effectiveDeliveryFee + vatKobo + serviceFeeKobo - discountTotalKobo - loyaltyTotalKobo;
   const itemCount = items.reduce((s, i) => s + i.quantity, 0);
 
-  const storeClosed = !restaurant.accepts_orders;
+  // What the pay button can honestly do right now (same rule as the cart).
+  const gate = checkoutGate(storeStatus, restaurant.name);
+  const storeClosed = !!gate;
+  const needsAddress = fulfillmentType === "delivery" && !deliveryFeeLoading && deliveryFeeKobo === null;
+  const needsTime = isScheduling && !scheduledFor;
 
   const payDisabled =
     loading ||
     storeClosed ||
     madeToOrderBlocked ||
-    (isScheduling && !scheduledFor) ||
-    (fulfillmentType === "delivery" &&
-      (deliveryFeeKobo === null || !!deliveryFeeError || deliveryFeeLoading));
+    (fulfillmentType === "delivery" && (deliveryFeeLoading || !!deliveryFeeError));
+
+  /**
+   * The pay button never dead-ends: when something is missing it says what,
+   * and tapping it takes the customer there.
+   */
+  function onPayTap() {
+    if (needsAddress) {
+      setFieldErrors((e) => ({ ...e, deliveryAddress: "Search for your address, then choose it from the list." }));
+      const el = document.getElementById("checkout-address");
+      el?.scrollIntoView({ behavior: "smooth", block: "center" });
+      el?.focus({ preventScroll: true });
+      return;
+    }
+    if (needsTime) {
+      setShowScheduleSheet(true);
+      return;
+    }
+    if (!validate()) {
+      document.getElementById("checkout-you")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      return;
+    }
+    void handlePay();
+  }
+
+  const payLabel = loading
+    ? "Opening payment…"
+    : gate
+      ? gate
+      : madeToOrderBlocked
+        ? "Remove the made-to-order item"
+        : fulfillmentType === "delivery" && deliveryFeeLoading
+          ? "Working out delivery…"
+          : needsAddress
+            ? "Add your delivery address"
+            : needsTime
+              ? "Choose a time"
+              : `Pay ${formatKobo(total)}`;
 
   return (
-    <div className="min-h-screen bg-canvas pb-32">
-      {preparedLink && <div className="bg-primary/10 px-5 py-4 text-center text-sm text-ink-800">{preparedLink.retrying
-        ? <>Your last payment didn’t go through, so nothing was charged. Your order is still here — check your details and try again.</>
-        : <>Your order has been prepared by {restaurant.name}. Confirm your details below. Need to change a meal? Ask the restaurant for a new link.</>}</div>}
-      {/* Phone gate overlay — rendered at root JSX level, outside any scrollable
-          container, so that `position: fixed` is anchored to the viewport on iOS
-          Safari. Nesting a fixed element inside a parent that has transform,
-          overflow:hidden, or -webkit-overflow-scrolling clips it to the parent
-          instead of the viewport. */}
-      {step === "phone" && (
-        <div
-          className="fixed inset-0 z-[100] bg-ink-50 flex flex-col items-center justify-center px-4"
-          style={{ WebkitTransform: "translateZ(0)" }}
-        >
-          <div className="bg-surface rounded-2xl border border-ink-100 p-6 space-y-5 w-full max-w-sm shadow-xl">
-            <div className="text-center space-y-2">
-              {restaurant.logo_url && (
-                <div className="relative w-16 h-16 rounded-2xl overflow-hidden mx-auto border border-ink-100">
-                  <Image
-                    src={transformImage(restaurant.logo_url, { width: 64, height: 64 })}
-                    alt={restaurant.name}
-                    width={64}
-                    height={64}
-                    className="object-cover w-full h-full"
-                    unoptimized
-                  />
-                </div>
-              )}
-              <h2 className="text-lg font-bold text-ink-900">
-                {restaurant.name}
-              </h2>
-              <p className="text-sm text-ink-500">
-                {preparedLink ? "Your order is ready. Enter your phone number to continue." : "Enter your phone number to continue"}
-              </p>
-            </div>
-
-            <div className="space-y-3">
-              <input
-                type="tel"
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" && isValidNigerianPhone(phone)) {
-                    e.preventDefault();
-                    lookupCustomer().then(enterCheckout);
-                  }
-                }}
-                placeholder="e.g. 0812 345 6789"
-                className={cn(
-                  "w-full px-4 py-3 rounded-xl border text-base text-ink-900 bg-surface",
-                  "focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary",
-                  "placeholder:text-ink-300 transition-colors",
-                  "border-ink-200"
-                )}
-              />
-              <button
-                onClick={() => {
-                  lookupCustomer().then(enterCheckout);
-                }}
-                disabled={phoneLoading || !isValidNigerianPhone(phone)}
-                className="w-full bg-primary hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold py-3.5 rounded-2xl transition-colors cursor-pointer flex items-center justify-center gap-2"
-              >
-                {phoneLoading ? (
-                  <>
-                    <Loader2 size={18} className="animate-spin" />
-                    <span>Looking you up…</span>
-                  </>
-                ) : (
-                  <span>Continue</span>
-                )}
-              </button>
-            </div>
+    <div className="min-h-screen bg-canvas pb-36">
+      {/* Header */}
+      <header className="sticky top-0 z-20 border-b border-ink-100 bg-surface/95 backdrop-blur supports-[backdrop-filter]:bg-surface/85">
+        <div className="mx-auto flex h-14 max-w-[640px] items-center gap-2 px-2">
+          <button
+            type="button"
+            onClick={() => router.back()}
+            className="flex size-11 items-center justify-center rounded-full text-ink-700 hover:bg-ink-100"
+            aria-label="Back"
+          >
+            <ArrowLeft size={20} />
+          </button>
+          <div className="min-w-0 flex-1">
+            <h1 className="text-[17px] font-semibold leading-tight text-ink-900">Checkout</h1>
+            <p className="truncate text-[13px] text-ink-500">{restaurant.name}</p>
           </div>
+        </div>
+      </header>
+
+      {preparedLink && (
+        <div className="bg-primary/10 px-5 py-4 text-center text-[14px] text-ink-800">
+          {preparedLink.retrying ? (
+            <>Your last payment didn&rsquo;t go through, so nothing was charged. Your order is still here. Check your details and try again.</>
+          ) : (
+            <>{restaurant.name} prepared this order for you. Confirm your details below. To change a meal, ask {restaurant.name} for a new link.</>
+          )}
         </div>
       )}
 
       {/* Closed-store toast — precedes the auto-opened schedule sheet so the
           reason it's about to appear is never a surprise. */}
       {showClosedToast && (
-        <div className="fixed top-4 left-1/2 -translate-x-1/2 z-[60] px-4 py-3 rounded-2xl bg-inverse text-on-inverse text-sm font-medium shadow-xl flex items-center gap-2 max-w-[90vw] animate-fade-in">
+        <div className="fixed left-1/2 top-4 z-[60] flex max-w-[90vw] -translate-x-1/2 items-center gap-2 rounded-2xl bg-inverse px-4 py-3 text-[14px] font-medium text-on-inverse shadow-xl animate-fade-in">
           <CalendarClock size={15} className="flex-shrink-0" />
-          {restaurant.name} is closed right now — pick a time below
+          {restaurant.name} is closed right now. Choose a time below.
         </div>
       )}
 
-      {/* Header */}
-      <div className="bg-surface border-b border-ink-100 px-4 py-4 flex items-center gap-3 sticky top-0 z-10">
-        <button
-          onClick={() => router.back()}
-          className="w-9 h-9 flex items-center justify-center rounded-xl text-ink-500 hover:bg-ink-100 transition-colors cursor-pointer"
-          aria-label="Go back"
-        >
-          <ArrowLeft size={18} />
-        </button>
-        <div className="flex-1">
-          <h1 className="font-bold text-ink-900">Checkout</h1>
-          <p className="text-xs text-ink-400">{restaurant.name}</p>
-        </div>
-      </div>
-
-      <div className="px-4 mt-5 space-y-5">
-        {/* Order type card */}
-        <div className="bg-surface rounded-2xl border border-ink-100 overflow-hidden">
-          {/* Pickup / Delivery toggle — a single static pill when the
-              merchant only offers one method (090) */}
-          <div className="p-4 border-b border-ink-100">
+      <div className="mx-auto max-w-[640px] space-y-4 px-4 pt-4">
+        {/* ── 1. Delivery or pickup, when, where ── */}
+        <section className="overflow-hidden rounded-2xl bg-surface">
+          <div className="p-3">
             {allowsDelivery && allowsPickup ? (
-              <div className="flex bg-ink-100 rounded-xl p-1 gap-1">
+              <div role="radiogroup" aria-label="Delivery or pickup" className="flex gap-1 rounded-xl bg-ink-100 p-1">
                 {(["delivery", "pickup"] as const).map((type) => (
                   <button
                     key={type}
+                    type="button"
+                    role="radio"
+                    aria-checked={fulfillmentType === type}
                     onClick={() => setFulfillmentType(type)}
                     className={cn(
-                      "flex-1 py-2.5 rounded-lg text-sm font-semibold capitalize transition-colors cursor-pointer",
-                      fulfillmentType === type
-                        ? "bg-surface text-ink-900 shadow-sm"
-                        : "text-ink-400 hover:text-ink-600"
+                      "flex h-11 flex-1 items-center justify-center gap-2 rounded-lg text-[15px] font-semibold transition-colors",
+                      fulfillmentType === type ? "bg-surface text-ink-900 shadow-sm" : "text-ink-500"
                     )}
                   >
+                    {type === "pickup" ? <Store size={16} /> : <Bike size={16} />}
                     {type === "pickup" ? "Pickup" : "Delivery"}
                   </button>
                 ))}
               </div>
             ) : (
-              <div className="flex bg-ink-100 rounded-xl p-1">
-                <div className="flex-1 py-2.5 rounded-lg text-sm font-semibold text-center bg-surface text-ink-900 shadow-sm">
-                  {allowsPickup ? "Pickup only" : "Delivery only"}
-                </div>
-              </div>
+              <p className="flex h-11 items-center gap-2 px-1 text-[15px] font-semibold text-ink-900">
+                {allowsPickup ? <Store size={16} /> : <Bike size={16} />}
+                {allowsPickup ? "Pickup only" : "Delivery only"}
+              </p>
             )}
           </div>
-
+          <div className="border-t border-ink-100">
           {/* Made to Order (088) but pre-orders are off — a merchant
               misconfiguration the menu editor normally prevents. Block
               checkout outright rather than leaving "Now" disabled with no
@@ -1074,13 +1054,12 @@ export default function CheckoutClient({ preparedLink }: { preparedLink?: Prepar
                   Can&rsquo;t order this right now
                 </p>
                 <p className="text-xs text-pepper-500 mt-1 leading-relaxed">
-                  Your cart has an item that needs advance notice, but {restaurant.name} isn&rsquo;t
-                  currently accepting scheduled orders. Please remove it or contact them directly.
+                  An item in your order needs advance notice, but {restaurant.name} isn&rsquo;t
+                  taking orders for later right now. Remove it to continue, or contact them.
                 </p>
               </div>
             </div>
           )}
-
           {/* "When?" — a compact row that opens the schedule bottom sheet,
               rather than permanently expanding the card the moment a
               merchant enables pre-orders. When a Made to Order item forces
@@ -1106,7 +1085,7 @@ export default function CheckoutClient({ preparedLink }: { preparedLink?: Prepar
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-1.5">
-                    <p className="text-xs text-ink-400 font-medium">When?</p>
+                    <p className="text-xs text-ink-500 font-medium">When</p>
                     {madeToOrderRequired && !scheduledFor && (
                       <span className="text-[10px] font-bold uppercase tracking-wide text-primary bg-primary/15 px-1.5 py-0.5 rounded-full">
                         Required
@@ -1120,17 +1099,17 @@ export default function CheckoutClient({ preparedLink }: { preparedLink?: Prepar
                           effectiveSchedulingSettings.slot_granularity_minutes
                         )
                       : madeToOrderRequired
-                        ? `Pick a time — ${requiredLeadHours}h notice needed`
+                        ? `Choose a time · ${noticeText(requiredLeadHours)}`
                         : isScheduling
                           ? "Pick a time"
-                          : "Order now"}
+                          : "As soon as possible"}
                   </p>
                 </div>
                 <ChevronRight size={16} className="text-ink-300 flex-shrink-0" />
               </button>
               {madeToOrderRequired && (
                 <p className="px-4 pb-3 -mt-1 text-xs text-primary font-medium border-b border-ink-100">
-                  Your cart includes a Made to Order item, so this order must be scheduled.
+                  An item in your order is made to order, so choose a time for the whole order.
                 </p>
               )}
             </div>
@@ -1162,7 +1141,7 @@ export default function CheckoutClient({ preparedLink }: { preparedLink?: Prepar
                 <Store size={16} className="text-primary" />
               </div>
               <div>
-                <p className="text-xs text-ink-400 mb-0.5 font-medium">Pick up from</p>
+                <p className="text-xs text-ink-500 mb-0.5 font-medium">Pick up from</p>
                 <p className="text-sm font-semibold text-ink-900">
                   {restaurant.address ?? restaurant.name}
                 </p>
@@ -1177,7 +1156,7 @@ export default function CheckoutClient({ preparedLink }: { preparedLink?: Prepar
                 ) : (
                   restaurant.estimated_delivery_minutes && (
                     <p className="text-xs text-ink-400 mt-1">
-                      Ready in ~{restaurant.estimated_delivery_minutes} min
+                      Ready in about {restaurant.estimated_delivery_minutes} min
                     </p>
                   )
                 )}
@@ -1234,7 +1213,9 @@ export default function CheckoutClient({ preparedLink }: { preparedLink?: Prepar
                 <div className="relative">
                   <input
                     type="text"
-                    placeholder="Search your address, then pick from the list"
+                    id="checkout-address"
+                    placeholder="Search for your address"
+                    aria-label="Delivery address"
                     value={addressInput}
                     onChange={(e) => {
                       const val = e.target.value;
@@ -1341,17 +1322,17 @@ export default function CheckoutClient({ preparedLink }: { preparedLink?: Prepar
                   predictions.length === 0 &&
                   !deliveryFeeLoading && (
                     <p className="text-xs text-ink-400 mt-1">
-                      No registered places match — try the area, estate or a nearby landmark.
+                      No matches. Try the estate, street or a landmark nearby.
                     </p>
                   )}
                 {selectedLat !== null && deliveryFeeKobo !== null && (
                   <>
                     <p className="text-xs text-success-600 mt-1 flex items-center gap-1">
-                      <Check size={12} /> Delivering to your selected location
+                      <Check size={12} /> Delivering here
                     </p>
                     <p className="text-xs text-ink-400 mt-1 flex items-center gap-1">
-                      <Lock size={12} /> Riders deliver only to this address — it can&apos;t be
-                      changed once your rider is booked.
+                      <Lock size={12} /> Riders deliver only to this address. It can&rsquo;t be
+                      changed once a rider is booked.
                     </p>
                   </>
                 )}
@@ -1365,11 +1346,11 @@ export default function CheckoutClient({ preparedLink }: { preparedLink?: Prepar
 
               <div>
                 <label className="block text-xs font-medium text-ink-500 mb-1.5">
-                  Street / Apt / Floor <span className="text-ink-300 font-normal">(optional)</span>
+                  Flat, floor or gate <span className="text-ink-400 font-normal">(optional)</span>
                 </label>
                 <input
                   type="text"
-                  placeholder="Apt 4B, Suite 200, 3rd floor…"
+                  placeholder="Flat 4B, 3rd floor, blue gate"
                   value={aptSuiteFloor}
                   onChange={(e) => setAptSuiteFloor(e.target.value)}
                   className={inputClass(false)}
@@ -1378,325 +1359,310 @@ export default function CheckoutClient({ preparedLink }: { preparedLink?: Prepar
 
             </div>
           )}
-
-          {/* Note for the restaurant — shown for both pickup & delivery so any
-              customer can leave a kitchen note (allergies, prep requests, etc.),
-              not just delivery instructions. Maps to orders.special_instructions. */}
-          <div className="px-4 py-4 border-t border-ink-100">
-            <label className="block text-xs font-medium text-ink-500 mb-1.5">
-              Note for the restaurant <span className="text-ink-300 font-normal">(optional)</span>
-            </label>
-            <textarea
-              placeholder="Allergies, no onions, birthday message…"
-              value={restaurantNote}
-              onChange={(e) => setRestaurantNote(e.target.value)}
-              rows={3}
-              className={cn(inputClass(false), "resize-none")}
-            />
           </div>
+        </section>
 
-          {/* Order summary */}
-          <div className="border-t border-ink-100 divide-y divide-ink-50">
-            {/* Itemised list of what's being ordered */}
-            {items.map((item) => {
-              const options = item.selectedOptions
-                .flatMap((o) => o.choices.map((c) => c.choiceName))
-                .filter(Boolean)
-                .join(" · ");
-              return (
-                <div
-                  key={`${item.menuItemId}-${item.optionsKey}`}
-                  className="px-4 py-3 flex items-start justify-between gap-3"
-                >
-                  <div className="flex items-start gap-2.5 min-w-0">
-                    <span className="text-sm font-bold text-primary flex-shrink-0">
-                      {item.quantity}×
-                    </span>
-                    <div className="min-w-0">
-                      <p className="text-sm font-medium text-ink-900 leading-snug">{item.name}</p>
-                      {options && (
-                        <p className="text-xs text-ink-400 mt-0.5 leading-snug">{options}</p>
-                      )}
-                      {item.specialRequest && (
-                        <p className="text-xs text-ink-400 mt-0.5 italic leading-snug">
-                          “{item.specialRequest}”
-                        </p>
-                      )}
-                    </div>
-                  </div>
-                  <span className="text-sm font-semibold text-ink-900 flex-shrink-0">
-                    {formatKobo(item.lineTotal)}
-                  </span>
-                </div>
-              );
-            })}
-
-            <div className="px-4 py-3 flex items-center justify-between">
-              <div className="flex items-center gap-2 text-sm text-ink-500">
-                <ShoppingBag size={14} className="text-ink-400" />
-                <span>Subtotal · {itemCount} {itemCount === 1 ? "item" : "items"}</span>
-              </div>
-              <span className="text-sm font-semibold text-ink-900">{formatKobo(subtotal)}</span>
-            </div>
-
-            {fulfillmentType === "delivery" && (
-              <div className="px-4 py-3 flex items-center justify-between">
-                <div className="text-sm text-ink-500">
-                  Delivery fee
-                  {distanceKm !== null && durationMinutes !== null && (
-                    <span className="ml-1.5 text-xs text-ink-400">
-                      {distanceKm}km · ~{durationMinutes} min
-                    </span>
-                  )}
-                </div>
-                <span className="text-sm font-semibold text-ink-900">
-                  {deliveryFeeLoading ? (
-                    <span className="inline-flex items-center gap-1 text-ink-400 text-xs">
-                      <Loader2 size={12} className="animate-spin" />
-                      Calculating…
-                    </span>
-                  ) : deliveryFeeKobo !== null ? (
-                    <span>{formatKobo(deliveryFeeKobo)}</span>
-                  ) : (
-                    <span className="text-ink-300 text-xs">—</span>
-                  )}
-                </span>
-              </div>
-            )}
-
-            {vatKobo > 0 && (
-              <div className="px-4 py-3 flex items-center justify-between">
-                <span className="text-sm text-ink-500">VAT ({vatPct}%)</span>
-                <span className="text-sm font-semibold text-ink-900">{formatKobo(vatKobo)}</span>
-              </div>
-            )}
-
-            {serviceFeeKobo > 0 && (
-              <div className="px-4 py-3 flex items-center justify-between">
-                <div className="text-sm text-ink-500">
-                  Service fee
-                </div>
-                <span className="text-sm font-semibold text-ink-900">{formatKobo(serviceFeeKobo)}</span>
-              </div>
-            )}
-
-            {loyaltyTotalKobo > 0 && (
-              <div className="px-4 py-3 flex items-center justify-between">
-                <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-success-600">
-                  <Gift size={14} />
-                  Loyalty reward
-                </span>
-                <span className="text-sm font-bold text-success-600">
-                  −{formatKobo(loyaltyTotalKobo)}
-                </span>
-              </div>
-            )}
-
-            {/* Loyalty progress */}
-            {restaurant?.id && (
-              <div className="px-4 pt-3">
-                <LoyaltyProgressCard
-                  restaurantId={restaurant.id}
-                  restaurantSlug={restaurant.slug}
-                  brandColor={restaurant.primary_color ?? "#1F8A66"}
-                  phone={isValidNigerianPhone(phone) ? normalizeToE164(phone) : phone}
-                  phoneValid={isValidNigerianPhone(phone)}
-                  subtotalKobo={subtotal}
-                  deliveryFeeKobo={fulfillmentType === "delivery" ? deliveryFeeKobo ?? 0 : 0}
-                  items={items.map((i) => ({ menuItemId: i.menuItemId, unitPriceKobo: i.price }))}
-                  hasPromo={!!discount}
-                  onRewardChange={setLoyaltyReward}
+        {/* ── 2. You ── */}
+        <section id="checkout-you" className="scroll-mt-20 rounded-2xl bg-surface p-4">
+          <h2 className="text-[17px] font-semibold text-ink-900">Your details</h2>
+          {welcomeName ? (
+            <p className="mt-0.5 text-[13px] text-success-600">Welcome back, {welcomeName}.</p>
+          ) : (
+            <p className="mt-0.5 text-[13px] text-ink-500">
+              So {restaurant.name} can reach you about this order.
+            </p>
+          )}
+          <div className="mt-4 space-y-3">
+            <Field label="Phone number" error={fieldErrors.phone}>
+              <div className="relative">
+                <input
+                  type="tel"
+                  inputMode="tel"
+                  autoComplete="tel"
+                  value={phone}
+                  onChange={(e) => {
+                    setPhone(e.target.value);
+                    if (fieldErrors.phone) setFieldErrors((f) => ({ ...f, phone: "" }));
+                  }}
+                  placeholder="0812 345 6789"
+                  className={inputClass(!!fieldErrors.phone)}
                 />
+                {phoneLoading && (
+                  <Loader2 size={16} className="absolute right-4 top-1/2 -translate-y-1/2 animate-spin text-ink-400" />
+                )}
               </div>
-            )}
-
-            {/* Promo code */}
-            <div className="px-4 py-3 space-y-2.5">
-              {discount && (
-                <div className="flex items-center justify-between">
-                  <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary">
-                    <span className="w-5 h-5 rounded-full bg-primary/10 flex items-center justify-center">
-                      <Check size={12} className="text-primary" />
-                    </span>
-                    {discount.label}
-                    {discount.code && (
-                      <span className="font-mono text-xs text-ink-400">· {discount.code}</span>
-                    )}
-                  </span>
-                  <span className="inline-flex items-center gap-2">
-                    <span className="text-sm font-semibold text-primary">
-                      −{formatKobo(discountTotalKobo)}
-                    </span>
-                    {appliedCode && (
-                      <button
-                        type="button"
-                        onClick={removePromo}
-                        className="w-5 h-5 rounded-full hover:bg-ink-100 flex items-center justify-center text-ink-400"
-                        aria-label="Remove discount"
-                      >
-                        <X size={13} />
-                      </button>
-                    )}
-                  </span>
-                </div>
-              )}
-              {!appliedCode && (
-                <div>
-                  <div className="flex gap-2">
-                    <div className="relative flex-1">
-                      <Ticket
-                        size={15}
-                        className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-300"
-                      />
-                      <input
-                        value={promoInput}
-                        onChange={(e) => {
-                          setPromoInput(e.target.value.toUpperCase());
-                          if (discountError) setDiscountError("");
-                        }}
-                        onKeyDown={(e) => {
-                          if (e.key === "Enter") {
-                            e.preventDefault();
-                            applyPromo();
-                          }
-                        }}
-                        placeholder="Promo code"
-                        className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-ink-200 text-sm font-mono uppercase focus:outline-none focus:border-primary"
-                      />
-                    </div>
-                    <button
-                      type="button"
-                      onClick={applyPromo}
-                      disabled={discountChecking || !promoInput.trim()}
-                      className="px-4 rounded-xl border border-primary text-primary text-sm font-semibold hover:bg-primary/5 disabled:opacity-40 transition-colors"
-                    >
-                      {discountChecking ? <Loader2 size={15} className="animate-spin" /> : "Apply"}
-                    </button>
-                  </div>
-                  {discountError && (
-                    <p className="text-xs text-pepper-500 mt-1.5">{discountError}</p>
-                  )}
-                </div>
-              )}
-            </div>
-
-            <div className="px-4 py-3 flex items-center justify-between bg-ink-50/50">
-              <span className="text-sm font-bold text-ink-900">Total</span>
-              <span className="text-sm font-bold text-ink-900">{formatKobo(total)}</span>
-            </div>
-          </div>
-        </div>
-
-        {/* Customer info */}
-        <div>
-          <div className="flex items-center justify-between mb-3">
-            <h2 className="text-base font-bold text-ink-900">Your information</h2>
-            <button
-              onClick={() => setStep("phone")}
-              className="text-xs text-primary font-medium hover:underline cursor-pointer"
-            >
-              Change number
-            </button>
-          </div>
-          <div className="space-y-3">
-            <Field label="Mobile number" error={fieldErrors.phone}>
-              <input
-                type="tel"
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                placeholder="e.g. 0812 345 6789"
-                className={inputClass(!!fieldErrors.phone)}
-              />
             </Field>
-
             <div className="grid grid-cols-2 gap-3">
               <Field label="First name" error={fieldErrors.firstName}>
                 <input
                   type="text"
+                  autoComplete="given-name"
                   value={firstName}
                   onChange={(e) => setFirstName(e.target.value)}
-                  placeholder="First name"
                   className={inputClass(!!fieldErrors.firstName)}
                 />
               </Field>
               <Field label="Last name" error={fieldErrors.lastName}>
                 <input
                   type="text"
+                  autoComplete="family-name"
                   value={lastName}
                   onChange={(e) => setLastName(e.target.value)}
-                  placeholder="Last name"
                   className={inputClass(!!fieldErrors.lastName)}
                 />
               </Field>
             </div>
-
-            <Field label="Email address" error={fieldErrors.email}>
+            <Field label="Email (optional)" error={fieldErrors.email}>
               <input
                 type="email"
+                inputMode="email"
+                autoComplete="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@example.com (optional)"
+                placeholder="For your receipt"
                 className={inputClass(!!fieldErrors.email)}
               />
             </Field>
           </div>
-        </div>
+        </section>
+
+        {/* ── 3. Your order ── */}
+        <section className="overflow-hidden rounded-2xl bg-surface">
+          <div className="flex items-baseline justify-between px-4 pb-1 pt-4">
+            <h2 className="text-[17px] font-semibold text-ink-900">Your order</h2>
+            <span className="text-[13px] text-ink-500">{itemCountLabel(itemCount)}</span>
+          </div>
+          <ul className="divide-y divide-ink-100">
+            {items.map((item) => {
+              const options = item.selectedOptions
+                .flatMap((o) => o.choices.map((c) => ((c.quantity ?? 1) > 1 ? `${c.quantity}× ${c.choiceName}` : c.choiceName)))
+                .filter(Boolean)
+                .join(", ");
+              return (
+                <li key={`${item.menuItemId}-${item.optionsKey}`} className="flex items-start justify-between gap-3 px-4 py-3">
+                  <div className="flex min-w-0 items-start gap-2.5">
+                    <span className="flex-shrink-0 text-[15px] font-semibold tabular-nums text-ink-500">
+                      {item.quantity}×
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-[15px] leading-snug text-ink-900">{item.name}</p>
+                      {options && <p className="mt-0.5 text-[13px] leading-snug text-ink-500">{options}</p>}
+                      {item.specialRequest && (
+                        <p className="mt-0.5 text-[13px] italic leading-snug text-ink-500">“{item.specialRequest}”</p>
+                      )}
+                    </div>
+                  </div>
+                  <span className="flex-shrink-0 text-[15px] tabular-nums text-ink-900">{formatKobo(item.lineTotal)}</span>
+                </li>
+              );
+            })}
+          </ul>
+
+          {/* Note for the restaurant — both pickup and delivery. Maps to
+              orders.special_instructions. */}
+          <div className="border-t border-ink-100 px-4 py-4">
+            <label htmlFor="checkout-note" className="mb-1.5 block text-[14px] font-medium text-ink-700">
+              Note for {restaurant.name} <span className="font-normal text-ink-400">(optional)</span>
+            </label>
+            <textarea
+              id="checkout-note"
+              placeholder="Allergies, a birthday message, where to find you…"
+              value={restaurantNote}
+              onChange={(e) => setRestaurantNote(e.target.value)}
+              rows={2}
+              className={cn(inputClass(false), "resize-none")}
+            />
+          </div>
+
+          {/* Promo code */}
+          <div className="border-t border-ink-100 px-4 py-4">
+            {discount && (
+              <div className="mb-2 flex items-center justify-between">
+                <span className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-success-600">
+                  <Check size={15} strokeWidth={2.75} />
+                  {discount.label}
+                  {discount.code && <span className="font-mono text-[12px] text-ink-400">· {discount.code}</span>}
+                </span>
+                {appliedCode && (
+                  <button
+                    type="button"
+                    onClick={removePromo}
+                    className="flex size-9 items-center justify-center rounded-full text-ink-400 hover:bg-ink-100"
+                    aria-label="Remove code"
+                  >
+                    <X size={15} />
+                  </button>
+                )}
+              </div>
+            )}
+            {!appliedCode && (
+              <>
+                <div className="flex gap-2">
+                  <div className="relative flex-1">
+                    <Ticket size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-400" />
+                    <input
+                      value={promoInput}
+                      onChange={(e) => {
+                        setPromoInput(e.target.value.toUpperCase());
+                        if (discountError) setDiscountError("");
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                          e.preventDefault();
+                          applyPromo();
+                        }
+                      }}
+                      placeholder="Promo code"
+                      aria-label="Promo code"
+                      autoCapitalize="characters"
+                      className="h-12 w-full rounded-xl border border-ink-200 bg-surface pl-10 pr-3 font-mono text-[15px] uppercase text-ink-900 placeholder:font-sans placeholder:normal-case placeholder:text-ink-400 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    onClick={applyPromo}
+                    disabled={discountChecking || !promoInput.trim()}
+                    className="h-12 rounded-xl bg-ink-100 px-5 text-[15px] font-semibold text-ink-900 hover:bg-ink-200 disabled:opacity-40"
+                  >
+                    {discountChecking ? <Loader2 size={16} className="animate-spin" /> : "Apply"}
+                  </button>
+                </div>
+                {discountError && <p className="mt-1.5 text-[13px] text-pepper-600">{discountError}</p>}
+              </>
+            )}
+          </div>
+
+          {/* Loyalty progress */}
+          {restaurant?.id && (
+            <div className="border-t border-ink-100 px-4 py-4 empty:hidden">
+              <LoyaltyProgressCard
+                restaurantId={restaurant.id}
+                restaurantSlug={restaurant.slug}
+                brandColor={restaurant.primary_color ?? "#1F8A66"}
+                phone={isValidNigerianPhone(phone) ? normalizeToE164(phone) : phone}
+                phoneValid={isValidNigerianPhone(phone)}
+                subtotalKobo={subtotal}
+                deliveryFeeKobo={fulfillmentType === "delivery" ? deliveryFeeKobo ?? 0 : 0}
+                items={items.map((i) => ({ menuItemId: i.menuItemId, unitPriceKobo: i.price }))}
+                hasPromo={!!discount}
+                onRewardChange={setLoyaltyReward}
+              />
+            </div>
+          )}
+        </section>
+
+        {/* ── 4. Total ── */}
+        <section className="space-y-2.5 rounded-2xl bg-surface p-4 text-[15px]">
+          <Row label="Subtotal" value={formatKobo(subtotal)} />
+          {fulfillmentType === "delivery" && (
+            <Row
+              label={
+                <>
+                  Delivery
+                  {distanceKm !== null && durationMinutes !== null && (
+                    <span className="ml-1.5 text-[13px] text-ink-400">
+                      {distanceKm} km · about {durationMinutes} min
+                    </span>
+                  )}
+                </>
+              }
+              value={
+                deliveryFeeLoading ? (
+                  <Loader2 size={14} className="animate-spin text-ink-400" />
+                ) : deliveryFeeKobo !== null ? (
+                  formatKobo(deliveryFeeKobo)
+                ) : (
+                  <span className="text-ink-400">Add address</span>
+                )
+              }
+            />
+          )}
+          {vatKobo > 0 && <Row label={`VAT (${vatPct}%)`} value={formatKobo(vatKobo)} />}
+          {serviceFeeKobo > 0 && <Row label="Service fee" value={formatKobo(serviceFeeKobo)} />}
+          {discountTotalKobo > 0 && (
+            <Row label="Discount" value={`−${formatKobo(discountTotalKobo)}`} tone="success" />
+          )}
+          {loyaltyTotalKobo > 0 && (
+            <Row
+              label={
+                <span className="inline-flex items-center gap-1.5">
+                  <Gift size={14} /> Loyalty reward
+                </span>
+              }
+              value={`−${formatKobo(loyaltyTotalKobo)}`}
+              tone="success"
+            />
+          )}
+          <div className="flex items-baseline justify-between border-t border-ink-100 pt-3">
+            <span className="text-[17px] font-semibold text-ink-900">Total</span>
+            <span className="text-[20px] font-bold tabular-nums text-ink-900">{formatKobo(total)}</span>
+          </div>
+        </section>
 
         {error && (
-          <div className="bg-pepper-50 border border-pepper-200 text-pepper-600 text-sm px-4 py-3 rounded-xl">
+          <div role="alert" className="rounded-2xl border border-pepper-200 bg-pepper-50 px-4 py-3 text-[14px] text-pepper-600">
             {error}
           </div>
         )}
+
+        <p className="flex items-center justify-center gap-1.5 pb-2 text-[12px] text-ink-400">
+          <Lock size={12} /> Payments are secure and encrypted.
+        </p>
       </div>
 
-      {/* Fixed pay footer */}
-      {step === "checkout" && (
-        <div className="fixed bottom-0 left-0 right-0 bg-surface border-t border-ink-100 px-4 py-4 shadow-lg">
-          {storeClosed && (
-            <p className="text-center text-sm font-semibold text-pepper-500 mb-3">
-              {restaurant.name} is currently closed and not accepting orders.
+      {/* Pay — pinned to the bottom, within thumb reach. */}
+      <div
+        className="fixed inset-x-0 bottom-0 z-20 border-t border-ink-100 bg-surface/95 px-4 pt-3 backdrop-blur supports-[backdrop-filter]:bg-surface/85"
+        style={{ paddingBottom: "calc(0.75rem + env(safe-area-inset-bottom))" }}
+      >
+        <div className="mx-auto max-w-[640px]">
+          {isScheduling && scheduledFor && !gate && (
+            <p className="mb-2 flex items-center justify-center gap-1.5 text-[13px] text-ink-600">
+              <CalendarClock size={14} />
+              {fulfillmentType === "pickup" ? "Pickup" : "Delivery"}{" "}
+              {formatLagosSlotRangeLabel(new Date(scheduledFor), effectiveSchedulingSettings.slot_granularity_minutes)}
             </p>
           )}
           <button
-            onClick={handlePay}
+            type="button"
+            onClick={onPayTap}
             disabled={payDisabled}
-            className="w-full bg-primary hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold py-4 rounded-2xl transition-colors text-base flex items-center justify-center gap-2 cursor-pointer"
-          >
-            {loading ? (
-              <>
-                <Loader2 size={18} className="animate-spin" />
-                <span>Processing…</span>
-              </>
-            ) : storeClosed ? (
-              <span>Store is closed</span>
-            ) : madeToOrderBlocked ? (
-              <span>Remove item to continue</span>
-            ) : fulfillmentType === "delivery" && deliveryFeeLoading ? (
-              <>
-                <Loader2 size={18} className="animate-spin" />
-                <span>Calculating delivery fee…</span>
-              </>
-            ) : fulfillmentType === "delivery" && deliveryFeeKobo === null ? (
-              <>
-                <MapPin size={18} />
-                <span>Enter address to continue</span>
-              </>
-            ) : isScheduling && !scheduledFor ? (
-              <>
-                <CalendarClock size={18} />
-                <span>Pick a time to continue</span>
-              </>
-            ) : isScheduling ? (
-              <span>{`Schedule order · ${formatKobo(total)}`}</span>
-            ) : (
-              <span>{`Pay now · ${formatKobo(total)}`}</span>
+            className={cn(
+              "flex h-14 w-full items-center justify-center gap-2 rounded-2xl text-[17px] font-semibold transition-[filter]",
+              storeClosed || madeToOrderBlocked
+                ? "bg-ink-100 text-ink-500"
+                : "bg-primary text-white hover:brightness-110 active:brightness-95 disabled:opacity-60"
             )}
+          >
+            {(loading || (fulfillmentType === "delivery" && deliveryFeeLoading)) && (
+              <Loader2 size={18} className="animate-spin" />
+            )}
+            {needsAddress && !gate && !loading && <MapPin size={18} />}
+            <span className="tabular-nums">{payLabel}</span>
           </button>
         </div>
-      )}
+      </div>
     </div>
   );
 }
+
+function Row({
+  label,
+  value,
+  tone,
+}: {
+  label: React.ReactNode;
+  value: React.ReactNode;
+  tone?: "success";
+}) {
+  return (
+    <div className={cn("flex items-center justify-between gap-3", tone === "success" ? "text-success-600" : "text-ink-600")}>
+      <span>{label}</span>
+      <span className={cn("tabular-nums", tone === "success" ? "font-medium" : "text-ink-900")}>{value}</span>
+    </div>
+  );
+}
+
 
 function Field({
   label,
@@ -1709,18 +1675,21 @@ function Field({
 }) {
   return (
     <div>
-      <label className="block text-sm font-medium text-ink-600 mb-1.5">{label}</label>
-      {children}
-      {error && <p className="mt-1 text-xs text-pepper-500">{error}</p>}
+      <label className="block">
+        <span className="mb-1.5 block text-[14px] font-medium text-ink-700">{label}</span>
+        {children}
+      </label>
+      {error && <p role="alert" className="mt-1 text-[13px] text-pepper-600">{error}</p>}
     </div>
   );
 }
 
 function inputClass(hasError: boolean) {
   return cn(
-    "w-full px-4 py-3 rounded-xl border text-base text-ink-900 bg-surface",
+    // 16px text stops iOS zooming into the field; 48px tall for thumbs.
+    "min-h-12 w-full px-4 py-3 rounded-xl border text-base text-ink-900 bg-surface",
     "focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary",
-    "placeholder:text-ink-300 transition-colors",
+    "placeholder:text-ink-400 transition-colors",
     hasError ? "border-pepper-400 bg-pepper-50/30" : "border-ink-200"
   );
 }

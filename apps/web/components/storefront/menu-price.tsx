@@ -23,11 +23,12 @@ export function itemPriceKobo(item: MenuItemWithOptions): {
   isFrom: boolean;
 } {
   if (item.price_kobo === 0) {
+    // "From" means the cheapest size, not whichever size was entered first.
     const sizeGroup = item.options?.find(
       (o) => o.is_required && o.max_selections === 1
     );
-    const first = sizeGroup?.choices[0];
-    return { kobo: first?.price_modifier_kobo ?? 0, isFrom: true };
+    const prices = (sizeGroup?.choices ?? []).map((c) => c.price_modifier_kobo ?? 0);
+    return { kobo: prices.length > 0 ? Math.min(...prices) : 0, isFrom: true };
   }
   return { kobo: item.price_kobo, isFrom: false };
 }
@@ -58,11 +59,11 @@ interface ItemPriceProps {
  */
 export function ItemPrice({ item, sale, className, muted }: ItemPriceProps) {
   const { kobo, isFrom } = itemPriceKobo(item);
-  const prefix = isFrom ? "from " : "";
+  const prefix = isFrom ? "From " : "";
 
   if (!itemIsOnSale(item, sale)) {
     return (
-      <span className={cn(muted ? "text-ink-300" : "text-primary", className)}>
+      <span className={cn(muted ? "text-ink-400" : "text-ink-900", className)}>
         {prefix}
         {formatKobo(kobo)}
       </span>

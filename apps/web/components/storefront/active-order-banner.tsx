@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { UtensilsCrossed } from "lucide-react";
+import { ChevronRight, UtensilsCrossed } from "lucide-react";
 import { useRestaurant } from "@/components/storefront/restaurant-context";
 
 const TERMINAL_STATUSES = ["delivered", "cancelled"] as const;
@@ -18,8 +18,12 @@ type ActiveStatus =
 
 function bannerCopy(status: ActiveStatus): string {
   switch (status) {
+    case "pending":
+      return "Your order is placed";
+    case "confirmed":
+      return "Your order is confirmed";
     case "ready_for_pickup":
-      return "Your order is ready for pickup";
+      return "Your order is ready";
     case "assigned_to_rider":
     case "in_transit":
       return "Your order is on the way";
@@ -111,19 +115,20 @@ export function ActiveOrderBanner() {
   if (!banner) return null;
 
   return (
-    <div className="sticky top-0 z-40 w-full bg-primary px-4 py-3 flex items-center justify-between gap-3">
-      <div className="flex items-center gap-2 min-w-0">
-        <UtensilsCrossed size={18} className="text-white flex-shrink-0" strokeWidth={2} />
-        <span className="text-white text-sm font-medium truncate">
-          {bannerCopy(banner.status)}
-        </span>
-      </div>
-      <Link
-        href={`/${restaurant.slug}/orders/${banner.orderId}`}
-        className="flex-shrink-0 bg-white/20 hover:bg-white/30 text-white text-xs font-semibold px-3 py-1.5 rounded-full border border-white/30 transition-colors"
-      >
-        Track &rarr;
-      </Link>
-    </div>
+    // Not sticky: it would sit on top of the store page's sticky category bar.
+    // The whole strip is one tap target.
+    <Link
+      href={`/${restaurant.slug}/orders/${banner.orderId}`}
+      className="flex min-h-[52px] w-full items-center justify-between gap-3 bg-primary px-4 py-3 text-white"
+    >
+      <span className="flex min-w-0 items-center gap-2.5">
+        <UtensilsCrossed size={18} className="flex-shrink-0" strokeWidth={2} />
+        <span className="truncate text-[15px] font-semibold">{bannerCopy(banner.status)}</span>
+      </span>
+      <span className="flex flex-shrink-0 items-center gap-0.5 text-[14px] font-semibold text-white/90">
+        Track
+        <ChevronRight size={16} />
+      </span>
+    </Link>
   );
 }

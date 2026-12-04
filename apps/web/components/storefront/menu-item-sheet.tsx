@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import { X, CalendarClock } from "lucide-react";
+import { X, CalendarClock, Minus, Plus, Check } from "lucide-react";
 import Image from "next/image";
 import { formatKobo } from "@foodo/utils";
 import { cn } from "@foodo/ui";
@@ -9,7 +9,9 @@ import { useCartStore } from "@/lib/stores/cart";
 import { useScrollLock } from "@/lib/hooks/use-scroll-lock";
 import { transformImage } from "@/lib/images";
 import { useRestaurant } from "./restaurant-context";
-import { MenuItemCard, NewBadge } from "./menu-item-card";
+import { useStoreStatus } from "./store-status";
+import { noticeText } from "@/lib/storefront/copy";
+import { FeaturedCard, NewBadge } from "./menu-item-card";
 import { applyPercent, type MenuSale } from "./menu-price";
 import type { MenuItemWithOptions, SelectedOptionSnapshot } from "@foodo/database";
 
@@ -28,6 +30,7 @@ const MAX_CHOICE_QTY = 20;
 
 export function MenuItemSheet({ item, onClose, allItems = [], onSelect, sale = null }: MenuItemSheetProps) {
   const { restaurant } = useRestaurant();
+  const { hardClosed } = useStoreStatus();
   const addItem = useCartStore((s) => s.addItem);
 
   const [quantity, setQuantity] = useState(1);
@@ -69,6 +72,16 @@ export function MenuItemSheet({ item, onClose, allItems = [], onSelect, sale = n
   // tapped. See use-scroll-lock.ts.
   useScrollLock(Boolean(item));
 
+  // Escape closes the sheet on desktop (the lightbox handles its own).
+  useEffect(() => {
+    if (!item || imageExpanded) return;
+    function onKey(e: KeyboardEvent) {
+      if (e.key === "Escape") onClose();
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [item, imageExpanded, onClose]);
+
   if (!item) return null;
 
   /** For single-select groups: toggle choice on/off (qty 0 or 1). */
@@ -108,13 +121,18 @@ export function MenuItemSheet({ item, onClose, allItems = [], onSelect, sale = n
     item!.options?.forEach((opt) => {
       const count = totalSelected(opt.id);
       if (count < opt.min_selections) {
-        newErrors[opt.id] = `Please select at least ${opt.min_selections}`;
+        newErrors[opt.id] =
+          opt.max_selections === 1 ? "Choose one to continue." : `Choose at least ${opt.min_selections}.`;
       }
       if (opt.max_selections && count > opt.max_selections) {
-        newErrors[opt.id] = `Max ${opt.max_selections} selections`;
+        newErrors[opt.id] = `Choose up to ${opt.max_selections}.`;
       }
     });
     setErrors(newErrors);
+    const first = item!.options?.find((o) => newErrors[o.id]);
+    if (first) {
+      document.getElementById(`opt-${first.id}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
     return Object.keys(newErrors).length === 0;
   }
 
@@ -251,74 +269,90 @@ export function MenuItemSheet({ item, onClose, allItems = [], onSelect, sale = n
         onClick={onClose}
       />
 
-      {/* Sheet */}
-      <div ref={sheetRef} className="fixed bottom-0 left-0 right-0 z-50 bg-surface rounded-t-2xl flex flex-col animate-slide-up" style={{ maxHeight: "90dvh" }}>
+      {/* Sheet — bottom sheet on phones, a centred card on larger screens.
+          The outer wrapper does the centring so the slide-up and drag
+          transforms on the sheet itself never fight a translate. */}
+      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-50 flex justify-center md:bottom-8">
+      <div
+        ref={sheetRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label={item.name}
+        className="pointer-events-auto relative flex w-full flex-col rounded-t-3xl bg-surface animate-slide-up md:max-w-[480px] md:rounded-3xl md:shadow-2xl overflow-hidden"
+        style={{ maxHeight: "92dvh" }}
+      >
         {/* Image */}
         {item.image_url ? (
           <div
-            className="relative w-full h-64 flex-shrink-0 cursor-zoom-in"
+            className="relative w-full aspect-[15/8] max-h-[34dvh] flex-shrink-0 cursor-zoom-in"
             onClick={() => setImageExpanded(true)}
           >
             <Image
-              src={transformImage(item.image_url, { width: 600, height: 256, quality: 75 })}
+              src={transformImage(item.image_url, { width: 480, height: 256, quality: 75 })}
               alt={item.name}
               fill
               unoptimized
-              className="object-cover rounded-t-2xl"
-              sizes="100vw"
+              className="object-cover"
+              sizes="(min-width: 768px) 480px, 100vw"
               priority
             />
             <button
-              onClick={onClose}
-              className="absolute top-3 right-3 w-8 h-8 rounded-full flex items-center justify-center text-white shadow-sm"
-              style={{ backgroundColor: restaurant.primary_color ?? "#0D5C45" }}
+              onClick={(e) => {
+                e.stopPropagation();
+                onClose();
+              }}
+              className="absolute right-3 top-3 flex size-10 items-center justify-center rounded-full bg-black/45 text-white backdrop-blur-sm"
               aria-label="Close"
             >
-              <X size={16} strokeWidth={2.5} />
+              <X size={18} strokeWidth={2.5} />
             </button>
           </div>
         ) : (
           <div className="flex justify-end px-3 pt-3 flex-shrink-0">
             <button
               onClick={onClose}
-              className="w-8 h-8 rounded-full flex items-center justify-center text-white shadow-sm"
-              style={{ backgroundColor: restaurant.primary_color ?? "#0D5C45" }}
+              className="flex size-10 items-center justify-center rounded-full bg-ink-100 text-ink-700"
               aria-label="Close"
             >
-              <X size={16} strokeWidth={2.5} />
+              <X size={18} strokeWidth={2.5} />
             </button>
           </div>
         )}
 
-        {/* Drag handle — 44px touch target, touch-action:none lets our gesture run unblocked */}
+        {/* Drag handle — sits on the photo's top edge when there is one.
+            44px touch target; touch-action:none lets our gesture run unblocked. */}
         <div
-          className="flex justify-center items-center flex-shrink-0 cursor-grab active:cursor-grabbing"
-          style={{ paddingTop: 12, paddingBottom: 12, touchAction: "none" }}
+          className={
+            item.image_url
+              ? "absolute left-1/2 top-0 z-10 flex h-8 w-28 -translate-x-1/2 cursor-grab items-center justify-center active:cursor-grabbing md:hidden"
+              : "flex h-6 flex-shrink-0 cursor-grab items-center justify-center active:cursor-grabbing md:hidden"
+          }
+          style={{ touchAction: "none" }}
           onTouchStart={onDragStart}
           onTouchMove={onDragMove}
           onTouchEnd={onDragEnd}
         >
-          <div className="w-10 h-1 bg-ink-300 rounded-full" />
+          <div className={`h-1 w-10 rounded-full ${item.image_url ? "bg-white/90 shadow-[0_0_0_1px_rgba(0,0,0,0.08),0_1px_3px_rgba(0,0,0,0.3)]" : "bg-ink-300"}`} />
         </div>
 
         {/* Scrollable content — overscroll-contain stops body from scrolling at boundary */}
         <div
-          className="flex-1 overflow-y-auto px-4 pb-4"
+          className={`flex-1 overflow-y-auto px-4 pb-4 ${item.image_url ? "pt-4" : ""}`}
           style={{ overscrollBehavior: "contain", WebkitOverflowScrolling: "touch" }}
         >
-          <div className="flex items-center gap-2 mt-1">
-            <h2 className="text-xl font-bold text-ink-900">{item.name}</h2>
-            {item.show_new_badge && <NewBadge />}
+          <div className="flex items-start gap-2 mt-1 md:mt-5">
+            <h2 className="text-[22px] font-bold leading-tight tracking-tight text-ink-900">{item.name}</h2>
+            {item.show_new_badge && <NewBadge className="mt-1.5" />}
           </div>
           {item.description && (
-            <p className="mt-1 text-sm text-ink-400">{item.description}</p>
+            <p className="mt-1.5 text-[15px] leading-relaxed text-ink-500">{item.description}</p>
           )}
           {(() => {
             const baseKobo = isSizedItem ? minSizePrice : item.price_kobo;
             const onSale = !!sale && !sale.conditional && baseKobo > 0;
-            const prefix = isSizedItem ? "from " : "";
+            const prefix = isSizedItem ? "From " : "";
             return (
-              <p className="mt-2 text-lg font-bold text-primary flex items-baseline gap-2">
+              <p className="mt-2 text-[17px] font-semibold text-ink-900 tabular-nums flex items-baseline gap-2">
                 <span>
                   {prefix}
                   {formatKobo(onSale ? applyPercent(baseKobo, sale!.percentOff) : baseKobo)}
@@ -347,10 +381,10 @@ export function MenuItemSheet({ item, onClose, allItems = [], onSelect, sale = n
                 <CalendarClock size={17} className="text-primary" />
               </div>
               <div>
-                <p className="text-sm font-bold text-primary">Made to Order</p>
-                <p className="text-xs text-ink-600 mt-0.5 leading-relaxed">
-                  This item needs at least <strong>{madeToOrderLeadHours} hours&rsquo;</strong> notice
-                  — you&rsquo;ll pick a pickup/delivery time for your whole order at checkout.
+                <p className="text-sm font-bold text-primary">Made to order</p>
+                <p className="text-[13px] text-ink-600 mt-0.5 leading-relaxed">
+                  Needs {noticeText(madeToOrderLeadHours)}. You&rsquo;ll choose a time for your
+                  whole order at checkout.
                 </p>
               </div>
             </div>
@@ -364,29 +398,24 @@ export function MenuItemSheet({ item, onClose, allItems = [], onSelect, sale = n
             const count = totalSelected(opt.id);
 
             return (
-              <div key={opt.id} className="mt-5">
-                <div className="flex items-baseline justify-between mb-2">
-                  <h3 className="font-semibold text-ink-900 text-sm">{opt.name}</h3>
-                  <div className="flex items-center gap-1.5">
-                    {!isSingleSelect && opt.max_selections && (
-                      <span className="text-xs text-ink-400">
-                        max {opt.max_selections}
-                      </span>
+              <div key={opt.id} id={`opt-${opt.id}`} className="mt-6 scroll-mt-4">
+                <div className="flex items-baseline justify-between gap-3 mb-2">
+                  <h3 className="font-semibold text-ink-900 text-[16px]">{opt.name}</h3>
+                  <span
+                    className={cn(
+                      "flex-shrink-0 text-[13px]",
+                      errors[opt.id]
+                        ? "font-semibold text-pepper-600"
+                        : opt.min_selections > 0
+                          ? "font-medium text-ink-700"
+                          : "text-ink-400"
                     )}
-                    <span
-                      className={cn(
-                        "text-xs px-2 py-0.5 rounded-full font-medium",
-                        opt.min_selections > 0
-                          ? "bg-pepper-100 text-pepper-500"
-                          : "bg-ink-100 text-ink-400"
-                      )}
-                    >
-                      {opt.min_selections > 0 ? "Required" : "Optional"}
-                    </span>
-                  </div>
+                  >
+                    {requirementLabel(opt.min_selections, opt.max_selections)}
+                  </span>
                 </div>
                 {errors[opt.id] && (
-                  <p className="text-xs text-pepper-500 mb-1">{errors[opt.id]}</p>
+                  <p role="alert" className="text-[13px] text-pepper-600 mb-2">{errors[opt.id]}</p>
                 )}
 
                 <div className="space-y-2">
@@ -400,7 +429,7 @@ export function MenuItemSheet({ item, onClose, allItems = [], onSelect, sale = n
                         <label
                           key={choice.id}
                           className={cn(
-                            "flex items-center justify-between p-3 rounded-xl border cursor-pointer transition-colors",
+                            "flex min-h-[52px] items-center justify-between px-3.5 py-3 rounded-xl border cursor-pointer transition-colors",
                             isSelected
                               ? "border-primary bg-primary/5"
                               : "border-ink-100 hover:border-ink-200"
@@ -409,16 +438,16 @@ export function MenuItemSheet({ item, onClose, allItems = [], onSelect, sale = n
                           <div className="flex items-center gap-3">
                             <div
                               className={cn(
-                                "w-4 h-4 border-2 rounded-full transition-colors flex-shrink-0",
+                                "size-5 rounded-full transition-colors flex-shrink-0",
                                 isSelected
-                                  ? "border-primary bg-primary"
-                                  : "border-ink-300"
+                                  ? "border-[6px] border-primary bg-surface"
+                                  : "border-2 border-ink-300"
                               )}
                             />
-                            <span className="text-sm text-ink-900">{choice.name}</span>
+                            <span className="text-[15px] text-ink-900">{choice.name}</span>
                           </div>
                           {(choice.price_modifier_kobo ?? 0) !== 0 && (
-                            <span className="text-xs text-ink-400 ml-2">
+                            <span className="text-[14px] text-ink-500 ml-2 tabular-nums">
                               {isSizeGroup
                                 ? formatKobo(choice.price_modifier_kobo ?? 0)
                                 : `+${formatKobo(choice.price_modifier_kobo ?? 0)}`}
@@ -442,16 +471,16 @@ export function MenuItemSheet({ item, onClose, allItems = [], onSelect, sale = n
                       <div
                         key={choice.id}
                         className={cn(
-                          "flex items-center justify-between p-3 rounded-xl border transition-colors",
+                          "flex min-h-[52px] items-center justify-between px-3.5 py-2 rounded-xl border transition-colors",
                           isSelected
                             ? "border-primary bg-primary/5"
                             : "border-ink-100"
                         )}
                       >
                         <div className="flex-1 min-w-0">
-                          <span className="text-sm text-ink-900">{choice.name}</span>
+                          <span className="text-[15px] text-ink-900">{choice.name}</span>
                           {(choice.price_modifier_kobo ?? 0) !== 0 && (
-                            <span className="text-xs text-ink-400 ml-2">
+                            <span className="text-[14px] text-ink-500 ml-2 tabular-nums">
                               {qty > 1
                                 ? `+${formatKobo((choice.price_modifier_kobo ?? 0) * qty)}`
                                 : `+${formatKobo(choice.price_modifier_kobo ?? 0)} each`}
@@ -466,20 +495,22 @@ export function MenuItemSheet({ item, onClose, allItems = [], onSelect, sale = n
                               <button
                                 type="button"
                                 onClick={() => handleChoiceQty(opt.id, choice.id, -1)}
-                                className="w-7 h-7 rounded-full border border-ink-200 flex items-center justify-center text-ink-600 hover:border-ink-400 transition-colors font-bold text-base leading-none"
+                                aria-label={`One less ${choice.name}`}
+                                className="size-9 rounded-full border border-ink-200 flex items-center justify-center text-ink-700 hover:border-ink-400 transition-colors"
                               >
-                                −
+                                <Minus size={16} strokeWidth={2.5} />
                               </button>
-                              <span className="w-5 text-center text-sm font-semibold text-ink-900">
+                              <span className="w-6 text-center text-[15px] font-semibold text-ink-900 tabular-nums">
                                 {qty}
                               </span>
                               <button
                                 type="button"
                                 onClick={() => handleChoiceQty(opt.id, choice.id, 1)}
                                 disabled={atMax || qty >= MAX_CHOICE_QTY}
-                                className="w-7 h-7 rounded-full bg-primary flex items-center justify-center text-white hover:bg-primary/90 disabled:opacity-40 transition-colors font-bold text-base leading-none"
+                                aria-label={`One more ${choice.name}`}
+                                className="size-9 rounded-full bg-primary flex items-center justify-center text-white hover:bg-primary/90 disabled:opacity-40 transition-colors"
                               >
-                                +
+                                <Plus size={16} strokeWidth={2.5} />
                               </button>
                             </>
                           ) : (
@@ -487,9 +518,10 @@ export function MenuItemSheet({ item, onClose, allItems = [], onSelect, sale = n
                               type="button"
                               disabled={atMax}
                               onClick={() => handleChoiceQty(opt.id, choice.id, 1)}
-                              className="w-7 h-7 rounded-full bg-primary flex items-center justify-center text-white hover:bg-primary/90 disabled:opacity-40 transition-colors font-bold text-base leading-none"
+                              aria-label={`Add ${choice.name}`}
+                              className="size-9 rounded-full bg-primary flex items-center justify-center text-white hover:bg-primary/90 disabled:opacity-40 transition-colors"
                             >
-                              +
+                              <Plus size={16} strokeWidth={2.5} />
                             </button>
                           )}
                         </div>
@@ -503,18 +535,18 @@ export function MenuItemSheet({ item, onClose, allItems = [], onSelect, sale = n
 
           {/* Special requests */}
           <div className="mt-5 pt-5 border-t border-ink-100">
-            <h3 className="font-semibold text-ink-900 text-sm mb-0.5">
+            <h3 className="font-semibold text-ink-900 text-[16px] mb-0.5">
               Special requests
             </h3>
-            <p className="text-xs text-ink-400 mb-3">
-              We&apos;ll try our best to accommodate requests, but can&apos;t
-              make changes that affect pricing.
+            <p className="text-[13px] text-ink-500 mb-3">
+              The kitchen will see this. Changes that affect the price can&rsquo;t be made.
             </p>
             <textarea
               value={specialRequest}
               onChange={(e) => setSpecialRequest(e.target.value)}
-              placeholder="Add special request"
-              rows={3}
+              placeholder="e.g. No onions, extra pepper"
+              aria-label="Special requests"
+              rows={2}
               maxLength={300}
               className="w-full px-3 py-2.5 rounded-xl border border-ink-200 text-base text-ink-900 placeholder:text-ink-400 focus:outline-none focus:border-primary resize-none"
             />
@@ -523,63 +555,88 @@ export function MenuItemSheet({ item, onClose, allItems = [], onSelect, sale = n
           {/* Related items */}
           {related.length > 0 && onSelect && (
             <div className="mt-5 pt-5 border-t border-ink-100 pb-2">
-              <h3 className="font-semibold text-ink-900 text-sm mb-3">
-                More from this section
+              <h3 className="font-semibold text-ink-900 text-[16px] mb-3">
+                More like this
               </h3>
               <div className="flex gap-3 overflow-x-auto scrollbar-hide -mx-4 px-4">
                 {related.map((relatedItem) => (
-                  <div key={relatedItem.id} className="flex-shrink-0 w-64">
-                    <MenuItemCard
-                      item={relatedItem}
-                      onSelect={(i) => { onSelect(i); }}
-                      sale={sale}
-                    />
-                  </div>
+                  <FeaturedCard
+                    key={relatedItem.id}
+                    item={relatedItem}
+                    onSelect={(i) => { onSelect(i); }}
+                    sale={sale}
+                  />
                 ))}
               </div>
             </div>
           )}
         </div>
 
-        {/* Footer: Quantity + Add to Cart */}
+        {/* Footer: quantity + add. Thumb-reachable, 48px tall. */}
         <div
-          className="flex-shrink-0 px-4 pt-4 border-t border-ink-100 bg-surface"
-          style={{ paddingBottom: "calc(1rem + env(safe-area-inset-bottom))" }}
+          className="flex-shrink-0 px-4 pt-3 border-t border-ink-100 bg-surface"
+          style={{ paddingBottom: "calc(0.75rem + env(safe-area-inset-bottom))" }}
         >
-          <div className="flex items-center gap-4">
-            {/* Quantity stepper */}
-            <div className="flex items-center gap-2 bg-ink-50 rounded-xl px-3 py-2">
+          {hardClosed ? (
+            <p className="flex h-12 items-center justify-center rounded-2xl bg-ink-100 text-[15px] font-semibold text-ink-500">
+              {restaurant.name} isn&rsquo;t taking orders right now
+            </p>
+          ) : (
+            <div className="flex items-center gap-3">
+              <div className="flex h-12 items-center rounded-2xl bg-ink-100">
+                <button
+                  type="button"
+                  onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                  disabled={quantity <= 1}
+                  aria-label="One less"
+                  className="flex size-12 items-center justify-center text-ink-700 disabled:text-ink-300"
+                >
+                  <Minus size={18} strokeWidth={2.5} />
+                </button>
+                <span className="w-6 text-center text-[16px] font-semibold tabular-nums text-ink-900" aria-live="polite">
+                  {quantity}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setQuantity((q) => q + 1)}
+                  aria-label="One more"
+                  className="flex size-12 items-center justify-center text-ink-900"
+                >
+                  <Plus size={18} strokeWidth={2.5} />
+                </button>
+              </div>
+
               <button
-                onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                className="w-6 h-6 flex items-center justify-center text-ink-500 hover:text-ink-900 font-bold text-lg"
+                type="button"
+                onClick={handleAddToCart}
+                disabled={added}
+                className="flex h-12 flex-1 items-center justify-between rounded-2xl bg-primary px-5 text-[16px] font-semibold text-white transition-[filter] hover:brightness-110 active:brightness-95 disabled:opacity-100"
               >
-                −
-              </button>
-              <span className="w-6 text-center font-semibold text-ink-900 text-sm">
-                {quantity}
-              </span>
-              <button
-                onClick={() => setQuantity((q) => q + 1)}
-                className="w-6 h-6 flex items-center justify-center text-primary hover:text-primary/80 font-bold text-lg"
-              >
-                +
+                <span className="flex items-center gap-1.5">
+                  {added && <Check size={18} strokeWidth={3} />}
+                  {added ? "Added" : "Add to order"}
+                </span>
+                <span className="tabular-nums">{formatKobo(totalPrice)}</span>
               </button>
             </div>
-
-            {/* Add to cart */}
-            <button
-              onClick={handleAddToCart}
-              disabled={added}
-              className="flex-1 bg-primary hover:bg-primary/90 disabled:opacity-90 text-white font-semibold py-3 rounded-xl transition-colors flex items-center justify-between px-4"
-            >
-              <span>{added ? "Added ✓" : "Add to cart"}</span>
-              <span>{formatKobo(totalPrice)}</span>
-            </button>
-          </div>
+          )}
         </div>
+      </div>
       </div>
     </>
   );
+}
+
+/** "Choose 1", "Choose up to 3", "Optional" — what a choice group asks for. */
+function requirementLabel(min: number, max: number | null): string {
+  if (min > 0) {
+    if (max === min) return `Choose ${min}`;
+    if (max) return `Choose ${min}–${max}`;
+    return `Choose at least ${min}`;
+  }
+  if (max === 1) return "Optional · choose 1";
+  if (max) return `Optional · up to ${max}`;
+  return "Optional";
 }
 
 function Lightbox({

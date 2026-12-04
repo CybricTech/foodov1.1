@@ -38,11 +38,8 @@ export function ReviewsSection({ reviews, average, count }: ReviewsSectionProps)
   if (count === 0) return null;
 
   return (
-    <section className="mt-10 px-5">
-      <div className="mb-5">
-        <h2 className="text-xl font-bold text-ink-900">Reviews</h2>
-        <p className="text-xs text-ink-400 mt-0.5">What customers are saying</p>
-      </div>
+    <section className="mt-12 px-4 md:px-0">
+      <h2 className="mb-4 text-[20px] font-bold tracking-tight text-ink-900">Reviews</h2>
 
       {/* Summary bar */}
       <div className="flex items-center gap-5 mb-6 p-4 bg-ink-50 rounded-2xl border border-ink-100">

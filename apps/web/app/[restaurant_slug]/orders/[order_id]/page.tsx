@@ -5,7 +5,7 @@ import { useParams } from "next/navigation";
 import Image from "next/image";
 import {
   Check, Bike, Package,
-  AlertCircle, MapPin, ArrowLeft,
+  AlertCircle, ArrowLeft,
   Store, CalendarClock, Loader2, ExternalLink,
 } from "lucide-react";
 import {
@@ -26,6 +26,7 @@ import {
   formatLagosSlotRangeLabel,
 } from "@foodo/utils";
 import { cn } from "@foodo/ui";
+import { orderHeadline, stepLabel } from "@/lib/storefront/copy";
 import type { Order } from "@foodo/database";
 
 interface OrderWithItems extends Order {
@@ -47,8 +48,25 @@ export default function OrderTrackingPage() {
   const [order, setOrder] = useState<OrderWithItems | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  // Arrived straight from paying (?placed=1): show "Payment confirmed".
+  const [justPlaced, setJustPlaced] = useState(false);
+  useEffect(() => {
+    setJustPlaced(new URLSearchParams(window.location.search).get("placed") === "1");
+  }, []);
 
   const brandColor = restaurant.primary_color ?? "#0D5C45";
+
+  // Remember the order for this store so the "Your order is…" strip on the
+  // store page can bring the customer back here, whichever way they paid.
+  useEffect(() => {
+    if (!order || order.status === "delivered" || order.status === "cancelled") return;
+    try {
+      localStorage.setItem(
+        `kitchyn:lastOrder:${restaurant.slug}`,
+        JSON.stringify({ orderId: order.id, savedAt: Date.now() })
+      );
+    } catch {}
+  }, [order?.id, order?.status, restaurant.slug]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Orders are read through /api/orders/[id]/track on the service client. The
   // browser used to query `orders` directly, which only worked because the
@@ -94,7 +112,7 @@ export default function OrderTrackingPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
+      <div className="min-h-screen flex items-center justify-center" aria-label="Loading your order">
         <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin" />
       </div>
     );
@@ -107,7 +125,8 @@ export default function OrderTrackingPage() {
           <div className="flex justify-center">
             <AlertCircle size={48} className="text-ink-300" strokeWidth={1.5} />
           </div>
-          <p className="text-ink-500 font-medium">{error || "Order not found"}</p>
+          <p className="text-ink-900 text-[17px] font-semibold">We couldn&rsquo;t find this order</p>
+          <p className="text-ink-500 text-[15px]">Check the link, or find it from {restaurant.name}&rsquo;s &ldquo;Track an order&rdquo;.</p>
         </div>
       </div>
     );
@@ -129,6 +148,8 @@ export default function OrderTrackingPage() {
   );
 
   const isCancelled = order.status === "cancelled";
+  const fulfillment = order.fulfillment_type as "delivery" | "pickup";
+  const headline = orderHeadline(customerFacingStatus, fulfillment, restaurant.name);
 
   // ── Scheduled (pre-order) state ───────────────────────────────────────────
   // While booked-but-not-activated, the live countdown/stepper make no sense —
@@ -146,78 +167,83 @@ export default function OrderTrackingPage() {
     (order.status === "pending" || order.status === "confirmed");
 
   return (
-    <div className="min-h-screen bg-canvas pb-10">
-      {/* ── Branded Header ─────────────────────────────────────────── */}
-      <div className="bg-surface border-b border-ink-100 px-4 py-4">
-        <div className="flex items-center gap-3">
+    <div className="min-h-screen bg-canvas pb-12">
+      <header className="border-b border-ink-100 bg-surface">
+        <div className="mx-auto flex h-14 max-w-[640px] items-center gap-2 px-2">
           <a
             href={`/${params.restaurant_slug}`}
-            className="w-9 h-9 rounded-xl bg-ink-50 flex items-center justify-center hover:bg-ink-100 transition-colors"
+            className="flex size-11 items-center justify-center rounded-full text-ink-700 hover:bg-ink-100"
+            aria-label={`Back to ${restaurant.name}`}
           >
-            <ArrowLeft size={16} className="text-ink-600" />
+            <ArrowLeft size={20} />
           </a>
           {restaurant.logo_url ? (
-            <div className="relative w-9 h-9 rounded-lg overflow-hidden border border-ink-100 flex-shrink-0">
+            <div className="relative size-8 flex-shrink-0 overflow-hidden rounded-lg">
               <Image
-                src={transformImage(restaurant.logo_url, { width: 36, height: 36 })}
-                alt={restaurant.name}
+                src={transformImage(restaurant.logo_url, { width: 64, height: 64 })}
+                alt=""
                 fill
                 className="object-cover"
                 unoptimized
               />
             </div>
           ) : (
-            <div className="w-9 h-9 rounded-lg bg-ink-50 flex items-center justify-center flex-shrink-0">
-              <Store size={18} className="text-ink-400" />
+            <div className="flex size-8 flex-shrink-0 items-center justify-center rounded-lg bg-ink-100">
+              <Store size={16} className="text-ink-500" />
             </div>
           )}
-          <div>
-            <p className="text-xs text-ink-400 font-medium">{restaurant.name}</p>
-            <h1 className="font-bold text-ink-900 text-lg leading-tight">
+          <div className="min-w-0">
+            <p className="truncate text-[13px] text-ink-500">{restaurant.name}</p>
+            <h1 className="text-[17px] font-semibold leading-tight text-ink-900">
               Order #{order.order_number}
             </h1>
           </div>
         </div>
-      </div>
+      </header>
 
-      <div className="px-4 mt-4 space-y-4">
+      <div className="mx-auto max-w-[640px] space-y-4 px-4 pt-4">
         {/* ── Animated Status Card ─────────────────────────────────── */}
-        <div
+        <section
+          aria-live="polite"
           className={cn(
-            "rounded-2xl p-6 flex flex-col items-center text-center gap-4",
-            isCancelled
-              ? "bg-pepper-50 border border-pepper-100"
-              : "bg-surface border border-ink-100 shadow-sm"
+            "flex flex-col items-center gap-4 rounded-2xl px-6 py-7 text-center",
+            isCancelled ? "bg-pepper-50" : "bg-surface"
           )}
         >
+          {justPlaced && !isCancelled && (
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-success-50 px-3 py-1 text-[13px] font-semibold text-success-600">
+              <Check size={14} strokeWidth={3} />
+              Payment confirmed
+            </span>
+          )}
           <OrderStatusAnimation
             status={order.status}
-            size={100}
+            size={96}
             brandColor={isCancelled ? "#EF4444" : brandColor}
           />
           <div>
             <p className={cn(
-              "text-lg font-black",
+              "text-[26px] font-bold leading-tight tracking-tight",
               isCancelled ? "text-pepper-600" : "text-ink-900"
             )}>
-              {isScheduledPending
-                ? "Order scheduled"
-                : statusLabel(customerFacingStatus, order.fulfillment_type as "delivery" | "pickup")}
+              {isScheduledPending ? "Order scheduled" : headline.title}
             </p>
-            {order.status === "cancelled" && order.cancellation_reason && (
-              <p className="text-sm text-ink-400 mt-1 leading-relaxed">
+            {order.status === "cancelled" && order.cancellation_reason ? (
+              <p className="mt-1.5 text-[15px] leading-relaxed text-ink-500">
                 {order.cancellation_reason}
               </p>
-            )}
-            {!isCancelled && (
-              <p className="text-xs text-ink-400 mt-1">
+            ) : (
+              <p className="mt-1.5 text-[15px] leading-relaxed text-ink-500">
                 {isScheduledPending
-                  ? "We’ll start preparing your order at your booked time"
-                  : "We’ll update you as your order progresses"}
+                  ? `${restaurant.name} will start on it at your booked time.`
+                  : headline.detail}
               </p>
             )}
+            {!isCancelled && order.status !== "delivered" && (
+              <p className="mt-3 text-[12px] text-ink-400">This page updates by itself.</p>
+            )}
           </div>
-        </div>
+        </section>
 
         {/* Scheduled card (pre-orders, before activation) OR ETA countdown */}
         {isScheduledPending ? (
@@ -240,8 +266,8 @@ export default function OrderTrackingPage() {
 
         {/* ── Progress Stepper ─────────────────────────────────────── */}
         {!isCancelled && !isScheduledPending && (
-          <div className="bg-surface rounded-2xl border border-ink-100 shadow-sm px-4 py-5">
-            <h2 className="text-sm font-bold text-ink-700 mb-4">Order progress</h2>
+          <div className="rounded-2xl bg-surface px-4 py-5">
+            <h2 className="sr-only">Progress</h2>
             <div className="space-y-0">
               {progressSteps.map((stepStatus, idx) => {
                 const isCompleted = idx <= currentStepIndex;
@@ -276,13 +302,13 @@ export default function OrderTrackingPage() {
                     {/* Label */}
                     <div className={cn("pt-1", !isLast && "pb-4")}>
                       <p className={cn(
-                        "text-sm font-bold transition-colors",
+                        "text-[15px] font-semibold transition-colors",
                         isActive ? "text-ink-900" : isCompleted ? "text-ink-700" : "text-ink-300"
                       )}>
-                        {statusLabel(stepStatus, order.fulfillment_type as "delivery" | "pickup")}
+                        {stepLabel(stepStatus, fulfillment)}
                       </p>
                       {isActive && (
-                        <p className="text-xs text-ink-400 mt-0.5">In progress</p>
+                        <p className="text-[13px] text-ink-500 mt-0.5">Now</p>
                       )}
                     </div>
                   </div>
@@ -293,10 +319,9 @@ export default function OrderTrackingPage() {
         )}
 
         {/* ── Order Items ──────────────────────────────────────────── */}
-        <div className="bg-surface rounded-2xl border border-ink-100 shadow-sm overflow-hidden">
-          <div className="px-4 py-3 border-b border-ink-100 flex items-center gap-2">
-            <div className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: brandColor }} />
-            <h2 className="font-bold text-ink-900 text-sm">Your order</h2>
+        <div className="overflow-hidden rounded-2xl bg-surface">
+          <div className="px-4 pb-1 pt-4">
+            <h2 className="text-[17px] font-semibold text-ink-900">Your order</h2>
           </div>
           <div className="divide-y divide-ink-50">
             {order.order_items.map((item) => (
@@ -304,37 +329,33 @@ export default function OrderTrackingPage() {
                 key={item.id}
                 className="px-4 py-3 flex justify-between items-center"
               >
-                <span className="text-sm text-ink-900">
-                  <span className="font-bold" style={{ color: brandColor }}>{item.quantity}×</span>{" "}
+                <span className="text-[15px] text-ink-900">
+                  <span className="font-semibold tabular-nums text-ink-500">{item.quantity}×</span>{" "}
                   {item.item_name}
                 </span>
-                <span className="text-sm font-bold text-ink-900">
+                <span className="text-[15px] tabular-nums text-ink-900">
                   {formatKobo(item.line_total_kobo)}
                 </span>
               </div>
             ))}
           </div>
           <div className="px-4 py-3 flex justify-between border-t border-ink-100">
-            <span className="text-sm font-black text-ink-900">Total</span>
-            <span className="text-sm font-black text-ink-900">
+            <span className="text-[15px] font-semibold text-ink-900">Total</span>
+            <span className="text-[15px] font-semibold tabular-nums text-ink-900">
               {formatKobo(order.total_kobo)}
             </span>
           </div>
         </div>
 
-        {/* Delivery address */}
-        {order.fulfillment_type === "delivery" && order.delivery_address && (
-          <div className="bg-surface rounded-2xl border border-ink-100 shadow-sm px-4 py-4 flex items-start gap-3">
-            <MapPin size={15} className="text-ink-400 mt-0.5 flex-shrink-0" />
-            <div>
-              <p className="text-xs text-ink-400 font-medium mb-0.5">Delivery to</p>
-              <p className="text-sm text-ink-900 leading-relaxed">{order.delivery_address}</p>
-            </div>
-          </div>
-        )}
-
         {/* Order details */}
         <OrderDetailsCard order={order} brandColor={brandColor} />
+
+        <a
+          href={`/${params.restaurant_slug}`}
+          className="flex h-12 items-center justify-center rounded-2xl bg-ink-100 text-[15px] font-semibold text-ink-900 hover:bg-ink-200"
+        >
+          Back to {restaurant.name}
+        </a>
       </div>
     </div>
   );
@@ -396,7 +417,7 @@ function ScheduledOrderCard({
   }
 
   return (
-    <div className="bg-surface rounded-2xl border border-ink-100 shadow-sm px-4 py-5 space-y-4">
+    <div className="rounded-2xl bg-surface px-4 py-5 space-y-4">
       <div className="flex items-center gap-3">
         <div
           className="w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0"
@@ -454,8 +475,7 @@ function ScheduledOrderCard({
 
       {!canCancel && (
         <p className="text-xs text-ink-400 text-center">
-          It&rsquo;s too close to your slot to cancel online — please call{" "}
-          {restaurant.name} if something changed.
+          It&rsquo;s too close to your time to cancel here. Call {restaurant.name} if something changed.
         </p>
       )}
 
@@ -467,6 +487,7 @@ function ScheduledOrderCard({
 }
 
 function OrderDetailsCard({ order, brandColor }: { order: OrderWithItems; brandColor: string }) {
+  const { restaurant } = useRestaurant();
   const raw = order as unknown as Record<string, unknown>;
 
   const subtotalKobo     = typeof raw.subtotal_kobo      === "number" ? raw.subtotal_kobo      : 0;
@@ -494,11 +515,8 @@ function OrderDetailsCard({ order, brandColor }: { order: OrderWithItems; brandC
   const isDelivery = order.fulfillment_type === "delivery";
 
   return (
-    <div className="bg-surface rounded-2xl border border-ink-100 shadow-sm px-4 py-5">
-      <div className="flex items-center gap-2 mb-4">
-        <div className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: brandColor }} />
-        <h2 className="text-sm font-bold text-ink-700">Order details</h2>
-      </div>
+    <div className="rounded-2xl bg-surface px-4 py-5">
+      <h2 className="mb-4 text-[17px] font-semibold text-ink-900">Details</h2>
 
       <div className="space-y-3">
         {/* Fulfillment row */}
@@ -511,13 +529,13 @@ function OrderDetailsCard({ order, brandColor }: { order: OrderWithItems; brandC
           <span className="text-sm text-ink-900 font-medium">
             {isDelivery && order.delivery_address
               ? `Delivery to ${order.delivery_address}`
-              : "Pickup"}
+              : `Pickup from ${restaurant.address ?? restaurant.name}`}
           </span>
         </div>
 
         {/* Placed at */}
         <div className="flex items-center justify-between text-sm">
-          <span className="text-ink-500">Placed at</span>
+          <span className="text-ink-500">Placed</span>
           <span className="text-ink-900 font-medium">{placedAtDate} · {placedAtTime}</span>
         </div>
 
@@ -541,7 +559,7 @@ function OrderDetailsCard({ order, brandColor }: { order: OrderWithItems; brandC
 
             {isDelivery && deliveryFeeKobo > 0 && (
               <div className="flex items-center justify-between text-sm">
-                <span className="text-ink-500">Delivery fee</span>
+                <span className="text-ink-500">Delivery</span>
                 <span className="text-ink-900 font-medium">{formatKobo(deliveryFeeKobo)}</span>
               </div>
             )}
@@ -572,8 +590,8 @@ function OrderDetailsCard({ order, brandColor }: { order: OrderWithItems; brandC
             )}
 
             <div className="flex items-center justify-between text-sm border-t border-ink-100 pt-2">
-              <span className="font-black text-ink-900">Total</span>
-              <span className="font-black text-ink-900">{formatKobo(order.total_kobo)}</span>
+              <span className="font-semibold text-ink-900">Total paid</span>
+              <span className="font-semibold tabular-nums text-ink-900">{formatKobo(order.total_kobo)}</span>
             </div>
           </div>
         )}
@@ -581,7 +599,7 @@ function OrderDetailsCard({ order, brandColor }: { order: OrderWithItems; brandC
         {/* Special instructions */}
         {specialInstructions && (
           <div className="border-t border-ink-100 pt-3">
-            <p className="text-xs text-ink-500 font-medium mb-1.5">Special instructions</p>
+            <p className="text-xs text-ink-500 font-medium mb-1.5">Your note</p>
             <div className="rounded-xl px-3 py-2.5" style={{ backgroundColor: `${brandColor}08` }}>
               <p className="text-sm text-ink-600 italic leading-relaxed">{specialInstructions}</p>
             </div>
@@ -590,21 +608,6 @@ function OrderDetailsCard({ order, brandColor }: { order: OrderWithItems; brandC
       </div>
     </div>
   );
-}
-
-function statusLabel(status: string, fulfillmentType?: "delivery" | "pickup"): string {
-  const isPickup = fulfillmentType === "pickup";
-  const labels: Record<string, string> = {
-    pending: "Order received",
-    confirmed: "Order confirmed",
-    preparing: "Preparing your order",
-    ready_for_pickup: "Ready for pickup",
-    in_transit: "On the way",
-    // A pickup order ends when the customer collects it — never "delivered".
-    delivered: isPickup ? "Picked up!" : "Delivered!",
-    cancelled: "Order cancelled",
-  };
-  return labels[status] ?? status;
 }
 
 /**
@@ -623,7 +626,7 @@ function RiderTrackingCard({ rider, brandColor }: { rider: CustomerRider; brandC
   return (
     <section
       aria-live="polite"
-      className="bg-surface rounded-2xl border border-ink-100 shadow-sm px-4 py-4 space-y-3.5"
+      className="rounded-2xl bg-surface px-4 py-4 space-y-3.5"
     >
       <div className="flex items-center gap-3">
         <div
@@ -658,12 +661,12 @@ function RiderTrackingCard({ rider, brandColor }: { rider: CustomerRider; brandC
           className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold text-white transition-opacity hover:opacity-90 active:opacity-80"
           style={{ backgroundColor: brandColor }}
         >
-          Track your rider live
+          See your rider on the map
           <ExternalLink size={15} />
         </a>
       ) : (
         <p className="rounded-xl bg-ink-50 px-3 py-2.5 text-[13px] text-ink-500">
-          The live map link will appear here in a moment.
+          The live map will appear here in a moment.
         </p>
       )}
     </section>
