@@ -21,13 +21,12 @@ const views = [
   {
     title: "Customers",
     Icon: UsersRound,
-    description: "Look up a regular’s orders before you send their next offer.",
+    description: "Know your regulars and what they always order.",
   },
   {
     title: "Sales",
     Icon: BarChart3,
-    description:
-      "Compare trading days and see which dishes earn their place on the menu.",
+    description: "See what you sold today and which dishes sell best.",
   },
 ];
 const tickets = [
@@ -96,12 +95,12 @@ export function PlatformPreview() {
     <section className="platform" id="platform">
       <div className="product-intro">
         <p className="kicker">
-          <Store size={16} /> Restaurant dashboard
+          <Store size={16} /> Your dashboard
         </p>
-        <h2>See what needs your attention.</h2>
+        <h2>Know what’s happening, right now.</h2>
         <p>
-          During service, that’s the next order on the pass. After closing, it’s
-          which dishes sold and who came back.
+          See every order the moment it comes in. After closing, see what sold
+          and who came back.
         </p>
         <div className="view-switch" aria-label="Dashboard preview">
           {views.map(({ title, Icon, description }, i) => (

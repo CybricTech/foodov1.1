@@ -25,7 +25,14 @@ const INITIAL: FormData = {
   dailyOrders: "",
 };
 
-export function DemoModal() {
+export function DemoModal({
+  className = "demo-trigger",
+  compact = false,
+}: {
+  className?: string;
+  /** The small version for the navigation bar. */
+  compact?: boolean;
+} = {}) {
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState<FormData>(INITIAL);
   const [submitted, setSubmitted] = useState(false);
@@ -83,9 +90,9 @@ export function DemoModal() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="demo-trigger"
+        className={className}
       >
-        Book a demo <ArrowUpRight size={18}/>
+        Book a demo {!compact && <ArrowUpRight size={18} />}
       </button>
 
       {/* Backdrop — rendered in document.body via portal to escape stacking contexts */}
