@@ -1,5 +1,4 @@
 import {
-  ArrowRight,
   ArrowUpRight,
   BadgeCheck,
   Bike,
@@ -177,9 +176,6 @@ export default async function LandingPage() {
               <p className="kicker">On Foodo today</p>
               <h2 id="proof-title">Real restaurants. Real orders.</h2>
             </div>
-            <a className="proof-all" href="/restaurants">
-              See all restaurants <ArrowRight size={16} />
-            </a>
           </div>
           <div
             className={

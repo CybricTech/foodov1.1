@@ -41,8 +41,8 @@ const lines: Record<string, string> = {
 /** The opening scroll that hands the hero over to the kitchen scene. */
 const FLIGHT = 0.16;
 /** Size of the hero artwork before it is scaled to fit its column. */
-const ART_W = 520;
-const ART_H = 540;
+const ART_W = 560;
+const ART_H = 672;
 
 const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
 const smooth = (v: number) => {
@@ -117,47 +117,60 @@ function NoteBody({
   );
 }
 
-/** The customer's side: a phone at checkout, a moment before the ticket prints. */
-function CheckoutPhone() {
+/** iOS-style status bar glyphs, drawn so the mockup needs no image assets. */
+function StatusIcons() {
   return (
-    <div className="hero-phone" aria-hidden="true">
-      <div className="phone-screen">
-        <div className="ps-store">
-          <span className="ps-logo">N</span>
-          <span>
-            <b>Nkechi’s Kitchen</b>
-            <small>Wuse 2 · 25 min</small>
-          </span>
-        </div>
-        <p className="ps-title">Your order</p>
-        <div className="ps-line">
-          <i className="dish dish-jollof" />
-          <span>
-            Jollof &amp; chicken
-            <small>2 plates</small>
-          </span>
-          <b>₦13,000</b>
-        </div>
-        <div className="ps-line">
-          <i className="dish dish-zobo" />
-          <span>
-            Chilled zobo
-            <small>1 bottle</small>
-          </span>
-          <b>₦1,200</b>
-        </div>
-        <div className="ps-address">
-          <MapPin size={13} /> 14 Aminu Kano Crescent
-        </div>
-        <div className="ps-total">
-          <span>Total</span>
-          <b>₦14,200</b>
-        </div>
-        <div className="ps-pay">
-          <span className="pay-a">Pay ₦14,200</span>
-          <span className="pay-b">
-            <Check size={15} strokeWidth={2.8} /> Paid
-          </span>
+    <span className="ds-icons">
+      <svg width="18" height="11" viewBox="0 0 18 11" aria-hidden="true">
+        <rect x="0" y="7" width="3" height="4" rx="1" />
+        <rect x="5" y="5" width="3" height="6" rx="1" />
+        <rect x="10" y="2.5" width="3" height="8.5" rx="1" />
+        <rect x="15" y="0" width="3" height="11" rx="1" />
+      </svg>
+      <svg width="16" height="11" viewBox="0 0 16 11" aria-hidden="true">
+        <path d="M8 2.2c2.2 0 4.2.8 5.7 2.2l1.2-1.2A9.7 9.7 0 0 0 8 .5 9.7 9.7 0 0 0 1.1 3.2l1.2 1.2A8 8 0 0 1 8 2.2Zm0 3.3c1.3 0 2.5.5 3.4 1.3l1.2-1.2A6.6 6.6 0 0 0 8 3.8c-1.8 0-3.4.7-4.6 1.8l1.2 1.2c.9-.8 2.1-1.3 3.4-1.3Zm0 3.2c-.5 0-1 .2-1.3.5L8 10.5l1.3-1.3A1.9 1.9 0 0 0 8 8.7Z" />
+      </svg>
+      <svg width="27" height="12" viewBox="0 0 27 12" aria-hidden="true">
+        <rect x="0.5" y="0.5" width="23" height="11" rx="3.5" fill="none" stroke="currentColor" strokeOpacity="0.4" />
+        <rect x="2" y="2" width="18" height="8" rx="2" />
+        <path d="M25 4v4a2 2 0 0 0 0-4Z" fillOpacity="0.45" />
+      </svg>
+    </span>
+  );
+}
+
+/**
+ * The restaurant's side: the real Foodo Home screen on a busy Friday evening,
+ * in a Pro Max-style device. Sample data, not a real merchant's sales; shot at
+ * 440×860 pt (the area between the status bar and the home bar).
+ */
+function DashboardPhone() {
+  return (
+    <div className="device" aria-hidden="true">
+      <span className="device-key key-action" />
+      <span className="device-key key-up" />
+      <span className="device-key key-down" />
+      <span className="device-key key-power" />
+      <span className="device-key key-camera" />
+      <div className="device-frame">
+        <div className="device-bezel">
+          <div className="device-screen">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/foodo/hero-dashboard.webp"
+              alt=""
+              width={660}
+              height={1290}
+              decoding="async"
+              fetchPriority="high"
+            />
+            <div className="device-status">
+              <span>7:41</span>
+              <StatusIcons />
+            </div>
+            <div className="device-island" />
+            <div className="device-glare" />
+          </div>
         </div>
       </div>
     </div>
@@ -263,10 +276,11 @@ export function KitchenStory() {
       m.style.borderRadius = lerp(16, 14) + "px";
       m.style.transform = `translate3d(${lerp(a.left, b.left) - home.left}px, ${lerp(a.top, b.top) - home.top}px, 0)`;
       const fit = Number(v.style.getPropertyValue("--fit")) || 1;
-      mi.style.opacity = String(1 - smooth(flight / 0.36));
+      // Overlapping fades: the card is never blank, and the two never stack at full strength.
+      mi.style.opacity = String(1 - smooth((flight - 0.16) / 0.22));
       mi.style.transform = `scale(${fit * (1 - 0.12 * e)})`;
       if (morphNote.current)
-        morphNote.current.style.opacity = String(smooth((flight - 0.4) / 0.35));
+        morphNote.current.style.opacity = String(smooth((flight - 0.26) / 0.22));
       t.style.opacity = "0";
     }
 
@@ -442,7 +456,7 @@ export function KitchenStory() {
             <div className="hero-visual" ref={visual}>
               <div className="hero-art">
                 <div className="hero-phone-wrap" ref={phone}>
-                  <CheckoutPhone />
+                  <DashboardPhone />
                 </div>
                 <div className="hero-ticket-wrap" ref={ticket}>
                   <div className="hero-ticket ticket">
