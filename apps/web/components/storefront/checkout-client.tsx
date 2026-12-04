@@ -931,8 +931,8 @@ export default function CheckoutClient({ preparedLink }: { preparedLink?: Prepar
       (deliveryFeeKobo === null || !!deliveryFeeError || deliveryFeeLoading));
 
   return (
-    <div className="min-h-screen bg-black-50 pb-32">
-      {preparedLink && <div className="bg-primary/10 px-5 py-4 text-center text-sm text-black-800">{preparedLink.retrying
+    <div className="min-h-screen bg-canvas pb-32">
+      {preparedLink && <div className="bg-primary/10 px-5 py-4 text-center text-sm text-ink-800">{preparedLink.retrying
         ? <>Your last payment didn’t go through, so nothing was charged. Your order is still here — check your details and try again.</>
         : <>Your order has been prepared by {restaurant.name}. Confirm your details below. Need to change a meal? Ask the restaurant for a new link.</>}</div>}
       {/* Phone gate overlay — rendered at root JSX level, outside any scrollable
@@ -942,13 +942,13 @@ export default function CheckoutClient({ preparedLink }: { preparedLink?: Prepar
           instead of the viewport. */}
       {step === "phone" && (
         <div
-          className="fixed inset-0 z-[100] bg-black-50 flex flex-col items-center justify-center px-4"
+          className="fixed inset-0 z-[100] bg-ink-50 flex flex-col items-center justify-center px-4"
           style={{ WebkitTransform: "translateZ(0)" }}
         >
-          <div className="bg-white rounded-2xl border border-black-100 p-6 space-y-5 w-full max-w-sm shadow-xl">
+          <div className="bg-surface rounded-2xl border border-ink-100 p-6 space-y-5 w-full max-w-sm shadow-xl">
             <div className="text-center space-y-2">
               {restaurant.logo_url && (
-                <div className="relative w-16 h-16 rounded-2xl overflow-hidden mx-auto border border-black-100">
+                <div className="relative w-16 h-16 rounded-2xl overflow-hidden mx-auto border border-ink-100">
                   <Image
                     src={transformImage(restaurant.logo_url, { width: 64, height: 64 })}
                     alt={restaurant.name}
@@ -959,10 +959,10 @@ export default function CheckoutClient({ preparedLink }: { preparedLink?: Prepar
                   />
                 </div>
               )}
-              <h2 className="text-lg font-bold text-black-900">
+              <h2 className="text-lg font-bold text-ink-900">
                 {restaurant.name}
               </h2>
-              <p className="text-sm text-black-500">
+              <p className="text-sm text-ink-500">
                 {preparedLink ? "Your order is ready. Enter your phone number to continue." : "Enter your phone number to continue"}
               </p>
             </div>
@@ -980,10 +980,10 @@ export default function CheckoutClient({ preparedLink }: { preparedLink?: Prepar
                 }}
                 placeholder="e.g. 0812 345 6789"
                 className={cn(
-                  "w-full px-4 py-3 rounded-xl border text-base text-black-900 bg-white",
+                  "w-full px-4 py-3 rounded-xl border text-base text-ink-900 bg-surface",
                   "focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary",
-                  "placeholder:text-black-300 transition-colors",
-                  "border-black-200"
+                  "placeholder:text-ink-300 transition-colors",
+                  "border-ink-200"
                 )}
               />
               <button
@@ -1010,35 +1010,35 @@ export default function CheckoutClient({ preparedLink }: { preparedLink?: Prepar
       {/* Closed-store toast — precedes the auto-opened schedule sheet so the
           reason it's about to appear is never a surprise. */}
       {showClosedToast && (
-        <div className="fixed top-4 left-1/2 -translate-x-1/2 z-[60] px-4 py-3 rounded-2xl bg-black-900 text-white text-sm font-medium shadow-xl flex items-center gap-2 max-w-[90vw] animate-fade-in">
+        <div className="fixed top-4 left-1/2 -translate-x-1/2 z-[60] px-4 py-3 rounded-2xl bg-inverse text-on-inverse text-sm font-medium shadow-xl flex items-center gap-2 max-w-[90vw] animate-fade-in">
           <CalendarClock size={15} className="flex-shrink-0" />
           {restaurant.name} is closed right now — pick a time below
         </div>
       )}
 
       {/* Header */}
-      <div className="bg-white border-b border-black-100 px-4 py-4 flex items-center gap-3 sticky top-0 z-10">
+      <div className="bg-surface border-b border-ink-100 px-4 py-4 flex items-center gap-3 sticky top-0 z-10">
         <button
           onClick={() => router.back()}
-          className="w-9 h-9 flex items-center justify-center rounded-xl text-black-500 hover:bg-black-100 transition-colors cursor-pointer"
+          className="w-9 h-9 flex items-center justify-center rounded-xl text-ink-500 hover:bg-ink-100 transition-colors cursor-pointer"
           aria-label="Go back"
         >
           <ArrowLeft size={18} />
         </button>
         <div className="flex-1">
-          <h1 className="font-bold text-black-900">Checkout</h1>
-          <p className="text-xs text-black-400">{restaurant.name}</p>
+          <h1 className="font-bold text-ink-900">Checkout</h1>
+          <p className="text-xs text-ink-400">{restaurant.name}</p>
         </div>
       </div>
 
       <div className="px-4 mt-5 space-y-5">
         {/* Order type card */}
-        <div className="bg-white rounded-2xl border border-black-100 overflow-hidden">
+        <div className="bg-surface rounded-2xl border border-ink-100 overflow-hidden">
           {/* Pickup / Delivery toggle — a single static pill when the
               merchant only offers one method (090) */}
-          <div className="p-4 border-b border-black-100">
+          <div className="p-4 border-b border-ink-100">
             {allowsDelivery && allowsPickup ? (
-              <div className="flex bg-black-100 rounded-xl p-1 gap-1">
+              <div className="flex bg-ink-100 rounded-xl p-1 gap-1">
                 {(["delivery", "pickup"] as const).map((type) => (
                   <button
                     key={type}
@@ -1046,8 +1046,8 @@ export default function CheckoutClient({ preparedLink }: { preparedLink?: Prepar
                     className={cn(
                       "flex-1 py-2.5 rounded-lg text-sm font-semibold capitalize transition-colors cursor-pointer",
                       fulfillmentType === type
-                        ? "bg-white text-black-900 shadow-sm"
-                        : "text-black-400 hover:text-black-600"
+                        ? "bg-surface text-ink-900 shadow-sm"
+                        : "text-ink-400 hover:text-ink-600"
                     )}
                   >
                     {type === "pickup" ? "Pickup" : "Delivery"}
@@ -1055,8 +1055,8 @@ export default function CheckoutClient({ preparedLink }: { preparedLink?: Prepar
                 ))}
               </div>
             ) : (
-              <div className="flex bg-black-100 rounded-xl p-1">
-                <div className="flex-1 py-2.5 rounded-lg text-sm font-semibold text-center bg-white text-black-900 shadow-sm">
+              <div className="flex bg-ink-100 rounded-xl p-1">
+                <div className="flex-1 py-2.5 rounded-lg text-sm font-semibold text-center bg-surface text-ink-900 shadow-sm">
                   {allowsPickup ? "Pickup only" : "Delivery only"}
                 </div>
               </div>
@@ -1068,12 +1068,12 @@ export default function CheckoutClient({ preparedLink }: { preparedLink?: Prepar
               checkout outright rather than leaving "Now" disabled with no
               way forward. */}
           {madeToOrderBlocked && (
-            <div className="px-4 py-4 border-b border-black-100">
-              <div className="bg-cinnabar-50 border border-cinnabar-200 rounded-xl px-3.5 py-3">
-                <p className="text-sm font-semibold text-cinnabar-600">
+            <div className="px-4 py-4 border-b border-ink-100">
+              <div className="bg-pepper-50 border border-pepper-200 rounded-xl px-3.5 py-3">
+                <p className="text-sm font-semibold text-pepper-600">
                   Can&rsquo;t order this right now
                 </p>
-                <p className="text-xs text-cinnabar-500 mt-1 leading-relaxed">
+                <p className="text-xs text-pepper-500 mt-1 leading-relaxed">
                   Your cart has an item that needs advance notice, but {restaurant.name} isn&rsquo;t
                   currently accepting scheduled orders. Please remove it or contact them directly.
                 </p>
@@ -1098,7 +1098,7 @@ export default function CheckoutClient({ preparedLink }: { preparedLink?: Prepar
                   "w-full px-4 py-4 flex items-center gap-3 text-left transition-colors cursor-pointer",
                   madeToOrderRequired
                     ? "hover:bg-primary/10"
-                    : "border-b border-black-100 hover:bg-black-50"
+                    : "border-b border-ink-100 hover:bg-ink-50"
                 )}
               >
                 <div className="w-9 h-9 rounded-xl bg-primary/10 flex items-center justify-center flex-shrink-0">
@@ -1106,14 +1106,14 @@ export default function CheckoutClient({ preparedLink }: { preparedLink?: Prepar
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-1.5">
-                    <p className="text-xs text-black-400 font-medium">When?</p>
+                    <p className="text-xs text-ink-400 font-medium">When?</p>
                     {madeToOrderRequired && !scheduledFor && (
                       <span className="text-[10px] font-bold uppercase tracking-wide text-primary bg-primary/15 px-1.5 py-0.5 rounded-full">
                         Required
                       </span>
                     )}
                   </div>
-                  <p className="text-sm font-semibold text-black-900 truncate">
+                  <p className="text-sm font-semibold text-ink-900 truncate">
                     {isScheduling && scheduledFor
                       ? formatLagosSlotRangeLabel(
                           new Date(scheduledFor),
@@ -1126,10 +1126,10 @@ export default function CheckoutClient({ preparedLink }: { preparedLink?: Prepar
                           : "Order now"}
                   </p>
                 </div>
-                <ChevronRight size={16} className="text-black-300 flex-shrink-0" />
+                <ChevronRight size={16} className="text-ink-300 flex-shrink-0" />
               </button>
               {madeToOrderRequired && (
-                <p className="px-4 pb-3 -mt-1 text-xs text-primary font-medium border-b border-black-100">
+                <p className="px-4 pb-3 -mt-1 text-xs text-primary font-medium border-b border-ink-100">
                   Your cart includes a Made to Order item, so this order must be scheduled.
                 </p>
               )}
@@ -1162,12 +1162,12 @@ export default function CheckoutClient({ preparedLink }: { preparedLink?: Prepar
                 <Store size={16} className="text-primary" />
               </div>
               <div>
-                <p className="text-xs text-black-400 mb-0.5 font-medium">Pick up from</p>
-                <p className="text-sm font-semibold text-black-900">
+                <p className="text-xs text-ink-400 mb-0.5 font-medium">Pick up from</p>
+                <p className="text-sm font-semibold text-ink-900">
                   {restaurant.address ?? restaurant.name}
                 </p>
                 {isScheduling && scheduledFor ? (
-                  <p className="text-xs text-black-400 mt-1">
+                  <p className="text-xs text-ink-400 mt-1">
                     Scheduled for{" "}
                     {formatLagosSlotRangeLabel(
                       new Date(scheduledFor),
@@ -1176,7 +1176,7 @@ export default function CheckoutClient({ preparedLink }: { preparedLink?: Prepar
                   </p>
                 ) : (
                   restaurant.estimated_delivery_minutes && (
-                    <p className="text-xs text-black-400 mt-1">
+                    <p className="text-xs text-ink-400 mt-1">
                       Ready in ~{restaurant.estimated_delivery_minutes} min
                     </p>
                   )
@@ -1188,7 +1188,7 @@ export default function CheckoutClient({ preparedLink }: { preparedLink?: Prepar
               {/* Saved addresses */}
               {savedAddresses.length > 0 && (
                 <div className="space-y-2">
-                  <p className="text-xs font-medium text-black-500">Saved addresses</p>
+                  <p className="text-xs font-medium text-ink-500">Saved addresses</p>
                   <div className="flex flex-wrap gap-2">
                     {savedAddresses.map((addr) => (
                       <button
@@ -1199,7 +1199,7 @@ export default function CheckoutClient({ preparedLink }: { preparedLink?: Prepar
                           "text-xs px-3 py-1.5 rounded-lg border transition-colors",
                           addressInput === addr.address
                             ? "bg-primary/10 border-primary text-primary font-medium"
-                            : "bg-black-50 border-black-200 text-black-600 hover:border-black-300"
+                            : "bg-ink-50 border-ink-200 text-ink-600 hover:border-ink-300"
                         )}
                       >
                         {addr.label ? `${addr.label}: ` : ""}
@@ -1211,9 +1211,9 @@ export default function CheckoutClient({ preparedLink }: { preparedLink?: Prepar
               )}
               <div>
                 <div className="flex items-center justify-between mb-1.5">
-                  <label className="block text-sm font-medium text-black-700">
+                  <label className="block text-sm font-medium text-ink-700">
                     <span className="flex items-center gap-1.5">
-                      <MapPin size={13} className="text-black-400" />
+                      <MapPin size={13} className="text-ink-400" />
                       Delivery address
                     </span>
                   </label>
@@ -1305,7 +1305,7 @@ export default function CheckoutClient({ preparedLink }: { preparedLink?: Prepar
                     autoComplete="off"
                   />
                   {showPredictions && predictions.length > 0 && (
-                    <div className="absolute z-50 w-full bg-white border border-black-200 rounded-xl shadow-lg mt-1 overflow-hidden">
+                    <div className="absolute z-50 w-full bg-surface border border-ink-200 rounded-xl shadow-lg mt-1 overflow-hidden">
                       {predictions.map((p) => (
                         <button
                           key={p.place_id}
@@ -1319,10 +1319,10 @@ export default function CheckoutClient({ preparedLink }: { preparedLink?: Prepar
                             setPlacesSearching(false);
                             void selectPrediction(p.description, p.place_id || null);
                           }}
-                          className="w-full text-left px-4 py-3 text-sm text-black-900 hover:bg-black-50 border-b border-black-50 last:border-0 cursor-pointer transition-colors"
+                          className="w-full text-left px-4 py-3 text-sm text-ink-900 hover:bg-ink-50 border-b border-ink-50 last:border-0 cursor-pointer transition-colors"
                         >
                           <div className="flex items-start gap-2">
-                            <MapPin size={13} className="text-black-400 mt-0.5 flex-shrink-0" />
+                            <MapPin size={13} className="text-ink-400 mt-0.5 flex-shrink-0" />
                             {p.description}
                           </div>
                         </button>
@@ -1331,7 +1331,7 @@ export default function CheckoutClient({ preparedLink }: { preparedLink?: Prepar
                   )}
                 </div>
                 {placesSearching && (
-                  <p className="text-xs text-black-400 mt-1 flex items-center gap-1">
+                  <p className="text-xs text-ink-400 mt-1 flex items-center gap-1">
                     <Loader2 size={12} className="animate-spin" /> Searching addresses…
                   </p>
                 )}
@@ -1340,32 +1340,32 @@ export default function CheckoutClient({ preparedLink }: { preparedLink?: Prepar
                   addressInput.trim().length >= 3 &&
                   predictions.length === 0 &&
                   !deliveryFeeLoading && (
-                    <p className="text-xs text-black-400 mt-1">
+                    <p className="text-xs text-ink-400 mt-1">
                       No registered places match — try the area, estate or a nearby landmark.
                     </p>
                   )}
                 {selectedLat !== null && deliveryFeeKobo !== null && (
                   <>
-                    <p className="text-xs text-emerald-600 mt-1 flex items-center gap-1">
+                    <p className="text-xs text-success-600 mt-1 flex items-center gap-1">
                       <Check size={12} /> Delivering to your selected location
                     </p>
-                    <p className="text-xs text-black-400 mt-1 flex items-center gap-1">
+                    <p className="text-xs text-ink-400 mt-1 flex items-center gap-1">
                       <Lock size={12} /> Riders deliver only to this address — it can&apos;t be
                       changed once your rider is booked.
                     </p>
                   </>
                 )}
                 {fieldErrors.deliveryAddress && (
-                  <p className="text-xs text-cinnabar-500 mt-1">{fieldErrors.deliveryAddress}</p>
+                  <p className="text-xs text-pepper-500 mt-1">{fieldErrors.deliveryAddress}</p>
                 )}
                 {deliveryFeeError && (
-                  <p className="text-xs text-cinnabar-500 mt-1">{deliveryFeeError}</p>
+                  <p className="text-xs text-pepper-500 mt-1">{deliveryFeeError}</p>
                 )}
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-black-500 mb-1.5">
-                  Street / Apt / Floor <span className="text-black-300 font-normal">(optional)</span>
+                <label className="block text-xs font-medium text-ink-500 mb-1.5">
+                  Street / Apt / Floor <span className="text-ink-300 font-normal">(optional)</span>
                 </label>
                 <input
                   type="text"
@@ -1382,9 +1382,9 @@ export default function CheckoutClient({ preparedLink }: { preparedLink?: Prepar
           {/* Note for the restaurant — shown for both pickup & delivery so any
               customer can leave a kitchen note (allergies, prep requests, etc.),
               not just delivery instructions. Maps to orders.special_instructions. */}
-          <div className="px-4 py-4 border-t border-black-100">
-            <label className="block text-xs font-medium text-black-500 mb-1.5">
-              Note for the restaurant <span className="text-black-300 font-normal">(optional)</span>
+          <div className="px-4 py-4 border-t border-ink-100">
+            <label className="block text-xs font-medium text-ink-500 mb-1.5">
+              Note for the restaurant <span className="text-ink-300 font-normal">(optional)</span>
             </label>
             <textarea
               placeholder="Allergies, no onions, birthday message…"
@@ -1396,7 +1396,7 @@ export default function CheckoutClient({ preparedLink }: { preparedLink?: Prepar
           </div>
 
           {/* Order summary */}
-          <div className="border-t border-black-100 divide-y divide-black-50">
+          <div className="border-t border-ink-100 divide-y divide-ink-50">
             {/* Itemised list of what's being ordered */}
             {items.map((item) => {
               const options = item.selectedOptions
@@ -1413,18 +1413,18 @@ export default function CheckoutClient({ preparedLink }: { preparedLink?: Prepar
                       {item.quantity}×
                     </span>
                     <div className="min-w-0">
-                      <p className="text-sm font-medium text-black-900 leading-snug">{item.name}</p>
+                      <p className="text-sm font-medium text-ink-900 leading-snug">{item.name}</p>
                       {options && (
-                        <p className="text-xs text-black-400 mt-0.5 leading-snug">{options}</p>
+                        <p className="text-xs text-ink-400 mt-0.5 leading-snug">{options}</p>
                       )}
                       {item.specialRequest && (
-                        <p className="text-xs text-black-400 mt-0.5 italic leading-snug">
+                        <p className="text-xs text-ink-400 mt-0.5 italic leading-snug">
                           “{item.specialRequest}”
                         </p>
                       )}
                     </div>
                   </div>
-                  <span className="text-sm font-semibold text-black-900 flex-shrink-0">
+                  <span className="text-sm font-semibold text-ink-900 flex-shrink-0">
                     {formatKobo(item.lineTotal)}
                   </span>
                 </div>
@@ -1432,33 +1432,33 @@ export default function CheckoutClient({ preparedLink }: { preparedLink?: Prepar
             })}
 
             <div className="px-4 py-3 flex items-center justify-between">
-              <div className="flex items-center gap-2 text-sm text-black-500">
-                <ShoppingBag size={14} className="text-black-400" />
+              <div className="flex items-center gap-2 text-sm text-ink-500">
+                <ShoppingBag size={14} className="text-ink-400" />
                 <span>Subtotal · {itemCount} {itemCount === 1 ? "item" : "items"}</span>
               </div>
-              <span className="text-sm font-semibold text-black-900">{formatKobo(subtotal)}</span>
+              <span className="text-sm font-semibold text-ink-900">{formatKobo(subtotal)}</span>
             </div>
 
             {fulfillmentType === "delivery" && (
               <div className="px-4 py-3 flex items-center justify-between">
-                <div className="text-sm text-black-500">
+                <div className="text-sm text-ink-500">
                   Delivery fee
                   {distanceKm !== null && durationMinutes !== null && (
-                    <span className="ml-1.5 text-xs text-black-400">
+                    <span className="ml-1.5 text-xs text-ink-400">
                       {distanceKm}km · ~{durationMinutes} min
                     </span>
                   )}
                 </div>
-                <span className="text-sm font-semibold text-black-900">
+                <span className="text-sm font-semibold text-ink-900">
                   {deliveryFeeLoading ? (
-                    <span className="inline-flex items-center gap-1 text-black-400 text-xs">
+                    <span className="inline-flex items-center gap-1 text-ink-400 text-xs">
                       <Loader2 size={12} className="animate-spin" />
                       Calculating…
                     </span>
                   ) : deliveryFeeKobo !== null ? (
                     <span>{formatKobo(deliveryFeeKobo)}</span>
                   ) : (
-                    <span className="text-black-300 text-xs">—</span>
+                    <span className="text-ink-300 text-xs">—</span>
                   )}
                 </span>
               </div>
@@ -1466,27 +1466,27 @@ export default function CheckoutClient({ preparedLink }: { preparedLink?: Prepar
 
             {vatKobo > 0 && (
               <div className="px-4 py-3 flex items-center justify-between">
-                <span className="text-sm text-black-500">VAT ({vatPct}%)</span>
-                <span className="text-sm font-semibold text-black-900">{formatKobo(vatKobo)}</span>
+                <span className="text-sm text-ink-500">VAT ({vatPct}%)</span>
+                <span className="text-sm font-semibold text-ink-900">{formatKobo(vatKobo)}</span>
               </div>
             )}
 
             {serviceFeeKobo > 0 && (
               <div className="px-4 py-3 flex items-center justify-between">
-                <div className="text-sm text-black-500">
+                <div className="text-sm text-ink-500">
                   Service fee
                 </div>
-                <span className="text-sm font-semibold text-black-900">{formatKobo(serviceFeeKobo)}</span>
+                <span className="text-sm font-semibold text-ink-900">{formatKobo(serviceFeeKobo)}</span>
               </div>
             )}
 
             {loyaltyTotalKobo > 0 && (
               <div className="px-4 py-3 flex items-center justify-between">
-                <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-viridian-600">
+                <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-success-600">
                   <Gift size={14} />
                   Loyalty reward
                 </span>
-                <span className="text-sm font-bold text-viridian-600">
+                <span className="text-sm font-bold text-success-600">
                   −{formatKobo(loyaltyTotalKobo)}
                 </span>
               </div>
@@ -1520,7 +1520,7 @@ export default function CheckoutClient({ preparedLink }: { preparedLink?: Prepar
                     </span>
                     {discount.label}
                     {discount.code && (
-                      <span className="font-mono text-xs text-black-400">· {discount.code}</span>
+                      <span className="font-mono text-xs text-ink-400">· {discount.code}</span>
                     )}
                   </span>
                   <span className="inline-flex items-center gap-2">
@@ -1531,7 +1531,7 @@ export default function CheckoutClient({ preparedLink }: { preparedLink?: Prepar
                       <button
                         type="button"
                         onClick={removePromo}
-                        className="w-5 h-5 rounded-full hover:bg-black-100 flex items-center justify-center text-black-400"
+                        className="w-5 h-5 rounded-full hover:bg-ink-100 flex items-center justify-center text-ink-400"
                         aria-label="Remove discount"
                       >
                         <X size={13} />
@@ -1546,7 +1546,7 @@ export default function CheckoutClient({ preparedLink }: { preparedLink?: Prepar
                     <div className="relative flex-1">
                       <Ticket
                         size={15}
-                        className="absolute left-3 top-1/2 -translate-y-1/2 text-black-300"
+                        className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-300"
                       />
                       <input
                         value={promoInput}
@@ -1561,7 +1561,7 @@ export default function CheckoutClient({ preparedLink }: { preparedLink?: Prepar
                           }
                         }}
                         placeholder="Promo code"
-                        className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-black-200 text-sm font-mono uppercase focus:outline-none focus:border-primary"
+                        className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-ink-200 text-sm font-mono uppercase focus:outline-none focus:border-primary"
                       />
                     </div>
                     <button
@@ -1574,15 +1574,15 @@ export default function CheckoutClient({ preparedLink }: { preparedLink?: Prepar
                     </button>
                   </div>
                   {discountError && (
-                    <p className="text-xs text-cinnabar-500 mt-1.5">{discountError}</p>
+                    <p className="text-xs text-pepper-500 mt-1.5">{discountError}</p>
                   )}
                 </div>
               )}
             </div>
 
-            <div className="px-4 py-3 flex items-center justify-between bg-black-50/50">
-              <span className="text-sm font-bold text-black-900">Total</span>
-              <span className="text-sm font-bold text-black-900">{formatKobo(total)}</span>
+            <div className="px-4 py-3 flex items-center justify-between bg-ink-50/50">
+              <span className="text-sm font-bold text-ink-900">Total</span>
+              <span className="text-sm font-bold text-ink-900">{formatKobo(total)}</span>
             </div>
           </div>
         </div>
@@ -1590,7 +1590,7 @@ export default function CheckoutClient({ preparedLink }: { preparedLink?: Prepar
         {/* Customer info */}
         <div>
           <div className="flex items-center justify-between mb-3">
-            <h2 className="text-base font-bold text-black-900">Your information</h2>
+            <h2 className="text-base font-bold text-ink-900">Your information</h2>
             <button
               onClick={() => setStep("phone")}
               className="text-xs text-primary font-medium hover:underline cursor-pointer"
@@ -1643,7 +1643,7 @@ export default function CheckoutClient({ preparedLink }: { preparedLink?: Prepar
         </div>
 
         {error && (
-          <div className="bg-cinnabar-50 border border-cinnabar-200 text-cinnabar-600 text-sm px-4 py-3 rounded-xl">
+          <div className="bg-pepper-50 border border-pepper-200 text-pepper-600 text-sm px-4 py-3 rounded-xl">
             {error}
           </div>
         )}
@@ -1651,9 +1651,9 @@ export default function CheckoutClient({ preparedLink }: { preparedLink?: Prepar
 
       {/* Fixed pay footer */}
       {step === "checkout" && (
-        <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-black-100 px-4 py-4 shadow-lg">
+        <div className="fixed bottom-0 left-0 right-0 bg-surface border-t border-ink-100 px-4 py-4 shadow-lg">
           {storeClosed && (
-            <p className="text-center text-sm font-semibold text-cinnabar-500 mb-3">
+            <p className="text-center text-sm font-semibold text-pepper-500 mb-3">
               {restaurant.name} is currently closed and not accepting orders.
             </p>
           )}
@@ -1709,19 +1709,19 @@ function Field({
 }) {
   return (
     <div>
-      <label className="block text-sm font-medium text-black-600 mb-1.5">{label}</label>
+      <label className="block text-sm font-medium text-ink-600 mb-1.5">{label}</label>
       {children}
-      {error && <p className="mt-1 text-xs text-cinnabar-500">{error}</p>}
+      {error && <p className="mt-1 text-xs text-pepper-500">{error}</p>}
     </div>
   );
 }
 
 function inputClass(hasError: boolean) {
   return cn(
-    "w-full px-4 py-3 rounded-xl border text-base text-black-900 bg-white",
+    "w-full px-4 py-3 rounded-xl border text-base text-ink-900 bg-surface",
     "focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary",
-    "placeholder:text-black-300 transition-colors",
-    hasError ? "border-cinnabar-400 bg-cinnabar-50/30" : "border-black-200"
+    "placeholder:text-ink-300 transition-colors",
+    hasError ? "border-pepper-400 bg-pepper-50/30" : "border-ink-200"
   );
 }
 

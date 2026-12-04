@@ -57,7 +57,7 @@ export default async function RestaurantsPage() {
   );
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-surface">
       {/* ItemList tells Google this is a roster of named entities and how they
           rank relative to each other — which here is "they don't", it's just
           alphabetical order. */}
@@ -84,12 +84,12 @@ export default async function RestaurantsPage() {
       <main>
         <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 pb-12 text-center">
           <h1
-            className="text-4xl md:text-6xl font-semibold text-[#0D5C45] leading-[1.05] tracking-tight mb-6"
+            className="text-4xl md:text-6xl font-semibold text-leaf-700 leading-[1.05] tracking-tight mb-6"
             style={{ fontFamily: "Gabarito, system-ui, sans-serif" }}
           >
-            <span className="text-[#12271F]">Restaurants</span> growing with Foodo.
+            <span className="text-ink-900">Restaurants</span> growing with Foodo.
           </h1>
-          <p className="max-w-2xl mx-auto text-base md:text-lg text-[#12271F]/60 leading-relaxed">
+          <p className="max-w-2xl mx-auto text-base md:text-lg text-ink-900/60 leading-relaxed">
             {merchants.length > 0
               ? `${merchants.length} independent brands taking direct orders on their own branded storefronts — no aggregator commissions.`
               : DESCRIPTION}
@@ -105,11 +105,11 @@ export default async function RestaurantsPage() {
               <li key={m.slug}>
                 <Link
                   href={storefrontUrl(m.slug)}
-                  className="group h-full flex flex-col gap-3 p-5 rounded-2xl border border-gray-100 hover:border-[#0D5C45]/30 hover:shadow-lg transition-all duration-200 cursor-pointer"
+                  className="group h-full flex flex-col gap-3 p-5 rounded-2xl border border-ink-100 hover:border-leaf-700/30 hover:shadow-lg transition-all duration-200 cursor-pointer"
                 >
                   <div className="flex items-center gap-3">
                     {m.logo_url ? (
-                      <div className="relative w-12 h-12 rounded-xl overflow-hidden flex-shrink-0 border border-gray-100 bg-white">
+                      <div className="relative w-12 h-12 rounded-xl overflow-hidden flex-shrink-0 border border-ink-100 bg-surface">
                         <Image
                           src={transformImage(m.logo_url, { width: 48, height: 48 })}
                           alt={`${m.name} logo`}
@@ -120,29 +120,29 @@ export default async function RestaurantsPage() {
                         />
                       </div>
                     ) : (
-                      <div className="w-12 h-12 rounded-xl bg-[#0D5C45]/10 flex items-center justify-center flex-shrink-0">
-                        <span className="text-[#0D5C45] font-bold text-lg">
+                      <div className="w-12 h-12 rounded-xl bg-brand/10 flex items-center justify-center flex-shrink-0">
+                        <span className="text-leaf-700 font-bold text-lg">
                           {m.name.charAt(0)}
                         </span>
                       </div>
                     )}
                     <div className="min-w-0">
-                      <h2 className="text-base font-semibold text-[#12271F] leading-tight truncate">
+                      <h2 className="text-base font-semibold text-ink-900 leading-tight truncate">
                         {m.name}
                       </h2>
                       {m.city && (
-                        <p className="text-xs text-[#12271F]/50 mt-0.5">{m.city}</p>
+                        <p className="text-xs text-ink-900/50 mt-0.5">{m.city}</p>
                       )}
                     </div>
                   </div>
 
                   {m.description && (
-                    <p className="text-sm text-[#12271F]/60 leading-relaxed line-clamp-2">
+                    <p className="text-sm text-ink-900/60 leading-relaxed line-clamp-2">
                       {m.description}
                     </p>
                   )}
 
-                  <span className="mt-auto text-xs font-medium text-[#0D5C45]/70 group-hover:text-[#0D5C45] transition-colors truncate">
+                  <span className="mt-auto text-xs font-medium text-leaf-700/70 group-hover:text-leaf-700 transition-colors truncate">
                     {storefrontHost(m.slug)} →
                   </span>
                 </Link>
@@ -151,7 +151,7 @@ export default async function RestaurantsPage() {
           </ul>
 
           {merchants.length === 0 && (
-            <p className="text-center text-sm text-[#12271F]/50 py-12">
+            <p className="text-center text-sm text-ink-900/50 py-12">
               Our restaurant roster is loading. Please check back shortly.
             </p>
           )}

@@ -78,7 +78,7 @@ export function RiderContactSwitch({
       disabled={disabled}
       className={cn(
         "relative w-12 h-6 rounded-full transition-colors flex-shrink-0 disabled:opacity-60",
-        checked ? "bg-purple-500" : "bg-black-200"
+        checked ? "bg-brand" : "bg-ink-200"
       )}
     >
       <span

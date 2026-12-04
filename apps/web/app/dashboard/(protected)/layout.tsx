@@ -107,7 +107,7 @@ export default async function DashboardLayout({
     <ConnectionProvider>
       <ConnectionBanner />
       <RouterAutoRefresh />
-      <div className="min-h-screen bg-black-50">
+      <div className="min-h-screen bg-canvas">
         <DashboardNav
           restaurantId={session.restaurantId}
           userName={session.fullName || session.email}

@@ -27,9 +27,9 @@ export type ChangelogEntry = {
 };
 
 const TAG_STYLES: Record<string, { label: string; className: string }> = {
-  new: { label: "New", className: "bg-viridian-100 text-viridian-600" },
-  improved: { label: "Improved", className: "bg-purple-100 text-purple-600" },
-  fixed: { label: "Fixed", className: "bg-dixie-100 text-dixie-600" },
+  new: { label: "New", className: "bg-success-100 text-success-600" },
+  improved: { label: "Improved", className: "bg-leaf-100 text-leaf-600" },
+  fixed: { label: "Fixed", className: "bg-saffron-100 text-saffron-600" },
 };
 
 export function WhatsNew({
@@ -118,14 +118,14 @@ export function WhatsNew({
         <button
           onClick={openManual}
           aria-label="What's new"
-          className="relative flex items-center gap-1.5 text-sm font-semibold px-3 py-2 rounded-xl bg-purple-50 text-purple-600 hover:bg-purple-100 transition-colors duration-150 min-h-[36px] cursor-pointer"
+          className="relative flex items-center gap-1.5 text-sm font-semibold px-3 py-2 rounded-xl bg-leaf-50 text-leaf-600 hover:bg-leaf-100 transition-colors duration-150 min-h-[36px] cursor-pointer"
         >
           <Sparkles size={14} strokeWidth={2.5} />
           <span className="hidden sm:inline">What&rsquo;s New</span>
           {hasUnread && (
             <span className="absolute -top-1 -right-1 flex h-2.5 w-2.5">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-cinnabar-500 opacity-75" />
-              <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-cinnabar-500" />
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-danger opacity-75" />
+              <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-danger" />
             </span>
           )}
         </button>
@@ -138,7 +138,7 @@ export function WhatsNew({
           style={{ animation: "wnBackdrop 0.45s ease both" }}
         >
           <div
-            className="bg-white rounded-t-3xl md:rounded-3xl w-full md:max-w-lg md:mx-4 max-h-[90vh] flex flex-col shadow-2xl overflow-hidden"
+            className="bg-surface rounded-t-3xl md:rounded-3xl w-full md:max-w-lg md:mx-4 max-h-[90vh] flex flex-col shadow-2xl overflow-hidden"
             onClick={(e) => e.stopPropagation()}
             style={{ animation: "whatsNewIn 0.6s cubic-bezier(0.22,1,0.36,1) both" }}
           >
@@ -204,7 +204,7 @@ export function WhatsNew({
                   {(TAG_STYLES[current.tag] ?? TAG_STYLES.new).label}
                 </span>
                 {current.version_label && (
-                  <span className="text-[11px] text-black-400 font-medium">{current.version_label}</span>
+                  <span className="text-[11px] text-ink-400 font-medium">{current.version_label}</span>
                 )}
               </div>
 
@@ -217,12 +217,12 @@ export function WhatsNew({
                   // never cropped — the whole image always fits, letterboxed
                   // on a neutral background when its aspect ratio doesn't fill
                   // the box exactly.
-                  className="w-full h-64 sm:h-72 object-contain rounded-2xl mb-4 border border-black-100 bg-black-50"
+                  className="w-full h-64 sm:h-72 object-contain rounded-2xl mb-4 border border-ink-100 bg-ink-50"
                 />
               )}
 
-              <h3 className="text-lg font-extrabold text-black-900 leading-snug">{current.title}</h3>
-              <p className="mt-2 text-sm text-black-500 leading-relaxed whitespace-pre-line">
+              <h3 className="text-lg font-extrabold text-ink-900 leading-snug">{current.title}</h3>
+              <p className="mt-2 text-sm text-ink-500 leading-relaxed whitespace-pre-line">
                 {current.body}
               </p>
             </div>
@@ -237,7 +237,7 @@ export function WhatsNew({
                       onClick={() => setPage(i)}
                       aria-label={`Go to ${i + 1}`}
                       className={`h-1.5 rounded-full transition-all duration-200 cursor-pointer ${
-                        i === page ? "w-5 bg-purple-500" : "w-1.5 bg-black-200 hover:bg-black-300"
+                        i === page ? "w-5 bg-brand" : "w-1.5 bg-ink-200 hover:bg-ink-300"
                       }`}
                     />
                   ))}
@@ -247,7 +247,7 @@ export function WhatsNew({
               {shown.length > 1 && page > 0 && (
                 <button
                   onClick={() => setPage((p) => Math.max(0, p - 1))}
-                  className="p-2 rounded-xl border border-black-200 text-black-500 hover:bg-black-50 transition-colors cursor-pointer"
+                  className="p-2 rounded-xl border border-ink-200 text-ink-500 hover:bg-ink-50 transition-colors cursor-pointer"
                   aria-label="Previous"
                 >
                   <ChevronLeft size={16} />
@@ -256,14 +256,14 @@ export function WhatsNew({
               {page < shown.length - 1 ? (
                 <button
                   onClick={() => setPage((p) => Math.min(shown.length - 1, p + 1))}
-                  className="flex items-center gap-1 bg-purple-600 hover:bg-purple-500 text-white text-sm font-semibold px-5 py-2.5 rounded-xl transition-colors cursor-pointer"
+                  className="flex items-center gap-1 bg-brand hover:bg-brand-hover text-white text-sm font-semibold px-5 py-2.5 rounded-xl transition-colors cursor-pointer"
                 >
                   Next <ChevronRight size={16} />
                 </button>
               ) : (
                 <button
                   onClick={close}
-                  className="bg-purple-600 hover:bg-purple-500 text-white text-sm font-semibold px-6 py-2.5 rounded-xl transition-colors cursor-pointer"
+                  className="bg-brand hover:bg-brand-hover text-white text-sm font-semibold px-6 py-2.5 rounded-xl transition-colors cursor-pointer"
                 >
                   Got it
                 </button>

@@ -254,10 +254,10 @@ export function MenuManagerClient({
   return (
     <div className="md:p-6 pb-24">
       {/* Page header */}
-      <div className="bg-white md:rounded-2xl border-b md:border border-black-100 px-4 py-4 flex items-center justify-between">
+      <div className="bg-surface md:rounded-2xl border-b md:border border-ink-100 px-4 py-4 flex items-center justify-between">
         <div>
-          <h1 className="font-bold text-black-900 text-lg leading-tight">Menu</h1>
-          <p className="text-xs text-black-400 mt-0.5">
+          <h1 className="font-bold text-ink-900 text-lg leading-tight">Menu</h1>
+          <p className="text-xs text-ink-400 mt-0.5">
             {items.length} item{items.length !== 1 ? "s" : ""} &middot; {categories.length} categor{categories.length !== 1 ? "ies" : "y"}
           </p>
         </div>
@@ -265,7 +265,7 @@ export function MenuManagerClient({
           <button
             onClick={handleExport}
             disabled={items.length === 0}
-            className="flex items-center gap-1.5 bg-black-100 text-black-600 text-sm font-semibold px-3.5 py-2.5 rounded-xl hover:bg-black-200 transition-colors duration-200 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+            className="flex items-center gap-1.5 bg-ink-100 text-ink-600 text-sm font-semibold px-3.5 py-2.5 rounded-xl hover:bg-ink-200 transition-colors duration-200 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
             title="Export menu as CSV"
           >
             <Download size={15} strokeWidth={2.5} />
@@ -273,14 +273,14 @@ export function MenuManagerClient({
           </button>
           <button
             onClick={() => setShowCsvImport(true)}
-            className="flex items-center gap-1.5 bg-black-100 text-black-600 text-sm font-semibold px-3.5 py-2.5 rounded-xl hover:bg-black-200 transition-colors duration-200 cursor-pointer"
+            className="flex items-center gap-1.5 bg-ink-100 text-ink-600 text-sm font-semibold px-3.5 py-2.5 rounded-xl hover:bg-ink-200 transition-colors duration-200 cursor-pointer"
           >
             <Upload size={15} strokeWidth={2.5} />
             <span className="hidden sm:inline">Import CSV</span>
           </button>
           <button
             onClick={() => setShowAddItem(true)}
-            className="flex items-center gap-1.5 bg-purple-500 text-white text-sm font-semibold px-4 py-2.5 rounded-xl hover:bg-purple-400 transition-colors duration-200 cursor-pointer"
+            className="flex items-center gap-1.5 bg-brand text-white text-sm font-semibold px-4 py-2.5 rounded-xl hover:bg-brand-hover transition-colors duration-200 cursor-pointer"
           >
             <Plus size={15} strokeWidth={2.5} />
             Add item
@@ -290,36 +290,36 @@ export function MenuManagerClient({
 
       {/* ── Featured order ── */}
       {featuredItems.length >= 2 && (
-        <div className="bg-white md:rounded-2xl border-b md:border border-black-100 mt-0 md:mt-4 px-4 py-4">
+        <div className="bg-surface md:rounded-2xl border-b md:border border-ink-100 mt-0 md:mt-4 px-4 py-4">
           <div className="flex items-center gap-1.5 mb-1">
-            <Star size={15} className="text-amber-400" fill="currentColor" />
-            <h2 className="text-sm font-bold text-black-900">Featured order</h2>
+            <Star size={15} className="text-saffron-400" fill="currentColor" />
+            <h2 className="text-sm font-bold text-ink-900">Featured order</h2>
           </div>
-          <p className="text-xs text-black-400 mb-3">
+          <p className="text-xs text-ink-400 mb-3">
             The order these appear in your storefront “Featured” carousel.
           </p>
           <div className="space-y-2">
             {featuredItems.map((item, idx) => (
               <div
                 key={item.id}
-                className="flex items-center gap-3 p-2 rounded-xl border border-black-100"
+                className="flex items-center gap-3 p-2 rounded-xl border border-ink-100"
               >
-                <span className="w-4 text-center text-xs font-bold text-black-300">
+                <span className="w-4 text-center text-xs font-bold text-ink-300">
                   {idx + 1}
                 </span>
                 {item.image_url ? (
                   <div
-                    className="w-9 h-9 rounded-lg bg-black-100 bg-cover bg-center flex-shrink-0"
+                    className="w-9 h-9 rounded-lg bg-ink-100 bg-cover bg-center flex-shrink-0"
                     style={{ backgroundImage: `url(${item.image_url})` }}
                     role="img"
                     aria-label={item.name}
                   />
                 ) : (
-                  <div className="w-9 h-9 rounded-lg bg-black-100 flex items-center justify-center flex-shrink-0">
-                    <UtensilsCrossed size={15} className="text-black-300" />
+                  <div className="w-9 h-9 rounded-lg bg-ink-100 flex items-center justify-center flex-shrink-0">
+                    <UtensilsCrossed size={15} className="text-ink-300" />
                   </div>
                 )}
-                <span className="flex-1 text-sm font-medium text-black-800 truncate">
+                <span className="flex-1 text-sm font-medium text-ink-800 truncate">
                   {item.name}
                 </span>
                 <div className="flex items-center gap-1">
@@ -327,7 +327,7 @@ export function MenuManagerClient({
                     onClick={() => moveFeatured(item.id, "up")}
                     disabled={idx === 0 || reorderBusy}
                     aria-label={`Move ${item.name} up`}
-                    className="w-9 h-9 rounded-lg flex items-center justify-center text-black-500 hover:bg-black-100 disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                    className="w-9 h-9 rounded-lg flex items-center justify-center text-ink-500 hover:bg-ink-100 disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
                   >
                     <ChevronUp size={18} strokeWidth={2.5} />
                   </button>
@@ -335,7 +335,7 @@ export function MenuManagerClient({
                     onClick={() => moveFeatured(item.id, "down")}
                     disabled={idx === featuredItems.length - 1 || reorderBusy}
                     aria-label={`Move ${item.name} down`}
-                    className="w-9 h-9 rounded-lg flex items-center justify-center text-black-500 hover:bg-black-100 disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                    className="w-9 h-9 rounded-lg flex items-center justify-center text-ink-500 hover:bg-ink-100 disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
                   >
                     <ChevronDown size={18} strokeWidth={2.5} />
                   </button>
@@ -347,7 +347,7 @@ export function MenuManagerClient({
       )}
 
       {/* ── MOBILE: horizontal category pills ── */}
-      <div className="md:hidden bg-white border-b border-black-100">
+      <div className="md:hidden bg-surface border-b border-ink-100">
         <div className="flex gap-2 overflow-x-auto scrollbar-hide px-4 py-3">
           {categories.map((cat) => {
             const isActive = activeCategory === cat.id;
@@ -358,8 +358,8 @@ export function MenuManagerClient({
                 className={cn(
                   "flex-shrink-0 px-3.5 py-1.5 rounded-full text-sm font-semibold transition-colors duration-150 cursor-pointer whitespace-nowrap",
                   isActive
-                    ? "bg-purple-500 text-white"
-                    : "bg-black-100 text-black-500 hover:bg-black-200"
+                    ? "bg-brand text-white"
+                    : "bg-ink-100 text-ink-500 hover:bg-ink-200"
                 )}
               >
                 {cat.name}
@@ -368,7 +368,7 @@ export function MenuManagerClient({
           })}
           <button
             onClick={() => setShowAddCategory(true)}
-            className="flex-shrink-0 flex items-center gap-1 px-3.5 py-1.5 rounded-full text-sm font-semibold text-black-400 border border-dashed border-black-200 hover:border-purple-300 hover:text-purple-500 transition-colors cursor-pointer whitespace-nowrap"
+            className="flex-shrink-0 flex items-center gap-1 px-3.5 py-1.5 rounded-full text-sm font-semibold text-ink-400 border border-dashed border-ink-200 hover:border-leaf-300 hover:text-leaf-500 transition-colors cursor-pointer whitespace-nowrap"
           >
             <Plus size={12} />
             Category
@@ -377,7 +377,7 @@ export function MenuManagerClient({
       </div>
 
       {/* ── MOBILE: full-width items list ── */}
-      <div className="md:hidden bg-white mt-0">
+      <div className="md:hidden bg-surface mt-0">
         <ItemsPanel
           categoryItems={categoryItems}
           categories={categories}
@@ -394,7 +394,7 @@ export function MenuManagerClient({
       {/* ── DESKTOP: two-column sidebar layout ── */}
       <div className="hidden md:flex mt-4">
         {/* Category sidebar */}
-        <div className="w-44 flex-shrink-0 border-r border-black-100 bg-white md:rounded-l-2xl md:border md:border-r-0 overflow-hidden">
+        <div className="w-44 flex-shrink-0 border-r border-ink-100 bg-surface md:rounded-l-2xl md:border md:border-r-0 overflow-hidden">
           <div className="py-2">
             {categories.map((cat, idx) => {
               const count = items.filter((i) => i.category_id === cat.id).length;
@@ -416,15 +416,15 @@ export function MenuManagerClient({
                   className={cn(
                     "group relative flex items-center border-l-2 transition-all duration-200",
                     isActive
-                      ? "border-purple-500 bg-purple-50"
-                      : "border-transparent hover:bg-black-50",
+                      ? "border-leaf-500 bg-leaf-50"
+                      : "border-transparent hover:bg-ink-50",
                     dragCatId === cat.id && "opacity-40",
                     // Drop indicator line at the insertion point.
-                    dragCatId && catDropIdx === idx && "border-t-2 border-t-purple-500",
+                    dragCatId && catDropIdx === idx && "border-t-2 border-t-leaf-500",
                     dragCatId &&
                       catDropIdx === categories.length &&
                       idx === categories.length - 1 &&
-                      "border-b-2 border-b-purple-500"
+                      "border-b-2 border-b-leaf-500"
                   )}
                 >
                   {editingCategoryId === cat.id ? (
@@ -434,14 +434,14 @@ export function MenuManagerClient({
                         onSave={(name) => renameCategory(cat.id, name)}
                         onCancel={() => setEditingCategoryId(null)}
                       />
-                      <span className="block text-xs text-black-400 mt-1">
+                      <span className="block text-xs text-ink-400 mt-1">
                         {count} item{count !== 1 ? "s" : ""}
                       </span>
                     </div>
                   ) : (
                     <>
                       <span
-                        className="opacity-0 group-hover:opacity-100 pl-1.5 -mr-1.5 flex-shrink-0 text-black-300 cursor-grab active:cursor-grabbing transition-opacity duration-150"
+                        className="opacity-0 group-hover:opacity-100 pl-1.5 -mr-1.5 flex-shrink-0 text-ink-300 cursor-grab active:cursor-grabbing transition-opacity duration-150"
                         title="Drag to reorder"
                         aria-hidden="true"
                       >
@@ -455,18 +455,18 @@ export function MenuManagerClient({
                         <span
                           className={cn(
                             "block text-sm font-medium leading-tight",
-                            isActive ? "text-purple-600" : "text-black-700"
+                            isActive ? "text-leaf-600" : "text-ink-700"
                           )}
                         >
                           {cat.name}
                         </span>
-                        <span className="block text-xs text-black-400 mt-0.5">
+                        <span className="block text-xs text-ink-400 mt-0.5">
                           {count} item{count !== 1 ? "s" : ""}
                         </span>
                       </button>
                       <button
                         onClick={() => setEditingCategoryId(cat.id)}
-                        className="opacity-0 group-hover:opacity-100 flex-shrink-0 w-6 h-6 flex items-center justify-center rounded-md text-black-300 hover:text-purple-500 hover:bg-purple-50 transition-all duration-150 cursor-pointer"
+                        className="opacity-0 group-hover:opacity-100 flex-shrink-0 w-6 h-6 flex items-center justify-center rounded-md text-ink-300 hover:text-leaf-500 hover:bg-leaf-50 transition-all duration-150 cursor-pointer"
                         title="Rename category"
                         aria-label="Rename category"
                       >
@@ -474,7 +474,7 @@ export function MenuManagerClient({
                       </button>
                       <button
                         onClick={() => deleteCategory(cat.id)}
-                        className="opacity-0 group-hover:opacity-100 mr-2 flex-shrink-0 w-6 h-6 flex items-center justify-center rounded-md text-black-300 hover:text-cinnabar-500 hover:bg-cinnabar-50 transition-all duration-150 cursor-pointer"
+                        className="opacity-0 group-hover:opacity-100 mr-2 flex-shrink-0 w-6 h-6 flex items-center justify-center rounded-md text-ink-300 hover:text-pepper-500 hover:bg-pepper-50 transition-all duration-150 cursor-pointer"
                         title="Delete category"
                         aria-label="Delete category"
                       >
@@ -487,7 +487,7 @@ export function MenuManagerClient({
             })}
             <button
               onClick={() => setShowAddCategory(true)}
-              className="w-full flex items-center gap-2 px-3 py-3 text-sm text-black-400 hover:text-purple-500 hover:bg-black-50 transition-colors duration-200 cursor-pointer border-t border-black-50 mt-1"
+              className="w-full flex items-center gap-2 px-3 py-3 text-sm text-ink-400 hover:text-leaf-500 hover:bg-ink-50 transition-colors duration-200 cursor-pointer border-t border-ink-50 mt-1"
             >
               <Plus size={14} />
               Add category
@@ -496,7 +496,7 @@ export function MenuManagerClient({
         </div>
 
         {/* Desktop items panel */}
-        <div className="flex-1 bg-white md:rounded-r-2xl md:border md:border-l-0 border-black-100 overflow-hidden min-h-64">
+        <div className="flex-1 bg-surface md:rounded-r-2xl md:border md:border-l-0 border-ink-100 overflow-hidden min-h-64">
           <ItemsPanel
             categoryItems={categoryItems}
             categories={categories}
@@ -614,14 +614,14 @@ function ItemsPanel({
   return (
     <>
       {showCategoryHeader && (
-        <div className="flex items-center justify-between px-5 py-3.5 border-b border-black-100">
+        <div className="flex items-center justify-between px-5 py-3.5 border-b border-ink-100">
           <div>
-            <p className="text-xs text-black-400 font-medium uppercase tracking-wide">Category</p>
-            <p className="font-bold text-black-900 text-sm mt-0.5">{activeCategoryName}</p>
+            <p className="text-xs text-ink-400 font-medium uppercase tracking-wide">Category</p>
+            <p className="font-bold text-ink-900 text-sm mt-0.5">{activeCategoryName}</p>
           </div>
           <button
             onClick={onAddItem}
-            className="flex items-center gap-1.5 text-xs font-semibold text-purple-500 hover:text-purple-400 bg-purple-50 hover:bg-purple-100 px-3 py-2 rounded-lg transition-colors duration-150 cursor-pointer"
+            className="flex items-center gap-1.5 text-xs font-semibold text-leaf-500 hover:text-leaf-400 bg-leaf-50 hover:bg-leaf-100 px-3 py-2 rounded-lg transition-colors duration-150 cursor-pointer"
           >
             <Plus size={13} strokeWidth={2.5} />
             Add item
@@ -631,27 +631,27 @@ function ItemsPanel({
 
       {categoryItems.length === 0 ? (
         <div className="flex flex-col items-center justify-center gap-3 py-16 text-center px-4">
-          <div className="w-12 h-12 rounded-full bg-black-100 flex items-center justify-center">
-            <UtensilsCrossed size={22} className="text-black-400" />
+          <div className="w-12 h-12 rounded-full bg-ink-100 flex items-center justify-center">
+            <UtensilsCrossed size={22} className="text-ink-400" />
           </div>
           <div>
-            <p className="text-sm font-semibold text-black-600">No items yet</p>
-            <p className="text-xs text-black-400 mt-0.5">Add your first item to this category</p>
+            <p className="text-sm font-semibold text-ink-600">No items yet</p>
+            <p className="text-xs text-ink-400 mt-0.5">Add your first item to this category</p>
           </div>
           <button
             onClick={onAddItem}
-            className="flex items-center gap-1.5 bg-purple-500 text-white text-xs font-semibold px-3.5 py-2 rounded-lg hover:bg-purple-400 transition-colors duration-200 cursor-pointer"
+            className="flex items-center gap-1.5 bg-brand text-white text-xs font-semibold px-3.5 py-2 rounded-lg hover:bg-brand-hover transition-colors duration-200 cursor-pointer"
           >
             <Plus size={13} strokeWidth={2.5} />
             Add item
           </button>
         </div>
       ) : (
-        <div className="divide-y divide-black-50">
+        <div className="divide-y divide-ink-50">
           {categoryItems.map((item) => (
             <div
               key={item.id}
-              className="flex items-center gap-3 px-4 py-3.5 hover:bg-black-50/50 transition-colors duration-150"
+              className="flex items-center gap-3 px-4 py-3.5 hover:bg-ink-50/50 transition-colors duration-150"
             >
               {/* Thumbnail */}
               {item.image_url ? (
@@ -665,8 +665,8 @@ function ItemsPanel({
                   )}
                 />
               ) : (
-                <div className="w-12 h-12 rounded-xl bg-black-100 flex items-center justify-center flex-shrink-0">
-                  <UtensilsCrossed size={18} className="text-black-300" />
+                <div className="w-12 h-12 rounded-xl bg-ink-100 flex items-center justify-center flex-shrink-0">
+                  <UtensilsCrossed size={18} className="text-ink-300" />
                 </div>
               )}
 
@@ -675,25 +675,25 @@ function ItemsPanel({
                 <div className="flex items-center gap-1.5">
                   <p className={cn(
                     "text-sm font-semibold leading-tight truncate",
-                    item.is_available ? "text-black-900" : "text-black-400"
+                    item.is_available ? "text-ink-900" : "text-ink-400"
                   )}>
                     {item.name}
                   </p>
                   {item.is_featured && (
-                    <Star size={11} className="text-amber-400 fill-amber-400 flex-shrink-0" />
+                    <Star size={11} className="text-saffron-400 fill-saffron-400 flex-shrink-0" />
                   )}
                   {!item.is_available && (
-                    <span className="flex-shrink-0 text-[10px] font-semibold text-black-400 bg-black-100 px-1.5 py-0.5 rounded-full">
+                    <span className="flex-shrink-0 text-[10px] font-semibold text-ink-400 bg-ink-100 px-1.5 py-0.5 rounded-full">
                       Off
                     </span>
                   )}
                   {item.is_addon_only && (
-                    <span className="flex-shrink-0 text-[10px] font-semibold text-purple-600 bg-purple-100 px-1.5 py-0.5 rounded-full">
+                    <span className="flex-shrink-0 text-[10px] font-semibold text-leaf-600 bg-leaf-100 px-1.5 py-0.5 rounded-full">
                       Add-on
                     </span>
                   )}
                 </div>
-                <p className="text-xs text-black-500 mt-0.5 font-medium">
+                <p className="text-xs text-ink-500 mt-0.5 font-medium">
                   {item.is_addon_only
                     ? "Add-on only"
                     : item.price_kobo === 0
@@ -706,7 +706,7 @@ function ItemsPanel({
                     <button
                       onClick={() => onAdjustStock(item.id, -1)}
                       disabled={(item.stock_quantity ?? 0) <= 0}
-                      className="w-6 h-6 flex items-center justify-center rounded-md bg-black-100 text-black-500 hover:bg-black-200 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                      className="w-6 h-6 flex items-center justify-center rounded-md bg-ink-100 text-ink-500 hover:bg-ink-200 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
                       title="Decrease stock"
                       aria-label={`Decrease stock for ${item.name}`}
                     >
@@ -716,8 +716,8 @@ function ItemsPanel({
                       className={cn(
                         "text-[11px] font-semibold px-1.5 py-0.5 rounded-full",
                         (item.stock_quantity ?? 0) === 0
-                          ? "text-cinnabar-600 bg-cinnabar-50"
-                          : "text-black-500 bg-black-100"
+                          ? "text-pepper-600 bg-pepper-50"
+                          : "text-ink-500 bg-ink-100"
                       )}
                     >
                       {(item.stock_quantity ?? 0) === 0
@@ -726,7 +726,7 @@ function ItemsPanel({
                     </span>
                     <button
                       onClick={() => onAdjustStock(item.id, 1)}
-                      className="w-6 h-6 flex items-center justify-center rounded-md bg-black-100 text-black-500 hover:bg-black-200 transition-colors cursor-pointer"
+                      className="w-6 h-6 flex items-center justify-center rounded-md bg-ink-100 text-ink-500 hover:bg-ink-200 transition-colors cursor-pointer"
                       title="Increase stock"
                       aria-label={`Increase stock for ${item.name}`}
                     >
@@ -743,7 +743,7 @@ function ItemsPanel({
                   onClick={() => onToggle(item.id, item.is_available)}
                   className={cn(
                     "relative w-9 h-5 rounded-full transition-colors duration-200 cursor-pointer flex-shrink-0",
-                    item.is_available ? "bg-purple-500" : "bg-black-200"
+                    item.is_available ? "bg-brand" : "bg-ink-200"
                   )}
                   title={item.is_available ? "Mark unavailable" : "Mark available"}
                   aria-label="Toggle availability"
@@ -757,7 +757,7 @@ function ItemsPanel({
                 {/* Edit */}
                 <button
                   onClick={() => onEdit(item)}
-                  className="w-8 h-8 flex items-center justify-center rounded-lg text-black-400 hover:text-purple-500 hover:bg-purple-50 transition-colors duration-150 cursor-pointer"
+                  className="w-8 h-8 flex items-center justify-center rounded-lg text-ink-400 hover:text-leaf-500 hover:bg-leaf-50 transition-colors duration-150 cursor-pointer"
                   title="Edit item"
                   aria-label="Edit item"
                 >
@@ -767,14 +767,14 @@ function ItemsPanel({
                 {/* Delete */}
                 <button
                   onClick={() => onDelete(item.id)}
-                  className="w-8 h-8 flex items-center justify-center rounded-lg text-black-300 hover:text-cinnabar-500 hover:bg-cinnabar-50 transition-colors duration-150 cursor-pointer"
+                  className="w-8 h-8 flex items-center justify-center rounded-lg text-ink-300 hover:text-pepper-500 hover:bg-pepper-50 transition-colors duration-150 cursor-pointer"
                   title="Delete item"
                   aria-label="Delete item"
                 >
                   <Trash2 size={13} />
                 </button>
 
-                <ChevronRight size={14} className="text-black-200 hidden md:block" />
+                <ChevronRight size={14} className="text-ink-200 hidden md:block" />
               </div>
             </div>
           ))}
@@ -810,7 +810,7 @@ function CategoryNameInput({
           onCancel();
         }
       }}
-      className="w-full px-2 py-1 rounded-lg border border-purple-300 text-sm font-medium text-black-900 focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-100 transition-colors"
+      className="w-full px-2 py-1 rounded-lg border border-leaf-300 text-sm font-medium text-ink-900 focus:outline-none focus:border-leaf-500 focus:ring-2 focus:ring-leaf-100 transition-colors"
     />
   );
 }
@@ -847,13 +847,13 @@ function AddCategoryModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end md:items-center justify-center bg-black-900/50 backdrop-blur-sm">
-      <div className="bg-white w-full max-w-sm md:rounded-2xl rounded-t-2xl shadow-xl">
-        <div className="flex items-center justify-between px-5 py-4 border-b border-black-100">
-          <h2 className="font-bold text-black-900">New category</h2>
+    <div className="fixed inset-0 z-50 flex items-end md:items-center justify-center bg-scrim/50 backdrop-blur-sm">
+      <div className="bg-surface w-full max-w-sm md:rounded-2xl rounded-t-2xl shadow-xl">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-ink-100">
+          <h2 className="font-bold text-ink-900">New category</h2>
           <button
             onClick={onClose}
-            className="w-8 h-8 flex items-center justify-center rounded-lg text-black-400 hover:text-black-700 hover:bg-black-100 transition-colors duration-150 cursor-pointer"
+            className="w-8 h-8 flex items-center justify-center rounded-lg text-ink-400 hover:text-ink-700 hover:bg-ink-100 transition-colors duration-150 cursor-pointer"
             aria-label="Close"
           >
             <X size={16} />
@@ -861,20 +861,20 @@ function AddCategoryModal({
         </div>
         <form onSubmit={handleSave} className="px-5 py-5 space-y-4">
           <div>
-            <label className="block text-sm font-medium text-black-600 mb-1.5">Category name</label>
+            <label className="block text-sm font-medium text-ink-600 mb-1.5">Category name</label>
             <input
               value={name}
               onChange={(e) => setName(e.target.value)}
               autoFocus
-              className="w-full px-4 py-2.5 rounded-xl border border-black-200 text-sm focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-100 transition-colors"
+              className="w-full px-4 py-2.5 rounded-xl border border-ink-200 text-sm focus:outline-none focus:border-leaf-500 focus:ring-2 focus:ring-leaf-100 transition-colors"
               placeholder="e.g. Starters, Main Course, Drinks"
             />
           </div>
-          {error && <p className="text-sm text-cinnabar-500">{error}</p>}
+          {error && <p className="text-sm text-pepper-500">{error}</p>}
           <button
             type="submit"
             disabled={saving}
-            className="w-full bg-purple-500 hover:bg-purple-400 disabled:opacity-60 text-white font-semibold py-3 rounded-xl transition-colors duration-200 cursor-pointer"
+            className="w-full bg-brand hover:bg-brand-hover disabled:opacity-60 text-white font-semibold py-3 rounded-xl transition-colors duration-200 cursor-pointer"
           >
             {saving ? "Creating…" : "Create category"}
           </button>
@@ -1296,21 +1296,21 @@ function ItemFormModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end md:items-center justify-center bg-black-900/50 backdrop-blur-sm">
-      <div className="bg-white w-full max-w-lg md:rounded-2xl rounded-t-2xl max-h-[90vh] flex flex-col shadow-xl">
+    <div className="fixed inset-0 z-50 flex items-end md:items-center justify-center bg-scrim/50 backdrop-blur-sm">
+      <div className="bg-surface w-full max-w-lg md:rounded-2xl rounded-t-2xl max-h-[90vh] flex flex-col shadow-xl">
         {/* Modal header */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-black-100">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-ink-100">
           <div>
-            <h2 className="font-bold text-black-900">
+            <h2 className="font-bold text-ink-900">
               {item ? "Edit item" : "Add menu item"}
             </h2>
-            <p className="text-xs text-black-400 mt-0.5">
+            <p className="text-xs text-ink-400 mt-0.5">
               {item ? "Update this item's details" : "Fill in the details below"}
             </p>
           </div>
           <button
             onClick={onClose}
-            className="w-8 h-8 flex items-center justify-center rounded-lg text-black-400 hover:text-black-700 hover:bg-black-100 transition-colors duration-150 cursor-pointer"
+            className="w-8 h-8 flex items-center justify-center rounded-lg text-ink-400 hover:text-ink-700 hover:bg-ink-100 transition-colors duration-150 cursor-pointer"
             aria-label="Close"
           >
             <X size={16} />
@@ -1322,23 +1322,23 @@ function ItemFormModal({
 
           {/* Name */}
           <div>
-            <label className="block text-sm font-medium text-black-600 mb-1.5">Item name</label>
+            <label className="block text-sm font-medium text-ink-600 mb-1.5">Item name</label>
             <input
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full px-4 py-2.5 rounded-xl border border-black-200 text-sm focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-100 transition-colors"
+              className="w-full px-4 py-2.5 rounded-xl border border-ink-200 text-sm focus:outline-none focus:border-leaf-500 focus:ring-2 focus:ring-leaf-100 transition-colors"
               placeholder="e.g. Jollof Rice"
             />
           </div>
 
           {/* Description */}
           <div>
-            <label className="block text-sm font-medium text-black-600 mb-1.5">Description <span className="text-black-400 font-normal">(optional)</span></label>
+            <label className="block text-sm font-medium text-ink-600 mb-1.5">Description <span className="text-ink-400 font-normal">(optional)</span></label>
             <textarea
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               rows={2}
-              className="w-full px-4 py-2.5 rounded-xl border border-black-200 text-sm focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-100 transition-colors resize-none"
+              className="w-full px-4 py-2.5 rounded-xl border border-ink-200 text-sm focus:outline-none focus:border-leaf-500 focus:ring-2 focus:ring-leaf-100 transition-colors resize-none"
               placeholder="Short description…"
             />
           </div>
@@ -1347,7 +1347,7 @@ function ItemFormModal({
           <label className="flex items-center gap-3 cursor-pointer">
             <div className={cn(
               "relative w-10 h-5 rounded-full transition-colors duration-200",
-              addonOnly ? "bg-purple-500" : "bg-black-200"
+              addonOnly ? "bg-brand" : "bg-ink-200"
             )}>
               <input
                 type="checkbox"
@@ -1361,8 +1361,8 @@ function ItemFormModal({
               )} />
             </div>
             <div>
-              <span className="text-sm font-medium text-black-900">Hidden add-on</span>
-              <p className="text-xs text-black-400">Not sold on its own — only offered as a choice in other items</p>
+              <span className="text-sm font-medium text-ink-900">Hidden add-on</span>
+              <p className="text-xs text-ink-400">Not sold on its own — only offered as a choice in other items</p>
             </div>
           </label>
 
@@ -1372,7 +1372,7 @@ function ItemFormModal({
           <label className="flex items-center gap-3 cursor-pointer group">
             <div className={cn(
               "relative w-10 h-5 rounded-full transition-colors duration-200",
-              hasSizes ? "bg-purple-500" : "bg-black-200"
+              hasSizes ? "bg-brand" : "bg-ink-200"
             )}>
               <input
                 type="checkbox"
@@ -1385,27 +1385,27 @@ function ItemFormModal({
                 hasSizes ? "translate-x-[18px]" : "translate-x-0"
               )} />
             </div>
-            <span className="text-sm text-black-900 font-medium">Multiple sizes / portions</span>
+            <span className="text-sm text-ink-900 font-medium">Multiple sizes / portions</span>
           </label>
 
           {hasSizes ? (
             <div className="space-y-3">
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-sm font-medium text-black-600 mb-1.5">Size label</label>
+                  <label className="block text-sm font-medium text-ink-600 mb-1.5">Size label</label>
                   <input
                     value={sizesLabel}
                     onChange={(e) => setSizesLabel(e.target.value)}
-                    className="w-full px-4 py-2.5 rounded-xl border border-black-200 text-sm focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-100 transition-colors"
+                    className="w-full px-4 py-2.5 rounded-xl border border-ink-200 text-sm focus:outline-none focus:border-leaf-500 focus:ring-2 focus:ring-leaf-100 transition-colors"
                     placeholder="e.g. Choose size"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-black-600 mb-1.5">Category</label>
+                  <label className="block text-sm font-medium text-ink-600 mb-1.5">Category</label>
                   <select
                     value={categoryId}
                     onChange={(e) => setCategoryId(e.target.value)}
-                    className="w-full px-4 py-2.5 rounded-xl border border-black-200 text-sm focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-100 transition-colors bg-white cursor-pointer"
+                    className="w-full px-4 py-2.5 rounded-xl border border-ink-200 text-sm focus:outline-none focus:border-leaf-500 focus:ring-2 focus:ring-leaf-100 transition-colors bg-surface cursor-pointer"
                   >
                     <option value="">No category</option>
                     {categories.map((c) => (
@@ -1416,17 +1416,17 @@ function ItemFormModal({
               </div>
 
               <div className="space-y-2">
-                <label className="block text-xs font-medium text-black-500 uppercase tracking-wide">Sizes &amp; prices</label>
+                <label className="block text-xs font-medium text-ink-500 uppercase tracking-wide">Sizes &amp; prices</label>
                 {draftSizes.map((size, si) => (
                   <div key={si} className="flex items-center gap-2">
                     <input
                       value={size.name}
                       onChange={(e) => setDraftSizes((prev) => prev.map((s, i) => i === si ? { ...s, name: e.target.value } : s))}
                       placeholder="e.g. 6 pieces"
-                      className="flex-1 px-3 py-2 rounded-xl border border-black-200 text-sm focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-100 transition-colors"
+                      className="flex-1 px-3 py-2 rounded-xl border border-ink-200 text-sm focus:outline-none focus:border-leaf-500 focus:ring-2 focus:ring-leaf-100 transition-colors"
                     />
                     <div className="flex items-center gap-1 flex-shrink-0">
-                      <span className="text-sm text-black-500 font-medium">₦</span>
+                      <span className="text-sm text-ink-500 font-medium">₦</span>
                       <input
                         type="number"
                         min="0"
@@ -1434,14 +1434,14 @@ function ItemFormModal({
                         value={size.priceNgn}
                         onChange={(e) => setDraftSizes((prev) => prev.map((s, i) => i === si ? { ...s, priceNgn: e.target.value } : s))}
                         placeholder="2000"
-                        className="w-24 px-3 py-2 rounded-xl border border-black-200 text-sm focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-100 transition-colors"
+                        className="w-24 px-3 py-2 rounded-xl border border-ink-200 text-sm focus:outline-none focus:border-leaf-500 focus:ring-2 focus:ring-leaf-100 transition-colors"
                       />
                     </div>
                     {draftSizes.length > 2 && (
                       <button
                         type="button"
                         onClick={() => setDraftSizes((prev) => prev.filter((_, i) => i !== si))}
-                        className="w-8 h-8 flex items-center justify-center rounded-lg text-black-300 hover:text-cinnabar-500 hover:bg-cinnabar-50 transition-colors duration-150 cursor-pointer flex-shrink-0"
+                        className="w-8 h-8 flex items-center justify-center rounded-lg text-ink-300 hover:text-pepper-500 hover:bg-pepper-50 transition-colors duration-150 cursor-pointer flex-shrink-0"
                         aria-label="Remove size"
                       >
                         <X size={14} />
@@ -1452,7 +1452,7 @@ function ItemFormModal({
                 <button
                   type="button"
                   onClick={() => setDraftSizes((prev) => [...prev, { name: "", priceNgn: "" }])}
-                  className="flex items-center gap-1 text-xs text-black-400 hover:text-purple-500 font-medium transition-colors duration-150 cursor-pointer"
+                  className="flex items-center gap-1 text-xs text-ink-400 hover:text-leaf-500 font-medium transition-colors duration-150 cursor-pointer"
                 >
                   <Plus size={12} /> Add size
                 </button>
@@ -1461,23 +1461,23 @@ function ItemFormModal({
           ) : (
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-sm font-medium text-black-600 mb-1.5">Price (₦)</label>
+                <label className="block text-sm font-medium text-ink-600 mb-1.5">Price (₦)</label>
                 <input
                   type="number"
                   min="0"
                   step="0.01"
                   value={priceNgn}
                   onChange={(e) => setPriceNgn(e.target.value)}
-                  className="w-full px-4 py-2.5 rounded-xl border border-black-200 text-sm focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-100 transition-colors"
+                  className="w-full px-4 py-2.5 rounded-xl border border-ink-200 text-sm focus:outline-none focus:border-leaf-500 focus:ring-2 focus:ring-leaf-100 transition-colors"
                   placeholder="1500"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-black-600 mb-1.5">Category</label>
+                <label className="block text-sm font-medium text-ink-600 mb-1.5">Category</label>
                 <select
                   value={categoryId}
                   onChange={(e) => setCategoryId(e.target.value)}
-                  className="w-full px-4 py-2.5 rounded-xl border border-black-200 text-sm focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-100 transition-colors bg-white cursor-pointer"
+                  className="w-full px-4 py-2.5 rounded-xl border border-ink-200 text-sm focus:outline-none focus:border-leaf-500 focus:ring-2 focus:ring-leaf-100 transition-colors bg-surface cursor-pointer"
                 >
                   <option value="">No category</option>
                   {categories.map((c) => (
@@ -1491,9 +1491,9 @@ function ItemFormModal({
           {/* Prep time — sets how long this item takes to make. The order's ETA
               uses the longest prep time across its items. */}
           <div>
-            <label className="block text-sm font-medium text-black-600 mb-1.5">
+            <label className="block text-sm font-medium text-ink-600 mb-1.5">
               Prep time{" "}
-              <span className="text-black-400 font-normal">(minutes, optional)</span>
+              <span className="text-ink-400 font-normal">(minutes, optional)</span>
             </label>
             <input
               type="number"
@@ -1502,10 +1502,10 @@ function ItemFormModal({
               inputMode="numeric"
               value={prepMinutes}
               onChange={(e) => setPrepMinutes(e.target.value)}
-              className="w-full px-4 py-2.5 rounded-xl border border-black-200 text-sm focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-100 transition-colors"
+              className="w-full px-4 py-2.5 rounded-xl border border-ink-200 text-sm focus:outline-none focus:border-leaf-500 focus:ring-2 focus:ring-leaf-100 transition-colors"
               placeholder="e.g. 20"
             />
-            <p className="text-[11px] text-black-400 mt-1">
+            <p className="text-[11px] text-ink-400 mt-1">
               How long this takes to prepare. Leave blank to use your default.
             </p>
           </div>
@@ -1522,7 +1522,7 @@ function ItemFormModal({
             >
               <div className={cn(
                 "relative w-10 h-5 rounded-full transition-colors duration-200 flex-shrink-0",
-                isMadeToOrder ? "bg-purple-500" : "bg-black-200"
+                isMadeToOrder ? "bg-brand" : "bg-ink-200"
               )}>
                 <input
                   type="checkbox"
@@ -1537,20 +1537,20 @@ function ItemFormModal({
                 )} />
               </div>
               <div>
-                <span className="text-sm font-medium text-black-900">Made to Order</span>
-                <p className="text-xs text-black-400">
+                <span className="text-sm font-medium text-ink-900">Made to Order</span>
+                <p className="text-xs text-ink-400">
                   Customer must book ahead — can&rsquo;t order this &ldquo;now&rdquo;
                 </p>
               </div>
             </label>
             {!schedulingEnabled && (
-              <p className="text-[11px] text-gold-600 mt-1.5">
+              <p className="text-[11px] text-saffron-600 mt-1.5">
                 Enable pre-orders in Settings → Pre-orders first to use this.
               </p>
             )}
             {schedulingEnabled && isMadeToOrder && (
               <div className="mt-2.5 pl-[52px]">
-                <label className="block text-xs font-medium text-black-600 mb-1.5">
+                <label className="block text-xs font-medium text-ink-600 mb-1.5">
                   Notice required
                 </label>
                 <div className="flex items-center gap-2">
@@ -1561,10 +1561,10 @@ function ItemFormModal({
                     inputMode="numeric"
                     value={madeToOrderLeadHours}
                     onChange={(e) => setMadeToOrderLeadHours(e.target.value)}
-                    className="w-24 px-3 py-2 rounded-xl border border-black-200 text-sm focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-100 transition-colors"
+                    className="w-24 px-3 py-2 rounded-xl border border-ink-200 text-sm focus:outline-none focus:border-leaf-500 focus:ring-2 focus:ring-leaf-100 transition-colors"
                     placeholder="24"
                   />
-                  <span className="text-sm text-black-500">hours ahead, minimum</span>
+                  <span className="text-sm text-ink-500">hours ahead, minimum</span>
                 </div>
               </div>
             )}
@@ -1577,7 +1577,7 @@ function ItemFormModal({
             <label className="flex items-center gap-3 cursor-pointer">
               <div className={cn(
                 "relative w-10 h-5 rounded-full transition-colors duration-200 flex-shrink-0",
-                trackInventory ? "bg-purple-500" : "bg-black-200"
+                trackInventory ? "bg-brand" : "bg-ink-200"
               )}>
                 <input
                   type="checkbox"
@@ -1598,15 +1598,15 @@ function ItemFormModal({
                 )} />
               </div>
               <div>
-                <span className="text-sm font-medium text-black-900">Track stock</span>
-                <p className="text-xs text-black-400">
+                <span className="text-sm font-medium text-ink-900">Track stock</span>
+                <p className="text-xs text-ink-400">
                   Count down as customers buy — sells out automatically at 0
                 </p>
               </div>
             </label>
             {trackInventory && (
               <div className="mt-2.5 pl-[52px]">
-                <label className="block text-xs font-medium text-black-600 mb-1.5">
+                <label className="block text-xs font-medium text-ink-600 mb-1.5">
                   Quantity in stock
                 </label>
                 <div className="flex items-center gap-2">
@@ -1617,12 +1617,12 @@ function ItemFormModal({
                     inputMode="numeric"
                     value={stockQuantity}
                     onChange={(e) => setStockQuantity(e.target.value)}
-                    className="w-24 px-3 py-2 rounded-xl border border-black-200 text-sm focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-100 transition-colors"
+                    className="w-24 px-3 py-2 rounded-xl border border-ink-200 text-sm focus:outline-none focus:border-leaf-500 focus:ring-2 focus:ring-leaf-100 transition-colors"
                     placeholder="e.g. 10"
                   />
-                  <span className="text-sm text-black-500">units available</span>
+                  <span className="text-sm text-ink-500">units available</span>
                 </div>
-                <p className="text-[11px] text-black-400 mt-1">
+                <p className="text-[11px] text-ink-400 mt-1">
                   The units you have right now. At 0 it shows as sold out — the
                   availability switch still works separately.
                 </p>
@@ -1634,19 +1634,19 @@ function ItemFormModal({
 
           {/* Image upload */}
           <div>
-            <label className="block text-sm font-medium text-black-600 mb-1.5">
-              Photo <span className="text-black-400 font-normal">(max 5MB)</span>
+            <label className="block text-sm font-medium text-ink-600 mb-1.5">
+              Photo <span className="text-ink-400 font-normal">(max 5MB)</span>
             </label>
             <button
               type="button"
               onClick={() => fileRef.current?.click()}
-              className="w-full border-2 border-dashed border-black-200 rounded-xl overflow-hidden hover:border-purple-400 transition-colors duration-200 cursor-pointer group"
+              className="w-full border-2 border-dashed border-ink-200 rounded-xl overflow-hidden hover:border-leaf-400 transition-colors duration-200 cursor-pointer group"
             >
               {imagePreview ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={imagePreview} alt="Preview" className="w-full h-36 object-cover" />
               ) : (
-                <div className="flex flex-col items-center justify-center gap-2 py-8 text-black-400 group-hover:text-purple-500 transition-colors duration-200">
+                <div className="flex flex-col items-center justify-center gap-2 py-8 text-ink-400 group-hover:text-leaf-500 transition-colors duration-200">
                   <ImagePlus size={24} />
                   <span className="text-sm font-medium">Click to upload photo</span>
                   <span className="text-xs">JPG, PNG or WebP</span>
@@ -1657,7 +1657,7 @@ function ItemFormModal({
               <button
                 type="button"
                 onClick={() => { setImagePreview(""); setImageFile(null); }}
-                className="mt-1.5 text-xs text-black-400 hover:text-cinnabar-500 transition-colors duration-150 cursor-pointer"
+                className="mt-1.5 text-xs text-ink-400 hover:text-pepper-500 transition-colors duration-150 cursor-pointer"
               >
                 Remove photo
               </button>
@@ -1671,7 +1671,7 @@ function ItemFormModal({
           <label className="flex items-center gap-3 cursor-pointer">
             <div className={cn(
               "relative w-10 h-5 rounded-full transition-colors duration-200",
-              isFeatured ? "bg-amber-400" : "bg-black-200"
+              isFeatured ? "bg-saffron-400" : "bg-ink-200"
             )}>
               <input
                 type="checkbox"
@@ -1685,8 +1685,8 @@ function ItemFormModal({
               )} />
             </div>
             <div>
-              <span className="text-sm font-medium text-black-900">Featured item</span>
-              <p className="text-xs text-black-400">Highlighted on your public menu</p>
+              <span className="text-sm font-medium text-ink-900">Featured item</span>
+              <p className="text-xs text-ink-400">Highlighted on your public menu</p>
             </div>
           </label>
 
@@ -1694,7 +1694,7 @@ function ItemFormModal({
           <label className="flex items-center gap-3 cursor-pointer">
             <div className={cn(
               "relative w-10 h-5 rounded-full transition-colors duration-200",
-              showNewBadge ? "bg-purple-500" : "bg-black-200"
+              showNewBadge ? "bg-brand" : "bg-ink-200"
             )}>
               <input
                 type="checkbox"
@@ -1708,8 +1708,8 @@ function ItemFormModal({
               )} />
             </div>
             <div>
-              <span className="text-sm font-medium text-black-900">Show “NEW” badge</span>
-              <p className="text-xs text-black-400">Display a NEW tag on this item in your storefront</p>
+              <span className="text-sm font-medium text-ink-900">Show “NEW” badge</span>
+              <p className="text-xs text-ink-400">Display a NEW tag on this item in your storefront</p>
             </div>
           </label>
 
@@ -1717,32 +1717,32 @@ function ItemFormModal({
           <div className="space-y-3 pt-1">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-semibold text-black-700">Options &amp; Add-ons</p>
-                <p className="text-xs text-black-400">e.g. Choose Protein, Add Extras</p>
+                <p className="text-sm font-semibold text-ink-700">Options &amp; Add-ons</p>
+                <p className="text-xs text-ink-400">e.g. Choose Protein, Add Extras</p>
               </div>
               <button
                 type="button"
                 onClick={addOption}
-                className="flex items-center gap-1 text-xs text-purple-500 font-semibold hover:text-purple-400 transition-colors duration-150 cursor-pointer bg-purple-50 hover:bg-purple-100 px-2.5 py-1.5 rounded-lg"
+                className="flex items-center gap-1 text-xs text-leaf-500 font-semibold hover:text-leaf-400 transition-colors duration-150 cursor-pointer bg-leaf-50 hover:bg-leaf-100 px-2.5 py-1.5 rounded-lg"
               >
                 <Plus size={12} /> Add group
               </button>
             </div>
 
             {draftOptions.map((opt, oi) => (
-              <div key={oi} className="border border-black-200 rounded-xl p-4 space-y-3 bg-black-50/30">
+              <div key={oi} className="border border-ink-200 rounded-xl p-4 space-y-3 bg-ink-50/30">
                 {/* Group header */}
                 <div className="flex items-center gap-2">
                   <input
                     value={opt.name}
                     onChange={(e) => updateOption(oi, { name: e.target.value })}
                     placeholder="Group name (e.g. Choose Protein)"
-                    className="flex-1 px-3 py-2 rounded-lg border border-black-200 text-sm focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-100 bg-white transition-colors"
+                    className="flex-1 px-3 py-2 rounded-lg border border-ink-200 text-sm focus:outline-none focus:border-leaf-500 focus:ring-2 focus:ring-leaf-100 bg-surface transition-colors"
                   />
                   <button
                     type="button"
                     onClick={() => removeOption(oi)}
-                    className="w-8 h-8 flex items-center justify-center rounded-lg text-black-300 hover:text-cinnabar-500 hover:bg-cinnabar-50 transition-colors duration-150 cursor-pointer flex-shrink-0"
+                    className="w-8 h-8 flex items-center justify-center rounded-lg text-ink-300 hover:text-pepper-500 hover:bg-pepper-50 transition-colors duration-150 cursor-pointer flex-shrink-0"
                     aria-label="Remove option group"
                   >
                     <X size={14} />
@@ -1756,9 +1756,9 @@ function ItemFormModal({
                       type="checkbox"
                       checked={opt.isRequired}
                       onChange={(e) => updateOption(oi, { isRequired: e.target.checked })}
-                      className="w-3.5 h-3.5 accent-purple-500 cursor-pointer"
+                      className="w-3.5 h-3.5 accent-leaf-500 cursor-pointer"
                     />
-                    <span className="text-xs text-black-600 font-medium">Required</span>
+                    <span className="text-xs text-ink-600 font-medium">Required</span>
                   </label>
                   <label className="flex items-center gap-1.5 cursor-pointer">
                     <input
@@ -1767,9 +1767,9 @@ function ItemFormModal({
                       onChange={(e) =>
                         updateOption(oi, { maxSelections: e.target.checked ? 1 : null })
                       }
-                      className="w-3.5 h-3.5 accent-purple-500 cursor-pointer"
+                      className="w-3.5 h-3.5 accent-leaf-500 cursor-pointer"
                     />
-                    <span className="text-xs text-black-600 font-medium">Limit to</span>
+                    <span className="text-xs text-ink-600 font-medium">Limit to</span>
                   </label>
                   {opt.maxSelections !== null && (
                     <div className="flex items-center gap-1">
@@ -1780,9 +1780,9 @@ function ItemFormModal({
                         onChange={(e) =>
                           updateOption(oi, { maxSelections: parseInt(e.target.value) || 1 })
                         }
-                        className="w-12 px-2 py-1 rounded-lg border border-black-200 text-xs text-center focus:outline-none focus:border-purple-500 bg-white"
+                        className="w-12 px-2 py-1 rounded-lg border border-ink-200 text-xs text-center focus:outline-none focus:border-leaf-500 bg-surface"
                       />
-                      <span className="text-xs text-black-400">max</span>
+                      <span className="text-xs text-ink-400">max</span>
                     </div>
                   )}
                 </div>
@@ -1808,7 +1808,7 @@ function ItemFormModal({
                         onClear={() => updateChoice(oi, ci, { linkedItemId: null, name: "" })}
                       />
                       <div className="flex items-center gap-1 flex-shrink-0">
-                        <span className="text-xs text-black-400 font-medium">+₦</span>
+                        <span className="text-xs text-ink-400 font-medium">+₦</span>
                         <input
                           type="number"
                           min="0"
@@ -1816,13 +1816,13 @@ function ItemFormModal({
                           value={choice.priceModifierNgn}
                           onChange={(e) => updateChoice(oi, ci, { priceModifierNgn: e.target.value })}
                           placeholder="0"
-                          className="w-16 px-2 py-1.5 rounded-lg border border-black-200 text-sm text-right focus:outline-none focus:border-purple-500 bg-white transition-colors"
+                          className="w-16 px-2 py-1.5 rounded-lg border border-ink-200 text-sm text-right focus:outline-none focus:border-leaf-500 bg-surface transition-colors"
                         />
                       </div>
                       <button
                         type="button"
                         onClick={() => removeChoice(oi, ci)}
-                        className="w-7 h-7 flex items-center justify-center rounded-md text-black-300 hover:text-cinnabar-500 hover:bg-cinnabar-50 transition-colors duration-150 cursor-pointer flex-shrink-0"
+                        className="w-7 h-7 flex items-center justify-center rounded-md text-ink-300 hover:text-pepper-500 hover:bg-pepper-50 transition-colors duration-150 cursor-pointer flex-shrink-0"
                         aria-label="Remove choice"
                       >
                         <X size={12} />
@@ -1832,7 +1832,7 @@ function ItemFormModal({
                   <button
                     type="button"
                     onClick={() => addChoice(oi)}
-                    className="flex items-center gap-1 text-xs text-black-400 hover:text-purple-500 font-medium transition-colors duration-150 cursor-pointer"
+                    className="flex items-center gap-1 text-xs text-ink-400 hover:text-leaf-500 font-medium transition-colors duration-150 cursor-pointer"
                   >
                     <Plus size={11} /> Add choice
                   </button>
@@ -1844,18 +1844,18 @@ function ItemFormModal({
           )}
 
           {error && (
-            <div className="bg-cinnabar-50 border border-cinnabar-200 text-cinnabar-600 text-sm px-4 py-3 rounded-xl">
+            <div className="bg-pepper-50 border border-pepper-200 text-pepper-600 text-sm px-4 py-3 rounded-xl">
               {error}
             </div>
           )}
         </div>
 
         {/* Footer */}
-        <div className="px-5 py-4 border-t border-black-100 bg-white md:rounded-b-2xl">
+        <div className="px-5 py-4 border-t border-ink-100 bg-surface md:rounded-b-2xl">
           <button
             onClick={handleSave}
             disabled={saving}
-            className="w-full bg-purple-500 hover:bg-purple-400 disabled:opacity-60 text-white font-semibold py-3 rounded-xl transition-colors duration-200 cursor-pointer"
+            className="w-full bg-brand hover:bg-brand-hover disabled:opacity-60 text-white font-semibold py-3 rounded-xl transition-colors duration-200 cursor-pointer"
           >
             {saving ? "Saving…" : item ? "Save changes" : "Add item"}
           </button>
@@ -1900,13 +1900,13 @@ function ChoiceCombobox({
   // Linked → show a detachable chip instead of the search field.
   if (value.linkedItemId) {
     return (
-      <div className="flex-1 flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-purple-200 bg-purple-50 min-w-0">
-        <Link2 size={13} className="text-purple-500 flex-shrink-0" />
-        <span className="flex-1 text-sm font-medium text-purple-700 truncate">{value.name}</span>
+      <div className="flex-1 flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-leaf-200 bg-leaf-50 min-w-0">
+        <Link2 size={13} className="text-leaf-500 flex-shrink-0" />
+        <span className="flex-1 text-sm font-medium text-leaf-700 truncate">{value.name}</span>
         <button
           type="button"
           onClick={onClear}
-          className="text-purple-400 hover:text-purple-600 transition-colors cursor-pointer flex-shrink-0"
+          className="text-leaf-400 hover:text-leaf-600 transition-colors cursor-pointer flex-shrink-0"
           aria-label="Unlink add-on"
         >
           <X size={13} />
@@ -1922,8 +1922,8 @@ function ChoiceCombobox({
 
   return (
     <div ref={ref} className="relative flex-1 min-w-0">
-      <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-black-200 bg-white focus-within:border-purple-500 transition-colors">
-        <Search size={13} className="text-black-300 flex-shrink-0" />
+      <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-ink-200 bg-surface focus-within:border-leaf-500 transition-colors">
+        <Search size={13} className="text-ink-300 flex-shrink-0" />
         <input
           value={value.name}
           onChange={(e) => { onTypeFreeText(e.target.value); setOpen(true); }}
@@ -1933,15 +1933,15 @@ function ChoiceCombobox({
         />
       </div>
       {open && (matches.length > 0 || canCreate) && (
-        <div className="absolute z-20 mt-1 w-full bg-white border border-black-200 rounded-lg shadow-lg overflow-hidden">
+        <div className="absolute z-20 mt-1 w-full bg-surface border border-ink-200 rounded-lg shadow-lg overflow-hidden">
           {matches.map((a) => (
             <button
               key={a.id}
               type="button"
               onClick={() => { onPick(a); setOpen(false); }}
-              className="w-full flex items-center gap-2 px-3 py-2 text-left text-sm text-black-700 hover:bg-purple-50 transition-colors cursor-pointer"
+              className="w-full flex items-center gap-2 px-3 py-2 text-left text-sm text-ink-700 hover:bg-leaf-50 transition-colors cursor-pointer"
             >
-              <Link2 size={12} className="text-black-300 flex-shrink-0" />
+              <Link2 size={12} className="text-ink-300 flex-shrink-0" />
               <span className="truncate">{a.name}</span>
             </button>
           ))}
@@ -1955,7 +1955,7 @@ function ChoiceCombobox({
                 setBusy(false);
                 if (created) setOpen(false);
               }}
-              className="w-full flex items-center gap-2 px-3 py-2 text-left text-sm font-medium text-purple-600 hover:bg-purple-50 transition-colors cursor-pointer border-t border-black-50 disabled:opacity-60"
+              className="w-full flex items-center gap-2 px-3 py-2 text-left text-sm font-medium text-leaf-600 hover:bg-leaf-50 transition-colors cursor-pointer border-t border-ink-50 disabled:opacity-60"
             >
               <Plus size={12} className="flex-shrink-0" />
               <span className="truncate">
@@ -2253,19 +2253,19 @@ function CsvImportModal({ restaurantId, categories, existingItemCount, onClose, 
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end md:items-center justify-center bg-black-900/50 backdrop-blur-sm">
-      <div className="bg-white w-full max-w-2xl md:rounded-2xl rounded-t-2xl max-h-[92vh] flex flex-col shadow-xl">
+    <div className="fixed inset-0 z-50 flex items-end md:items-center justify-center bg-scrim/50 backdrop-blur-sm">
+      <div className="bg-surface w-full max-w-2xl md:rounded-2xl rounded-t-2xl max-h-[92vh] flex flex-col shadow-xl">
         {/* Header */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-black-100">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-ink-100">
           <div>
-            <h2 className="font-bold text-black-900">Import menu from CSV</h2>
-            <p className="text-xs text-black-400 mt-0.5">
+            <h2 className="font-bold text-ink-900">Import menu from CSV</h2>
+            <p className="text-xs text-ink-400 mt-0.5">
               Upload a CSV to bulk-add items. Images are added manually afterward.
             </p>
           </div>
           <button
             onClick={onClose}
-            className="w-8 h-8 flex items-center justify-center rounded-lg text-black-400 hover:text-black-700 hover:bg-black-100 transition-colors duration-150 cursor-pointer"
+            className="w-8 h-8 flex items-center justify-center rounded-lg text-ink-400 hover:text-ink-700 hover:bg-ink-100 transition-colors duration-150 cursor-pointer"
             aria-label="Close"
           >
             <X size={16} />
@@ -2275,19 +2275,19 @@ function CsvImportModal({ restaurantId, categories, existingItemCount, onClose, 
         {/* Body */}
         <div className="flex-1 overflow-y-auto px-5 py-5 space-y-4">
           {/* Template download */}
-          <div className="bg-purple-50 border border-purple-100 rounded-xl px-4 py-3 flex items-start gap-3">
+          <div className="bg-leaf-50 border border-leaf-100 rounded-xl px-4 py-3 flex items-start gap-3">
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-semibold text-purple-700">Step 1 — Get the template</p>
-              <p className="text-xs text-purple-500 mt-0.5">
+              <p className="text-sm font-semibold text-leaf-700">Step 1 — Get the template</p>
+              <p className="text-xs text-leaf-500 mt-0.5">
                 Download the CSV template and feed it to an AI with your menu. The AI fills in the rows.
               </p>
-              <p className="text-xs text-black-400 mt-1 font-mono">
+              <p className="text-xs text-ink-400 mt-1 font-mono">
                 name, description, price, category, is_featured, prep_time_minutes
               </p>
             </div>
             <button
               onClick={downloadTemplate}
-              className="flex-shrink-0 flex items-center gap-1.5 bg-purple-500 text-white text-xs font-semibold px-3 py-2 rounded-lg hover:bg-purple-400 transition-colors cursor-pointer"
+              className="flex-shrink-0 flex items-center gap-1.5 bg-brand text-white text-xs font-semibold px-3 py-2 rounded-lg hover:bg-brand-hover transition-colors cursor-pointer"
             >
               <Download size={13} />
               Template
@@ -2296,16 +2296,16 @@ function CsvImportModal({ restaurantId, categories, existingItemCount, onClose, 
 
           {/* File upload */}
           <div>
-            <p className="text-sm font-semibold text-black-700 mb-2">Step 2 — Upload your CSV</p>
+            <p className="text-sm font-semibold text-ink-700 mb-2">Step 2 — Upload your CSV</p>
             <div
               onClick={() => fileRef.current?.click()}
-              className="border-2 border-dashed border-black-200 hover:border-purple-400 rounded-xl px-5 py-8 flex flex-col items-center gap-2 cursor-pointer transition-colors duration-150 group"
+              className="border-2 border-dashed border-ink-200 hover:border-leaf-400 rounded-xl px-5 py-8 flex flex-col items-center gap-2 cursor-pointer transition-colors duration-150 group"
             >
-              <Upload size={22} className="text-black-300 group-hover:text-purple-400 transition-colors" />
+              <Upload size={22} className="text-ink-300 group-hover:text-leaf-400 transition-colors" />
               {fileName ? (
-                <p className="text-sm font-medium text-black-700">{fileName}</p>
+                <p className="text-sm font-medium text-ink-700">{fileName}</p>
               ) : (
-                <p className="text-sm text-black-400">Click to select a <span className="font-semibold">.csv</span> file</p>
+                <p className="text-sm text-ink-400">Click to select a <span className="font-semibold">.csv</span> file</p>
               )}
               <input
                 ref={fileRef}
@@ -2321,47 +2321,47 @@ function CsvImportModal({ restaurantId, categories, existingItemCount, onClose, 
           {rows.length > 0 && !hasHeaderError && (
             <div>
               <div className="flex items-center gap-2 mb-2">
-                <p className="text-sm font-semibold text-black-700">Preview</p>
-                <span className="text-xs bg-green-50 text-green-600 font-semibold px-2 py-0.5 rounded-full">
+                <p className="text-sm font-semibold text-ink-700">Preview</p>
+                <span className="text-xs bg-success-50 text-success-600 font-semibold px-2 py-0.5 rounded-full">
                   {validRows.length} valid
                 </span>
                 {errorRows.length > 0 && (
-                  <span className="text-xs bg-cinnabar-50 text-cinnabar-600 font-semibold px-2 py-0.5 rounded-full">
+                  <span className="text-xs bg-pepper-50 text-pepper-600 font-semibold px-2 py-0.5 rounded-full">
                     {errorRows.length} errors
                   </span>
                 )}
               </div>
-              <div className="border border-black-100 rounded-xl overflow-hidden">
+              <div className="border border-ink-100 rounded-xl overflow-hidden">
                 <div className="overflow-x-auto">
                   <table className="w-full text-xs">
-                    <thead className="bg-black-50 border-b border-black-100">
+                    <thead className="bg-ink-50 border-b border-ink-100">
                       <tr>
-                        <th className="text-left px-3 py-2 text-black-500 font-semibold">Name</th>
-                        <th className="text-left px-3 py-2 text-black-500 font-semibold">Category</th>
-                        <th className="text-right px-3 py-2 text-black-500 font-semibold">Price (₦)</th>
-                        <th className="text-left px-3 py-2 text-black-500 font-semibold hidden sm:table-cell">Description</th>
-                        <th className="px-3 py-2 text-black-500 font-semibold">Status</th>
+                        <th className="text-left px-3 py-2 text-ink-500 font-semibold">Name</th>
+                        <th className="text-left px-3 py-2 text-ink-500 font-semibold">Category</th>
+                        <th className="text-right px-3 py-2 text-ink-500 font-semibold">Price (₦)</th>
+                        <th className="text-left px-3 py-2 text-ink-500 font-semibold hidden sm:table-cell">Description</th>
+                        <th className="px-3 py-2 text-ink-500 font-semibold">Status</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-black-50">
+                    <tbody className="divide-y divide-ink-50">
                       {rows.map((row) => (
-                        <tr key={row._line} className={row._errors.length > 0 ? "bg-cinnabar-50/40" : ""}>
-                          <td className="px-3 py-2 text-black-800 font-medium max-w-[120px] truncate">
-                            {row.name || <span className="text-cinnabar-400 italic">empty</span>}
+                        <tr key={row._line} className={row._errors.length > 0 ? "bg-pepper-50/40" : ""}>
+                          <td className="px-3 py-2 text-ink-800 font-medium max-w-[120px] truncate">
+                            {row.name || <span className="text-pepper-400 italic">empty</span>}
                           </td>
-                          <td className="px-3 py-2 text-black-500 max-w-[100px] truncate">{row.category || "—"}</td>
-                          <td className="px-3 py-2 text-black-800 text-right font-mono">
-                            {row._priceKobo > 0 ? `₦${(row._priceKobo / 100).toLocaleString()}` : <span className="text-cinnabar-400">—</span>}
+                          <td className="px-3 py-2 text-ink-500 max-w-[100px] truncate">{row.category || "—"}</td>
+                          <td className="px-3 py-2 text-ink-800 text-right font-mono">
+                            {row._priceKobo > 0 ? `₦${(row._priceKobo / 100).toLocaleString()}` : <span className="text-pepper-400">—</span>}
                           </td>
-                          <td className="px-3 py-2 text-black-400 max-w-[180px] truncate hidden sm:table-cell">
+                          <td className="px-3 py-2 text-ink-400 max-w-[180px] truncate hidden sm:table-cell">
                             {row.description || "—"}
                           </td>
                           <td className="px-3 py-2 text-center">
                             {row._errors.length === 0 ? (
-                              <CheckCircle2 size={14} className="text-green-500 mx-auto" />
+                              <CheckCircle2 size={14} className="text-success-500 mx-auto" />
                             ) : (
                               <span title={row._errors.join("; ")}>
-                                <AlertCircle size={14} className="text-cinnabar-500 mx-auto" />
+                                <AlertCircle size={14} className="text-pepper-500 mx-auto" />
                               </span>
                             )}
                           </td>
@@ -2374,18 +2374,18 @@ function CsvImportModal({ restaurantId, categories, existingItemCount, onClose, 
               {errorRows.length > 0 && (
                 <div className="mt-2 space-y-1">
                   {errorRows.map((row) => (
-                    <p key={row._line} className="text-xs text-cinnabar-500">
+                    <p key={row._line} className="text-xs text-pepper-500">
                       Row {row._line}: {row._errors.join(", ")}
                     </p>
                   ))}
-                  <p className="text-xs text-black-400">Only valid rows will be imported.</p>
+                  <p className="text-xs text-ink-400">Only valid rows will be imported.</p>
                 </div>
               )}
             </div>
           )}
 
           {hasHeaderError && (
-            <div className="bg-cinnabar-50 border border-cinnabar-200 rounded-xl px-4 py-3 text-sm text-cinnabar-600">
+            <div className="bg-pepper-50 border border-pepper-200 rounded-xl px-4 py-3 text-sm text-pepper-600">
               {rows[0]._errors[0]}
             </div>
           )}
@@ -2393,36 +2393,36 @@ function CsvImportModal({ restaurantId, categories, existingItemCount, onClose, 
           {/* Import mode selector — shown once a valid file is loaded */}
           {validRows.length > 0 && !importDone && (
             <div className="space-y-2">
-              <p className="text-sm font-semibold text-black-700">How should we import this?</p>
-              <label className="flex items-start gap-3 p-3 rounded-xl border border-black-200 cursor-pointer hover:border-purple-400 transition-colors has-[:checked]:border-purple-500 has-[:checked]:bg-purple-50">
+              <p className="text-sm font-semibold text-ink-700">How should we import this?</p>
+              <label className="flex items-start gap-3 p-3 rounded-xl border border-ink-200 cursor-pointer hover:border-leaf-400 transition-colors has-[:checked]:border-leaf-500 has-[:checked]:bg-leaf-50">
                 <input
                   type="radio"
                   name="importMode"
                   value="add"
                   checked={importMode === "add"}
                   onChange={() => setImportMode("add")}
-                  className="mt-0.5 accent-purple-500 cursor-pointer"
+                  className="mt-0.5 accent-leaf-500 cursor-pointer"
                 />
                 <div>
-                  <p className="text-sm font-semibold text-black-900">Add to existing menu</p>
-                  <p className="text-xs text-black-400 mt-0.5">
+                  <p className="text-sm font-semibold text-ink-900">Add to existing menu</p>
+                  <p className="text-xs text-ink-400 mt-0.5">
                     The {validRows.length} item{validRows.length !== 1 ? "s" : ""} in this file will be added alongside your current menu.
                   </p>
                 </div>
               </label>
-              <label className="flex items-start gap-3 p-3 rounded-xl border border-black-200 cursor-pointer hover:border-cinnabar-400 transition-colors has-[:checked]:border-cinnabar-500 has-[:checked]:bg-cinnabar-50">
+              <label className="flex items-start gap-3 p-3 rounded-xl border border-ink-200 cursor-pointer hover:border-pepper-400 transition-colors has-[:checked]:border-pepper-500 has-[:checked]:bg-pepper-50">
                 <input
                   type="radio"
                   name="importMode"
                   value="replace"
                   checked={importMode === "replace"}
                   onChange={() => setImportMode("replace")}
-                  className="mt-0.5 accent-red-500 cursor-pointer"
+                  className="mt-0.5 accent-pepper-500 cursor-pointer"
                 />
                 <div>
-                  <p className="text-sm font-semibold text-black-900">Replace entire menu</p>
-                  <p className="text-xs text-black-400 mt-0.5">
-                    Your current {existingItemCount} item{existingItemCount !== 1 ? "s" : ""} and {categories.length} categor{categories.length !== 1 ? "ies" : "y"} will be <span className="font-semibold text-cinnabar-500">permanently deleted</span>, then replaced with the {validRows.length} item{validRows.length !== 1 ? "s" : ""} in this file. This cannot be undone.
+                  <p className="text-sm font-semibold text-ink-900">Replace entire menu</p>
+                  <p className="text-xs text-ink-400 mt-0.5">
+                    Your current {existingItemCount} item{existingItemCount !== 1 ? "s" : ""} and {categories.length} categor{categories.length !== 1 ? "ies" : "y"} will be <span className="font-semibold text-pepper-500">permanently deleted</span>, then replaced with the {validRows.length} item{validRows.length !== 1 ? "s" : ""} in this file. This cannot be undone.
                   </p>
                 </div>
               </label>
@@ -2430,22 +2430,22 @@ function CsvImportModal({ restaurantId, categories, existingItemCount, onClose, 
           )}
 
           {importError && (
-            <div className="bg-cinnabar-50 border border-cinnabar-200 rounded-xl px-4 py-3 text-sm text-cinnabar-600">
+            <div className="bg-pepper-50 border border-pepper-200 rounded-xl px-4 py-3 text-sm text-pepper-600">
               {importError}
             </div>
           )}
         </div>
 
         {/* Footer */}
-        <div className="px-5 py-4 border-t border-black-100 bg-white md:rounded-b-2xl">
+        <div className="px-5 py-4 border-t border-ink-100 bg-surface md:rounded-b-2xl">
           <button
             onClick={handleImport}
             disabled={validRows.length === 0 || importing || importDone}
             className={cn(
               "w-full disabled:opacity-50 text-white font-semibold py-3 rounded-xl transition-colors duration-200 cursor-pointer",
               importMode === "replace"
-                ? "bg-cinnabar-500 hover:bg-cinnabar-400"
-                : "bg-purple-500 hover:bg-purple-400"
+                ? "bg-danger hover:bg-danger-hover"
+                : "bg-brand hover:bg-brand-hover"
             )}
           >
             {importing

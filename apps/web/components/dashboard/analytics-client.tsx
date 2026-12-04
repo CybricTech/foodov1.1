@@ -120,15 +120,16 @@ const FILTER_LABELS: Record<TimeFilter, string> = {
   custom: "Custom range",
 };
 
+// Token variables, not hex: the charts follow light / dark with the page.
 const STATUS_COLORS: Record<string, string> = {
-  pending: "#F4A261",
-  confirmed: "#1F8A66",
-  preparing: "#57AB89",
-  ready_for_pickup: "#147457",
-  assigned_to_rider: "#0D5C45",
-  in_transit: "#0A4836",
-  delivered: "#2D6A4F",
-  cancelled: "#E63946",
+  pending: "rgb(var(--c-saffron-500))",
+  confirmed: "rgb(var(--c-leaf-300))",
+  preparing: "rgb(var(--c-leaf-400))",
+  ready_for_pickup: "rgb(var(--c-leaf-500))",
+  assigned_to_rider: "rgb(var(--c-info-400))",
+  in_transit: "rgb(var(--c-info-500))",
+  delivered: "rgb(var(--c-leaf-700))",
+  cancelled: "rgb(var(--c-pepper-500))",
 };
 
 const STATUS_LABELS: Record<string, string> = {
@@ -143,8 +144,8 @@ const STATUS_LABELS: Record<string, string> = {
 };
 
 const FULFILLMENT_COLORS: Record<string, string> = {
-  delivery: "#1F8A66",
-  pickup: "#2D6A4F",
+  delivery: "rgb(var(--c-leaf-500))",
+  pickup: "rgb(var(--c-saffron-500))",
 };
 
 // ---------------------------------------------------------------------------
@@ -278,7 +279,7 @@ function buildStatusData(orders: AnalyticsOrder[]): StatusData[] {
     .map(([status, value]) => ({
       name: STATUS_LABELS[status] ?? status,
       value,
-      color: STATUS_COLORS[status] ?? "#9E9E9E",
+      color: STATUS_COLORS[status] ?? "rgb(var(--c-ink-400))",
     }))
     .sort((a, b) => b.value - a.value);
 }
@@ -326,7 +327,7 @@ function KPICard({
   const isGood = isPositiveGood ? isPositive : !isPositive;
 
   return (
-    <div className="bg-white rounded-2xl border border-black-100 p-3.5 flex flex-col gap-2.5">
+    <div className="bg-surface rounded-2xl border border-ink-100 p-3.5 flex flex-col gap-2.5">
       <div
         className={cn(
           "w-8 h-8 rounded-xl flex items-center justify-center flex-shrink-0",
@@ -336,7 +337,7 @@ function KPICard({
         {icon}
       </div>
       <div>
-        <p className="text-[11px] text-black-400 font-medium leading-none">
+        <p className="text-[11px] text-ink-400 font-medium leading-none">
           {label}
         </p>
         <p
@@ -349,31 +350,31 @@ function KPICard({
         </p>
         <div className="flex items-center gap-1 mt-1.5">
           {isNeutral ? (
-            <Minus size={12} className="text-black-400" />
+            <Minus size={12} className="text-ink-400" />
           ) : isPositive ? (
             <ArrowUpRight
               size={12}
-              className={isGood ? "text-viridian-500" : "text-cinnabar-500"}
+              className={isGood ? "text-success-500" : "text-pepper-500"}
             />
           ) : (
             <ArrowDownRight
               size={12}
-              className={isGood ? "text-viridian-500" : "text-cinnabar-500"}
+              className={isGood ? "text-success-500" : "text-pepper-500"}
             />
           )}
           <span
             className={cn(
               "text-[11px] font-semibold",
               isNeutral
-                ? "text-black-400"
+                ? "text-ink-400"
                 : isGood
-                  ? "text-viridian-500"
-                  : "text-cinnabar-500"
+                  ? "text-success-500"
+                  : "text-pepper-500"
             )}
           >
             {isNeutral ? "No change" : `${Math.abs(change)}%`}
           </span>
-          <span className="text-[10px] text-black-400">vs last period</span>
+          <span className="text-[10px] text-ink-400">vs last period</span>
         </div>
       </div>
     </div>
@@ -394,14 +395,14 @@ function ChartCard({
   return (
     <div
       className={cn(
-        "bg-white rounded-2xl border border-black-100 overflow-hidden",
+        "bg-surface rounded-2xl border border-ink-100 overflow-hidden",
         className
       )}
     >
-      <div className="px-4 py-3 border-b border-black-100">
-        <h3 className="font-semibold text-black-900 text-sm">{title}</h3>
+      <div className="px-4 py-3 border-b border-ink-100">
+        <h3 className="font-semibold text-ink-900 text-sm">{title}</h3>
         {subtitle && (
-          <p className="text-xs text-black-400 mt-0.5">{subtitle}</p>
+          <p className="text-xs text-ink-400 mt-0.5">{subtitle}</p>
         )}
       </div>
       <div className="p-4">{children}</div>
@@ -422,16 +423,16 @@ function CustomTooltip({
 }) {
   if (!active || !payload?.length) return null;
   return (
-    <div className="bg-white border border-black-200 rounded-xl shadow-xl px-3 py-2">
-      <p className="text-xs font-semibold text-black-700 mb-1">{label}</p>
+    <div className="bg-surface border border-ink-200 rounded-xl shadow-xl px-3 py-2">
+      <p className="text-xs font-semibold text-ink-700 mb-1">{label}</p>
       {payload.map((entry, i) => (
         <div key={i} className="flex items-center gap-2 text-xs">
           <span
             className="w-2 h-2 rounded-full flex-shrink-0"
             style={{ backgroundColor: entry.color }}
           />
-          <span className="text-black-500">{entry.name}:</span>
-          <span className="font-semibold text-black-900">
+          <span className="text-ink-500">{entry.name}:</span>
+          <span className="font-semibold text-ink-900">
             {valuePrefix === "currency"
               ? formatKobo(entry.value)
               : entry.value.toLocaleString()}
@@ -446,20 +447,20 @@ function EmptyChartState({ message }: { message: string }) {
   return (
     <div className="flex flex-col items-center justify-center py-12 text-center gap-2">
       <BarChart2Fallback />
-      <p className="text-sm text-black-400">{message}</p>
+      <p className="text-sm text-ink-400">{message}</p>
     </div>
   );
 }
 
 function BarChart2Fallback() {
   return (
-    <div className="w-10 h-10 rounded-xl bg-black-100 flex items-center justify-center">
+    <div className="w-10 h-10 rounded-xl bg-ink-100 flex items-center justify-center">
       <svg
         width="20"
         height="20"
         viewBox="0 0 24 24"
         fill="none"
-        stroke="#9E9E9E"
+        stroke="rgb(var(--c-ink-400))"
         strokeWidth="2"
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -474,10 +475,10 @@ function BarChart2Fallback() {
 
 function SkeletonCard() {
   return (
-    <div className="bg-white rounded-2xl border border-black-100 p-3.5 animate-pulse">
-      <div className="w-8 h-8 rounded-xl bg-black-100 mb-2.5" />
-      <div className="h-3 bg-black-100 rounded w-16 mb-1.5" />
-      <div className="h-6 bg-black-100 rounded w-24" />
+    <div className="bg-surface rounded-2xl border border-ink-100 p-3.5 animate-pulse">
+      <div className="w-8 h-8 rounded-xl bg-ink-100 mb-2.5" />
+      <div className="h-3 bg-ink-100 rounded w-16 mb-1.5" />
+      <div className="h-6 bg-ink-100 rounded w-24" />
     </div>
   );
 }
@@ -652,14 +653,14 @@ export function AnalyticsClient({ restaurantId }: { restaurantId: string }) {
         count: delivery,
         percentage: total > 0 ? (delivery / total) * 100 : 0,
         color: FULFILLMENT_COLORS.delivery,
-        icon: <Bike size={14} className="text-purple-600" />,
+        icon: <Bike size={14} className="text-leaf-600" />,
       },
       {
         label: "Pickup",
         count: pickup,
         percentage: total > 0 ? (pickup / total) * 100 : 0,
         color: FULFILLMENT_COLORS.pickup,
-        icon: <Store size={14} className="text-viridian-600" />,
+        icon: <Store size={14} className="text-success-600" />,
       },
     ];
   }, [orders]);
@@ -680,13 +681,13 @@ export function AnalyticsClient({ restaurantId }: { restaurantId: string }) {
   const hasData = orders.length > 0;
 
   return (
-    <div className="pb-24 md:pb-10 min-h-screen bg-black-50">
+    <div className="pb-24 md:pb-10 min-h-screen bg-canvas">
       {/* Header */}
-      <div className="bg-white border-b border-black-100 px-4 pt-5 pb-4">
-        <h1 className="text-xl font-extrabold text-black-900 leading-tight">
+      <div className="bg-surface border-b border-ink-100 px-4 pt-5 pb-4">
+        <h1 className="text-xl font-extrabold text-ink-900 leading-tight">
           Analytics
         </h1>
-        <p className="text-sm text-black-400 mt-0.5">
+        <p className="text-sm text-ink-400 mt-0.5">
           Insights to help you grow your business
         </p>
 
@@ -697,8 +698,8 @@ export function AnalyticsClient({ restaurantId }: { restaurantId: string }) {
             className={cn(
               "flex items-center gap-1.5 text-sm font-semibold px-3 py-2 rounded-xl transition-all duration-150 cursor-pointer min-h-[36px]",
               dropdownOpen
-                ? "bg-purple-500 text-white shadow-sm"
-                : "bg-purple-50 text-purple-600 hover:bg-purple-100"
+                ? "bg-brand text-white shadow-sm"
+                : "bg-leaf-50 text-leaf-600 hover:bg-leaf-100"
             )}
           >
             <CalendarDays size={13} strokeWidth={2.5} />
@@ -714,7 +715,7 @@ export function AnalyticsClient({ restaurantId }: { restaurantId: string }) {
           </button>
 
           {dropdownOpen && (
-            <div className="absolute left-0 top-full mt-1.5 z-50 bg-white border border-black-100 rounded-2xl shadow-xl py-1.5 min-w-[200px]">
+            <div className="absolute left-0 top-full mt-1.5 z-50 bg-surface border border-ink-100 rounded-2xl shadow-xl py-1.5 min-w-[200px]">
               {(Object.keys(FILTER_LABELS) as TimeFilter[]).map((f) => (
                 <button
                   key={f}
@@ -722,8 +723,8 @@ export function AnalyticsClient({ restaurantId }: { restaurantId: string }) {
                   className={cn(
                     "w-full text-left px-4 py-2.5 text-sm transition-colors duration-100 cursor-pointer min-h-[44px] flex items-center",
                     timeFilter === f
-                      ? "text-purple-600 font-semibold bg-purple-50"
-                      : "text-black-700 hover:bg-black-50"
+                      ? "text-leaf-600 font-semibold bg-leaf-50"
+                      : "text-ink-700 hover:bg-ink-50"
                   )}
                 >
                   {FILTER_LABELS[f]}
@@ -731,14 +732,14 @@ export function AnalyticsClient({ restaurantId }: { restaurantId: string }) {
               ))}
 
               {timeFilter === "custom" && (
-                <div className="px-4 py-3 border-t border-black-50 space-y-2.5">
+                <div className="px-4 py-3 border-t border-ink-50 space-y-2.5">
                   <div>
-                    <label className="block text-[10px] font-bold text-black-400 uppercase tracking-wide mb-1">
+                    <label className="block text-[10px] font-bold text-ink-400 uppercase tracking-wide mb-1">
                       From
                     </label>
                     <input
                       type="date"
-                      className="w-full px-3 py-2 text-xs border border-black-200 rounded-xl focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-100 transition-colors"
+                      className="w-full px-3 py-2 text-xs border border-ink-200 rounded-xl focus:outline-none focus:border-leaf-500 focus:ring-2 focus:ring-leaf-100 transition-colors"
                       onChange={(e) =>
                         setCustomFrom(
                           e.target.value ? new Date(e.target.value) : undefined
@@ -747,12 +748,12 @@ export function AnalyticsClient({ restaurantId }: { restaurantId: string }) {
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-black-400 uppercase tracking-wide mb-1">
+                    <label className="block text-[10px] font-bold text-ink-400 uppercase tracking-wide mb-1">
                       To
                     </label>
                     <input
                       type="date"
-                      className="w-full px-3 py-2 text-xs border border-black-200 rounded-xl focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-100 transition-colors"
+                      className="w-full px-3 py-2 text-xs border border-ink-200 rounded-xl focus:outline-none focus:border-leaf-500 focus:ring-2 focus:ring-leaf-100 transition-colors"
                       onChange={(e) =>
                         setCustomTo(
                           e.target.value ? new Date(e.target.value) : undefined
@@ -762,7 +763,7 @@ export function AnalyticsClient({ restaurantId }: { restaurantId: string }) {
                   </div>
                   <button
                     onClick={() => setDropdownOpen(false)}
-                    className="w-full text-xs font-bold bg-purple-500 text-white py-2 rounded-xl hover:bg-purple-400 transition-colors cursor-pointer"
+                    className="w-full text-xs font-bold bg-brand text-white py-2 rounded-xl hover:bg-brand-hover transition-colors cursor-pointer"
                   >
                     Apply
                   </button>
@@ -790,12 +791,12 @@ export function AnalyticsClient({ restaurantId }: { restaurantId: string }) {
               icon={
                 <TrendingUp
                   size={16}
-                  className="text-purple-600"
+                  className="text-leaf-600"
                   strokeWidth={2.5}
                 />
               }
-              accentClass="text-black-900"
-              iconBgClass="bg-purple-100"
+              accentClass="text-ink-900"
+              iconBgClass="bg-leaf-100"
               change={revenueChange}
             />
             <KPICard
@@ -804,12 +805,12 @@ export function AnalyticsClient({ restaurantId }: { restaurantId: string }) {
               icon={
                 <ShoppingBag
                   size={16}
-                  className="text-viridian-600"
+                  className="text-success-600"
                   strokeWidth={2.5}
                 />
               }
-              accentClass="text-black-900"
-              iconBgClass="bg-viridian-100"
+              accentClass="text-ink-900"
+              iconBgClass="bg-success-100"
               change={ordersChange}
             />
             <KPICard
@@ -818,12 +819,12 @@ export function AnalyticsClient({ restaurantId }: { restaurantId: string }) {
               icon={
                 <CreditCard
                   size={16}
-                  className="text-dixie-600"
+                  className="text-saffron-600"
                   strokeWidth={2.5}
                 />
               }
-              accentClass="text-black-900"
-              iconBgClass="bg-dixie-100"
+              accentClass="text-ink-900"
+              iconBgClass="bg-saffron-100"
               change={aovChange}
             />
             <KPICard
@@ -832,12 +833,12 @@ export function AnalyticsClient({ restaurantId }: { restaurantId: string }) {
               icon={
                 <Users
                   size={16}
-                  className="text-blue-600"
+                  className="text-info-600"
                   strokeWidth={2.5}
                 />
               }
-              accentClass="text-black-900"
-              iconBgClass="bg-blue-100"
+              accentClass="text-ink-900"
+              iconBgClass="bg-info-100"
               change={customersChange}
             />
           </div>
@@ -853,7 +854,7 @@ export function AnalyticsClient({ restaurantId }: { restaurantId: string }) {
           }
         >
           {loading ? (
-            <div className="h-64 animate-pulse bg-black-50 rounded-xl" />
+            <div className="h-64 animate-pulse bg-ink-50 rounded-xl" />
           ) : !hasData ? (
             <EmptyChartState message="No orders in this period" />
           ) : (
@@ -862,19 +863,19 @@ export function AnalyticsClient({ restaurantId }: { restaurantId: string }) {
                 <AreaChart data={dailyData}>
                   <defs>
                     <linearGradient id="revGradient" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#1F8A66" stopOpacity={0.15} />
-                      <stop offset="95%" stopColor="#1F8A66" stopOpacity={0} />
+                      <stop offset="5%" stopColor="rgb(var(--c-leaf-500))" stopOpacity={0.15} />
+                      <stop offset="95%" stopColor="rgb(var(--c-leaf-500))" stopOpacity={0} />
                     </linearGradient>
                   </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#F2F2F2" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="rgb(var(--c-ink-100))" />
                   <XAxis
                     dataKey="displayDate"
-                    tick={{ fontSize: 11, fill: "#9E9E9E" }}
-                    axisLine={{ stroke: "#E0E0E0" }}
+                    tick={{ fontSize: 11, fill: "rgb(var(--c-ink-400))" }}
+                    axisLine={{ stroke: "rgb(var(--c-ink-200))" }}
                     tickLine={false}
                   />
                   <YAxis
-                    tick={{ fontSize: 11, fill: "#9E9E9E" }}
+                    tick={{ fontSize: 11, fill: "rgb(var(--c-ink-400))" }}
                     axisLine={false}
                     tickLine={false}
                     tickFormatter={(v: number) => formatChartCurrency(v)}
@@ -889,7 +890,7 @@ export function AnalyticsClient({ restaurantId }: { restaurantId: string }) {
                     type="monotone"
                     dataKey="revenue"
                     name="Revenue"
-                    stroke="#1F8A66"
+                    stroke="rgb(var(--c-leaf-500))"
                     strokeWidth={2}
                     fill="url(#revGradient)"
                   />
@@ -909,22 +910,22 @@ export function AnalyticsClient({ restaurantId }: { restaurantId: string }) {
           }
         >
           {loading ? (
-            <div className="h-64 animate-pulse bg-black-50 rounded-xl" />
+            <div className="h-64 animate-pulse bg-ink-50 rounded-xl" />
           ) : !hasData ? (
             <EmptyChartState message="No orders in this period" />
           ) : (
             <div className="h-64">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={dailyData}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#F2F2F2" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="rgb(var(--c-ink-100))" />
                   <XAxis
                     dataKey="displayDate"
-                    tick={{ fontSize: 11, fill: "#9E9E9E" }}
-                    axisLine={{ stroke: "#E0E0E0" }}
+                    tick={{ fontSize: 11, fill: "rgb(var(--c-ink-400))" }}
+                    axisLine={{ stroke: "rgb(var(--c-ink-200))" }}
                     tickLine={false}
                   />
                   <YAxis
-                    tick={{ fontSize: 11, fill: "#9E9E9E" }}
+                    tick={{ fontSize: 11, fill: "rgb(var(--c-ink-400))" }}
                     axisLine={false}
                     tickLine={false}
                     allowDecimals={false}
@@ -938,7 +939,7 @@ export function AnalyticsClient({ restaurantId }: { restaurantId: string }) {
                   <Bar
                     dataKey="orders"
                     name="Orders"
-                    fill="#2D6A4F"
+                    fill="rgb(var(--c-leaf-700))"
                     radius={[4, 4, 0, 0]}
                   />
                 </BarChart>
@@ -959,7 +960,7 @@ export function AnalyticsClient({ restaurantId }: { restaurantId: string }) {
             }
           >
             {loading ? (
-              <div className="h-56 animate-pulse bg-black-50 rounded-xl" />
+              <div className="h-56 animate-pulse bg-ink-50 rounded-xl" />
             ) : !hasData ? (
               <EmptyChartState message="No orders to analyze" />
             ) : (
@@ -985,17 +986,17 @@ export function AnalyticsClient({ restaurantId }: { restaurantId: string }) {
                         if (!active || !payload?.length) return null;
                         const data = payload[0].payload as StatusData;
                         return (
-                          <div className="bg-white border border-black-200 rounded-xl shadow-xl px-3 py-2">
+                          <div className="bg-surface border border-ink-200 rounded-xl shadow-xl px-3 py-2">
                             <div className="flex items-center gap-2">
                               <span
                                 className="w-2 h-2 rounded-full"
                                 style={{ backgroundColor: data.color }}
                               />
-                              <span className="text-xs font-semibold text-black-700">
+                              <span className="text-xs font-semibold text-ink-700">
                                 {data.name}
                               </span>
                             </div>
-                            <p className="text-xs text-black-500 mt-1">
+                            <p className="text-xs text-ink-500 mt-1">
                               {data.value} orders (
                               {(
                                 (data.value / orders.length) *
@@ -1013,7 +1014,7 @@ export function AnalyticsClient({ restaurantId }: { restaurantId: string }) {
                       iconType="circle"
                       iconSize={8}
                       formatter={(value: string) => (
-                        <span className="text-xs text-black-500">{value}</span>
+                        <span className="text-xs text-ink-500">{value}</span>
                       )}
                     />
                   </PieChart>
@@ -1032,23 +1033,23 @@ export function AnalyticsClient({ restaurantId }: { restaurantId: string }) {
             }
           >
             {loading ? (
-              <div className="h-56 animate-pulse bg-black-50 rounded-xl" />
+              <div className="h-56 animate-pulse bg-ink-50 rounded-xl" />
             ) : !hasData ? (
               <EmptyChartState message="No orders to analyze" />
             ) : (
               <div className="h-56">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={hourlyData}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#F2F2F2" />
+                    <CartesianGrid strokeDasharray="3 3" stroke="rgb(var(--c-ink-100))" />
                     <XAxis
                       dataKey="label"
-                      tick={{ fontSize: 10, fill: "#9E9E9E" }}
-                      axisLine={{ stroke: "#E0E0E0" }}
+                      tick={{ fontSize: 10, fill: "rgb(var(--c-ink-400))" }}
+                      axisLine={{ stroke: "rgb(var(--c-ink-200))" }}
                       tickLine={false}
                       interval={2}
                     />
                     <YAxis
-                      tick={{ fontSize: 11, fill: "#9E9E9E" }}
+                      tick={{ fontSize: 11, fill: "rgb(var(--c-ink-400))" }}
                       axisLine={false}
                       tickLine={false}
                       allowDecimals={false}
@@ -1058,11 +1059,11 @@ export function AnalyticsClient({ restaurantId }: { restaurantId: string }) {
                       content={({ active, payload, label }) => {
                         if (!active || !payload?.length) return null;
                         return (
-                          <div className="bg-white border border-black-200 rounded-xl shadow-xl px-3 py-2">
-                            <p className="text-xs font-semibold text-black-700">
+                          <div className="bg-surface border border-ink-200 rounded-xl shadow-xl px-3 py-2">
+                            <p className="text-xs font-semibold text-ink-700">
                               {label}
                             </p>
-                            <p className="text-xs text-black-500">
+                            <p className="text-xs text-ink-500">
                               {payload[0].value} orders
                             </p>
                           </div>
@@ -1072,7 +1073,7 @@ export function AnalyticsClient({ restaurantId }: { restaurantId: string }) {
                     <Bar
                       dataKey="orders"
                       name="Orders"
-                      fill="#F4A261"
+                      fill="rgb(var(--c-saffron-500))"
                       radius={[3, 3, 0, 0]}
                     />
                   </BarChart>
@@ -1085,7 +1086,7 @@ export function AnalyticsClient({ restaurantId }: { restaurantId: string }) {
         {/* Fulfillment Breakdown */}
         <ChartCard title="Fulfillment Type" subtitle="Delivery vs Pickup">
           {loading ? (
-            <div className="h-24 animate-pulse bg-black-50 rounded-xl" />
+            <div className="h-24 animate-pulse bg-ink-50 rounded-xl" />
           ) : !hasData ? (
             <EmptyChartState message="No orders to analyze" />
           ) : (
@@ -1097,25 +1098,25 @@ export function AnalyticsClient({ restaurantId }: { restaurantId: string }) {
                       <div
                         className="w-8 h-8 rounded-xl flex items-center justify-center"
                         style={{
-                          backgroundColor: `${item.color}15`,
+                          backgroundColor: `color-mix(in srgb, ${item.color} 8%, transparent)`,
                         }}
                       >
                         {item.icon}
                       </div>
                       <div>
-                        <p className="text-sm font-semibold text-black-900">
+                        <p className="text-sm font-semibold text-ink-900">
                           {item.label}
                         </p>
-                        <p className="text-xs text-black-400">
+                        <p className="text-xs text-ink-400">
                           {item.count} orders
                         </p>
                       </div>
                     </div>
-                    <span className="text-sm font-bold text-black-900">
+                    <span className="text-sm font-bold text-ink-900">
                       {item.percentage.toFixed(1)}%
                     </span>
                   </div>
-                  <div className="h-2 bg-black-100 rounded-full overflow-hidden">
+                  <div className="h-2 bg-ink-100 rounded-full overflow-hidden">
                     <div
                       className="h-full rounded-full transition-all duration-500"
                       style={{
@@ -1132,32 +1133,32 @@ export function AnalyticsClient({ restaurantId }: { restaurantId: string }) {
 
         {/* Payment Status */}
         {hasData && !loading && (
-          <div className="bg-white rounded-2xl border border-black-100 p-4">
-            <h3 className="font-semibold text-black-900 text-sm mb-3">
+          <div className="bg-surface rounded-2xl border border-ink-100 p-4">
+            <h3 className="font-semibold text-ink-900 text-sm mb-3">
               Payment Status
             </h3>
             <div className="grid grid-cols-3 gap-3">
-              <div className="text-center p-3 bg-viridian-50 rounded-xl">
-                <p className="text-lg font-bold text-viridian-600">
+              <div className="text-center p-3 bg-success-50 rounded-xl">
+                <p className="text-lg font-bold text-success-600">
                   {paymentData.paid}
                 </p>
-                <p className="text-[11px] text-viridian-600 font-medium mt-0.5">
+                <p className="text-[11px] text-success-600 font-medium mt-0.5">
                   Paid
                 </p>
               </div>
-              <div className="text-center p-3 bg-dixie-50 rounded-xl">
-                <p className="text-lg font-bold text-dixie-600">
+              <div className="text-center p-3 bg-saffron-50 rounded-xl">
+                <p className="text-lg font-bold text-saffron-600">
                   {paymentData.pending}
                 </p>
-                <p className="text-[11px] text-dixie-600 font-medium mt-0.5">
+                <p className="text-[11px] text-saffron-600 font-medium mt-0.5">
                   Pending
                 </p>
               </div>
-              <div className="text-center p-3 bg-cinnabar-50 rounded-xl">
-                <p className="text-lg font-bold text-cinnabar-500">
+              <div className="text-center p-3 bg-pepper-50 rounded-xl">
+                <p className="text-lg font-bold text-pepper-500">
                   {paymentData.failed}
                 </p>
-                <p className="text-[11px] text-cinnabar-500 font-medium mt-0.5">
+                <p className="text-[11px] text-pepper-500 font-medium mt-0.5">
                   Failed
                 </p>
               </div>
@@ -1166,31 +1167,31 @@ export function AnalyticsClient({ restaurantId }: { restaurantId: string }) {
         )}
 
         {/* Top Items */}
-        <div className="bg-white rounded-2xl border border-black-100 overflow-hidden">
-          <div className="px-4 py-3 border-b border-black-100 flex items-center justify-between">
+        <div className="bg-surface rounded-2xl border border-ink-100 overflow-hidden">
+          <div className="px-4 py-3 border-b border-ink-100 flex items-center justify-between">
             <div>
-              <h2 className="font-semibold text-black-900 text-sm">
+              <h2 className="font-semibold text-ink-900 text-sm">
                 Top Items
               </h2>
-              <p className="text-xs text-black-400 mt-0.5">
+              <p className="text-xs text-ink-400 mt-0.5">
                 By quantity sold
               </p>
             </div>
-            <Package size={16} className="text-black-300" />
+            <Package size={16} className="text-ink-300" />
           </div>
 
           {loading ? (
             <div className="p-4 space-y-3">
               {Array.from({ length: 5 }).map((_, i) => (
                 <div key={i} className="animate-pulse flex items-center gap-3">
-                  <div className="w-5 h-4 bg-black-100 rounded" />
-                  <div className="flex-1 h-4 bg-black-100 rounded" />
-                  <div className="w-16 h-4 bg-black-100 rounded" />
+                  <div className="w-5 h-4 bg-ink-100 rounded" />
+                  <div className="flex-1 h-4 bg-ink-100 rounded" />
+                  <div className="w-16 h-4 bg-ink-100 rounded" />
                 </div>
               ))}
             </div>
           ) : topItems.length === 0 ? (
-            <p className="text-sm text-black-400 px-4 py-8 text-center">
+            <p className="text-sm text-ink-400 px-4 py-8 text-center">
               No item sales in this period
             </p>
           ) : (
@@ -1203,30 +1204,30 @@ export function AnalyticsClient({ restaurantId }: { restaurantId: string }) {
                 return (
                   <div
                     key={item.name}
-                    className="px-4 py-3 border-b border-black-50 last:border-0"
+                    className="px-4 py-3 border-b border-ink-50 last:border-0"
                   >
                     <div className="flex items-center gap-3">
-                      <span className="text-sm font-bold text-purple-500 w-5 flex-shrink-0">
+                      <span className="text-sm font-bold text-leaf-500 w-5 flex-shrink-0">
                         {i + 1}
                       </span>
                       <div className="flex-1 min-w-0">
-                        <p className="text-sm font-medium text-black-900 truncate">
+                        <p className="text-sm font-medium text-ink-900 truncate">
                           {item.name}
                         </p>
                         <div className="flex items-center gap-2 mt-1.5">
-                          <div className="flex-1 h-1.5 bg-black-100 rounded-full overflow-hidden">
+                          <div className="flex-1 h-1.5 bg-ink-100 rounded-full overflow-hidden">
                             <div
-                              className="h-full bg-purple-500 rounded-full transition-all duration-500"
+                              className="h-full bg-brand rounded-full transition-all duration-500"
                               style={{ width: `${pct}%` }}
                             />
                           </div>
                         </div>
                       </div>
                       <div className="text-right flex-shrink-0">
-                        <p className="text-sm font-semibold text-black-900">
+                        <p className="text-sm font-semibold text-ink-900">
                           {item.quantity} sold
                         </p>
-                        <p className="text-[11px] text-black-400">
+                        <p className="text-[11px] text-ink-400">
                           {formatKobo(item.revenue)}
                         </p>
                       </div>

@@ -41,8 +41,8 @@ export default async function AdminSettingsPage() {
   return (
     <div className="p-6 pb-24">
       <div className="mb-6">
-        <h1 className="text-2xl font-extrabold text-black-900">Settings</h1>
-        <p className="text-black-500 text-sm mt-1">
+        <h1 className="text-2xl font-extrabold text-ink-900">Settings</h1>
+        <p className="text-ink-500 text-sm mt-1">
           Platform configuration, delivery pricing &amp; notifications
         </p>
       </div>

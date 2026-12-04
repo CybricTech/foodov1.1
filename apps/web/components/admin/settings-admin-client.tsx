@@ -320,18 +320,18 @@ export function SettingsAdminClient({ settings, riderContactStores }: SettingsAd
   return (
     <div className="space-y-8">
       {/* Admin notifications */}
-      <div className="bg-white rounded-2xl border border-black-200 overflow-hidden">
-        <div className="px-4 py-3 border-b border-black-200">
-          <h2 className="font-bold text-black-900 text-sm">Admin Notifications</h2>
-          <p className="text-xs text-black-400 mt-0.5">
+      <div className="bg-surface rounded-2xl border border-ink-200 overflow-hidden">
+        <div className="px-4 py-3 border-b border-ink-200">
+          <h2 className="font-bold text-ink-900 text-sm">Admin Notifications</h2>
+          <p className="text-xs text-ink-400 mt-0.5">
             Receive alerts for all new orders across all restaurants
           </p>
         </div>
-        <div className="divide-y divide-black-100">
+        <div className="divide-y divide-ink-100">
           {/* WhatsApp */}
           <form onSubmit={saveAdminWhatsapp} className="px-4 py-4 space-y-4">
             <div>
-              <label className="block text-xs font-medium text-black-500 mb-1">
+              <label className="block text-xs font-medium text-ink-500 mb-1">
                 Admin WhatsApp Alert Number
               </label>
               <input
@@ -339,27 +339,27 @@ export function SettingsAdminClient({ settings, riderContactStores }: SettingsAd
                 value={adminWhatsappNumber}
                 onChange={(e) => setAdminWhatsappNumber(e.target.value)}
                 placeholder="+2348012345678"
-                className={`w-full px-3 py-2.5 rounded-xl border text-sm text-black-900 focus:outline-none ${
+                className={`w-full px-3 py-2.5 rounded-xl border text-sm text-ink-900 focus:outline-none ${
                   adminWhatsappNumber && !/^\+[0-9]{9,14}$/.test(adminWhatsappNumber)
-                    ? "border-cinnabar-500 focus:border-cinnabar-500"
-                    : "border-black-200 focus:border-black-400"
+                    ? "border-pepper-500 focus:border-pepper-500"
+                    : "border-ink-200 focus:border-ink-400"
                 }`}
               />
-              <p className="text-xs text-black-400 mt-1">
+              <p className="text-xs text-ink-400 mt-1">
                 All new orders from all restaurants will be sent to this number
               </p>
               {adminWhatsappNumber && /^\+[0-9]{9,14}$/.test(adminWhatsappNumber) && (
-                <p className="text-xs text-viridian-500 font-medium mt-1.5 flex items-center gap-1">
-                  <span className="inline-block w-1.5 h-1.5 rounded-full bg-viridian-500" />
+                <p className="text-xs text-success-500 font-medium mt-1.5 flex items-center gap-1">
+                  <span className="inline-block w-1.5 h-1.5 rounded-full bg-success-500" />
                   ✓ Active — receiving all order alerts
                 </p>
               )}
             </div>
-            {whatsappError && <p className="text-xs text-cinnabar-500">{whatsappError}</p>}
+            {whatsappError && <p className="text-xs text-pepper-500">{whatsappError}</p>}
             <button
               type="submit"
               disabled={savingWhatsapp}
-              className="bg-black-900 hover:bg-black-700 disabled:opacity-60 text-white text-sm font-semibold px-6 py-2.5 rounded-xl transition-colors"
+              className="bg-inverse hover:bg-inverse-hover disabled:opacity-60 text-on-inverse text-sm font-semibold px-6 py-2.5 rounded-xl transition-colors"
             >
               {savingWhatsapp ? "Saving…" : whatsappSaved ? "✓ Saved!" : "Save WhatsApp number"}
             </button>
@@ -368,7 +368,7 @@ export function SettingsAdminClient({ settings, riderContactStores }: SettingsAd
           {/* Email */}
           <form onSubmit={saveAdminEmail} className="px-4 py-4 space-y-4">
             <div>
-              <label className="block text-xs font-medium text-black-500 mb-1">
+              <label className="block text-xs font-medium text-ink-500 mb-1">
                 Admin Alert Email
               </label>
               <input
@@ -376,23 +376,23 @@ export function SettingsAdminClient({ settings, riderContactStores }: SettingsAd
                 value={adminAlertEmail}
                 onChange={(e) => setAdminAlertEmail(e.target.value)}
                 placeholder="admin@cybric.tech"
-                className="w-full px-3 py-2.5 rounded-xl border border-black-200 focus:border-black-400 text-sm text-black-900 focus:outline-none"
+                className="w-full px-3 py-2.5 rounded-xl border border-ink-200 focus:border-ink-400 text-sm text-ink-900 focus:outline-none"
               />
-              <p className="text-xs text-black-400 mt-1">
+              <p className="text-xs text-ink-400 mt-1">
                 All new orders from all restaurants will be sent to this email
               </p>
               {adminAlertEmail && (
-                <p className="text-xs text-viridian-500 font-medium mt-1.5 flex items-center gap-1">
-                  <span className="inline-block w-1.5 h-1.5 rounded-full bg-viridian-500" />
+                <p className="text-xs text-success-500 font-medium mt-1.5 flex items-center gap-1">
+                  <span className="inline-block w-1.5 h-1.5 rounded-full bg-success-500" />
                   ✓ Active — receiving all order alerts
                 </p>
               )}
             </div>
-            {emailError && <p className="text-xs text-cinnabar-500">{emailError}</p>}
+            {emailError && <p className="text-xs text-pepper-500">{emailError}</p>}
             <button
               type="submit"
               disabled={savingEmail}
-              className="bg-black-900 hover:bg-black-700 disabled:opacity-60 text-white text-sm font-semibold px-6 py-2.5 rounded-xl transition-colors"
+              className="bg-inverse hover:bg-inverse-hover disabled:opacity-60 text-on-inverse text-sm font-semibold px-6 py-2.5 rounded-xl transition-colors"
             >
               {savingEmail ? "Saving…" : emailSaved ? "✓ Saved!" : "Save email address"}
             </button>
@@ -401,17 +401,17 @@ export function SettingsAdminClient({ settings, riderContactStores }: SettingsAd
       </div>
 
       {/* Platform Fee Configuration */}
-      <div className="bg-white rounded-2xl border border-black-200 overflow-hidden">
-        <div className="px-4 py-3 border-b border-black-200">
-          <h2 className="font-bold text-black-900 text-sm">Platform Fee Configuration</h2>
-          <p className="text-xs text-black-400 mt-0.5">
+      <div className="bg-surface rounded-2xl border border-ink-200 overflow-hidden">
+        <div className="px-4 py-3 border-b border-ink-200">
+          <h2 className="font-bold text-ink-900 text-sm">Platform Fee Configuration</h2>
+          <p className="text-xs text-ink-400 mt-0.5">
             Changes apply to new orders only
           </p>
         </div>
         <form onSubmit={saveSettings} className="px-4 py-4 space-y-4">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <div>
-              <label className="block text-xs font-medium text-black-500 mb-1">
+              <label className="block text-xs font-medium text-ink-500 mb-1">
                 Customer service charge %
               </label>
               <div className="relative">
@@ -422,14 +422,14 @@ export function SettingsAdminClient({ settings, riderContactStores }: SettingsAd
                   max="100"
                   value={pct}
                   onChange={(e) => setPct(e.target.value)}
-                  className="w-full px-4 py-2.5 pr-8 rounded-xl border border-black-200 text-sm text-black-900 focus:outline-none focus:border-purple-500"
+                  className="w-full px-4 py-2.5 pr-8 rounded-xl border border-ink-200 text-sm text-ink-900 focus:outline-none focus:border-leaf-500"
                 />
-                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-black-400">%</span>
+                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-ink-400">%</span>
               </div>
-              <p className="text-[10px] text-black-400 mt-1">Charged to customer at checkout</p>
+              <p className="text-[10px] text-ink-400 mt-1">Charged to customer at checkout</p>
             </div>
             <div>
-              <label className="block text-xs font-medium text-black-500 mb-1">
+              <label className="block text-xs font-medium text-ink-500 mb-1">
                 Fixed fee (₦)
               </label>
               <input
@@ -438,12 +438,12 @@ export function SettingsAdminClient({ settings, riderContactStores }: SettingsAd
                 min="0"
                 value={fixedNgn}
                 onChange={(e) => setFixedNgn(e.target.value)}
-                className="w-full px-4 py-2.5 rounded-xl border border-black-200 text-sm text-black-900 focus:outline-none focus:border-purple-500"
+                className="w-full px-4 py-2.5 rounded-xl border border-ink-200 text-sm text-ink-900 focus:outline-none focus:border-leaf-500"
               />
-              <p className="text-[10px] text-black-400 mt-1">Flat fee added to customer total</p>
+              <p className="text-[10px] text-ink-400 mt-1">Flat fee added to customer total</p>
             </div>
             <div>
-              <label className="block text-xs font-medium text-black-500 mb-1">
+              <label className="block text-xs font-medium text-ink-500 mb-1">
                 Merchant charge %
               </label>
               <div className="relative">
@@ -454,14 +454,14 @@ export function SettingsAdminClient({ settings, riderContactStores }: SettingsAd
                   max="100"
                   value={merchantChargePct}
                   onChange={(e) => setMerchantChargePct(e.target.value)}
-                  className="w-full px-4 py-2.5 pr-8 rounded-xl border border-black-200 text-sm text-black-900 focus:outline-none focus:border-purple-500"
+                  className="w-full px-4 py-2.5 pr-8 rounded-xl border border-ink-200 text-sm text-ink-900 focus:outline-none focus:border-leaf-500"
                 />
-                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-black-400">%</span>
+                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-ink-400">%</span>
               </div>
-              <p className="text-[10px] text-black-400 mt-1">Deducted from merchant settlement (% of order total)</p>
+              <p className="text-[10px] text-ink-400 mt-1">Deducted from merchant settlement (% of order total)</p>
             </div>
             <div>
-              <label className="block text-xs font-medium text-black-500 mb-1">
+              <label className="block text-xs font-medium text-ink-500 mb-1">
                 Hold period (hours)
               </label>
               <input
@@ -470,17 +470,17 @@ export function SettingsAdminClient({ settings, riderContactStores }: SettingsAd
                 min="0"
                 value={holdHours}
                 onChange={(e) => setHoldHours(e.target.value)}
-                className="w-full px-4 py-2.5 rounded-xl border border-black-200 text-sm text-black-900 focus:outline-none focus:border-purple-500"
+                className="w-full px-4 py-2.5 rounded-xl border border-ink-200 text-sm text-ink-900 focus:outline-none focus:border-leaf-500"
               />
             </div>
           </div>
           {settingsError && (
-            <p className="text-xs text-cinnabar-500">{settingsError}</p>
+            <p className="text-xs text-pepper-500">{settingsError}</p>
           )}
           <button
             type="submit"
             disabled={savingSettings}
-            className="bg-purple-500 hover:bg-purple-400 disabled:opacity-60 text-white text-sm font-semibold px-6 py-2.5 rounded-xl transition-colors"
+            className="bg-brand hover:bg-brand-hover disabled:opacity-60 text-white text-sm font-semibold px-6 py-2.5 rounded-xl transition-colors"
           >
             {savingSettings ? "Saving…" : settingsSaved ? "✓ Saved!" : "Save configuration"}
           </button>
@@ -488,39 +488,39 @@ export function SettingsAdminClient({ settings, riderContactStores }: SettingsAd
       </div>
 
       {/* Delivery pricing config */}
-      <div className="bg-white rounded-2xl border border-black-200 overflow-hidden">
-        <div className="px-4 py-3 border-b border-black-200">
-          <h2 className="font-bold text-black-900 text-sm">Delivery Pricing</h2>
-          <p className="text-xs text-black-400 mt-0.5">
+      <div className="bg-surface rounded-2xl border border-ink-200 overflow-hidden">
+        <div className="px-4 py-3 border-b border-ink-200">
+          <h2 className="font-bold text-ink-900 text-sm">Delivery Pricing</h2>
+          <p className="text-xs text-ink-400 mt-0.5">
             Formula: Base fee + (distance × per-km rate), capped at max fee
           </p>
         </div>
         <form onSubmit={saveDeliverySettings} className="px-4 py-4 space-y-4">
           <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
             <div>
-              <label className="block text-xs font-medium text-black-500 mb-1">Base fee (₦)</label>
+              <label className="block text-xs font-medium text-ink-500 mb-1">Base fee (₦)</label>
               <input
                 type="number"
                 step="1"
                 min="0"
                 value={baseFeeNgn}
                 onChange={(e) => setBaseFeeNgn(e.target.value)}
-                className="w-full px-3 py-2.5 rounded-xl border border-black-200 text-sm text-black-900 focus:outline-none focus:border-purple-500"
+                className="w-full px-3 py-2.5 rounded-xl border border-ink-200 text-sm text-ink-900 focus:outline-none focus:border-leaf-500"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-black-500 mb-1">Per km rate (₦/km)</label>
+              <label className="block text-xs font-medium text-ink-500 mb-1">Per km rate (₦/km)</label>
               <input
                 type="number"
                 step="1"
                 min="0"
                 value={perKmNgn}
                 onChange={(e) => setPerKmNgn(e.target.value)}
-                className="w-full px-3 py-2.5 rounded-xl border border-black-200 text-sm text-black-900 focus:outline-none focus:border-purple-500"
+                className="w-full px-3 py-2.5 rounded-xl border border-ink-200 text-sm text-ink-900 focus:outline-none focus:border-leaf-500"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-black-500 mb-1">Max radius (km)</label>
+              <label className="block text-xs font-medium text-ink-500 mb-1">Max radius (km)</label>
               <input
                 type="number"
                 step="1"
@@ -528,22 +528,22 @@ export function SettingsAdminClient({ settings, riderContactStores }: SettingsAd
                 max="100"
                 value={maxRadius}
                 onChange={(e) => setMaxRadius(e.target.value)}
-                className="w-full px-3 py-2.5 rounded-xl border border-black-200 text-sm text-black-900 focus:outline-none focus:border-purple-500"
+                className="w-full px-3 py-2.5 rounded-xl border border-ink-200 text-sm text-ink-900 focus:outline-none focus:border-leaf-500"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-black-500 mb-1">Max fee cap (₦)</label>
+              <label className="block text-xs font-medium text-ink-500 mb-1">Max fee cap (₦)</label>
               <input
                 type="number"
                 step="1"
                 min="0"
                 value={maxFeeNgn}
                 onChange={(e) => setMaxFeeNgn(e.target.value)}
-                className="w-full px-3 py-2.5 rounded-xl border border-black-200 text-sm text-black-900 focus:outline-none focus:border-purple-500"
+                className="w-full px-3 py-2.5 rounded-xl border border-ink-200 text-sm text-ink-900 focus:outline-none focus:border-leaf-500"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-black-500 mb-1">Delivery commission — default (%)</label>
+              <label className="block text-xs font-medium text-ink-500 mb-1">Delivery commission — default (%)</label>
               <div className="relative">
                 <input
                   type="number"
@@ -552,11 +552,11 @@ export function SettingsAdminClient({ settings, riderContactStores }: SettingsAd
                   max="100"
                   value={deliveryCommissionPct}
                   onChange={(e) => setDeliveryCommissionPct(e.target.value)}
-                  className="w-full px-3 py-2.5 pr-8 rounded-xl border border-black-200 text-sm text-black-900 focus:outline-none focus:border-purple-500"
+                  className="w-full px-3 py-2.5 pr-8 rounded-xl border border-ink-200 text-sm text-ink-900 focus:outline-none focus:border-leaf-500"
                 />
-                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-black-400">%</span>
+                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-ink-400">%</span>
               </div>
-              <p className="text-[10px] text-black-400 mt-1">
+              <p className="text-[10px] text-ink-400 mt-1">
                 Platform-wide default for in-house (own/3rd-party rider) deliveries. Per-merchant
                 overrides are set on Settlements → Merchants.
               </p>
@@ -564,18 +564,18 @@ export function SettingsAdminClient({ settings, riderContactStores }: SettingsAd
           </div>
 
           {/* Live formula preview */}
-          <div className="bg-black-50 rounded-xl px-4 py-3 text-xs text-black-500">
-            <span className="font-medium text-black-700">Preview: </span>
+          <div className="bg-ink-50 rounded-xl px-4 py-3 text-xs text-ink-500">
+            <span className="font-medium text-ink-700">Preview: </span>
             at 3km → {previewFee(3)} &nbsp;|&nbsp;
             at 7km → {previewFee(7)} &nbsp;|&nbsp;
             at 15km → {previewFee(15)}
           </div>
 
-          {deliveryError && <p className="text-xs text-cinnabar-500">{deliveryError}</p>}
+          {deliveryError && <p className="text-xs text-pepper-500">{deliveryError}</p>}
           <button
             type="submit"
             disabled={savingDelivery}
-            className="bg-purple-500 hover:bg-purple-400 disabled:opacity-60 text-white text-sm font-semibold px-6 py-2.5 rounded-xl transition-colors"
+            className="bg-brand hover:bg-brand-hover disabled:opacity-60 text-white text-sm font-semibold px-6 py-2.5 rounded-xl transition-colors"
           >
             {savingDelivery ? "Saving…" : deliverySaved ? "Saved!" : "Save delivery pricing"}
           </button>
@@ -583,10 +583,10 @@ export function SettingsAdminClient({ settings, riderContactStores }: SettingsAd
       </div>
 
       {/* ── Dispatch ────────────────────────────────────────────────────── */}
-      <div className="bg-white rounded-2xl border border-black-200 overflow-hidden">
-        <div className="px-4 py-3 border-b border-black-200">
-          <h2 className="font-bold text-black-900 text-sm">Dispatch</h2>
-          <p className="text-xs text-black-400 mt-0.5">
+      <div className="bg-surface rounded-2xl border border-ink-200 overflow-hidden">
+        <div className="px-4 py-3 border-b border-ink-200">
+          <h2 className="font-bold text-ink-900 text-sm">Dispatch</h2>
+          <p className="text-xs text-ink-400 mt-0.5">
             Two independent things. <strong>When</strong> we go looking for a
             rider is the timer below. <strong>How</strong> we ask — our system
             booking the Bolt ride itself, or a note in the Telegram group for
@@ -601,13 +601,13 @@ export function SettingsAdminClient({ settings, riderContactStores }: SettingsAd
               type="checkbox"
               checked={timedRequests}
               onChange={(e) => setTimedRequests(e.target.checked)}
-              className="mt-0.5 w-4 h-4 accent-purple-500 cursor-pointer"
+              className="mt-0.5 w-4 h-4 accent-leaf-500 cursor-pointer"
             />
             <span>
-              <span className="block text-sm font-semibold text-black-900">
+              <span className="block text-sm font-semibold text-ink-900">
                 Request riders on a timer
               </span>
-              <span className="block text-xs text-black-400 mt-0.5 leading-relaxed">
+              <span className="block text-xs text-ink-400 mt-0.5 leading-relaxed">
                 For merchants set to &ldquo;Foodo delivers&rdquo;, go and get a
                 rider shortly before the food is ready instead of waiting for the
                 merchant to mark it ready. Off = riders are requested exactly as
@@ -617,7 +617,7 @@ export function SettingsAdminClient({ settings, riderContactStores }: SettingsAd
           </label>
 
           <div>
-            <label className="block text-xs font-semibold text-black-500 mb-1">
+            <label className="block text-xs font-semibold text-ink-500 mb-1">
               Lead time (minutes before food is ready)
             </label>
             <input
@@ -626,28 +626,28 @@ export function SettingsAdminClient({ settings, riderContactStores }: SettingsAd
               max="120"
               value={leadMinutes}
               onChange={(e) => setLeadMinutes(e.target.value)}
-              className="w-32 border border-black-200 rounded-xl px-3 py-2 text-sm"
+              className="w-32 border border-ink-200 rounded-xl px-3 py-2 text-sm"
             />
-            <p className="text-[11px] text-black-400 mt-1">
+            <p className="text-[11px] text-ink-400 mt-1">
               Platform default. Individual merchants can override it — a store far
               from where riders wait needs longer.
             </p>
           </div>
 
-          <hr className="border-black-100" />
+          <hr className="border-ink-100" />
 
           <label className="flex items-start gap-3 cursor-pointer">
             <input
               type="checkbox"
               checked={boltEnabled}
               onChange={(e) => setBoltEnabled(e.target.checked)}
-              className="mt-0.5 w-4 h-4 accent-purple-500 cursor-pointer"
+              className="mt-0.5 w-4 h-4 accent-leaf-500 cursor-pointer"
             />
             <span>
-              <span className="block text-sm font-semibold text-black-900">
+              <span className="block text-sm font-semibold text-ink-900">
                 Automated Bolt booking
               </span>
-              <span className="block text-xs text-black-400 mt-0.5 leading-relaxed">
+              <span className="block text-xs text-ink-400 mt-0.5 leading-relaxed">
                 On = we book the ride through Bolt&apos;s API. Off = the request
                 goes to the Telegram group and a person books it, exactly as
                 today.
@@ -660,13 +660,13 @@ export function SettingsAdminClient({ settings, riderContactStores }: SettingsAd
               type="checkbox"
               checked={boltShadow}
               onChange={(e) => setBoltShadow(e.target.checked)}
-              className="mt-0.5 w-4 h-4 accent-purple-500 cursor-pointer"
+              className="mt-0.5 w-4 h-4 accent-leaf-500 cursor-pointer"
             />
             <span>
-              <span className="block text-sm font-semibold text-black-900">
+              <span className="block text-sm font-semibold text-ink-900">
                 Shadow mode
               </span>
-              <span className="block text-xs text-black-400 mt-0.5 leading-relaxed">
+              <span className="block text-xs text-ink-400 mt-0.5 leading-relaxed">
                 Work out and record what we <em>would</em> book, and book nothing.
                 No money moves. The Telegram note still goes out, so deliveries
                 keep happening.
@@ -675,29 +675,29 @@ export function SettingsAdminClient({ settings, riderContactStores }: SettingsAd
           </label>
 
           <div>
-            <label className="block text-xs font-semibold text-black-500 mb-1">
+            <label className="block text-xs font-semibold text-ink-500 mb-1">
               Bolt environment
             </label>
             <select
               value={boltEnv}
               onChange={(e) => setBoltEnv(e.target.value)}
-              className="border border-black-200 rounded-xl px-3 py-2 text-sm bg-white"
+              className="border border-ink-200 rounded-xl px-3 py-2 text-sm bg-surface"
             >
               <option value="sandbox">Sandbox (fake rides, no cost)</option>
               <option value="production">Production (real rides, real money)</option>
             </select>
           </div>
 
-          <hr className="border-black-100" />
+          <hr className="border-ink-100" />
 
           {/* Bolt gives a ride one contact, the person the driver expects at
               the pickup. Whose phone that is: ours, selected stores', or every
               store's. */}
           <fieldset disabled={!riderContactAvailable} className="disabled:opacity-60">
-            <legend className="block text-sm font-semibold text-black-900">
+            <legend className="block text-sm font-semibold text-ink-900">
               Who drivers call at pickup
             </legend>
-            <p className="text-xs text-black-400 mt-0.5 mb-3 leading-relaxed">
+            <p className="text-xs text-ink-400 mt-0.5 mb-3 leading-relaxed">
               Bolt gives each ride a single contact, and the driver treats it as
               the person at the pickup. Making that the merchant means &ldquo;I&apos;m
               outside&rdquo; reaches the people holding the food, not ops. The
@@ -711,8 +711,8 @@ export function SettingsAdminClient({ settings, riderContactStores }: SettingsAd
                   key={opt.value}
                   className={`flex items-start gap-3 rounded-xl border px-3 py-2.5 cursor-pointer transition-colors ${
                     riderContactMode === opt.value
-                      ? "border-purple-500 bg-purple-50"
-                      : "border-black-200 hover:border-black-400"
+                      ? "border-leaf-500 bg-leaf-50"
+                      : "border-ink-200 hover:border-ink-400"
                   }`}
                 >
                   <input
@@ -721,11 +721,11 @@ export function SettingsAdminClient({ settings, riderContactStores }: SettingsAd
                     value={opt.value}
                     checked={riderContactMode === opt.value}
                     onChange={() => setRiderContactMode(opt.value)}
-                    className="mt-0.5 w-4 h-4 accent-purple-500 cursor-pointer"
+                    className="mt-0.5 w-4 h-4 accent-leaf-500 cursor-pointer"
                   />
                   <span>
-                    <span className="block text-sm font-semibold text-black-900">{opt.title}</span>
-                    <span className="block text-xs text-black-400 mt-0.5 leading-relaxed">
+                    <span className="block text-sm font-semibold text-ink-900">{opt.title}</span>
+                    <span className="block text-xs text-ink-400 mt-0.5 leading-relaxed">
                       {opt.detail}
                     </span>
                   </span>
@@ -733,7 +733,7 @@ export function SettingsAdminClient({ settings, riderContactStores }: SettingsAd
               ))}
             </div>
             {!riderContactAvailable && (
-              <p className="text-xs text-black-500 bg-black-50 rounded-xl px-3 py-2 mt-2">
+              <p className="text-xs text-ink-500 bg-ink-50 rounded-xl px-3 py-2 mt-2">
                 Available once migration 20261002120000 has been applied. Until then every driver
                 calls the Foodo line.
               </p>
@@ -745,7 +745,7 @@ export function SettingsAdminClient({ settings, riderContactStores }: SettingsAd
           )}
 
           <div>
-            <label className="block text-xs font-semibold text-black-500 mb-1">
+            <label className="block text-xs font-semibold text-ink-500 mb-1">
               Foodo dispatch line
             </label>
             <input
@@ -753,9 +753,9 @@ export function SettingsAdminClient({ settings, riderContactStores }: SettingsAd
               value={boltRiderPhone}
               onChange={(e) => setBoltRiderPhone(e.target.value)}
               placeholder="+2348012345678"
-              className="w-48 border border-black-200 rounded-xl px-3 py-2 text-sm"
+              className="w-48 border border-ink-200 rounded-xl px-3 py-2 text-sm"
             />
-            <p className="text-[11px] text-black-400 mt-1">
+            <p className="text-[11px] text-ink-400 mt-1">
               {riderContactMode === "ops"
                 ? "Registered as the contact on every Bolt booking, never the customer's number. Bolt calls and texts this line directly."
                 : "The fallback for any store without a usable number of its own" +
@@ -765,18 +765,18 @@ export function SettingsAdminClient({ settings, riderContactStores }: SettingsAd
           </div>
 
           {boltEnabled && !boltShadow && boltEnv === "production" && (
-            <p className="text-xs font-semibold text-cinnabar-700 bg-cinnabar-50 rounded-xl px-3 py-2">
+            <p className="text-xs font-semibold text-pepper-700 bg-pepper-50 rounded-xl px-3 py-2">
               Live: saving this books real Bolt rides and spends real money.
             </p>
           )}
 
           {dispatchError && (
-            <p className="text-xs text-cinnabar-600 font-medium">{dispatchError}</p>
+            <p className="text-xs text-pepper-600 font-medium">{dispatchError}</p>
           )}
           <button
             type="submit"
             disabled={savingDispatch}
-            className="bg-purple-500 hover:bg-purple-400 disabled:opacity-60 text-white text-sm font-semibold px-6 py-2.5 rounded-xl transition-colors"
+            className="bg-brand hover:bg-brand-hover disabled:opacity-60 text-white text-sm font-semibold px-6 py-2.5 rounded-xl transition-colors"
           >
             {savingDispatch ? "Saving…" : dispatchSaved ? "Saved!" : "Save dispatch settings"}
           </button>
@@ -784,10 +784,10 @@ export function SettingsAdminClient({ settings, riderContactStores }: SettingsAd
       </div>
 
       {/* ── Testing (dev tool) ──────────────────────────────────────────── */}
-      <div className="bg-white rounded-2xl border border-black-200 overflow-hidden">
-        <div className="px-4 py-3 border-b border-black-200">
-          <h2 className="font-bold text-black-900 text-sm">Testing</h2>
-          <p className="text-xs text-black-400 mt-0.5">
+      <div className="bg-surface rounded-2xl border border-ink-200 overflow-hidden">
+        <div className="px-4 py-3 border-b border-ink-200">
+          <h2 className="font-bold text-ink-900 text-sm">Testing</h2>
+          <p className="text-xs text-ink-400 mt-0.5">
             Drop a fake new order on CopperPot. It appears in the live orders
             queue (realtime) and fires a push notification — the fast way to
             test the merchant app without paying for a real order.
@@ -799,7 +799,7 @@ export function SettingsAdminClient({ settings, riderContactStores }: SettingsAd
               type="button"
               onClick={() => sendTestOrder("pickup")}
               disabled={testLoading}
-              className="bg-purple-500 hover:bg-purple-400 disabled:opacity-60 text-white text-sm font-semibold px-6 py-2.5 rounded-xl transition-colors"
+              className="bg-brand hover:bg-brand-hover disabled:opacity-60 text-white text-sm font-semibold px-6 py-2.5 rounded-xl transition-colors"
             >
               {testLoading ? "Sending…" : "Send test PICKUP order"}
             </button>
@@ -807,18 +807,18 @@ export function SettingsAdminClient({ settings, riderContactStores }: SettingsAd
               type="button"
               onClick={() => sendTestOrder("delivery")}
               disabled={testLoading}
-              className="bg-black-900 hover:bg-black-700 disabled:opacity-60 text-white text-sm font-semibold px-6 py-2.5 rounded-xl transition-colors"
+              className="bg-inverse hover:bg-inverse-hover disabled:opacity-60 text-on-inverse text-sm font-semibold px-6 py-2.5 rounded-xl transition-colors"
             >
               {testLoading ? "Sending…" : "Send test DELIVERY order"}
             </button>
           </div>
-          <p className="text-[11px] text-black-400 leading-relaxed">
+          <p className="text-[11px] text-ink-400 leading-relaxed">
             Use the delivery one to test dispatch — a pickup order never gets a
             rider, so it can&apos;t exercise any of it. The delivery order is
             given a drop-off about 1.5km from the store.
           </p>
           {testResult && (
-            <p className="text-xs font-medium text-black-700">{testResult}</p>
+            <p className="text-xs font-medium text-ink-700">{testResult}</p>
           )}
         </div>
       </div>

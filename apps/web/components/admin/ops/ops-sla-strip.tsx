@@ -94,21 +94,21 @@ function SlaCard({
   const noData = value == null;
   return (
     <div
-      className="bg-white rounded-2xl border border-black-200 px-3.5 py-3"
+      className="bg-surface rounded-2xl border border-ink-200 px-3.5 py-3"
       title={tooltip ?? (noData ? "no data" : undefined)}
     >
-      <p className="text-[11px] text-black-500 font-medium truncate">
+      <p className="text-[11px] text-ink-500 font-medium truncate">
         {label}
       </p>
       <p
         className={cn(
           "text-lg font-extrabold mt-1",
-          noData ? "text-black-400" : "text-black-900"
+          noData ? "text-ink-400" : "text-ink-900"
         )}
       >
         {noData ? "—" : value}
       </p>
-      <p className="text-[11px] text-black-400 mt-0.5 truncate">{sub}</p>
+      <p className="text-[11px] text-ink-400 mt-0.5 truncate">{sub}</p>
     </div>
   );
 }

@@ -39,9 +39,9 @@ export default async function AdminLayout({
     <ConnectionProvider>
       <ConnectionBanner />
       <RouterAutoRefresh intervalMs={20_000} />
-      <div className="min-h-screen bg-black-50">
+      <div className="min-h-screen bg-canvas">
         <AdminNav userName={profile.full_name ?? user.email ?? ""} />
-        <main className="md:ml-60 min-h-screen pb-20 md:pb-0 text-black-900">{children}</main>
+        <main className="md:ml-60 min-h-screen pb-20 md:pb-0 text-ink-900">{children}</main>
       </div>
     </ConnectionProvider>
   );

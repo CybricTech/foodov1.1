@@ -30,7 +30,7 @@ export function KpiDelta({
   const absPct = Math.abs(deltaPct).toFixed(0);
   // up + !invert → emerald · down + !invert → cinnabar · up + invert →
   // cinnabar · down + invert → emerald
-  const toneClass = up !== invert ? "text-emerald-700" : "text-cinnabar-500";
+  const toneClass = up !== invert ? "text-success-700" : "text-pepper-500";
 
   return (
     <span

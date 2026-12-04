@@ -56,24 +56,24 @@ export default function RestaurantBankingPage() {
 
   return (
     <div className="p-6 max-w-lg">
-      <h1 className="text-2xl font-extrabold text-black-900 mb-2">Bank Account</h1>
-      <p className="text-black-500 text-sm mb-6">
-        Register or update the bank account for restaurant <code className="bg-black-100 px-1 rounded">{id}</code>
+      <h1 className="text-2xl font-extrabold text-ink-900 mb-2">Bank Account</h1>
+      <p className="text-ink-500 text-sm mb-6">
+        Register or update the bank account for restaurant <code className="bg-ink-100 px-1 rounded">{id}</code>
       </p>
 
       {result ? (
-        <div className="bg-viridian-50 border border-viridian-200 rounded-2xl px-4 py-4 space-y-2">
-          <p className="text-sm font-semibold text-viridian-700">Bank account registered</p>
-          <p className="text-sm text-black-900">{result.bank_account_name}</p>
-          <p className="text-sm text-black-500">{result.bank_account_number}</p>
+        <div className="bg-success-50 border border-success-200 rounded-2xl px-4 py-4 space-y-2">
+          <p className="text-sm font-semibold text-success-700">Bank account registered</p>
+          <p className="text-sm text-ink-900">{result.bank_account_name}</p>
+          <p className="text-sm text-ink-500">{result.bank_account_number}</p>
           {result.monnify_bank_verified_at && (
-            <p className="text-xs text-black-400">
+            <p className="text-xs text-ink-400">
               Verified at: {new Date(result.monnify_bank_verified_at).toLocaleString("en-NG")}
             </p>
           )}
           <button
             onClick={() => setResult(null)}
-            className="text-sm text-purple-500 font-medium hover:underline"
+            className="text-sm text-leaf-500 font-medium hover:underline"
           >
             Update again
           </button>
@@ -82,15 +82,15 @@ export default function RestaurantBankingPage() {
         <form
           onSubmit={handleSubmit}
           onFocus={() => loadBanks()}
-          className="bg-white rounded-2xl border border-black-200 px-4 py-4 space-y-4"
+          className="bg-surface rounded-2xl border border-ink-200 px-4 py-4 space-y-4"
         >
           <div>
-            <label className="block text-sm font-medium text-black-500 mb-1">Bank</label>
+            <label className="block text-sm font-medium text-ink-500 mb-1">Bank</label>
             <select
               value={bankCode}
               onChange={(e) => setBankCode(e.target.value)}
               required
-              className="w-full px-4 py-2.5 rounded-xl border border-black-200 text-sm text-black-900 focus:outline-none focus:border-purple-500 bg-white"
+              className="w-full px-4 py-2.5 rounded-xl border border-ink-200 text-sm text-ink-900 focus:outline-none focus:border-leaf-500 bg-surface"
             >
               <option value="">Select bank…</option>
               {banks.map((b) => (
@@ -99,7 +99,7 @@ export default function RestaurantBankingPage() {
             </select>
           </div>
           <div>
-            <label className="block text-sm font-medium text-black-500 mb-1">Account number</label>
+            <label className="block text-sm font-medium text-ink-500 mb-1">Account number</label>
             <input
               type="text"
               value={accountNumber}
@@ -108,14 +108,14 @@ export default function RestaurantBankingPage() {
               maxLength={10}
               pattern="\d{10}"
               placeholder="10-digit NUBAN"
-              className="w-full px-4 py-2.5 rounded-xl border border-black-200 text-sm text-black-900 focus:outline-none focus:border-purple-500"
+              className="w-full px-4 py-2.5 rounded-xl border border-ink-200 text-sm text-ink-900 focus:outline-none focus:border-leaf-500"
             />
           </div>
-          {error && <p className="text-sm text-cinnabar-500">{error}</p>}
+          {error && <p className="text-sm text-pepper-500">{error}</p>}
           <button
             type="submit"
             disabled={saving}
-            className="w-full bg-purple-500 hover:bg-purple-400 disabled:opacity-60 text-white font-semibold py-3 rounded-xl transition-colors"
+            className="w-full bg-brand hover:bg-brand-hover disabled:opacity-60 text-white font-semibold py-3 rounded-xl transition-colors"
           >
             {saving ? "Verifying…" : "Register bank account"}
           </button>

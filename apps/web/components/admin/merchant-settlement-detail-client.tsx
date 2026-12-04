@@ -84,15 +84,15 @@ function toWATDate(iso: string): string {
 }
 
 const STATUS_STYLES: Record<string, string> = {
-  pending: "bg-dixie-100 text-dixie-600",
-  processing: "bg-purple-100 text-purple-600",
-  paid: "bg-viridian-100 text-viridian-600",
-  failed: "bg-cinnabar-100 text-cinnabar-500",
+  pending: "bg-saffron-100 text-saffron-600",
+  processing: "bg-leaf-100 text-leaf-600",
+  paid: "bg-success-100 text-success-600",
+  failed: "bg-pepper-100 text-pepper-500",
 };
 
 const TYPE_STYLES: Record<string, string> = {
-  manual: "bg-blue-100 text-blue-600",
-  automatic: "bg-black-100 text-black-500",
+  manual: "bg-info-100 text-info-600",
+  automatic: "bg-ink-100 text-ink-500",
 };
 
 /* ── Component ─────────────────────────────────────────────────────────────── */
@@ -249,12 +249,12 @@ export function MerchantSettlementDetailClient({
     <div className="space-y-6">
       {/* ── Header ─────────────────────────────────────────────────────────── */}
       <div className="flex items-start gap-4">
-        <Link href="/admin/settlements" className="mt-1 p-2 rounded-xl hover:bg-black-100 transition-colors">
-          <ArrowLeft size={18} className="text-black-500" />
+        <Link href="/admin/settlements" className="mt-1 p-2 rounded-xl hover:bg-ink-100 transition-colors">
+          <ArrowLeft size={18} className="text-ink-500" />
         </Link>
         <div className="flex-1">
-          <h1 className="text-2xl font-extrabold text-black-900">{restaurant.name}</h1>
-          <p className="text-black-500 text-sm mt-0.5">
+          <h1 className="text-2xl font-extrabold text-ink-900">{restaurant.name}</h1>
+          <p className="text-ink-500 text-sm mt-0.5">
             Settlement details · {orders.length} orders · {settlements.length} payouts
           </p>
         </div>
@@ -279,39 +279,39 @@ export function MerchantSettlementDetailClient({
       </div>
 
       {/* ── Bank Account Info ──────────────────────────────────────────────── */}
-      <div className="bg-white rounded-2xl border border-black-200 px-4 py-3">
-        <h2 className="font-bold text-black-900 text-sm mb-2">Bank Account</h2>
+      <div className="bg-surface rounded-2xl border border-ink-200 px-4 py-3">
+        <h2 className="font-bold text-ink-900 text-sm mb-2">Bank Account</h2>
         {restaurant.has_bank_account ? (
           <div className="flex flex-wrap gap-6 text-sm">
             <div>
-              <p className="text-xs text-black-400">Account Name</p>
-              <p className="font-medium text-black-900">{restaurant.bank_account_name ?? "—"}</p>
+              <p className="text-xs text-ink-400">Account Name</p>
+              <p className="font-medium text-ink-900">{restaurant.bank_account_name ?? "—"}</p>
             </div>
             <div>
-              <p className="text-xs text-black-400">Account Number</p>
-              <p className="font-medium text-black-900">{restaurant.bank_account_number ?? "—"}</p>
+              <p className="text-xs text-ink-400">Account Number</p>
+              <p className="font-medium text-ink-900">{restaurant.bank_account_number ?? "—"}</p>
             </div>
             <div>
-              <p className="text-xs text-black-400">Bank Code</p>
-              <p className="font-medium text-black-900">{restaurant.bank_code ?? "—"}</p>
+              <p className="text-xs text-ink-400">Bank Code</p>
+              <p className="font-medium text-ink-900">{restaurant.bank_code ?? "—"}</p>
             </div>
             <div className="flex items-center gap-1.5">
-              <span className="inline-block w-2 h-2 rounded-full bg-viridian-500" />
-              <span className="text-xs text-viridian-600 font-medium">Paystack linked</span>
+              <span className="inline-block w-2 h-2 rounded-full bg-success-500" />
+              <span className="text-xs text-success-600 font-medium">Paystack linked</span>
             </div>
           </div>
         ) : (
-          <p className="text-sm text-cinnabar-500">
+          <p className="text-sm text-pepper-500">
             No bank account linked — restaurant cannot receive settlements
           </p>
         )}
       </div>
 
       {/* ── Daily Settlement Blocks ────────────────────────────────────────── */}
-      <div className="bg-white rounded-2xl border border-black-200 overflow-hidden">
-        <div className="px-4 py-3 border-b border-black-200">
-          <h2 className="font-bold text-black-900 text-sm">Daily Settlement Blocks</h2>
-          <p className="text-xs text-black-400 mt-0.5">
+      <div className="bg-surface rounded-2xl border border-ink-200 overflow-hidden">
+        <div className="px-4 py-3 border-b border-ink-200">
+          <h2 className="font-bold text-ink-900 text-sm">Daily Settlement Blocks</h2>
+          <p className="text-xs text-ink-400 mt-0.5">
             Orders grouped by date · {dailyGroups.length} days
           </p>
         </div>
@@ -319,25 +319,25 @@ export function MerchantSettlementDetailClient({
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-black-100 bg-black-50">
-                <th className="text-left px-4 py-2.5 text-xs font-semibold text-black-500">Date</th>
-                <th className="text-right px-4 py-2.5 text-xs font-semibold text-black-500">Orders</th>
-                <th className="text-right px-4 py-2.5 text-xs font-semibold text-black-500">Gross Total</th>
-                <th className="text-right px-4 py-2.5 text-xs font-semibold text-black-500">Discounts</th>
-                <th className="text-right px-4 py-2.5 text-xs font-semibold text-black-500">
+              <tr className="border-b border-ink-100 bg-ink-50">
+                <th className="text-left px-4 py-2.5 text-xs font-semibold text-ink-500">Date</th>
+                <th className="text-right px-4 py-2.5 text-xs font-semibold text-ink-500">Orders</th>
+                <th className="text-right px-4 py-2.5 text-xs font-semibold text-ink-500">Gross Total</th>
+                <th className="text-right px-4 py-2.5 text-xs font-semibold text-ink-500">Discounts</th>
+                <th className="text-right px-4 py-2.5 text-xs font-semibold text-ink-500">
                   <span className="block">Service +</span>
                   <span className="block">Merchant Charge</span>
                 </th>
-                <th className="text-right px-4 py-2.5 text-xs font-semibold text-black-500">Delivery Fees</th>
-                <th className="text-right px-4 py-2.5 text-xs font-semibold text-black-500">Net Payout</th>
-                <th className="text-center px-4 py-2.5 text-xs font-semibold text-black-500">Status</th>
-                <th className="text-center px-4 py-2.5 text-xs font-semibold text-black-500">Actions</th>
+                <th className="text-right px-4 py-2.5 text-xs font-semibold text-ink-500">Delivery Fees</th>
+                <th className="text-right px-4 py-2.5 text-xs font-semibold text-ink-500">Net Payout</th>
+                <th className="text-center px-4 py-2.5 text-xs font-semibold text-ink-500">Status</th>
+                <th className="text-center px-4 py-2.5 text-xs font-semibold text-ink-500">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-black-50">
+            <tbody className="divide-y divide-ink-50">
               {dailyGroups.length === 0 ? (
                 <tr>
-                  <td colSpan={9} className="text-center py-10 text-black-400 text-sm">
+                  <td colSpan={9} className="text-center py-10 text-ink-400 text-sm">
                     No completed orders found
                   </td>
                 </tr>
@@ -350,22 +350,22 @@ export function MerchantSettlementDetailClient({
                     <tr
                       key={day.date}
                       onClick={() => router.push(`/admin/settlements/${restaurant.id}/${day.date}`)}
-                      className="hover:bg-black-25 transition-colors cursor-pointer"
+                      className="hover:bg-ink-25 transition-colors cursor-pointer"
                     >
-                      <td className="px-4 py-2.5 font-medium text-black-900 whitespace-nowrap">{dateLabel}</td>
-                      <td className="px-4 py-2.5 text-right tabular-nums text-black-700">{day.orderCount}</td>
-                      <td className="px-4 py-2.5 text-right tabular-nums text-black-700">{formatKobo(day.gross)}</td>
-                      <td className="px-4 py-2.5 text-right tabular-nums text-cinnabar-500">
+                      <td className="px-4 py-2.5 font-medium text-ink-900 whitespace-nowrap">{dateLabel}</td>
+                      <td className="px-4 py-2.5 text-right tabular-nums text-ink-700">{day.orderCount}</td>
+                      <td className="px-4 py-2.5 text-right tabular-nums text-ink-700">{formatKobo(day.gross)}</td>
+                      <td className="px-4 py-2.5 text-right tabular-nums text-pepper-500">
                         {day.discount > 0 ? `−${formatKobo(day.discount)}` : "—"}
                       </td>
-                      <td className="px-4 py-2.5 text-right tabular-nums text-purple-600">{formatKobo(day.serviceMerchantCharge)}</td>
-                      <td className="px-4 py-2.5 text-right tabular-nums text-purple-600">{formatKobo(day.deliveryFees)}</td>
-                      <td className="px-4 py-2.5 text-right tabular-nums font-semibold text-black-900">{formatKobo(day.net)}</td>
+                      <td className="px-4 py-2.5 text-right tabular-nums text-leaf-600">{formatKobo(day.serviceMerchantCharge)}</td>
+                      <td className="px-4 py-2.5 text-right tabular-nums text-leaf-600">{formatKobo(day.deliveryFees)}</td>
+                      <td className="px-4 py-2.5 text-right tabular-nums font-semibold text-ink-900">{formatKobo(day.net)}</td>
                       <td className="px-4 py-2.5 text-center">
                         {day.allSettled ? (
-                          <CheckCircle2 size={16} className="text-viridian-500 inline" />
+                          <CheckCircle2 size={16} className="text-success-500 inline" />
                         ) : (
-                          <span className="inline-block text-[10px] font-semibold px-2 py-0.5 rounded-full bg-dixie-100 text-dixie-600">
+                          <span className="inline-block text-[10px] font-semibold px-2 py-0.5 rounded-full bg-saffron-100 text-saffron-600">
                             Pending
                           </span>
                         )}
@@ -381,12 +381,12 @@ export function MerchantSettlementDetailClient({
                                 setReceiptUrl("");
                                 setSubmitResult(null);
                               }}
-                              className="text-xs bg-purple-500 hover:bg-purple-400 text-white font-medium px-3 py-1 rounded-lg transition-colors"
+                              className="text-xs bg-brand hover:bg-brand-hover text-white font-medium px-3 py-1 rounded-lg transition-colors"
                             >
                               Record Settlement
                             </button>
                           )}
-                          <ChevronRight size={16} className="text-black-300" />
+                          <ChevronRight size={16} className="text-ink-300" />
                         </div>
                       </td>
                     </tr>
@@ -399,11 +399,11 @@ export function MerchantSettlementDetailClient({
       </div>
 
       {/* ── Payout History ─────────────────────────────────────────────────── */}
-      <div className="bg-white rounded-2xl border border-black-200 overflow-hidden">
-        <div className="px-4 py-3 border-b border-black-200 flex flex-wrap gap-2 items-center justify-between">
+      <div className="bg-surface rounded-2xl border border-ink-200 overflow-hidden">
+        <div className="px-4 py-3 border-b border-ink-200 flex flex-wrap gap-2 items-center justify-between">
           <div>
-            <h2 className="font-bold text-black-900 text-sm">Payout History</h2>
-            <p className="text-xs text-black-400 mt-0.5">
+            <h2 className="font-bold text-ink-900 text-sm">Payout History</h2>
+            <p className="text-xs text-ink-400 mt-0.5">
               {settlements.length} total payouts · {formatKobo(totals.totalPaid)} paid
             </p>
           </div>
@@ -414,8 +414,8 @@ export function MerchantSettlementDetailClient({
                 onClick={() => setStatusFilter(s)}
                 className={`px-3 py-1 text-xs rounded-lg font-medium border capitalize transition-colors ${
                   statusFilter === s
-                    ? "bg-purple-500 text-white border-purple-500"
-                    : "bg-white text-black-500 border-black-200 hover:bg-black-50"
+                    ? "bg-brand text-white border-leaf-500"
+                    : "bg-surface text-ink-500 border-ink-200 hover:bg-ink-50"
                 }`}
               >
                 {s}
@@ -425,19 +425,19 @@ export function MerchantSettlementDetailClient({
         </div>
 
         {filteredSettlements.length === 0 ? (
-          <p className="text-black-400 text-sm text-center py-10">No payouts found</p>
+          <p className="text-ink-400 text-sm text-center py-10">No payouts found</p>
         ) : (
-          <div className="divide-y divide-black-100">
+          <div className="divide-y divide-ink-100">
             {filteredSettlements.map((s) => (
               <div key={s.id} className="flex items-center gap-4 px-4 py-3">
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2">
-                    <p className="text-sm font-semibold text-black-900">{formatKobo(s.amount_kobo)}</p>
+                    <p className="text-sm font-semibold text-ink-900">{formatKobo(s.amount_kobo)}</p>
                     <span className={`inline-block text-[10px] font-semibold px-2 py-0.5 rounded-full capitalize ${TYPE_STYLES[s.settlement_type] ?? TYPE_STYLES.automatic}`}>
                       {s.settlement_type}
                     </span>
                   </div>
-                  <p className="text-xs text-black-400 mt-0.5">
+                  <p className="text-xs text-ink-400 mt-0.5">
                     {s.period_date ? `${s.period_date} · ` : ""}
                     {s.order_count > 0 ? `${s.order_count} orders · ` : ""}
                     {new Date(s.created_at).toLocaleDateString("en-NG", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })}
@@ -447,13 +447,13 @@ export function MerchantSettlementDetailClient({
                       : ""}
                   </p>
                   {s.gross_total_kobo > 0 && (
-                    <p className="text-xs text-black-400 mt-0.5">
+                    <p className="text-xs text-ink-400 mt-0.5">
                       Gross: {formatKobo(s.gross_total_kobo)} − Merchant charge: {formatKobo(s.merchant_charge_total_kobo ?? s.service_fee_total_kobo)} − Commission: {formatKobo(s.delivery_commission_kobo)}
                     </p>
                   )}
-                  {s.failure_reason && <p className="text-xs text-cinnabar-500 mt-0.5">{s.failure_reason}</p>}
+                  {s.failure_reason && <p className="text-xs text-pepper-500 mt-0.5">{s.failure_reason}</p>}
                 </div>
-                <span className={`inline-block text-xs font-medium px-2.5 py-1 rounded-full capitalize ${STATUS_STYLES[s.status] ?? "bg-black-100 text-black-500"}`}>
+                <span className={`inline-block text-xs font-medium px-2.5 py-1 rounded-full capitalize ${STATUS_STYLES[s.status] ?? "bg-ink-100 text-ink-500"}`}>
                   {s.status}
                 </span>
               </div>
@@ -465,74 +465,74 @@ export function MerchantSettlementDetailClient({
       {/* ── Record Manual Settlement Modal ─────────────────────────────────── */}
       {settlementModal && modalDay && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm" onClick={() => setSettlementModal(null)}>
-          <div className="bg-white rounded-2xl border border-black-200 w-full max-w-lg mx-4 p-6 shadow-xl" onClick={(e) => e.stopPropagation()}>
+          <div className="bg-surface rounded-2xl border border-ink-200 w-full max-w-lg mx-4 p-6 shadow-xl" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between mb-4">
-              <h3 className="font-bold text-black-900">Record Manual Settlement</h3>
-              <button onClick={() => setSettlementModal(null)} className="p-1 rounded-lg hover:bg-black-100 transition-colors">
-                <X size={18} className="text-black-400" />
+              <h3 className="font-bold text-ink-900">Record Manual Settlement</h3>
+              <button onClick={() => setSettlementModal(null)} className="p-1 rounded-lg hover:bg-ink-100 transition-colors">
+                <X size={18} className="text-ink-400" />
               </button>
             </div>
 
             <div className="space-y-3 mb-5">
-              <div className="bg-black-50 rounded-xl px-4 py-3 space-y-1.5 text-sm">
-                <div className="flex justify-between text-black-600">
+              <div className="bg-ink-50 rounded-xl px-4 py-3 space-y-1.5 text-sm">
+                <div className="flex justify-between text-ink-600">
                   <span>Orders</span>
                   <span className="tabular-nums font-medium">{modalDay.orderCount}</span>
                 </div>
-                <div className="flex justify-between text-black-600">
+                <div className="flex justify-between text-ink-600">
                   <span>Gross Total</span>
                   <span className="tabular-nums font-medium">{formatKobo(modalDay.gross)}</span>
                 </div>
-                <div className="flex justify-between text-purple-600">
+                <div className="flex justify-between text-leaf-600">
                   <span>− Merchant Charge</span>
                   <span className="tabular-nums">({formatKobo(modalDay.merchantCharge)})</span>
                 </div>
-                <div className="flex justify-between text-purple-600">
+                <div className="flex justify-between text-leaf-600">
                   <span>− Delivery Fees</span>
                   <span className="tabular-nums">({formatKobo(modalDay.deliveryFees)})</span>
                 </div>
-                <div className="border-t border-black-200 pt-1.5 flex justify-between font-bold text-black-900">
+                <div className="border-t border-ink-200 pt-1.5 flex justify-between font-bold text-ink-900">
                   <span>= Net Payout</span>
                   <span className="tabular-nums">{formatKobo(modalDay.net)}</span>
                 </div>
                 {modalDay.discount > 0 && (
-                  <p className="text-[11px] text-cinnabar-500 pt-0.5">
+                  <p className="text-[11px] text-pepper-500 pt-0.5">
                     Incl. {formatKobo(modalDay.discount)} in merchant-funded discounts (already deducted from gross — borne by the merchant).
                   </p>
                 )}
               </div>
 
               {restaurant.has_bank_account && (
-                <div className="bg-viridian-50 border border-viridian-200 rounded-xl px-4 py-2.5 text-xs text-viridian-700">
+                <div className="bg-success-50 border border-success-200 rounded-xl px-4 py-2.5 text-xs text-success-700">
                   <span className="font-semibold">Pay to:</span> {restaurant.bank_account_name} · {restaurant.bank_account_number} · {restaurant.bank_code}
                 </div>
               )}
 
               <div>
-                <label className="block text-xs font-medium text-black-500 mb-1">Bank Reference *</label>
+                <label className="block text-xs font-medium text-ink-500 mb-1">Bank Reference *</label>
                 <input
                   type="text"
                   value={bankRef}
                   onChange={(e) => setBankRef(e.target.value)}
                   placeholder="e.g. NIP/241025/ABC123"
-                  className="w-full px-3 py-2.5 rounded-xl border border-black-200 text-sm text-black-900 focus:outline-none focus:border-purple-500"
+                  className="w-full px-3 py-2.5 rounded-xl border border-ink-200 text-sm text-ink-900 focus:outline-none focus:border-leaf-500"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-black-500 mb-1">Receipt URL (optional)</label>
+                <label className="block text-xs font-medium text-ink-500 mb-1">Receipt URL (optional)</label>
                 <input
                   type="url"
                   value={receiptUrl}
                   onChange={(e) => setReceiptUrl(e.target.value)}
                   placeholder="https://..."
-                  className="w-full px-3 py-2.5 rounded-xl border border-black-200 text-sm text-black-900 focus:outline-none focus:border-purple-500"
+                  className="w-full px-3 py-2.5 rounded-xl border border-ink-200 text-sm text-ink-900 focus:outline-none focus:border-leaf-500"
                 />
               </div>
             </div>
 
             {submitResult && (
-              <div className={`text-xs px-3 py-2 rounded-xl mb-3 ${submitResult.ok ? "bg-viridian-50 text-viridian-700 border border-viridian-200" : "bg-cinnabar-50 text-cinnabar-600 border border-cinnabar-200"}`}>
+              <div className={`text-xs px-3 py-2 rounded-xl mb-3 ${submitResult.ok ? "bg-success-50 text-success-700 border border-success-200" : "bg-pepper-50 text-pepper-600 border border-pepper-200"}`}>
                 {submitResult.message}
               </div>
             )}
@@ -540,14 +540,14 @@ export function MerchantSettlementDetailClient({
             <div className="flex gap-3">
               <button
                 onClick={() => setSettlementModal(null)}
-                className="flex-1 px-4 py-2.5 rounded-xl border border-black-200 text-sm font-medium text-black-700 hover:bg-black-50 transition-colors"
+                className="flex-1 px-4 py-2.5 rounded-xl border border-ink-200 text-sm font-medium text-ink-700 hover:bg-ink-50 transition-colors"
               >
                 Cancel
               </button>
               <button
                 onClick={recordSettlement}
                 disabled={submitting || !bankRef.trim()}
-                className="flex-1 px-4 py-2.5 rounded-xl bg-purple-500 hover:bg-purple-400 disabled:opacity-50 text-white text-sm font-semibold transition-colors"
+                className="flex-1 px-4 py-2.5 rounded-xl bg-brand hover:bg-brand-hover disabled:opacity-50 text-white text-sm font-semibold transition-colors"
               >
                 {submitting ? "Recording…" : `Record ${formatKobo(modalDay.net)} Payout`}
               </button>
@@ -569,14 +569,14 @@ function Card({
   sublabel: string;
   highlight?: "green" | "amber" | "red";
 }) {
-  const bg = highlight === "green" ? "border-viridian-200 bg-viridian-50" : highlight === "amber" ? "border-dixie-200 bg-dixie-50" : highlight === "red" ? "border-cinnabar-200 bg-cinnabar-100" : "bg-white border-black-200";
-  const text = highlight === "green" ? "text-viridian-600" : highlight === "amber" ? "text-dixie-600" : highlight === "red" ? "text-cinnabar-500" : "text-black-900";
+  const bg = highlight === "green" ? "border-success-200 bg-success-50" : highlight === "amber" ? "border-saffron-200 bg-saffron-50" : highlight === "red" ? "border-pepper-200 bg-pepper-100" : "bg-surface border-ink-200";
+  const text = highlight === "green" ? "text-success-600" : highlight === "amber" ? "text-saffron-600" : highlight === "red" ? "text-pepper-500" : "text-ink-900";
 
   return (
     <div className={`rounded-2xl border px-4 py-4 ${bg}`}>
-      <p className="text-xs text-black-500 font-medium">{label}</p>
+      <p className="text-xs text-ink-500 font-medium">{label}</p>
       <p className={`text-lg font-bold mt-1 ${text}`}>{value}</p>
-      <p className="text-[10px] text-black-400 mt-0.5">{sublabel}</p>
+      <p className="text-[10px] text-ink-400 mt-0.5">{sublabel}</p>
     </div>
   );
 }

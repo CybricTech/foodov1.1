@@ -74,12 +74,12 @@ export default async function StorefrontLayout({
 
   if (!restaurant) notFound();
 
-  const brandColor = restaurant.primary_color ?? "#2D6A4F";
+  const brandColor = restaurant.primary_color ?? "#0D5C45";
 
   return (
     <div
       style={{ "--brand-color": brandColor } as React.CSSProperties}
-      className="min-h-screen bg-black-50"
+      className="min-h-screen bg-canvas"
     >
       <StorefrontSplash
         logoUrl={restaurant.logo_url ?? null}

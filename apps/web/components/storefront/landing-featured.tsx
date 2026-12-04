@@ -46,8 +46,8 @@ export function LandingFeatured({
         {/* Section header */}
         <div className="flex items-center justify-between px-5 mb-4">
           <div>
-            <h2 className="text-xl font-bold text-black-900">Featured</h2>
-            <p className="text-xs text-black-400 mt-0.5">Our most popular dishes</p>
+            <h2 className="text-xl font-bold text-ink-900">Featured</h2>
+            <p className="text-xs text-ink-400 mt-0.5">Our most popular dishes</p>
           </div>
           <Link
             href={`/${restaurantSlug}/menu`}
@@ -72,7 +72,7 @@ export function LandingFeatured({
                 style={{ cursor: canTap ? "pointer" : "default" }}
               >
                 {/* Image */}
-                <div className="relative w-full aspect-square rounded-2xl overflow-hidden bg-black-100 mb-2.5 shadow-sm">
+                <div className="relative w-full aspect-square rounded-2xl overflow-hidden bg-ink-100 mb-2.5 shadow-sm">
                   {item.image_url ? (
                     <Image
                       src={transformImage(item.image_url, { width: 176, height: 176 })}
@@ -101,7 +101,7 @@ export function LandingFeatured({
                   {/* Add button — available items only */}
                   {canTap && (
                     <div className="absolute bottom-2.5 right-2.5 transition-transform duration-200 group-hover:scale-110">
-                      <span className="w-9 h-9 rounded-xl bg-white shadow-md flex items-center justify-center text-primary">
+                      <span className="w-9 h-9 rounded-xl bg-surface shadow-md flex items-center justify-center text-primary">
                         <Plus size={18} strokeWidth={2.5} />
                       </span>
                     </div>
@@ -120,7 +120,7 @@ export function LandingFeatured({
                 {/* Info */}
                 <p
                   className={`text-sm font-semibold line-clamp-1 leading-snug ${
-                    unavailable ? "text-black-400" : "text-black-900"
+                    unavailable ? "text-ink-400" : "text-ink-900"
                   }`}
                 >
                   {item.name}

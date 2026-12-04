@@ -120,12 +120,12 @@ function AdminLoginForm() {
   }
 
   return (
-    <div className="min-h-screen bg-purple-900 flex items-center justify-center px-4">
+    <div className="min-h-screen bg-brand flex items-center justify-center px-4">
       <div className="w-full max-w-sm">
         <div className="text-center mb-8">
           <Image src="/logo.png" alt="Foodo" width={120} height={40} className="h-10 w-auto mx-auto mb-6 brightness-0 invert" />
           <h1 className="text-2xl font-bold text-white">Admin Access</h1>
-          <p className="text-sm text-purple-300 mt-1">
+          <p className="text-sm text-leaf-300 mt-1">
             {step === "credentials"
               ? "Enter your credentials"
               : "Enter your 6-digit TOTP code"}
@@ -134,12 +134,12 @@ function AdminLoginForm() {
 
         <form
           onSubmit={step === "credentials" ? handleCredentials : handleTotp}
-          className="bg-purple-800 rounded-2xl border border-purple-700 p-6 space-y-4"
+          className="bg-brand rounded-2xl border border-leaf-700 p-6 space-y-4"
         >
           {step === "credentials" && (
             <>
               <div>
-                <label className="block text-sm font-medium text-purple-300 mb-1">
+                <label className="block text-sm font-medium text-leaf-300 mb-1">
                   Email
                 </label>
                 <input
@@ -148,11 +148,11 @@ function AdminLoginForm() {
                   onChange={(e) => setEmail(e.target.value)}
                   required
                   autoFocus
-                  className="w-full px-4 py-3 rounded-xl bg-purple-900 border border-purple-700 text-white text-sm focus:outline-none focus:border-purple-400"
+                  className="w-full px-4 py-3 rounded-xl bg-brand border border-leaf-700 text-white text-sm focus:outline-none focus:border-leaf-400"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-purple-300 mb-1">
+                <label className="block text-sm font-medium text-leaf-300 mb-1">
                   Password
                 </label>
                 <input
@@ -160,7 +160,7 @@ function AdminLoginForm() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
-                  className="w-full px-4 py-3 rounded-xl bg-purple-900 border border-purple-700 text-white text-sm focus:outline-none focus:border-purple-400"
+                  className="w-full px-4 py-3 rounded-xl bg-brand border border-leaf-700 text-white text-sm focus:outline-none focus:border-leaf-400"
                 />
               </div>
             </>
@@ -168,7 +168,7 @@ function AdminLoginForm() {
 
           {step === "totp" && (
             <div>
-              <label className="block text-sm font-medium text-purple-300 mb-1">
+              <label className="block text-sm font-medium text-leaf-300 mb-1">
                 Authenticator code
               </label>
               <input
@@ -181,13 +181,13 @@ function AdminLoginForm() {
                 required
                 autoFocus
                 placeholder="000000"
-                className="w-full px-4 py-3 rounded-xl bg-purple-900 border border-purple-700 text-white text-sm text-center tracking-widest focus:outline-none focus:border-purple-400"
+                className="w-full px-4 py-3 rounded-xl bg-brand border border-leaf-700 text-white text-sm text-center tracking-widest focus:outline-none focus:border-leaf-400"
               />
             </div>
           )}
 
           {error && (
-            <p className="text-sm text-cinnabar-500 bg-cinnabar-100/10 px-4 py-2 rounded-xl">
+            <p className="text-sm text-pepper-500 bg-pepper-100/10 px-4 py-2 rounded-xl">
               {error}
             </p>
           )}
@@ -195,7 +195,7 @@ function AdminLoginForm() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-purple-500 hover:bg-purple-400 disabled:opacity-60 text-white font-semibold py-3 rounded-xl transition-colors"
+            className="w-full bg-brand hover:bg-brand-hover disabled:opacity-60 text-white font-semibold py-3 rounded-xl transition-colors"
           >
             {loading ? "…" : step === "credentials" ? "Continue" : "Verify"}
           </button>

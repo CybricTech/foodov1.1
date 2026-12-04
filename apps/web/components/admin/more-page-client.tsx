@@ -38,10 +38,10 @@ export function MorePageClient() {
 
   return (
     <div className="px-4 pt-6 pb-24">
-      <h1 className="text-xl font-bold text-black-900 mb-1">More</h1>
-      <p className="text-sm text-black-500 mb-6">Additional admin tools</p>
+      <h1 className="text-xl font-bold text-ink-900 mb-1">More</h1>
+      <p className="text-sm text-ink-500 mb-6">Additional admin tools</p>
 
-      <div className="bg-white rounded-2xl border border-black-100 overflow-hidden divide-y divide-black-100">
+      <div className="bg-surface rounded-2xl border border-ink-100 overflow-hidden divide-y divide-ink-100">
         {MOBILE_MORE_ITEMS.map((item) => {
           const Icon = item.icon;
           const isActive = item.exact
@@ -52,27 +52,27 @@ export function MorePageClient() {
               key={item.href}
               href={item.href}
               className={cn(
-                "flex items-center gap-4 px-4 py-3.5 transition-colors duration-150 active:bg-black-50",
-                isActive ? "text-purple-600" : "text-black-900"
+                "flex items-center gap-4 px-4 py-3.5 transition-colors duration-150 active:bg-ink-50",
+                isActive ? "text-leaf-600" : "text-ink-900"
               )}
             >
               <span
                 className={cn(
                   "flex items-center justify-center w-9 h-9 rounded-xl flex-shrink-0",
-                  isActive ? "bg-purple-50" : "bg-black-50"
+                  isActive ? "bg-leaf-50" : "bg-ink-50"
                 )}
               >
                 <Icon
                   size={18}
                   strokeWidth={isActive ? 2.5 : 2}
-                  className={isActive ? "text-purple-600" : "text-black-500"}
+                  className={isActive ? "text-leaf-600" : "text-ink-500"}
                 />
               </span>
               <span className="flex-1 text-sm font-medium">{item.label}</span>
               <ChevronRight
                 size={16}
                 strokeWidth={2}
-                className="text-black-400 flex-shrink-0"
+                className="text-ink-400 flex-shrink-0"
               />
             </Link>
           );

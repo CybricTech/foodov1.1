@@ -8,10 +8,10 @@ import Image from "next/image";
 export function StorefrontFooter({ restaurantName }: { restaurantName: string }) {
   return (
     <footer className="mt-10 pb-7 flex flex-col items-center gap-2 text-center">
-      <p className="px-4 text-[11px] font-medium text-black-400">
+      <p className="px-4 text-[11px] font-medium text-ink-400">
         © {new Date().getFullYear()} {restaurantName}. All rights reserved.
       </p>
-      <div className="flex items-center gap-1.5 text-[11px] font-medium text-black-400">
+      <div className="flex items-center gap-1.5 text-[11px] font-medium text-ink-400">
         <span>Powered by</span>
         <div className="relative h-[18px] w-[68px]">
           <Image

@@ -148,15 +148,15 @@ const ACTIVE_STATUSES = ["confirmed", "preparing", "ready_for_pickup"];
 
 function StatusBadge({ status }: { status: string }) {
   const config: Record<string, { label: string; className: string }> = {
-    pending:          { label: "Pending",    className: "bg-black-100 text-black-500" },
-    confirmed:        { label: "Confirmed",  className: "bg-blue-100 text-blue-600" },
-    preparing:        { label: "Preparing",  className: "bg-dixie-100 text-dixie-700" },
-    ready_for_pickup: { label: "Ready",      className: "bg-purple-100 text-purple-600" },
-    in_transit:       { label: "In Transit", className: "bg-purple-100 text-purple-600" },
-    delivered:        { label: "Delivered",  className: "bg-viridian-100 text-viridian-600" },
-    cancelled:        { label: "Cancelled",  className: "bg-cinnabar-100 text-cinnabar-500" },
+    pending:          { label: "Pending",    className: "bg-ink-100 text-ink-500" },
+    confirmed:        { label: "Confirmed",  className: "bg-info-100 text-info-600" },
+    preparing:        { label: "Preparing",  className: "bg-saffron-100 text-saffron-700" },
+    ready_for_pickup: { label: "Ready",      className: "bg-leaf-100 text-leaf-600" },
+    in_transit:       { label: "In Transit", className: "bg-leaf-100 text-leaf-600" },
+    delivered:        { label: "Delivered",  className: "bg-success-100 text-success-600" },
+    cancelled:        { label: "Cancelled",  className: "bg-pepper-100 text-pepper-500" },
   };
-  const { label, className } = config[status] ?? { label: status, className: "bg-black-100 text-black-500" };
+  const { label, className } = config[status] ?? { label: status, className: "bg-ink-100 text-ink-500" };
   return (
     <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${className}`}>
       {label}
@@ -166,9 +166,9 @@ function StatusBadge({ status }: { status: string }) {
 
 function FulfillmentIcon({ type }: { type: string }) {
   if (type === "delivery") {
-    return <Bike size={13} className="text-black-400 flex-shrink-0" />;
+    return <Bike size={13} className="text-ink-400 flex-shrink-0" />;
   }
-  return <Store size={13} className="text-black-400 flex-shrink-0" />;
+  return <Store size={13} className="text-ink-400 flex-shrink-0" />;
 }
 
 interface KPICardProps {
@@ -181,12 +181,12 @@ interface KPICardProps {
 
 function KPICard({ label, value, icon, accentClass, iconBgClass }: KPICardProps) {
   return (
-    <div className="bg-white rounded-2xl border border-black-100 p-3.5 flex flex-col gap-2.5">
+    <div className="bg-surface rounded-2xl border border-ink-100 p-3.5 flex flex-col gap-2.5">
       <div className={cn("w-8 h-8 rounded-xl flex items-center justify-center flex-shrink-0", iconBgClass)}>
         {icon}
       </div>
       <div>
-        <p className="text-[11px] text-black-400 font-medium leading-none">{label}</p>
+        <p className="text-[11px] text-ink-400 font-medium leading-none">{label}</p>
         <p className={cn("text-xl font-extrabold mt-1 leading-tight tracking-tight truncate", accentClass)}>
           {value}
         </p>
@@ -297,14 +297,14 @@ export function DashboardHomeClient({
   const today = new Date();
 
   return (
-    <div className="pb-24 md:pb-10 min-h-screen bg-black-50">
+    <div className="pb-24 md:pb-10 min-h-screen bg-canvas">
 
       {/* ── Page header ──────────────────────────────────────────────── */}
-      <div className="bg-white border-b border-black-100 px-4 pt-5 pb-4">
+      <div className="bg-surface border-b border-ink-100 px-4 pt-5 pb-4">
         <div className="flex items-start justify-between gap-2">
           <div>
-            <p className="text-xs text-black-400 font-medium">{formatDate(today)}</p>
-            <h1 className="text-xl font-extrabold text-black-900 mt-0.5 leading-tight">
+            <p className="text-xs text-ink-400 font-medium">{formatDate(today)}</p>
+            <h1 className="text-xl font-extrabold text-ink-900 mt-0.5 leading-tight">
               {restaurant?.name ?? "Dashboard"}
             </h1>
           </div>
@@ -337,8 +337,8 @@ export function DashboardHomeClient({
               className={cn(
                 "flex items-center gap-1.5 text-sm font-semibold px-3 py-2 rounded-xl transition-all duration-150 cursor-pointer min-h-[36px]",
                 dropdownOpen
-                  ? "bg-purple-500 text-white shadow-sm"
-                  : "bg-purple-50 text-purple-600 hover:bg-purple-100"
+                  ? "bg-brand text-white shadow-sm"
+                  : "bg-leaf-50 text-leaf-600 hover:bg-leaf-100"
               )}
             >
               <CalendarDays size={13} strokeWidth={2.5} />
@@ -351,7 +351,7 @@ export function DashboardHomeClient({
             </button>
 
             {dropdownOpen && (
-              <div className="absolute left-0 top-full mt-1.5 z-50 bg-white border border-black-100 rounded-2xl shadow-xl py-1.5 min-w-[180px]">
+              <div className="absolute left-0 top-full mt-1.5 z-50 bg-surface border border-ink-100 rounded-2xl shadow-xl py-1.5 min-w-[180px]">
                 {(Object.keys(FILTER_LABELS) as TimeFilter[]).map((f) => (
                   <button
                     key={f}
@@ -359,8 +359,8 @@ export function DashboardHomeClient({
                     className={cn(
                       "w-full text-left px-4 py-2.5 text-sm transition-colors duration-100 cursor-pointer min-h-[44px] flex items-center",
                       activeFilter === f
-                        ? "text-purple-600 font-semibold bg-purple-50"
-                        : "text-black-700 hover:bg-black-50"
+                        ? "text-leaf-600 font-semibold bg-leaf-50"
+                        : "text-ink-700 hover:bg-ink-50"
                     )}
                   >
                     {FILTER_LABELS[f]}
@@ -368,30 +368,30 @@ export function DashboardHomeClient({
                 ))}
 
                 {activeFilter === "custom" && (
-                  <div className="px-4 py-3 border-t border-black-50 space-y-2.5">
+                  <div className="px-4 py-3 border-t border-ink-50 space-y-2.5">
                     <div>
-                      <label className="block text-[10px] font-bold text-black-400 uppercase tracking-wide mb-1">
+                      <label className="block text-[10px] font-bold text-ink-400 uppercase tracking-wide mb-1">
                         From
                       </label>
                       <input
                         type="date"
-                        className="w-full px-3 py-2 text-xs border border-black-200 rounded-xl focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-100 transition-colors"
+                        className="w-full px-3 py-2 text-xs border border-ink-200 rounded-xl focus:outline-none focus:border-leaf-500 focus:ring-2 focus:ring-leaf-100 transition-colors"
                         onChange={(e) => setCustomFrom(e.target.value ? new Date(e.target.value) : undefined)}
                       />
                     </div>
                     <div>
-                      <label className="block text-[10px] font-bold text-black-400 uppercase tracking-wide mb-1">
+                      <label className="block text-[10px] font-bold text-ink-400 uppercase tracking-wide mb-1">
                         To
                       </label>
                       <input
                         type="date"
-                        className="w-full px-3 py-2 text-xs border border-black-200 rounded-xl focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-100 transition-colors"
+                        className="w-full px-3 py-2 text-xs border border-ink-200 rounded-xl focus:outline-none focus:border-leaf-500 focus:ring-2 focus:ring-leaf-100 transition-colors"
                         onChange={(e) => setCustomTo(e.target.value ? new Date(e.target.value) : undefined)}
                       />
                     </div>
                     <button
                       onClick={() => setDropdownOpen(false)}
-                      className="w-full text-xs font-bold bg-purple-500 text-white py-2 rounded-xl hover:bg-purple-400 transition-colors cursor-pointer"
+                      className="w-full text-xs font-bold bg-brand text-white py-2 rounded-xl hover:bg-brand-hover transition-colors cursor-pointer"
                     >
                       Apply
                     </button>
@@ -422,40 +422,40 @@ export function DashboardHomeClient({
           <KPICard
             label="Revenue"
             value={abbreviateKobo(revenue)}
-            icon={<TrendingUp size={16} className="text-purple-600" strokeWidth={2.5} />}
-            accentClass="text-black-900"
-            iconBgClass="bg-purple-100"
+            icon={<TrendingUp size={16} className="text-leaf-600" strokeWidth={2.5} />}
+            accentClass="text-ink-900"
+            iconBgClass="bg-leaf-100"
           />
           <KPICard
             label="Orders"
             value={orderCount.toString()}
-            icon={<ShoppingBag size={16} className="text-viridian-600" strokeWidth={2.5} />}
-            accentClass="text-black-900"
-            iconBgClass="bg-viridian-100"
+            icon={<ShoppingBag size={16} className="text-success-600" strokeWidth={2.5} />}
+            accentClass="text-ink-900"
+            iconBgClass="bg-success-100"
           />
           <KPICard
             label="Avg Order"
             value={abbreviateKobo(avgOrderValue)}
-            icon={<BarChart2 size={16} className="text-dixie-600" strokeWidth={2.5} />}
-            accentClass="text-black-900"
-            iconBgClass="bg-dixie-100"
+            icon={<BarChart2 size={16} className="text-saffron-600" strokeWidth={2.5} />}
+            accentClass="text-ink-900"
+            iconBgClass="bg-saffron-100"
           />
         </div>
 
         {/* ── Active orders ───────────────────────────────────────────── */}
         {activeOrders.length > 0 && (
-          <div className="bg-dixie-50 border border-dixie-200 rounded-2xl overflow-hidden">
+          <div className="bg-saffron-50 border border-saffron-200 rounded-2xl overflow-hidden">
             {/* Section header */}
-            <div className="flex items-center justify-between px-4 py-3 border-b border-dixie-200">
+            <div className="flex items-center justify-between px-4 py-3 border-b border-saffron-200">
               <div className="flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-dixie-500 animate-pulse flex-shrink-0" />
-                <p className="text-sm font-bold text-dixie-800">
+                <span className="w-2 h-2 rounded-full bg-saffron-500 animate-pulse flex-shrink-0" />
+                <p className="text-sm font-bold text-saffron-800">
                   {activeOrders.length} order{activeOrders.length !== 1 ? "s" : ""} need attention
                 </p>
               </div>
               <Link
                 href="/dashboard/orders"
-                className="flex items-center gap-1 text-xs font-semibold text-dixie-600 hover:text-dixie-800 transition-colors duration-150 cursor-pointer"
+                className="flex items-center gap-1 text-xs font-semibold text-saffron-600 hover:text-saffron-800 transition-colors duration-150 cursor-pointer"
               >
                 View all
                 <ArrowRight size={11} strokeWidth={2.5} />
@@ -463,29 +463,29 @@ export function DashboardHomeClient({
             </div>
 
             {/* Order rows */}
-            <div className="divide-y divide-dixie-100">
+            <div className="divide-y divide-saffron-100">
               {activeOrders.map((order) => (
                 <Link
                   key={order.id}
                   href="/dashboard/orders"
-                  className="flex items-center gap-3 px-4 py-3.5 hover:bg-dixie-100/60 transition-colors duration-150 cursor-pointer min-h-[56px]"
+                  className="flex items-center gap-3 px-4 py-3.5 hover:bg-saffron-100/60 transition-colors duration-150 cursor-pointer min-h-[56px]"
                 >
                   {/* Fulfillment icon */}
-                  <div className="w-8 h-8 rounded-xl bg-white border border-dixie-200 flex items-center justify-center flex-shrink-0">
+                  <div className="w-8 h-8 rounded-xl bg-surface border border-saffron-200 flex items-center justify-center flex-shrink-0">
                     <FulfillmentIcon type={order.fulfillment_type} />
                   </div>
 
                   {/* Info */}
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-1.5">
-                      <p className="text-sm font-bold text-black-900 leading-tight">
+                      <p className="text-sm font-bold text-ink-900 leading-tight">
                         #{order.order_number}
                       </p>
                       <StatusBadge status={order.status} />
                     </div>
-                    <p className="text-xs text-black-500 mt-0.5 truncate">{order.customer_name}</p>
+                    <p className="text-xs text-ink-500 mt-0.5 truncate">{order.customer_name}</p>
                     {order.special_instructions && (
-                      <p className="text-[11px] text-dixie-500 mt-0.5 flex items-center gap-1">
+                      <p className="text-[11px] text-saffron-500 mt-0.5 flex items-center gap-1">
                         <StickyNote size={10} className="flex-shrink-0" />
                         <span className="truncate">{order.special_instructions}</span>
                       </p>
@@ -494,10 +494,10 @@ export function DashboardHomeClient({
 
                   {/* Amount + chevron */}
                   <div className="flex items-center gap-1.5 flex-shrink-0">
-                    <p className="text-sm font-bold text-black-900">
+                    <p className="text-sm font-bold text-ink-900">
                       {formatKobo(order.total_kobo)}
                     </p>
-                    <ChevronRight size={14} className="text-dixie-400" />
+                    <ChevronRight size={14} className="text-saffron-400" />
                   </div>
                 </Link>
               ))}
@@ -506,13 +506,13 @@ export function DashboardHomeClient({
         )}
 
         {/* ── Recent orders ───────────────────────────────────────────── */}
-        <div className="bg-white rounded-2xl border border-black-100 overflow-hidden">
+        <div className="bg-surface rounded-2xl border border-ink-100 overflow-hidden">
           {/* Section header */}
-          <div className="flex items-center justify-between px-4 py-3.5 border-b border-black-100">
-            <h2 className="text-sm font-bold text-black-900">Recent Orders</h2>
+          <div className="flex items-center justify-between px-4 py-3.5 border-b border-ink-100">
+            <h2 className="text-sm font-bold text-ink-900">Recent Orders</h2>
             <Link
               href="/dashboard/orders"
-              className="flex items-center gap-1 text-xs font-semibold text-purple-500 hover:text-purple-700 transition-colors duration-150 cursor-pointer"
+              className="flex items-center gap-1 text-xs font-semibold text-leaf-500 hover:text-leaf-700 transition-colors duration-150 cursor-pointer"
             >
               See all
               <ArrowRight size={11} strokeWidth={2.5} />
@@ -522,40 +522,40 @@ export function DashboardHomeClient({
           {/* Empty state */}
           {recentOrders.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-12 px-4 text-center gap-3">
-              <div className="w-12 h-12 rounded-2xl bg-black-100 flex items-center justify-center">
-                <UtensilsCrossed size={22} className="text-black-300" strokeWidth={1.5} />
+              <div className="w-12 h-12 rounded-2xl bg-ink-100 flex items-center justify-center">
+                <UtensilsCrossed size={22} className="text-ink-300" strokeWidth={1.5} />
               </div>
               <div>
-                <p className="text-sm font-semibold text-black-600">No orders yet</p>
-                <p className="text-xs text-black-400 mt-0.5">
+                <p className="text-sm font-semibold text-ink-600">No orders yet</p>
+                <p className="text-xs text-ink-400 mt-0.5">
                   Orders for this period will appear here
                 </p>
               </div>
             </div>
           ) : (
-            <div className="divide-y divide-black-50">
+            <div className="divide-y divide-ink-50">
               {recentOrders.map((order) => (
                 <Link
                   key={order.id}
                   href={`/${restaurantSlug}/orders/${order.id}`}
-                  className="flex items-center gap-3 px-4 py-3.5 hover:bg-black-50 transition-colors duration-150 cursor-pointer min-h-[60px]"
+                  className="flex items-center gap-3 px-4 py-3.5 hover:bg-ink-50 transition-colors duration-150 cursor-pointer min-h-[60px]"
                 >
                   {/* Fulfillment icon */}
-                  <div className="w-9 h-9 rounded-xl bg-black-50 border border-black-100 flex items-center justify-center flex-shrink-0">
+                  <div className="w-9 h-9 rounded-xl bg-ink-50 border border-ink-100 flex items-center justify-center flex-shrink-0">
                     <FulfillmentIcon type={order.fulfillment_type} />
                   </div>
 
                   {/* Info */}
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-1.5 flex-wrap">
-                      <p className="text-sm font-bold text-black-900">
+                      <p className="text-sm font-bold text-ink-900">
                         #{order.order_number}
                       </p>
                       <StatusBadge status={order.status} />
                     </div>
-                    <p className="text-xs text-black-400 mt-0.5 truncate">{order.customer_name}</p>
+                    <p className="text-xs text-ink-400 mt-0.5 truncate">{order.customer_name}</p>
                     {order.special_instructions && (
-                      <p className="text-[11px] text-dixie-500 mt-0.5 flex items-center gap-1">
+                      <p className="text-[11px] text-saffron-500 mt-0.5 flex items-center gap-1">
                         <StickyNote size={10} className="flex-shrink-0" />
                         <span className="truncate">{order.special_instructions}</span>
                       </p>
@@ -564,10 +564,10 @@ export function DashboardHomeClient({
 
                   {/* Amount + time */}
                   <div className="text-right flex-shrink-0">
-                    <p className="text-sm font-bold text-black-900">
+                    <p className="text-sm font-bold text-ink-900">
                       {formatKobo(order.total_kobo)}
                     </p>
-                    <p className="text-[11px] text-black-400 mt-0.5">{timeAgo(order.created_at)}</p>
+                    <p className="text-[11px] text-ink-400 mt-0.5">{timeAgo(order.created_at)}</p>
                   </div>
                 </Link>
               ))}

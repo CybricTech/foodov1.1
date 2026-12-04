@@ -64,7 +64,7 @@ export function RiderContactStoreList({
 
   if (stores === null) {
     return (
-      <p className="text-xs text-black-500 bg-black-50 rounded-xl px-3 py-2.5">
+      <p className="text-xs text-ink-500 bg-ink-50 rounded-xl px-3 py-2.5">
         The store list couldn&apos;t be loaded. If migration 20261002120000 hasn&apos;t been applied
         yet, apply it and reload this page.
       </p>
@@ -95,8 +95,8 @@ export function RiderContactStoreList({
     <div className="space-y-2">
       <div className="flex items-end justify-between gap-3">
         <div>
-          <p className="text-sm font-semibold text-black-900">Stores</p>
-          <p className="text-xs text-black-400 mt-0.5">
+          <p className="text-sm font-semibold text-ink-900">Stores</p>
+          <p className="text-xs text-ink-400 mt-0.5">
             {selectedCount === 0
               ? "None selected"
               : `${selectedCount} of ${rows.length} selected`}{" "}
@@ -115,13 +115,13 @@ export function RiderContactStoreList({
             }}
             placeholder="Find a store"
             aria-label="Find a store"
-            className="w-40 border border-black-200 rounded-xl px-3 py-1.5 text-sm"
+            className="w-40 border border-ink-200 rounded-xl px-3 py-1.5 text-sm"
           />
         )}
       </div>
 
       {mode !== "selected" && (
-        <p className="text-xs text-black-500 bg-black-50 rounded-xl px-3 py-2 leading-relaxed">
+        <p className="text-xs text-ink-500 bg-ink-50 rounded-xl px-3 py-2 leading-relaxed">
           {mode === "ops"
             ? "With “Foodo line for every store” chosen above, these switches are remembered but not used. Every driver calls the Foodo line."
             : "With “Every store calls the merchant” chosen above, every store uses its own number whether it's switched on here or not."}
@@ -129,9 +129,9 @@ export function RiderContactStoreList({
       )}
 
       {rows.length === 0 ? (
-        <p className="text-xs text-black-400">No active stores.</p>
+        <p className="text-xs text-ink-400">No active stores.</p>
       ) : (
-        <ul className="divide-y divide-black-100 border border-black-200 rounded-xl overflow-hidden">
+        <ul className="divide-y divide-ink-100 border border-ink-200 rounded-xl overflow-hidden">
           {visible.map((store) => {
             const merchant = resolveMerchantRiderPhone({
               customPhone: store.customPhone,
@@ -139,30 +139,30 @@ export function RiderContactStoreList({
             });
             const problem = merchantPhoneProblem(merchant, store.whatsappNumber);
             return (
-              <li key={store.id} className={cn("px-3 py-2.5", store.selected && "bg-purple-50")}>
+              <li key={store.id} className={cn("px-3 py-2.5", store.selected && "bg-leaf-50")}>
                 <div className="flex items-center justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="text-sm font-medium text-black-900 truncate">
+                    <p className="text-sm font-medium text-ink-900 truncate">
                       <Link href={`/admin/merchants/${store.id}`} className="hover:underline">
                         {store.name}
                       </Link>
                       {store.isTest && (
-                        <span className="ml-2 align-middle text-[10px] font-medium text-black-500 bg-black-100 px-1.5 py-0.5 rounded">
+                        <span className="ml-2 align-middle text-[10px] font-medium text-ink-500 bg-ink-100 px-1.5 py-0.5 rounded">
                           Test
                         </span>
                       )}
                     </p>
                     {merchant.ok ? (
-                      <p className="text-xs text-black-500 mt-0.5 tabular-nums">
+                      <p className="text-xs text-ink-500 mt-0.5 tabular-nums">
                         {formatPhoneDisplay(merchant.phone)}
-                        <span className="text-black-400">
+                        <span className="text-ink-400">
                           {" "}
                           · {merchant.source === "merchant_custom" ? "rider number" : "WhatsApp"}
                         </span>
                       </p>
                     ) : (
                       <p className="mt-1">
-                        <span className="inline-block text-[11px] text-black-900 bg-dixie-100 border border-dixie-500/40 rounded-md px-1.5 py-0.5">
+                        <span className="inline-block text-[11px] text-ink-900 bg-saffron-100 border border-saffron-500/40 rounded-md px-1.5 py-0.5">
                           {problem}. Drivers keep calling Foodo.
                         </span>
                       </p>
@@ -176,13 +176,13 @@ export function RiderContactStoreList({
                   />
                 </div>
                 {errors[store.id] && (
-                  <p className="text-xs text-cinnabar-500 mt-1">{errors[store.id]}</p>
+                  <p className="text-xs text-pepper-500 mt-1">{errors[store.id]}</p>
                 )}
               </li>
             );
           })}
           {visible.length === 0 && (
-            <li className="px-3 py-2.5 text-xs text-black-400">No stores match “{query}”.</li>
+            <li className="px-3 py-2.5 text-xs text-ink-400">No stores match “{query}”.</li>
           )}
         </ul>
       )}

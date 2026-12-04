@@ -25,15 +25,15 @@ export default function AdminLiveOpsError({
 
   return (
     <div className="flex items-center justify-center px-4 py-16">
-      <div className="bg-white rounded-2xl border border-black-200 max-w-sm w-full p-6 text-center space-y-5">
-        <div className="mx-auto h-12 w-12 rounded-2xl bg-cinnabar-100 flex items-center justify-center">
-          <AlertTriangle className="h-6 w-6 text-cinnabar-500" />
+      <div className="bg-surface rounded-2xl border border-ink-200 max-w-sm w-full p-6 text-center space-y-5">
+        <div className="mx-auto h-12 w-12 rounded-2xl bg-pepper-100 flex items-center justify-center">
+          <AlertTriangle className="h-6 w-6 text-pepper-500" />
         </div>
         <div className="space-y-2">
-          <h1 className="text-xl font-extrabold text-black-900">
+          <h1 className="text-xl font-extrabold text-ink-900">
             Live Operations failed to load
           </h1>
-          <p className="text-sm text-black-500 leading-relaxed break-words">
+          <p className="text-sm text-ink-500 leading-relaxed break-words">
             {error.message
               ? error.message
               : "An unexpected error occurred. It's usually temporary — try again in a moment."}
@@ -41,12 +41,12 @@ export default function AdminLiveOpsError({
         </div>
         <button
           onClick={reset}
-          className="w-full bg-purple-600 text-white py-3.5 rounded-2xl font-bold text-sm hover:bg-purple-700 transition-colors"
+          className="w-full bg-brand text-white py-3.5 rounded-2xl font-bold text-sm hover:bg-brand-hover transition-colors"
         >
           Try again
         </button>
         {error.digest && (
-          <p className="text-[11px] text-black-400">Ref: {error.digest}</p>
+          <p className="text-[11px] text-ink-400">Ref: {error.digest}</p>
         )}
       </div>
     </div>

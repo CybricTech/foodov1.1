@@ -156,39 +156,39 @@ const COLUMN_CONFIG: Record<
 > = {
   new: {
     label: "New Orders",
-    accentBg: "bg-dixie-50",
-    accentText: "text-dixie-600",
-    accentBorder: "border-dixie-200",
-    badgeBg: "bg-dixie-500",
+    accentBg: "bg-saffron-50",
+    accentText: "text-saffron-600",
+    accentBorder: "border-saffron-200",
+    badgeBg: "bg-saffron-500",
     badgeText: "text-white",
-    dotColor: "bg-dixie-500",
+    dotColor: "bg-saffron-500",
   },
   in_progress: {
     label: "In Progress",
-    accentBg: "bg-purple-50",
-    accentText: "text-purple-600",
-    accentBorder: "border-purple-200",
-    badgeBg: "bg-purple-500",
+    accentBg: "bg-leaf-50",
+    accentText: "text-leaf-600",
+    accentBorder: "border-leaf-200",
+    badgeBg: "bg-brand",
     badgeText: "text-white",
-    dotColor: "bg-purple-500",
+    dotColor: "bg-brand",
   },
   in_transit: {
     label: "In Transit",
-    accentBg: "bg-blue-50",
-    accentText: "text-blue-600",
-    accentBorder: "border-blue-200",
-    badgeBg: "bg-blue-500",
+    accentBg: "bg-info-50",
+    accentText: "text-info-600",
+    accentBorder: "border-info-200",
+    badgeBg: "bg-info-500",
     badgeText: "text-white",
-    dotColor: "bg-blue-500",
+    dotColor: "bg-info-500",
   },
   completed: {
     label: "Completed",
-    accentBg: "bg-viridian-50",
-    accentText: "text-viridian-600",
-    accentBorder: "border-viridian-200",
-    badgeBg: "bg-viridian-500",
+    accentBg: "bg-success-50",
+    accentText: "text-success-600",
+    accentBorder: "border-success-200",
+    badgeBg: "bg-success-500",
     badgeText: "text-white",
-    dotColor: "bg-viridian-500",
+    dotColor: "bg-success-500",
   },
 };
 
@@ -762,25 +762,25 @@ export function FrontlineOrdersClient({
   const totalActive = columns.new.length + columns.in_progress.length + columns.in_transit.length;
 
   return (
-    <div className="min-h-screen bg-black-50">
+    <div className="min-h-screen bg-canvas">
       {/* Header */}
-      <div className="bg-white border-b border-black-100 px-4 md:px-6 py-4">
+      <div className="bg-surface border-b border-ink-100 px-4 md:px-6 py-4">
         <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
           <div>
             <div className="flex items-center gap-2.5">
-              <h1 className="text-xl font-bold text-black-900 tracking-tight">
+              <h1 className="text-xl font-bold text-ink-900 tracking-tight">
                 Kitchen Display
               </h1>
               {columns.new.length > 0 && (
-                <span className="flex items-center gap-1 bg-dixie-100 text-dixie-600 text-xs font-bold px-2 py-0.5 rounded-full">
-                  <span className="w-1.5 h-1.5 bg-dixie-500 rounded-full animate-pulse" />
+                <span className="flex items-center gap-1 bg-saffron-100 text-saffron-600 text-xs font-bold px-2 py-0.5 rounded-full">
+                  <span className="w-1.5 h-1.5 bg-saffron-500 rounded-full animate-pulse" />
                   {columns.new.length} new
                 </span>
               )}
             </div>
             <div className="flex items-center gap-1.5 mt-0.5">
-              <Clock size={12} className="text-black-400" />
-              <p className="text-xs text-black-400">
+              <Clock size={12} className="text-ink-400" />
+              <p className="text-xs text-ink-400">
                 {totalActive} active &middot; {completedCount}{" "}
                 completed
               </p>
@@ -796,8 +796,8 @@ export function FrontlineOrdersClient({
               className={cn(
                 "flex h-9 items-center gap-1.5 px-3 rounded-xl text-xs font-medium transition-colors duration-150 cursor-pointer border",
                 soundEnabled
-                  ? "bg-purple-50 text-purple-600 border-purple-200"
-                  : "bg-black-50 text-black-400 border-black-200"
+                  ? "bg-leaf-50 text-leaf-600 border-leaf-200"
+                  : "bg-ink-50 text-ink-400 border-ink-200"
               )}
               aria-label={soundEnabled ? "Mute notifications" : "Enable notifications"}
             >
@@ -814,7 +814,7 @@ export function FrontlineOrdersClient({
             {/* Refresh */}
             <button
               onClick={() => window.location.reload()}
-              className="flex h-9 items-center gap-1.5 px-3 rounded-xl text-xs font-medium text-black-500 bg-white border border-black-200 hover:bg-black-50 transition-colors duration-150 cursor-pointer"
+              className="flex h-9 items-center gap-1.5 px-3 rounded-xl text-xs font-medium text-ink-500 bg-surface border border-ink-200 hover:bg-ink-50 transition-colors duration-150 cursor-pointer"
               aria-label="Refresh orders"
             >
               <RefreshCw size={14} />
@@ -824,7 +824,7 @@ export function FrontlineOrdersClient({
             <Link
               href="/dashboard/frontline/payment-links"
               aria-label="Payment links"
-              className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-black-200 bg-white px-3 text-sm font-semibold text-black-700 hover:bg-black-50 transition-colors duration-150"
+              className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-ink-200 bg-surface px-3 text-sm font-semibold text-ink-700 hover:bg-ink-50 transition-colors duration-150"
             >
               <Link2 size={14} />
               <span className="hidden sm:inline">Payment links</span>
@@ -853,11 +853,11 @@ export function FrontlineOrdersClient({
       {/* Error banner */}
       {actionError && (
         <div className="px-4 md:px-6 pt-4">
-          <div className="bg-cinnabar-100 text-cinnabar-500 text-sm px-4 py-3 rounded-xl border border-cinnabar-200 flex items-center justify-between">
+          <div className="bg-pepper-100 text-pepper-500 text-sm px-4 py-3 rounded-xl border border-pepper-200 flex items-center justify-between">
             <span>{actionError}</span>
             <button
               onClick={() => setActionError(null)}
-              className="text-cinnabar-400 hover:text-cinnabar-600 text-xs font-medium cursor-pointer ml-3"
+              className="text-pepper-400 hover:text-pepper-600 text-xs font-medium cursor-pointer ml-3"
             >
               Dismiss
             </button>
@@ -882,17 +882,17 @@ export function FrontlineOrdersClient({
       {/* Dispatch modal */}
       {dispatchModal && (
         <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-sm">
+          <div className="bg-surface rounded-2xl shadow-2xl w-full max-w-sm">
             {dispatchModal.step === "select" ? (
               <>
                 <div className="px-5 pt-5 pb-3 flex items-start justify-between">
                   <div>
-                    <h3 className="text-base font-bold text-black-900">Choose Delivery Method</h3>
-                    <p className="text-xs text-black-400 mt-0.5">Order #{dispatchModal.order.order_number}</p>
+                    <h3 className="text-base font-bold text-ink-900">Choose Delivery Method</h3>
+                    <p className="text-xs text-ink-400 mt-0.5">Order #{dispatchModal.order.order_number}</p>
                   </div>
                   <button
                     onClick={() => setDispatchModal(null)}
-                    className="text-black-400 hover:text-black-600 cursor-pointer p-1 -mt-1 -mr-1"
+                    className="text-ink-400 hover:text-ink-600 cursor-pointer p-1 -mt-1 -mr-1"
                   >
                     <X size={18} />
                   </button>
@@ -900,22 +900,22 @@ export function FrontlineOrdersClient({
                 <div className="px-5 pb-5 grid grid-cols-2 gap-3">
                   <button
                     onClick={() => setDispatchModal({ ...dispatchModal, selectedType: "platform_rider", step: "confirm" })}
-                    className="flex flex-col items-center gap-2.5 p-4 rounded-xl border-2 border-purple-200 bg-purple-50 hover:bg-purple-100 active:scale-95 transition-all cursor-pointer"
+                    className="flex flex-col items-center gap-2.5 p-4 rounded-xl border-2 border-leaf-200 bg-leaf-50 hover:bg-leaf-100 active:scale-95 transition-all cursor-pointer"
                   >
-                    <Radio size={26} className="text-purple-600" />
+                    <Radio size={26} className="text-leaf-600" />
                     <div className="text-center">
-                      <p className="text-sm font-bold text-purple-700">Platform Rider</p>
-                      <p className="text-[10px] text-purple-500 mt-0.5">Request from app</p>
+                      <p className="text-sm font-bold text-leaf-700">Platform Rider</p>
+                      <p className="text-[10px] text-leaf-500 mt-0.5">Request from app</p>
                     </div>
                   </button>
                   <button
                     onClick={() => setDispatchModal({ ...dispatchModal, selectedType: "own_rider", step: "confirm" })}
-                    className="flex flex-col items-center gap-2.5 p-4 rounded-xl border-2 border-black-200 bg-black-50 hover:bg-black-100 active:scale-95 transition-all cursor-pointer"
+                    className="flex flex-col items-center gap-2.5 p-4 rounded-xl border-2 border-ink-200 bg-ink-50 hover:bg-ink-100 active:scale-95 transition-all cursor-pointer"
                   >
-                    <UserCheck size={26} className="text-black-700" />
+                    <UserCheck size={26} className="text-ink-700" />
                     <div className="text-center">
-                      <p className="text-sm font-bold text-black-900">In-House Rider</p>
-                      <p className="text-[10px] text-black-500 mt-0.5">Your own rider</p>
+                      <p className="text-sm font-bold text-ink-900">In-House Rider</p>
+                      <p className="text-[10px] text-ink-500 mt-0.5">Your own rider</p>
                     </div>
                   </button>
                 </div>
@@ -923,26 +923,26 @@ export function FrontlineOrdersClient({
             ) : (
               <>
                 <div className="px-5 pt-5 pb-3">
-                  <h3 className="text-base font-bold text-black-900">Confirm Dispatch</h3>
-                  <p className="text-xs text-black-400 mt-0.5">Order #{dispatchModal.order.order_number}</p>
+                  <h3 className="text-base font-bold text-ink-900">Confirm Dispatch</h3>
+                  <p className="text-xs text-ink-400 mt-0.5">Order #{dispatchModal.order.order_number}</p>
                 </div>
                 <div className="px-5 pb-2">
                   <div
                     className={cn(
                       "rounded-xl p-4 flex items-center gap-3",
-                      dispatchModal.selectedType === "platform_rider" ? "bg-purple-50" : "bg-black-50"
+                      dispatchModal.selectedType === "platform_rider" ? "bg-leaf-50" : "bg-ink-50"
                     )}
                   >
                     {dispatchModal.selectedType === "platform_rider" ? (
-                      <Radio size={22} className="text-purple-600 flex-shrink-0" />
+                      <Radio size={22} className="text-leaf-600 flex-shrink-0" />
                     ) : (
-                      <UserCheck size={22} className="text-black-700 flex-shrink-0" />
+                      <UserCheck size={22} className="text-ink-700 flex-shrink-0" />
                     )}
                     <div>
-                      <p className={cn("text-sm font-bold", dispatchModal.selectedType === "platform_rider" ? "text-purple-700" : "text-black-900")}>
+                      <p className={cn("text-sm font-bold", dispatchModal.selectedType === "platform_rider" ? "text-leaf-700" : "text-ink-900")}>
                         {dispatchModal.selectedType === "platform_rider" ? "Platform Rider" : "In-House Rider"}
                       </p>
-                      <p className="text-xs text-black-500 mt-0.5">
+                      <p className="text-xs text-ink-500 mt-0.5">
                         {dispatchModal.selectedType === "platform_rider"
                           ? "A rider will be requested from the app"
                           : "Your own rider will handle delivery"}
@@ -950,14 +950,14 @@ export function FrontlineOrdersClient({
                     </div>
                   </div>
                   {dispatchError && (
-                    <p className="text-xs text-cinnabar-500 mt-3">{dispatchError}</p>
+                    <p className="text-xs text-pepper-500 mt-3">{dispatchError}</p>
                   )}
                 </div>
                 <div className="px-5 pb-5 pt-3 flex gap-3">
                   <button
                     onClick={() => setDispatchModal({ ...dispatchModal, step: "select" })}
                     disabled={dispatchLoading}
-                    className="flex-1 px-4 py-2.5 rounded-xl border border-black-200 text-sm font-semibold text-black-700 hover:bg-black-50 disabled:opacity-60 transition-colors cursor-pointer"
+                    className="flex-1 px-4 py-2.5 rounded-xl border border-ink-200 text-sm font-semibold text-ink-700 hover:bg-ink-50 disabled:opacity-60 transition-colors cursor-pointer"
                   >
                     Back
                   </button>
@@ -967,8 +967,8 @@ export function FrontlineOrdersClient({
                     className={cn(
                       "flex-1 px-4 py-2.5 rounded-xl text-sm font-bold text-white disabled:opacity-60 transition-colors cursor-pointer",
                       dispatchModal.selectedType === "platform_rider"
-                        ? "bg-purple-500 hover:bg-purple-400"
-                        : "bg-black-900 hover:bg-black-700"
+                        ? "bg-brand hover:bg-brand-hover"
+                        : "bg-ink-900 hover:bg-ink-700"
                     )}
                   >
                     {dispatchLoading ? "Dispatching…" : "Confirm"}
@@ -983,7 +983,7 @@ export function FrontlineOrdersClient({
       {/* Mobile tab view */}
       <div className="lg:hidden">
         {/* Tab bar */}
-        <div className="sticky top-0 z-10 bg-white border-b border-black-100">
+        <div className="sticky top-0 z-10 bg-surface border-b border-ink-100">
           <div className="flex overflow-x-auto scrollbar-none px-1 gap-0.5">
             {(["new", "in_progress", "in_transit", "completed"] as Column[]).map((col) => {
               const config = COLUMN_CONFIG[col];
@@ -997,7 +997,7 @@ export function FrontlineOrdersClient({
                     "flex items-center gap-1.5 px-3 py-3 text-xs font-semibold whitespace-nowrap border-b-2 -mb-px transition-colors cursor-pointer",
                     isActive
                       ? cn("border-current", config.accentText)
-                      : "border-transparent text-black-400 hover:text-black-600"
+                      : "border-transparent text-ink-400 hover:text-ink-600"
                   )}
                 >
                   {config.label}
@@ -1007,7 +1007,7 @@ export function FrontlineOrdersClient({
                         "text-[10px] font-bold min-w-[18px] h-[18px] px-1 rounded-full flex items-center justify-center",
                         isActive
                           ? cn(config.badgeBg, config.badgeText)
-                          : "bg-black-100 text-black-500"
+                          : "bg-ink-100 text-ink-500"
                       )}
                     >
                       {count}
@@ -1023,8 +1023,8 @@ export function FrontlineOrdersClient({
         <div className="p-4 space-y-3 pb-24">
           {columns[activeTab].length === 0 ? (
             <div className="flex flex-col items-center justify-center py-16">
-              <Inbox size={28} strokeWidth={1.5} className="mb-2 text-black-300" />
-              <p className="text-sm font-medium text-black-400">
+              <Inbox size={28} strokeWidth={1.5} className="mb-2 text-ink-300" />
+              <p className="text-sm font-medium text-ink-400">
                 {activeTab === "new"
                   ? "No new orders"
                   : activeTab === "in_progress"
@@ -1034,14 +1034,14 @@ export function FrontlineOrdersClient({
                       : "No completed orders"}
               </p>
               {activeTab === "new" && (
-                <p className="text-xs text-black-300 mt-1">New orders appear here in real time</p>
+                <p className="text-xs text-ink-300 mt-1">New orders appear here in real time</p>
               )}
             </div>
           ) : (
             columns[activeTab].map((order) => (
               <div
                 key={order.id}
-                className="bg-white rounded-2xl border border-black-100 overflow-hidden"
+                className="bg-surface rounded-2xl border border-ink-100 overflow-hidden"
               >
                 <FrontlineOrderCard
                   order={order}
@@ -1104,15 +1104,15 @@ export function FrontlineOrdersClient({
                 {/* Column body */}
                 <div
                   className={cn(
-                    "flex-1 rounded-b-2xl border border-t-0 bg-white overflow-y-auto",
+                    "flex-1 rounded-b-2xl border border-t-0 bg-surface overflow-y-auto",
                     config.accentBorder
                   )}
                   style={{ maxHeight: "calc(100vh - 200px)" }}
                 >
                   {colOrders.length === 0 ? (
-                    <div className="flex flex-col items-center justify-center py-16 text-black-300">
+                    <div className="flex flex-col items-center justify-center py-16 text-ink-300">
                       <Inbox size={28} strokeWidth={1.5} className="mb-2" />
-                      <p className="text-xs font-medium text-black-400">
+                      <p className="text-xs font-medium text-ink-400">
                         {col === "new"
                           ? "No new orders"
                           : col === "in_progress"
@@ -1122,13 +1122,13 @@ export function FrontlineOrdersClient({
                               : "No completed orders"}
                       </p>
                       {col === "new" && (
-                        <p className="text-[11px] text-black-300 mt-0.5">
+                        <p className="text-[11px] text-ink-300 mt-0.5">
                           New orders appear here in real time
                         </p>
                       )}
                     </div>
                   ) : (
-                    <div className="divide-y divide-black-50">
+                    <div className="divide-y divide-ink-50">
                       {colOrders.map((order) => (
                         <FrontlineOrderCard
                           key={order.id}
@@ -1194,7 +1194,7 @@ function FrontlineOrderCard({
     <div
       className={cn(
         "transition-all duration-500",
-        isNew && "bg-dixie-50/50 animate-pulse"
+        isNew && "bg-saffron-50/50 animate-pulse"
       )}
     >
       {/* Card header — always visible */}
@@ -1202,17 +1202,17 @@ function FrontlineOrderCard({
         <div className="flex items-start justify-between gap-3">
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="font-bold text-black-900 text-sm">
+              <span className="font-bold text-ink-900 text-sm">
                 #{order.order_number}
               </span>
               <FulfillmentBadge type={order.fulfillment_type} />
             </div>
             <div className="flex items-center gap-2 mt-1">
-              <span className="text-xs text-black-500 font-medium truncate">
+              <span className="text-xs text-ink-500 font-medium truncate">
                 {order.customer_name}
               </span>
-              <span className="text-black-200 text-xs">&middot;</span>
-              <span className="text-[11px] text-black-400" suppressHydrationWarning>
+              <span className="text-ink-200 text-xs">&middot;</span>
+              <span className="text-[11px] text-ink-400" suppressHydrationWarning>
                 {formatTimeAgo(order.created_at)}
               </span>
             </div>
@@ -1225,15 +1225,15 @@ function FrontlineOrderCard({
                 void printEngine.printNow(toReceiptOrder(order));
               }}
               title="Reprint receipt"
-              className="p-1.5 rounded-lg text-black-400 hover:text-black-700 hover:bg-black-50 transition-colors"
+              className="p-1.5 rounded-lg text-ink-400 hover:text-ink-700 hover:bg-ink-50 transition-colors"
             >
               <Printer size={15} />
             </button>
             <div className="text-right">
-              <p className="text-sm font-bold text-black-900">
+              <p className="text-sm font-bold text-ink-900">
                 {formatKobo(order.total_kobo)}
               </p>
-              <p className="text-[10px] text-black-400 mt-0.5">
+              <p className="text-[10px] text-ink-400 mt-0.5">
                 {itemCount} item{itemCount !== 1 ? "s" : ""}
               </p>
             </div>
@@ -1252,7 +1252,7 @@ function FrontlineOrderCard({
             order while the merchant sets how long until it's ready. */}
         {column === "new" && showConfirm ? (
           <div className="mt-3 space-y-2.5">
-            <p className="text-[11px] text-black-400 text-center">
+            <p className="text-[11px] text-ink-400 text-center">
               How long until it&rsquo;s ready? The customer sees this.
             </p>
             <div className="flex items-center justify-center gap-3">
@@ -1260,7 +1260,7 @@ function FrontlineOrderCard({
                 type="button"
                 onClick={() => setConfirmMinutes((m) => Math.max(1, m - 5))}
                 disabled={loading}
-                className="w-9 h-9 rounded-lg border border-black-200 text-black-600 text-lg font-semibold hover:bg-black-50 transition-colors cursor-pointer disabled:opacity-50"
+                className="w-9 h-9 rounded-lg border border-ink-200 text-ink-600 text-lg font-semibold hover:bg-ink-50 transition-colors cursor-pointer disabled:opacity-50"
                 aria-label="Decrease 5 minutes"
               >
                 −
@@ -1275,15 +1275,15 @@ function FrontlineOrderCard({
                     const v = parseInt(e.target.value, 10);
                     setConfirmMinutes(Number.isFinite(v) ? Math.min(240, Math.max(1, v)) : 1);
                   }}
-                  className="w-14 text-center text-xl font-extrabold text-black-900 border-b-2 border-black-200 focus:outline-none focus:border-dixie-500 tabular-nums"
+                  className="w-14 text-center text-xl font-extrabold text-ink-900 border-b-2 border-ink-200 focus:outline-none focus:border-saffron-500 tabular-nums"
                 />
-                <span className="text-xs text-black-500">min</span>
+                <span className="text-xs text-ink-500">min</span>
               </div>
               <button
                 type="button"
                 onClick={() => setConfirmMinutes((m) => Math.min(240, m + 5))}
                 disabled={loading}
-                className="w-9 h-9 rounded-lg border border-black-200 text-black-600 text-lg font-semibold hover:bg-black-50 transition-colors cursor-pointer disabled:opacity-50"
+                className="w-9 h-9 rounded-lg border border-ink-200 text-ink-600 text-lg font-semibold hover:bg-ink-50 transition-colors cursor-pointer disabled:opacity-50"
                 aria-label="Increase 5 minutes"
               >
                 +
@@ -1296,14 +1296,14 @@ function FrontlineOrderCard({
                   setShowConfirm(false);
                 }}
                 disabled={loading}
-                className="flex-1 bg-dixie-500 hover:bg-dixie-400 disabled:opacity-60 text-white text-xs font-semibold py-2 px-3 rounded-lg transition-colors duration-150 cursor-pointer"
+                className="flex-1 bg-saffron-500 hover:bg-saffron-400 disabled:opacity-60 text-white text-xs font-semibold py-2 px-3 rounded-lg transition-colors duration-150 cursor-pointer"
               >
                 {loading ? "Accepting…" : "Accept Order"}
               </button>
               <button
                 onClick={() => setShowConfirm(false)}
                 disabled={loading}
-                className="px-3 text-black-500 border border-black-200 text-xs font-medium rounded-lg hover:bg-black-50 transition-colors duration-150 cursor-pointer disabled:opacity-50"
+                className="px-3 text-ink-500 border border-ink-200 text-xs font-medium rounded-lg hover:bg-ink-50 transition-colors duration-150 cursor-pointer disabled:opacity-50"
               >
                 Back
               </button>
@@ -1320,7 +1320,7 @@ function FrontlineOrderCard({
                 setShowConfirm(true);
               }}
               disabled={loading}
-              className="flex-1 bg-dixie-500 hover:bg-dixie-400 disabled:opacity-60 text-white text-xs font-semibold py-2 px-3 rounded-lg transition-colors duration-150 cursor-pointer"
+              className="flex-1 bg-saffron-500 hover:bg-saffron-400 disabled:opacity-60 text-white text-xs font-semibold py-2 px-3 rounded-lg transition-colors duration-150 cursor-pointer"
             >
               {loading ? "Updating…" : "Accept"}
             </button>
@@ -1331,7 +1331,7 @@ function FrontlineOrderCard({
               <button
                 onClick={() => onDispatchReady?.(order)}
                 disabled={loading}
-                className="flex-1 bg-viridian-500 hover:bg-viridian-400 disabled:opacity-60 text-white text-xs font-semibold py-2 px-3 rounded-lg transition-colors duration-150 cursor-pointer"
+                className="flex-1 bg-brand hover:bg-success-400 disabled:opacity-60 text-white text-xs font-semibold py-2 px-3 rounded-lg transition-colors duration-150 cursor-pointer"
               >
                 {loading ? "Updating…" : "Ready → Dispatch"}
               </button>
@@ -1339,7 +1339,7 @@ function FrontlineOrderCard({
               <button
                 onClick={() => onUpdateStatus(order.id, "ready_for_pickup")}
                 disabled={loading}
-                className="flex-1 bg-viridian-500 hover:bg-viridian-400 disabled:opacity-60 text-white text-xs font-semibold py-2 px-3 rounded-lg transition-colors duration-150 cursor-pointer"
+                className="flex-1 bg-brand hover:bg-success-400 disabled:opacity-60 text-white text-xs font-semibold py-2 px-3 rounded-lg transition-colors duration-150 cursor-pointer"
               >
                 {loading ? "Updating…" : "Ready"}
               </button>
@@ -1354,7 +1354,7 @@ function FrontlineOrderCard({
                   <button
                     onClick={() => onDispatchReady?.(order)}
                     disabled={loading}
-                    className="flex-1 bg-purple-500 hover:bg-purple-400 disabled:opacity-60 text-white text-xs font-semibold py-2 px-3 rounded-lg transition-colors duration-150 cursor-pointer"
+                    className="flex-1 bg-brand hover:bg-brand-hover disabled:opacity-60 text-white text-xs font-semibold py-2 px-3 rounded-lg transition-colors duration-150 cursor-pointer"
                   >
                     Assign Rider
                   </button>
@@ -1363,7 +1363,7 @@ function FrontlineOrderCard({
                 <button
                   onClick={() => onUpdateStatus(order.id, "delivered")}
                   disabled={loading}
-                  className="flex-1 bg-viridian-500 hover:bg-viridian-400 disabled:opacity-60 text-white text-xs font-semibold py-2 px-3 rounded-lg transition-colors duration-150 cursor-pointer"
+                  className="flex-1 bg-brand hover:bg-success-400 disabled:opacity-60 text-white text-xs font-semibold py-2 px-3 rounded-lg transition-colors duration-150 cursor-pointer"
                 >
                   {loading ? "Updating…" : "Mark Collected"}
                 </button>
@@ -1372,7 +1372,7 @@ function FrontlineOrderCard({
                 <button
                   onClick={() => onUpdateStatus(order.id, "delivered")}
                   disabled={loading}
-                  className="flex-1 bg-viridian-500 hover:bg-viridian-400 disabled:opacity-60 text-white text-xs font-semibold py-2 px-3 rounded-lg transition-colors duration-150 cursor-pointer"
+                  className="flex-1 bg-brand hover:bg-success-400 disabled:opacity-60 text-white text-xs font-semibold py-2 px-3 rounded-lg transition-colors duration-150 cursor-pointer"
                 >
                   {loading ? "Updating…" : "Mark Delivered"}
                 </button>
@@ -1380,7 +1380,7 @@ function FrontlineOrderCard({
               {(order.status === "assigned_to_rider" ||
                 (riderEngaged &&
                   ["ready_for_pickup", "in_transit"].includes(order.status))) && (
-                <span className="flex-1 text-center text-xs text-purple-600 font-semibold py-2 bg-purple-50 rounded-lg">
+                <span className="flex-1 text-center text-xs text-leaf-600 font-semibold py-2 bg-leaf-50 rounded-lg">
                   Foodo rider handling
                 </span>
               )}
@@ -1394,8 +1394,8 @@ function FrontlineOrderCard({
               className={cn(
                 "flex items-center gap-1 px-2.5 py-2 rounded-lg text-xs font-medium transition-colors duration-150 cursor-pointer border",
                 expanded
-                  ? "bg-purple-50 text-purple-600 border-purple-200"
-                  : "bg-white text-black-500 border-black-200 hover:bg-black-50"
+                  ? "bg-leaf-50 text-leaf-600 border-leaf-200"
+                  : "bg-surface text-ink-500 border-ink-200 hover:bg-ink-50"
               )}
             >
               {expanded ? (
@@ -1417,14 +1417,14 @@ function FrontlineOrderCard({
 
       {/* Expanded details */}
       {(expanded || alwaysExpanded) && (
-        <div className="border-t border-black-100 bg-black-50/30">
+        <div className="border-t border-ink-100 bg-ink-50/30">
 
           {/* Customer contact */}
           <div className="px-4 pt-3 pb-2 flex items-center gap-3 flex-wrap">
             {order.customer_phone && (
               <a
                 href={`tel:${order.customer_phone}`}
-                className="flex items-center gap-1.5 text-xs font-semibold text-purple-600 hover:text-purple-700 transition-colors"
+                className="flex items-center gap-1.5 text-xs font-semibold text-leaf-600 hover:text-leaf-700 transition-colors"
               >
                 <Phone size={12} className="flex-shrink-0" />
                 {order.customer_phone}
@@ -1434,8 +1434,8 @@ function FrontlineOrderCard({
               className={cn(
                 "text-[10px] font-semibold px-2 py-0.5 rounded-full",
                 order.payment_status === "paid"
-                  ? "bg-viridian-50 text-viridian-700"
-                  : "bg-dixie-50 text-dixie-600"
+                  ? "bg-success-50 text-success-700"
+                  : "bg-saffron-50 text-saffron-600"
               )}
             >
               {order.payment_status === "paid" ? "Paid" : order.payment_status ?? "Unpaid"}
@@ -1452,14 +1452,14 @@ function FrontlineOrderCard({
                 <div key={item.id}>
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-start gap-2 flex-1 min-w-0">
-                      <span className="w-5 h-5 rounded-md bg-purple-50 text-purple-600 text-[11px] font-bold flex items-center justify-center flex-shrink-0 mt-0.5">
+                      <span className="w-5 h-5 rounded-md bg-leaf-50 text-leaf-600 text-[11px] font-bold flex items-center justify-center flex-shrink-0 mt-0.5">
                         {item.quantity}
                       </span>
-                      <span className="text-sm font-medium text-black-900 leading-snug">
+                      <span className="text-sm font-medium text-ink-900 leading-snug">
                         {item.item_name}
                       </span>
                     </div>
-                    <span className="text-xs font-semibold text-black-700 flex-shrink-0">
+                    <span className="text-xs font-semibold text-ink-700 flex-shrink-0">
                       {formatKobo(item.line_total_kobo)}
                     </span>
                   </div>
@@ -1473,12 +1473,12 @@ function FrontlineOrderCard({
                               key={c.choiceId}
                               className="flex items-center justify-between"
                             >
-                              <span className="text-xs text-black-400">
+                              <span className="text-xs text-ink-400">
                                 {qty > 1 ? `${qty}x ` : ""}
                                 {c.choiceName}
                               </span>
                               {c.priceModifierKobo > 0 && (
-                                <span className="text-xs text-black-400">
+                                <span className="text-xs text-ink-400">
                                   +{formatKobo(c.priceModifierKobo * qty)}
                                 </span>
                               )}
@@ -1494,9 +1494,9 @@ function FrontlineOrderCard({
                     another muted modifier line.
                   */}
                   {item.special_request && (
-                    <div className="ml-7 mt-1.5 flex items-start gap-1.5 rounded-lg bg-amber-50 border border-amber-200 px-2 py-1.5">
-                      <span aria-hidden="true" className="text-amber-600 text-xs leading-none mt-0.5">⚠</span>
-                      <span className="text-xs font-medium text-amber-900 leading-snug">
+                    <div className="ml-7 mt-1.5 flex items-start gap-1.5 rounded-lg bg-saffron-50 border border-saffron-200 px-2 py-1.5">
+                      <span aria-hidden="true" className="text-saffron-600 text-xs leading-none mt-0.5">⚠</span>
+                      <span className="text-xs font-medium text-saffron-900 leading-snug">
                         <span className="sr-only">Special request: </span>
                         {item.special_request}
                       </span>
@@ -1510,7 +1510,7 @@ function FrontlineOrderCard({
           {/* Special instructions */}
           {order.special_instructions && (
             <div className="px-4 pb-3">
-              <div className="flex items-start gap-2 bg-dixie-50 border border-dixie-100 text-dixie-600 text-xs px-3 py-2 rounded-lg">
+              <div className="flex items-start gap-2 bg-saffron-50 border border-saffron-100 text-saffron-600 text-xs px-3 py-2 rounded-lg">
                 <StickyNote size={12} className="flex-shrink-0 mt-0.5" />
                 <span>{order.special_instructions}</span>
               </div>
@@ -1520,44 +1520,44 @@ function FrontlineOrderCard({
           {/* Delivery address */}
           {order.fulfillment_type === "delivery" && order.delivery_address && (
             <div className="px-4 pb-3">
-              <div className="flex items-start gap-1.5 text-xs text-black-500 leading-relaxed">
-                <MapPin size={12} className="flex-shrink-0 mt-0.5 text-black-400" />
+              <div className="flex items-start gap-1.5 text-xs text-ink-500 leading-relaxed">
+                <MapPin size={12} className="flex-shrink-0 mt-0.5 text-ink-400" />
                 <span>{order.delivery_address}</span>
               </div>
             </div>
           )}
 
           {/* Pricing breakdown */}
-          <div className="px-4 pt-2 pb-3 border-t border-black-100 space-y-1.5">
-            <div className="flex justify-between text-xs text-black-500">
+          <div className="px-4 pt-2 pb-3 border-t border-ink-100 space-y-1.5">
+            <div className="flex justify-between text-xs text-ink-500">
               <span>Subtotal</span>
               <span>{formatKobo(order.subtotal_kobo)}</span>
             </div>
             {order.delivery_fee_kobo > 0 && (
-              <div className="flex justify-between text-xs text-black-500">
+              <div className="flex justify-between text-xs text-ink-500">
                 <span>Delivery fee</span>
                 <span>{formatKobo(order.delivery_fee_kobo)}</span>
               </div>
             )}
             {order.vat_kobo > 0 && (
-              <div className="flex justify-between text-xs text-black-500">
+              <div className="flex justify-between text-xs text-ink-500">
                 <span>VAT</span>
                 <span>{formatKobo(order.vat_kobo)}</span>
               </div>
             )}
             {order.service_fee_kobo > 0 && (
-              <div className="flex justify-between text-xs text-black-500">
+              <div className="flex justify-between text-xs text-ink-500">
                 <span>Service fee</span>
                 <span>{formatKobo(order.service_fee_kobo)}</span>
               </div>
             )}
             {order.discount_kobo > 0 && (
-              <div className="flex justify-between text-xs text-purple-600 font-medium">
+              <div className="flex justify-between text-xs text-leaf-600 font-medium">
                 <span>Discount{order.discount_code ? ` (${order.discount_code})` : ""}</span>
                 <span>−{formatKobo(order.discount_kobo)}</span>
               </div>
             )}
-            <div className="flex justify-between text-sm font-bold text-black-900 pt-1.5 border-t border-black-100">
+            <div className="flex justify-between text-sm font-bold text-ink-900 pt-1.5 border-t border-ink-100">
               <span>Total</span>
               <span>{formatKobo(order.total_kobo)}</span>
             </div>
@@ -1592,9 +1592,9 @@ function ScheduledShelf({
   }, []);
 
   return (
-    <div className="bg-purple-50/60 border-b border-purple-100 px-4 md:px-6 py-2.5">
+    <div className="bg-leaf-50/60 border-b border-leaf-100 px-4 md:px-6 py-2.5">
       <div className="flex items-center gap-3">
-        <span className="flex items-center gap-1.5 text-xs font-bold text-purple-600 flex-shrink-0">
+        <span className="flex items-center gap-1.5 text-xs font-bold text-leaf-600 flex-shrink-0">
           <CalendarClock size={14} />
           Scheduled ({orders.length})
         </span>
@@ -1611,12 +1611,12 @@ function ScheduledShelf({
                   className={cn(
                     "flex items-center gap-2 pl-3 pr-2.5 py-1.5 rounded-full border text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap",
                     dueSoon
-                      ? "bg-dixie-50 border-dixie-200 text-dixie-700 hover:bg-dixie-100"
-                      : "bg-white border-purple-200 text-purple-700 hover:bg-purple-50"
+                      ? "bg-saffron-50 border-saffron-200 text-saffron-700 hover:bg-saffron-100"
+                      : "bg-surface border-leaf-200 text-leaf-700 hover:bg-leaf-50"
                   )}
                 >
                   <span>#{order.order_number}</span>
-                  <span className="text-black-300">·</span>
+                  <span className="text-ink-300">·</span>
                   <span className="font-bold tabular-nums">
                     {order.scheduled_for ? formatUntil(order.scheduled_for) : ""}
                   </span>
@@ -1660,28 +1660,28 @@ function ScheduledOrderModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md max-h-[85vh] overflow-y-auto">
+      <div className="bg-surface rounded-2xl shadow-2xl w-full max-w-md max-h-[85vh] overflow-y-auto">
         {/* Header */}
-        <div className="px-5 pt-5 pb-3 flex items-start justify-between sticky top-0 bg-white">
+        <div className="px-5 pt-5 pb-3 flex items-start justify-between sticky top-0 bg-surface">
           <div>
             <div className="flex items-center gap-2">
-              <h3 className="text-base font-bold text-black-900">#{order.order_number}</h3>
+              <h3 className="text-base font-bold text-ink-900">#{order.order_number}</h3>
               <FulfillmentBadge type={order.fulfillment_type} />
             </div>
             {order.scheduled_for && (
-              <p className="text-xs font-semibold text-purple-600 mt-1 flex items-center gap-1">
+              <p className="text-xs font-semibold text-leaf-600 mt-1 flex items-center gap-1">
                 <CalendarClock size={12} />
                 {formatLagosSlotLabel(new Date(order.scheduled_for))}
               </p>
             )}
-            <p className="text-xs text-black-400 mt-0.5">
+            <p className="text-xs text-ink-400 mt-0.5">
               {order.customer_name} · {formatKobo(order.total_kobo)} · {itemCount} item
               {itemCount !== 1 ? "s" : ""}
             </p>
           </div>
           <button
             onClick={onClose}
-            className="text-black-400 hover:text-black-600 cursor-pointer p-1 -mt-1 -mr-1"
+            className="text-ink-400 hover:text-ink-600 cursor-pointer p-1 -mt-1 -mr-1"
           >
             <X size={18} />
           </button>
@@ -1690,7 +1690,7 @@ function ScheduledOrderModal({
         {mode === "detail" && (
           <>
             {/* Items */}
-            <div className="px-5 py-3 space-y-2.5 border-t border-black-100">
+            <div className="px-5 py-3 space-y-2.5 border-t border-ink-100">
               {order.order_items.map((item) => {
                 const opts = Array.isArray(item.selected_options)
                   ? (item.selected_options as OptionSnapshot[])
@@ -1699,14 +1699,14 @@ function ScheduledOrderModal({
                   <div key={item.id}>
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex items-start gap-2 flex-1 min-w-0">
-                        <span className="w-5 h-5 rounded-md bg-purple-50 text-purple-600 text-[11px] font-bold flex items-center justify-center flex-shrink-0 mt-0.5">
+                        <span className="w-5 h-5 rounded-md bg-leaf-50 text-leaf-600 text-[11px] font-bold flex items-center justify-center flex-shrink-0 mt-0.5">
                           {item.quantity}
                         </span>
-                        <span className="text-sm font-medium text-black-900 leading-snug">
+                        <span className="text-sm font-medium text-ink-900 leading-snug">
                           {item.item_name}
                         </span>
                       </div>
-                      <span className="text-xs font-semibold text-black-700 flex-shrink-0">
+                      <span className="text-xs font-semibold text-ink-700 flex-shrink-0">
                         {formatKobo(item.line_total_kobo)}
                       </span>
                     </div>
@@ -1715,7 +1715,7 @@ function ScheduledOrderModal({
                         {opts.map((opt) =>
                           opt.choices.map((c) => (
                             <div key={c.choiceId} className="flex items-center justify-between">
-                              <span className="text-xs text-black-400">
+                              <span className="text-xs text-ink-400">
                                 {(c.quantity ?? 1) > 1 ? `${c.quantity}x ` : ""}
                                 {c.choiceName}
                               </span>
@@ -1725,9 +1725,9 @@ function ScheduledOrderModal({
                       </div>
                     )}
                     {item.special_request && (
-                      <div className="ml-7 mt-1.5 flex items-start gap-1.5 rounded-lg bg-amber-50 border border-amber-200 px-2 py-1.5">
-                        <span aria-hidden="true" className="text-amber-600 text-xs leading-none mt-0.5">⚠</span>
-                        <span className="text-xs font-medium text-amber-900 leading-snug">
+                      <div className="ml-7 mt-1.5 flex items-start gap-1.5 rounded-lg bg-saffron-50 border border-saffron-200 px-2 py-1.5">
+                        <span aria-hidden="true" className="text-saffron-600 text-xs leading-none mt-0.5">⚠</span>
+                        <span className="text-xs font-medium text-saffron-900 leading-snug">
                           <span className="sr-only">Special request: </span>
                           {item.special_request}
                         </span>
@@ -1742,7 +1742,7 @@ function ScheduledOrderModal({
               <div className="px-5 pb-2">
                 <a
                   href={`tel:${order.customer_phone}`}
-                  className="flex items-center gap-1.5 text-xs font-semibold text-purple-600 hover:text-purple-700"
+                  className="flex items-center gap-1.5 text-xs font-semibold text-leaf-600 hover:text-leaf-700"
                 >
                   <Phone size={12} />
                   {order.customer_phone}
@@ -1752,8 +1752,8 @@ function ScheduledOrderModal({
 
             {order.fulfillment_type === "delivery" && order.delivery_address && (
               <div className="px-5 pb-3">
-                <div className="flex items-start gap-1.5 text-xs text-black-500 leading-relaxed">
-                  <MapPin size={12} className="flex-shrink-0 mt-0.5 text-black-400" />
+                <div className="flex items-start gap-1.5 text-xs text-ink-500 leading-relaxed">
+                  <MapPin size={12} className="flex-shrink-0 mt-0.5 text-ink-400" />
                   <span>{order.delivery_address}</span>
                 </div>
               </div>
@@ -1761,7 +1761,7 @@ function ScheduledOrderModal({
 
             {order.special_instructions && (
               <div className="px-5 pb-3">
-                <div className="flex items-start gap-2 bg-dixie-50 border border-dixie-100 text-dixie-600 text-xs px-3 py-2 rounded-lg">
+                <div className="flex items-start gap-2 bg-saffron-50 border border-saffron-100 text-saffron-600 text-xs px-3 py-2 rounded-lg">
                   <StickyNote size={12} className="flex-shrink-0 mt-0.5" />
                   <span>{order.special_instructions}</span>
                 </div>
@@ -1769,11 +1769,11 @@ function ScheduledOrderModal({
             )}
 
             {/* Actions */}
-            <div className="px-5 pb-5 pt-2 border-t border-black-100 space-y-2">
+            <div className="px-5 pb-5 pt-2 border-t border-ink-100 space-y-2">
               <button
                 onClick={() => onActivateNow(order.id)}
                 disabled={loading}
-                className="w-full flex items-center justify-center gap-1.5 bg-purple-500 hover:bg-purple-400 disabled:opacity-60 text-white text-sm font-bold py-2.5 rounded-xl transition-colors duration-150 cursor-pointer"
+                className="w-full flex items-center justify-center gap-1.5 bg-brand hover:bg-brand-hover disabled:opacity-60 text-white text-sm font-bold py-2.5 rounded-xl transition-colors duration-150 cursor-pointer"
               >
                 <Zap size={14} />
                 {loading ? "Starting…" : "Pull forward — start now"}
@@ -1782,14 +1782,14 @@ function ScheduledOrderModal({
                 <button
                   onClick={() => setMode("reschedule")}
                   disabled={loading}
-                  className="flex-1 px-4 py-2.5 text-black-600 border border-black-200 text-xs font-semibold rounded-xl hover:bg-black-50 transition-colors duration-150 cursor-pointer disabled:opacity-50"
+                  className="flex-1 px-4 py-2.5 text-ink-600 border border-ink-200 text-xs font-semibold rounded-xl hover:bg-ink-50 transition-colors duration-150 cursor-pointer disabled:opacity-50"
                 >
                   Reschedule
                 </button>
                 <button
                   onClick={() => setMode("decline")}
                   disabled={loading}
-                  className="flex-1 px-4 py-2.5 text-cinnabar-500 border border-cinnabar-200 text-xs font-semibold rounded-xl hover:bg-cinnabar-100 transition-colors duration-150 cursor-pointer disabled:opacity-50"
+                  className="flex-1 px-4 py-2.5 text-pepper-500 border border-pepper-200 text-xs font-semibold rounded-xl hover:bg-pepper-100 transition-colors duration-150 cursor-pointer disabled:opacity-50"
                 >
                   Decline
                 </button>
@@ -1799,8 +1799,8 @@ function ScheduledOrderModal({
         )}
 
         {mode === "reschedule" && (
-          <div className="px-5 py-4 space-y-3 border-t border-black-100">
-            <p className="text-sm font-semibold text-black-900">Pick a new time</p>
+          <div className="px-5 py-4 space-y-3 border-t border-ink-100">
+            <p className="text-sm font-semibold text-ink-900">Pick a new time</p>
             <ScheduleSlotPicker
               openingHours={openingHours}
               schedulingSettings={schedulingSettings}
@@ -1811,7 +1811,7 @@ function ScheduledOrderModal({
             />
             <button
               onClick={() => setMode("detail")}
-              className="w-full text-black-500 border border-black-200 text-sm font-medium rounded-xl py-2.5 hover:bg-black-50 transition-colors duration-150 cursor-pointer"
+              className="w-full text-ink-500 border border-ink-200 text-sm font-medium rounded-xl py-2.5 hover:bg-ink-50 transition-colors duration-150 cursor-pointer"
             >
               Back
             </button>
@@ -1819,11 +1819,11 @@ function ScheduledOrderModal({
         )}
 
         {mode === "decline" && (
-          <div className="px-5 py-4 space-y-2.5 border-t border-black-100">
-            <p className="text-sm font-semibold text-black-900">
+          <div className="px-5 py-4 space-y-2.5 border-t border-ink-100">
+            <p className="text-sm font-semibold text-ink-900">
               Decline order #{order.order_number}?
             </p>
-            <p className="text-xs text-black-400">
+            <p className="text-xs text-ink-400">
               The customer will be notified by SMS and a refund processed manually.
             </p>
             <input
@@ -1831,7 +1831,7 @@ function ScheduledOrderModal({
               placeholder="Reason (shown to the customer)…"
               value={declineReason}
               onChange={(e) => setDeclineReason(e.target.value)}
-              className="w-full px-3 py-2.5 text-sm border border-black-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-cinnabar-500/20 focus:border-cinnabar-500 placeholder:text-black-300"
+              className="w-full px-3 py-2.5 text-sm border border-ink-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-pepper-500/20 focus:border-pepper-500 placeholder:text-ink-300"
               autoFocus
             />
             <div className="flex gap-2">
@@ -1840,13 +1840,13 @@ function ScheduledOrderModal({
                   if (declineReason.trim()) onDecline(order.id, declineReason.trim());
                 }}
                 disabled={!declineReason.trim() || loading}
-                className="flex-1 bg-cinnabar-500 hover:bg-cinnabar-500/90 disabled:opacity-50 text-white text-sm font-semibold py-2.5 rounded-xl transition-colors duration-150 cursor-pointer"
+                className="flex-1 bg-danger hover:bg-danger-hover disabled:opacity-50 text-white text-sm font-semibold py-2.5 rounded-xl transition-colors duration-150 cursor-pointer"
               >
                 {loading ? "Declining…" : "Confirm Decline"}
               </button>
               <button
                 onClick={() => setMode("detail")}
-                className="px-4 text-black-500 border border-black-200 text-sm font-medium rounded-xl hover:bg-black-50 transition-colors duration-150 cursor-pointer"
+                className="px-4 text-ink-500 border border-ink-200 text-sm font-medium rounded-xl hover:bg-ink-50 transition-colors duration-150 cursor-pointer"
               >
                 Keep
               </button>
@@ -1865,14 +1865,14 @@ function ScheduledOrderModal({
 function FulfillmentBadge({ type }: { type: string | null }) {
   if (type === "delivery") {
     return (
-      <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-1.5 py-0.5 rounded bg-purple-50 text-purple-600">
+      <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-1.5 py-0.5 rounded bg-leaf-50 text-leaf-600">
         <Bike size={10} />
         Delivery
       </span>
     );
   }
   return (
-    <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-1.5 py-0.5 rounded bg-black-100 text-black-500">
+    <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-1.5 py-0.5 rounded bg-ink-100 text-ink-500">
       <Package size={10} />
       Pickup
     </span>

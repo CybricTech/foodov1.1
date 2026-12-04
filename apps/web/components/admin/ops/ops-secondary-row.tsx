@@ -61,13 +61,13 @@ export function OpsSecondaryRow({
       <div className="mt-2 flex flex-wrap items-center gap-2">
         <Link
           href="/admin/riders"
-          className="inline-flex items-center gap-1.5 rounded-full border border-black-200 bg-white min-h-10 px-3 text-[11px] font-semibold text-black-500 hover:bg-black-50 hover:text-purple-600 transition-colors"
+          className="inline-flex items-center gap-1.5 rounded-full border border-ink-200 bg-surface min-h-10 px-3 text-[11px] font-semibold text-ink-500 hover:bg-ink-50 hover:text-leaf-600 transition-colors"
         >
           <Bike className="h-3.5 w-3.5" /> Riders Online · {ridersOnline}
         </Link>
         <Link
           href="/admin/settlements"
-          className="inline-flex items-center gap-1.5 rounded-full border border-black-200 bg-white min-h-10 px-3 text-[11px] font-semibold text-black-500 hover:bg-black-50 hover:text-purple-600 transition-colors"
+          className="inline-flex items-center gap-1.5 rounded-full border border-ink-200 bg-surface min-h-10 px-3 text-[11px] font-semibold text-ink-500 hover:bg-ink-50 hover:text-leaf-600 transition-colors"
         >
           <Wallet className="h-3.5 w-3.5" /> Settlements · {pendingSettlements}
         </Link>
@@ -86,13 +86,13 @@ function SecondaryCard({
   sub?: string;
 }) {
   return (
-    <div className="bg-white rounded-2xl border border-black-200 px-3.5 py-3">
-      <p className="text-[11px] text-black-400 font-medium truncate">
+    <div className="bg-surface rounded-2xl border border-ink-200 px-3.5 py-3">
+      <p className="text-[11px] text-ink-400 font-medium truncate">
         {label}
       </p>
-      <p className="text-lg font-extrabold text-black-900 mt-1">{value}</p>
+      <p className="text-lg font-extrabold text-ink-900 mt-1">{value}</p>
       {sub && (
-        <p className="text-[11px] text-black-400 mt-0.5 truncate">{sub}</p>
+        <p className="text-[11px] text-ink-400 mt-0.5 truncate">{sub}</p>
       )}
     </div>
   );

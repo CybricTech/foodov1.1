@@ -62,7 +62,7 @@ export function ItemPrice({ item, sale, className, muted }: ItemPriceProps) {
 
   if (!itemIsOnSale(item, sale)) {
     return (
-      <span className={cn(muted ? "text-black-300" : "text-primary", className)}>
+      <span className={cn(muted ? "text-ink-300" : "text-primary", className)}>
         {prefix}
         {formatKobo(kobo)}
       </span>
@@ -76,7 +76,7 @@ export function ItemPrice({ item, sale, className, muted }: ItemPriceProps) {
         {prefix}
         {formatKobo(newKobo)}
       </span>
-      <span className="text-[0.72em] font-medium text-black-400 line-through tabular-nums">
+      <span className="text-[0.72em] font-medium text-ink-400 line-through tabular-nums">
         {formatKobo(kobo)}
       </span>
     </span>
@@ -119,7 +119,7 @@ export function SaleBanner({ sale }: { sale: MenuSale | null }) {
       </span>
       <div className="min-w-0">
         <p className="text-sm font-bold leading-tight text-primary">{sale.label}</p>
-        <p className="text-[11px] leading-tight text-black-400">
+        <p className="text-[11px] leading-tight text-ink-400">
           Applied automatically at checkout
         </p>
       </div>

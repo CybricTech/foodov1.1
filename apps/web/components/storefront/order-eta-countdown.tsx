@@ -69,7 +69,7 @@ export function OrderEtaCountdown({
       className={cn(
         "rounded-2xl px-4 py-5 flex items-start gap-3 border",
         isLate
-          ? "bg-cinnabar-100 border-cinnabar-200"
+          ? "bg-pepper-100 border-pepper-200"
           : "bg-primary/5 border-primary/10"
       )}
     >
@@ -78,17 +78,17 @@ export function OrderEtaCountdown({
         strokeWidth={1.75}
         className={cn(
           "mt-0.5 flex-shrink-0",
-          isLate ? "text-cinnabar-500" : "text-primary"
+          isLate ? "text-pepper-500" : "text-primary"
         )}
       />
       <div className="flex-1 min-w-0">
         {isLate ? (
-          <p className="text-sm font-semibold text-cinnabar-500 leading-snug">
+          <p className="text-sm font-semibold text-pepper-500 leading-snug">
             Running late — your restaurant has been notified
           </p>
         ) : (
           <>
-            <p className="text-xs font-medium text-black-500 mb-0.5">
+            <p className="text-xs font-medium text-ink-500 mb-0.5">
               Ready by {formatTime(estimatedAt)}
             </p>
             <p className="text-sm font-bold text-primary">

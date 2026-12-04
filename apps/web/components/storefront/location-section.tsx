@@ -37,12 +37,12 @@ export function LocationSection({ restaurant, restaurantSlug }: LocationSectionP
 
   return (
     <section className="mt-10 px-4 pb-8">
-      <h2 className="text-2xl font-bold text-black-900 mb-5">Our location</h2>
+      <h2 className="text-2xl font-bold text-ink-900 mb-5">Our location</h2>
 
-      <div className="bg-black-50 rounded-2xl overflow-hidden border border-black-100">
+      <div className="bg-ink-50 rounded-2xl overflow-hidden border border-ink-100">
         {/* Map embed */}
         {addressParts.length > 0 && (
-          <div className="w-full h-44 bg-black-100">
+          <div className="w-full h-44 bg-ink-100">
             <iframe
               title={`${r.name} location`}
               width="100%"
@@ -57,9 +57,9 @@ export function LocationSection({ restaurant, restaurantSlug }: LocationSectionP
         <div className="p-5 space-y-5">
           {/* Restaurant name + city headline */}
           <div>
-            <p className="text-sm text-black-400">{r.name}</p>
+            <p className="text-sm text-ink-400">{r.name}</p>
             {(r.city || r.state) && (
-              <p className="text-xl font-bold text-black-900 mt-0.5">
+              <p className="text-xl font-bold text-ink-900 mt-0.5">
                 {[r.city, r.state].filter(Boolean).join(", ")}
               </p>
             )}
@@ -68,10 +68,10 @@ export function LocationSection({ restaurant, restaurantSlug }: LocationSectionP
           {/* Address */}
           {r.address && (
             <div>
-              <p className="text-xs text-black-400 mb-1.5">Address</p>
-              <p className="text-sm font-medium text-black-900 leading-relaxed">{r.address}</p>
+              <p className="text-xs text-ink-400 mb-1.5">Address</p>
+              <p className="text-sm font-medium text-ink-900 leading-relaxed">{r.address}</p>
               {(r.city || r.state) && (
-                <p className="text-sm font-medium text-black-900">
+                <p className="text-sm font-medium text-ink-900">
                   {[r.city, r.state].filter(Boolean).join(", ")}
                 </p>
               )}
@@ -81,11 +81,11 @@ export function LocationSection({ restaurant, restaurantSlug }: LocationSectionP
           {/* Contacts + Social */}
           {(r.phone || socialLinks.length > 0) && (
             <div>
-              <p className="text-xs text-black-400 mb-1.5">Contacts</p>
+              <p className="text-xs text-ink-400 mb-1.5">Contacts</p>
               {r.phone && (
                 <a
                   href={`tel:${r.phone}`}
-                  className="text-sm font-medium text-black-900 hover:text-primary transition-colors"
+                  className="text-sm font-medium text-ink-900 hover:text-primary transition-colors"
                 >
                   {r.phone}
                 </a>
@@ -99,7 +99,7 @@ export function LocationSection({ restaurant, restaurantSlug }: LocationSectionP
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label={s.label}
-                      className="w-9 h-9 rounded-full bg-white border border-black-100 flex items-center justify-center text-black-500 hover:text-primary hover:border-primary transition-colors"
+                      className="w-9 h-9 rounded-full bg-surface border border-ink-100 flex items-center justify-center text-ink-500 hover:text-primary hover:border-primary transition-colors"
                     >
                       {s.icon}
                     </a>
@@ -110,7 +110,7 @@ export function LocationSection({ restaurant, restaurantSlug }: LocationSectionP
           )}
 
           {/* Divider + CTA */}
-          <div className="border-t border-black-200 pt-4">
+          <div className="border-t border-ink-200 pt-4">
             <Link
               href={`/${restaurantSlug}/menu`}
               className="block w-full bg-primary text-white text-center py-3.5 rounded-2xl font-semibold text-sm hover:opacity-90 transition-opacity"

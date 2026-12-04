@@ -24,14 +24,14 @@ type MerchantRow = {
 };
 
 const STATUS_META: Record<string, { label: string; className: string }> = {
-  none: { label: "No agreement", className: "bg-black-50 text-black-400" },
-  draft: { label: "Draft", className: "bg-black-100 text-black-500" },
-  sent: { label: "Awaiting merchant", className: "bg-purple-100 text-purple-600" },
-  merchant_signed: { label: "Awaiting countersign", className: "bg-dixie-100 text-dixie-600" },
-  completed: { label: "Completed", className: "bg-viridian-100 text-viridian-600" },
-  declined: { label: "Declined", className: "bg-cinnabar-100 text-cinnabar-600" },
-  expired: { label: "Expired", className: "bg-black-100 text-black-400" },
-  voided: { label: "Voided", className: "bg-black-100 text-black-400" },
+  none: { label: "No agreement", className: "bg-ink-50 text-ink-400" },
+  draft: { label: "Draft", className: "bg-ink-100 text-ink-500" },
+  sent: { label: "Awaiting merchant", className: "bg-leaf-100 text-leaf-600" },
+  merchant_signed: { label: "Awaiting countersign", className: "bg-saffron-100 text-saffron-600" },
+  completed: { label: "Completed", className: "bg-success-100 text-success-600" },
+  declined: { label: "Declined", className: "bg-pepper-100 text-pepper-600" },
+  expired: { label: "Expired", className: "bg-ink-100 text-ink-400" },
+  voided: { label: "Voided", className: "bg-ink-100 text-ink-400" },
 };
 
 const FILTERS = [
@@ -80,7 +80,7 @@ export function AgreementsListClient({ rows }: { rows: MerchantRow[] }) {
             key={f.key}
             onClick={() => setFilter(f.key)}
             className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors ${
-              filter === f.key ? "bg-black-900 text-white" : "text-black-500 hover:bg-black-100"
+              filter === f.key ? "bg-inverse text-on-inverse" : "text-ink-500 hover:bg-ink-100"
             }`}
           >
             {f.label}
@@ -91,10 +91,10 @@ export function AgreementsListClient({ rows }: { rows: MerchantRow[] }) {
         ))}
       </div>
 
-      <div className="bg-white rounded-2xl border border-black-200 overflow-hidden">
+      <div className="bg-surface rounded-2xl border border-ink-200 overflow-hidden">
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b border-black-100 text-left text-xs text-black-400 uppercase tracking-wide">
+            <tr className="border-b border-ink-100 text-left text-xs text-ink-400 uppercase tracking-wide">
               <th className="px-4 py-3 font-semibold">Merchant</th>
               <th className="px-4 py-3 font-semibold">Status</th>
               <th className="px-4 py-3 font-semibold">Legal name</th>
@@ -106,11 +106,11 @@ export function AgreementsListClient({ rows }: { rows: MerchantRow[] }) {
             {filtered.map((row) => {
               const meta = STATUS_META[statusKey(row.agreement)] ?? STATUS_META.none;
               return (
-                <tr key={row.restaurant_id} className="border-b border-black-50 last:border-0">
+                <tr key={row.restaurant_id} className="border-b border-ink-50 last:border-0">
                   <td className="px-4 py-3">
-                    <p className="font-semibold text-black-900">{row.restaurant_name}</p>
+                    <p className="font-semibold text-ink-900">{row.restaurant_name}</p>
                     {!row.restaurant_active && (
-                      <span className="text-xs text-cinnabar-500">inactive</span>
+                      <span className="text-xs text-pepper-500">inactive</span>
                     )}
                   </td>
                   <td className="px-4 py-3">
@@ -118,14 +118,14 @@ export function AgreementsListClient({ rows }: { rows: MerchantRow[] }) {
                       {meta.label}
                     </span>
                   </td>
-                  <td className="px-4 py-3 text-black-500">{row.agreement?.legal_name ?? "—"}</td>
-                  <td className="px-4 py-3 text-black-400 text-xs">
+                  <td className="px-4 py-3 text-ink-500">{row.agreement?.legal_name ?? "—"}</td>
+                  <td className="px-4 py-3 text-ink-400 text-xs">
                     {row.agreement ? new Date(row.agreement.updated_at).toLocaleDateString("en-NG") : "—"}
                   </td>
                   <td className="px-4 py-3 text-right">
                     <Link
                       href={`/admin/merchants/${row.restaurant_id}?tab=agreement`}
-                      className="text-purple-500 hover:text-purple-400 font-medium text-xs"
+                      className="text-leaf-500 hover:text-leaf-400 font-medium text-xs"
                     >
                       Open &rarr;
                     </Link>
@@ -135,7 +135,7 @@ export function AgreementsListClient({ rows }: { rows: MerchantRow[] }) {
             })}
             {filtered.length === 0 && (
               <tr>
-                <td colSpan={5} className="px-4 py-10 text-center text-black-400 text-sm">
+                <td colSpan={5} className="px-4 py-10 text-center text-ink-400 text-sm">
                   No merchants match this filter.
                 </td>
               </tr>

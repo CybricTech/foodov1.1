@@ -106,11 +106,11 @@ export function ScheduleOrderSheet({
       {/* Sheet — same slide-up as every other bottom sheet, so it doesn't
           feel like it "just appears", especially when auto-opened. */}
       <div className="fixed bottom-0 left-0 right-0 z-50 flex justify-center animate-slide-up">
-      <div className="bg-white rounded-t-3xl w-full max-w-lg shadow-2xl flex flex-col max-h-[85vh]">
+      <div className="bg-surface rounded-t-3xl w-full max-w-lg shadow-2xl flex flex-col max-h-[85vh]">
         {/* Header */}
         <div className="flex items-start justify-between gap-3 px-5 pt-5 pb-3 flex-shrink-0">
           <div>
-            <h2 className="text-xl font-extrabold text-black-900">
+            <h2 className="text-xl font-extrabold text-ink-900">
               Schedule {fulfillmentLabel}
             </h2>
             {!allowNow && requiredNoticeHours && (
@@ -120,14 +120,14 @@ export function ScheduleOrderSheet({
               </p>
             )}
             {!allowNow && !requiredNoticeHours && (
-              <p className="text-xs text-black-400 font-medium mt-1">
+              <p className="text-xs text-ink-400 font-medium mt-1">
                 We&rsquo;re closed right now — pick a time for when we open.
               </p>
             )}
           </div>
           <button
             onClick={onClose}
-            className="w-8 h-8 flex items-center justify-center rounded-full bg-black-100 text-black-500 hover:bg-black-200 transition-colors cursor-pointer flex-shrink-0"
+            className="w-8 h-8 flex items-center justify-center rounded-full bg-ink-100 text-ink-500 hover:bg-ink-200 transition-colors cursor-pointer flex-shrink-0"
             aria-label="Close"
           >
             <X size={16} />
@@ -137,15 +137,15 @@ export function ScheduleOrderSheet({
         {/* Now / Later switch */}
         {allowNow && (
           <div className="px-5 pb-3 flex-shrink-0">
-            <div className="flex bg-black-100 rounded-xl p-1 gap-1">
+            <div className="flex bg-ink-100 rounded-xl p-1 gap-1">
               <button
                 type="button"
                 onClick={() => setDraftMode("now")}
                 className={cn(
                   "flex-1 py-2.5 rounded-lg text-sm font-semibold transition-colors cursor-pointer flex items-center justify-center gap-1.5",
                   draftMode === "now"
-                    ? "bg-white text-black-900 shadow-sm"
-                    : "text-black-400 hover:text-black-600"
+                    ? "bg-surface text-ink-900 shadow-sm"
+                    : "text-ink-400 hover:text-ink-600"
                 )}
               >
                 <Zap size={14} />
@@ -157,8 +157,8 @@ export function ScheduleOrderSheet({
                 className={cn(
                   "flex-1 py-2.5 rounded-lg text-sm font-semibold transition-colors cursor-pointer flex items-center justify-center gap-1.5",
                   draftMode === "later"
-                    ? "bg-white text-black-900 shadow-sm"
-                    : "text-black-400 hover:text-black-600"
+                    ? "bg-surface text-ink-900 shadow-sm"
+                    : "text-ink-400 hover:text-ink-600"
                 )}
               >
                 <CalendarClock size={14} />
@@ -172,7 +172,7 @@ export function ScheduleOrderSheet({
         {draftMode === "later" && (
           <div className="flex-1 min-h-0 px-5 pb-2 overflow-hidden">
             {days.length === 0 ? (
-              <p className="text-sm text-black-400 py-6 text-center">
+              <p className="text-sm text-ink-400 py-6 text-center">
                 No bookable times right now — please check back later.
               </p>
             ) : (
@@ -190,7 +190,7 @@ export function ScheduleOrderSheet({
                           "w-full text-left px-3 py-3 rounded-2xl text-sm font-semibold transition-colors cursor-pointer",
                           isActive
                             ? "text-white"
-                            : "bg-black-50 text-black-600 hover:bg-black-100"
+                            : "bg-ink-50 text-ink-600 hover:bg-ink-100"
                         )}
                         style={isActive ? { backgroundColor: accent } : undefined}
                       >
@@ -201,7 +201,7 @@ export function ScheduleOrderSheet({
                 </div>
 
                 {/* Times for the active day */}
-                <div className="flex-1 overflow-y-auto space-y-1.5 pl-1 border-l border-black-100">
+                <div className="flex-1 overflow-y-auto space-y-1.5 pl-1 border-l border-ink-100">
                   {activeDay?.slots.map((slot) => {
                     const iso = slot.toISOString();
                     const isSelected = draftSlot === iso;
@@ -214,7 +214,7 @@ export function ScheduleOrderSheet({
                           "w-full flex items-center justify-between px-3.5 py-3 rounded-2xl text-sm font-semibold transition-colors cursor-pointer tabular-nums",
                           isSelected
                             ? "text-white"
-                            : "bg-black-50 text-black-700 hover:bg-black-100"
+                            : "bg-ink-50 text-ink-700 hover:bg-ink-100"
                         )}
                         style={isSelected ? { backgroundColor: accent } : undefined}
                       >
@@ -230,7 +230,7 @@ export function ScheduleOrderSheet({
         )}
 
         {/* Confirm */}
-        <div className="px-5 py-4 border-t border-black-100 flex-shrink-0">
+        <div className="px-5 py-4 border-t border-ink-100 flex-shrink-0">
           <button
             onClick={() => {
               if (!canConfirm) return;

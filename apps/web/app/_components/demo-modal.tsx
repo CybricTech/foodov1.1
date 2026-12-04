@@ -95,9 +95,9 @@ export function DemoModal() {
           onClick={(e) => e.target === e.currentTarget && handleClose()}
         >
           {/* Modal */}
-          <div className="relative w-full max-w-lg bg-white rounded-2xl shadow-2xl overflow-hidden">
+          <div className="relative w-full max-w-lg bg-surface rounded-2xl shadow-2xl overflow-hidden">
             {/* Header */}
-            <div className="bg-[#0D5C45] px-6 py-5">
+            <div className="bg-brand px-6 py-5">
               <h2
                 className="text-xl font-semibold text-white"
                 style={{ fontFamily: "Gabarito, system-ui, sans-serif" }}
@@ -123,23 +123,23 @@ export function DemoModal() {
             <div className="px-6 py-6 max-h-[70vh] overflow-y-auto">
               {submitted ? (
                 <div className="flex flex-col items-center justify-center py-10 text-center gap-4">
-                  <div className="w-14 h-14 rounded-full bg-[#0D5C45]/10 flex items-center justify-center">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="w-7 h-7 text-[#0D5C45]">
+                  <div className="w-14 h-14 rounded-full bg-brand/10 flex items-center justify-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="w-7 h-7 text-leaf-700">
                       <path fillRule="evenodd" d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143z" clipRule="evenodd" />
                     </svg>
                   </div>
                   <div>
-                    <p className="text-lg font-semibold text-[#12271F]" style={{ fontFamily: "Gabarito, system-ui, sans-serif" }}>
+                    <p className="text-lg font-semibold text-ink-900" style={{ fontFamily: "Gabarito, system-ui, sans-serif" }}>
                       Request received!
                     </p>
-                    <p className="text-sm text-[#12271F]/50 mt-1">
+                    <p className="text-sm text-ink-900/50 mt-1">
                       We&apos;ll be in touch within 24 hours.
                     </p>
                   </div>
                   <button
                     type="button"
                     onClick={handleClose}
-                    className="mt-2 px-6 py-2.5 text-sm font-semibold text-white bg-[#0D5C45] hover:bg-[#0A4836] rounded-xl transition-colors cursor-pointer"
+                    className="mt-2 px-6 py-2.5 text-sm font-semibold text-white bg-brand hover:bg-brand-hover rounded-xl transition-colors cursor-pointer"
                   >
                     Close
                   </button>
@@ -149,8 +149,8 @@ export function DemoModal() {
                   {/* Row: Name + Phone */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-xs font-semibold text-[#12271F]/70 mb-1.5" htmlFor="name">
-                        Full name <span className="text-red-500">*</span>
+                      <label className="block text-xs font-semibold text-ink-900/70 mb-1.5" htmlFor="name">
+                        Full name <span className="text-pepper-500">*</span>
                       </label>
                       <input
                         id="name"
@@ -159,12 +159,12 @@ export function DemoModal() {
                         placeholder="e.g. John Doe"
                         value={form.name}
                         onChange={set("name")}
-                        className="w-full rounded-lg border border-gray-200 px-3.5 py-2.5 text-sm text-[#12271F] placeholder:text-gray-400 focus:outline-none focus:border-[#0D5C45] focus:ring-1 focus:ring-[#0D5C45] transition-colors min-h-[44px]"
+                        className="w-full rounded-lg border border-ink-200 px-3.5 py-2.5 text-sm text-ink-900 placeholder:text-ink-400 focus:outline-none focus:border-leaf-700 focus:ring-1 focus:ring-leaf-700 transition-colors min-h-[44px]"
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold text-[#12271F]/70 mb-1.5" htmlFor="phone">
-                        Phone number <span className="text-red-500">*</span>
+                      <label className="block text-xs font-semibold text-ink-900/70 mb-1.5" htmlFor="phone">
+                        Phone number <span className="text-pepper-500">*</span>
                       </label>
                       <input
                         id="phone"
@@ -173,15 +173,15 @@ export function DemoModal() {
                         placeholder="e.g. 08012345678"
                         value={form.phone}
                         onChange={set("phone")}
-                        className="w-full rounded-lg border border-gray-200 px-3.5 py-2.5 text-sm text-[#12271F] placeholder:text-gray-400 focus:outline-none focus:border-[#0D5C45] focus:ring-1 focus:ring-[#0D5C45] transition-colors min-h-[44px]"
+                        className="w-full rounded-lg border border-ink-200 px-3.5 py-2.5 text-sm text-ink-900 placeholder:text-ink-400 focus:outline-none focus:border-leaf-700 focus:ring-1 focus:ring-leaf-700 transition-colors min-h-[44px]"
                       />
                     </div>
                   </div>
 
                   {/* Email */}
                   <div>
-                    <label className="block text-xs font-semibold text-[#12271F]/70 mb-1.5" htmlFor="email">
-                      Email address <span className="text-red-500">*</span>
+                    <label className="block text-xs font-semibold text-ink-900/70 mb-1.5" htmlFor="email">
+                      Email address <span className="text-pepper-500">*</span>
                     </label>
                     <input
                       id="email"
@@ -190,14 +190,14 @@ export function DemoModal() {
                       placeholder="you@restaurant.com"
                       value={form.email}
                       onChange={set("email")}
-                      className="w-full rounded-lg border border-gray-200 px-3.5 py-2.5 text-sm text-[#12271F] placeholder:text-gray-400 focus:outline-none focus:border-[#0D5C45] focus:ring-1 focus:ring-[#0D5C45] transition-colors min-h-[44px]"
+                      className="w-full rounded-lg border border-ink-200 px-3.5 py-2.5 text-sm text-ink-900 placeholder:text-ink-400 focus:outline-none focus:border-leaf-700 focus:ring-1 focus:ring-leaf-700 transition-colors min-h-[44px]"
                     />
                   </div>
 
                   {/* Restaurant name */}
                   <div>
-                    <label className="block text-xs font-semibold text-[#12271F]/70 mb-1.5" htmlFor="restaurantName">
-                      Restaurant name <span className="text-red-500">*</span>
+                    <label className="block text-xs font-semibold text-ink-900/70 mb-1.5" htmlFor="restaurantName">
+                      Restaurant name <span className="text-pepper-500">*</span>
                     </label>
                     <input
                       id="restaurantName"
@@ -206,14 +206,14 @@ export function DemoModal() {
                       placeholder="e.g. Drizzy's Kitchen"
                       value={form.restaurantName}
                       onChange={set("restaurantName")}
-                      className="w-full rounded-lg border border-gray-200 px-3.5 py-2.5 text-sm text-[#12271F] placeholder:text-gray-400 focus:outline-none focus:border-[#0D5C45] focus:ring-1 focus:ring-[#0D5C45] transition-colors min-h-[44px]"
+                      className="w-full rounded-lg border border-ink-200 px-3.5 py-2.5 text-sm text-ink-900 placeholder:text-ink-400 focus:outline-none focus:border-leaf-700 focus:ring-1 focus:ring-leaf-700 transition-colors min-h-[44px]"
                     />
                   </div>
 
                   {/* Restaurant address */}
                   <div>
-                    <label className="block text-xs font-semibold text-[#12271F]/70 mb-1.5" htmlFor="restaurantAddress">
-                      Restaurant address <span className="text-red-500">*</span>
+                    <label className="block text-xs font-semibold text-ink-900/70 mb-1.5" htmlFor="restaurantAddress">
+                      Restaurant address <span className="text-pepper-500">*</span>
                     </label>
                     <input
                       id="restaurantAddress"
@@ -222,14 +222,14 @@ export function DemoModal() {
                       placeholder="e.g. 5 Gana St, Maitama, Abuja"
                       value={form.restaurantAddress}
                       onChange={set("restaurantAddress")}
-                      className="w-full rounded-lg border border-gray-200 px-3.5 py-2.5 text-sm text-[#12271F] placeholder:text-gray-400 focus:outline-none focus:border-[#0D5C45] focus:ring-1 focus:ring-[#0D5C45] transition-colors min-h-[44px]"
+                      className="w-full rounded-lg border border-ink-200 px-3.5 py-2.5 text-sm text-ink-900 placeholder:text-ink-400 focus:outline-none focus:border-leaf-700 focus:ring-1 focus:ring-leaf-700 transition-colors min-h-[44px]"
                     />
                   </div>
 
                   {/* Row: Restaurant type + Daily orders */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-xs font-semibold text-[#12271F]/70 mb-1.5" htmlFor="restaurantType">
+                      <label className="block text-xs font-semibold text-ink-900/70 mb-1.5" htmlFor="restaurantType">
                         Restaurant type
                       </label>
                       <div className="relative">
@@ -237,7 +237,7 @@ export function DemoModal() {
                           id="restaurantType"
                           value={form.restaurantType}
                           onChange={set("restaurantType")}
-                          className="w-full appearance-none rounded-lg border border-gray-200 pl-3.5 pr-9 py-2.5 text-sm text-[#12271F] focus:outline-none focus:border-[#0D5C45] focus:ring-1 focus:ring-[#0D5C45] transition-colors min-h-[44px] bg-white cursor-pointer"
+                          className="w-full appearance-none rounded-lg border border-ink-200 pl-3.5 pr-9 py-2.5 text-sm text-ink-900 focus:outline-none focus:border-leaf-700 focus:ring-1 focus:ring-leaf-700 transition-colors min-h-[44px] bg-surface cursor-pointer"
                         >
                           <option value="">Select type</option>
                           <option>Quick service (QSR)</option>
@@ -248,13 +248,13 @@ export function DemoModal() {
                           <option>Bakery / Café</option>
                           <option>Other</option>
                         </select>
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" aria-hidden="true">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-400" aria-hidden="true">
                           <path fillRule="evenodd" d="M4.22 6.22a.75.75 0 0 1 1.06 0L8 8.94l2.72-2.72a.75.75 0 1 1 1.06 1.06l-3.25 3.25a.75.75 0 0 1-1.06 0L4.22 7.28a.75.75 0 0 1 0-1.06z" clipRule="evenodd" />
                         </svg>
                       </div>
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold text-[#12271F]/70 mb-1.5" htmlFor="dailyOrders">
+                      <label className="block text-xs font-semibold text-ink-900/70 mb-1.5" htmlFor="dailyOrders">
                         Est. daily orders
                       </label>
                       <div className="relative">
@@ -262,7 +262,7 @@ export function DemoModal() {
                           id="dailyOrders"
                           value={form.dailyOrders}
                           onChange={set("dailyOrders")}
-                          className="w-full appearance-none rounded-lg border border-gray-200 pl-3.5 pr-9 py-2.5 text-sm text-[#12271F] focus:outline-none focus:border-[#0D5C45] focus:ring-1 focus:ring-[#0D5C45] transition-colors min-h-[44px] bg-white cursor-pointer"
+                          className="w-full appearance-none rounded-lg border border-ink-200 pl-3.5 pr-9 py-2.5 text-sm text-ink-900 focus:outline-none focus:border-leaf-700 focus:ring-1 focus:ring-leaf-700 transition-colors min-h-[44px] bg-surface cursor-pointer"
                         >
                           <option value="">Select range</option>
                           <option>1 – 20</option>
@@ -271,7 +271,7 @@ export function DemoModal() {
                           <option>101 – 300</option>
                           <option>300+</option>
                         </select>
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" aria-hidden="true">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-400" aria-hidden="true">
                           <path fillRule="evenodd" d="M4.22 6.22a.75.75 0 0 1 1.06 0L8 8.94l2.72-2.72a.75.75 0 1 1 1.06 1.06l-3.25 3.25a.75.75 0 0 1-1.06 0L4.22 7.28a.75.75 0 0 1 0-1.06z" clipRule="evenodd" />
                         </svg>
                       </div>
@@ -282,7 +282,7 @@ export function DemoModal() {
                   <button
                     type="submit"
                     disabled={loading}
-                    className="w-full mt-2 flex items-center justify-center gap-2 py-3 text-sm font-semibold text-white bg-[#0D5C45] hover:bg-[#0A4836] disabled:opacity-60 rounded-xl transition-colors duration-200 cursor-pointer min-h-[48px]"
+                    className="w-full mt-2 flex items-center justify-center gap-2 py-3 text-sm font-semibold text-white bg-brand hover:bg-brand-hover disabled:opacity-60 rounded-xl transition-colors duration-200 cursor-pointer min-h-[48px]"
                   >
                     {loading ? (
                       <>

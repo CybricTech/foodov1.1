@@ -113,15 +113,15 @@ function paystackTotal(o: OrderRow): number {
 // packages/utils/src/settlements.ts for the reconciliation evidence.
 
 const STATUS_STYLES: Record<string, string> = {
-  pending: "bg-dixie-100 text-dixie-600",
-  processing: "bg-purple-100 text-purple-600",
-  paid: "bg-viridian-100 text-viridian-600",
-  failed: "bg-cinnabar-100 text-cinnabar-500",
+  pending: "bg-saffron-100 text-saffron-600",
+  processing: "bg-leaf-100 text-leaf-600",
+  paid: "bg-success-100 text-success-600",
+  failed: "bg-pepper-100 text-pepper-500",
 };
 
 const TYPE_STYLES: Record<string, string> = {
-  manual: "bg-blue-100 text-blue-600",
-  automatic: "bg-black-100 text-black-500",
+  manual: "bg-info-100 text-info-600",
+  automatic: "bg-ink-100 text-ink-500",
 };
 
 /* ── Component ─────────────────────────────────────────────────────────────── */
@@ -425,16 +425,16 @@ export function SettlementsClient({
             sublabel="Merch charge + commission + svc fees"
             highlight="green"
           />
-          <div className="bg-white rounded-2xl border border-black-200 px-4 py-4 flex flex-col justify-between">
-            <p className="text-xs text-black-500 font-medium">Net Settled</p>
-            <p className="text-lg font-bold text-black-900 mt-1">{formatKobo(revenue.netSettled)}</p>
-            <p className="text-[10px] text-black-400 mt-0.5">Next payout: {nextSettlement}</p>
+          <div className="bg-surface rounded-2xl border border-ink-200 px-4 py-4 flex flex-col justify-between">
+            <p className="text-xs text-ink-500 font-medium">Net Settled</p>
+            <p className="text-lg font-bold text-ink-900 mt-1">{formatKobo(revenue.netSettled)}</p>
+            <p className="text-[10px] text-ink-400 mt-0.5">Next payout: {nextSettlement}</p>
           </div>
         </div>
       </section>
 
       {/* ── Tab navigation ── keeps the 5 data areas one click apart instead of a long scroll */}
-      <div className="sticky top-0 z-10 -mx-1 px-1 py-2 bg-black-25/80 backdrop-blur supports-[backdrop-filter]:bg-black-25/60 border-b border-black-100">
+      <div className="sticky top-0 z-10 -mx-1 px-1 py-2 bg-ink-25/80 backdrop-blur supports-[backdrop-filter]:bg-ink-25/60 border-b border-ink-100">
         <div className="flex gap-2 overflow-x-auto">
           {TABS.map((t) => (
             <button
@@ -443,8 +443,8 @@ export function SettlementsClient({
               title={t.hint}
               className={`whitespace-nowrap px-4 py-2 rounded-xl text-sm font-medium border transition-colors ${
                 activeTab === t.key
-                  ? "bg-purple-500 text-white border-purple-500"
-                  : "bg-white text-black-600 border-black-200 hover:bg-black-50"
+                  ? "bg-brand text-white border-leaf-500"
+                  : "bg-surface text-ink-600 border-ink-200 hover:bg-ink-50"
               }`}
             >
               {t.label}
@@ -460,63 +460,63 @@ export function SettlementsClient({
           title="Daily Foodo P&L"
           subtitle="What we made each day, what Paystack deposits next, and our delivery margin"
         />
-        <div className="bg-white rounded-2xl border border-black-200 overflow-hidden">
+        <div className="bg-surface rounded-2xl border border-ink-200 overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-black-100 bg-black-50">
-                  <th className="text-left px-4 py-2.5 text-xs font-semibold text-black-500">Date</th>
-                  <th className="text-right px-4 py-2.5 text-xs font-semibold text-black-500">Orders</th>
-                  <th className="text-right px-4 py-2.5 text-xs font-semibold text-black-500">Customer Paid</th>
-                  <th className="text-right px-4 py-2.5 text-xs font-semibold text-black-500">Paystack Fee</th>
-                  <th className="text-right px-4 py-2.5 text-xs font-semibold text-black-500">Paystack → Us</th>
-                  <th className="text-right px-4 py-2.5 text-xs font-semibold text-black-500">Service Fees</th>
-                  <th className="text-right px-4 py-2.5 text-xs font-semibold text-black-500">Merchant Chg</th>
+                <tr className="border-b border-ink-100 bg-ink-50">
+                  <th className="text-left px-4 py-2.5 text-xs font-semibold text-ink-500">Date</th>
+                  <th className="text-right px-4 py-2.5 text-xs font-semibold text-ink-500">Orders</th>
+                  <th className="text-right px-4 py-2.5 text-xs font-semibold text-ink-500">Customer Paid</th>
+                  <th className="text-right px-4 py-2.5 text-xs font-semibold text-ink-500">Paystack Fee</th>
+                  <th className="text-right px-4 py-2.5 text-xs font-semibold text-ink-500">Paystack → Us</th>
+                  <th className="text-right px-4 py-2.5 text-xs font-semibold text-ink-500">Service Fees</th>
+                  <th className="text-right px-4 py-2.5 text-xs font-semibold text-ink-500">Merchant Chg</th>
                   <th
-                    className="text-right px-4 py-2.5 text-xs font-semibold text-black-500"
+                    className="text-right px-4 py-2.5 text-xs font-semibold text-ink-500"
                     title="Customer-paid delivery fees minus rider costs we paid (platform riders only)"
                   >
                     Delivery Margin
                   </th>
-                  <th className="text-right px-4 py-2.5 text-xs font-semibold text-black-500">Foodo Net</th>
+                  <th className="text-right px-4 py-2.5 text-xs font-semibold text-ink-500">Foodo Net</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-black-50">
+              <tbody className="divide-y divide-ink-50">
                 {dailyPnl.length === 0 ? (
                   <tr>
-                    <td colSpan={9} className="text-center py-10 text-black-400 text-sm">
+                    <td colSpan={9} className="text-center py-10 text-ink-400 text-sm">
                       No completed orders found
                     </td>
                   </tr>
                 ) : (
                   dailyPnl.map((d) => (
-                    <tr key={d.date} className="hover:bg-black-25">
-                      <td className="px-4 py-3 text-black-900 font-medium whitespace-nowrap">
+                    <tr key={d.date} className="hover:bg-ink-25">
+                      <td className="px-4 py-3 text-ink-900 font-medium whitespace-nowrap">
                         {new Date(d.date).toLocaleDateString("en-NG", {
                           weekday: "short",
                           day: "numeric",
                           month: "short",
                         })}
                       </td>
-                      <td className="px-4 py-3 text-right tabular-nums text-black-700">{d.orderCount}</td>
-                      <td className="px-4 py-3 text-right tabular-nums text-black-900 font-medium">
+                      <td className="px-4 py-3 text-right tabular-nums text-ink-700">{d.orderCount}</td>
+                      <td className="px-4 py-3 text-right tabular-nums text-ink-900 font-medium">
                         {formatKobo(d.customerTotal)}
                       </td>
-                      <td className="px-4 py-3 text-right tabular-nums text-cinnabar-500">
+                      <td className="px-4 py-3 text-right tabular-nums text-pepper-500">
                         −{formatKobo(d.paystackFees)}
                       </td>
-                      <td className="px-4 py-3 text-right tabular-nums text-black-900 font-semibold">
+                      <td className="px-4 py-3 text-right tabular-nums text-ink-900 font-semibold">
                         {formatKobo(d.paystackPayout)}
                       </td>
-                      <td className="px-4 py-3 text-right tabular-nums text-purple-600">
+                      <td className="px-4 py-3 text-right tabular-nums text-leaf-600">
                         {formatKobo(d.serviceFees)}
                       </td>
-                      <td className="px-4 py-3 text-right tabular-nums text-purple-600">
+                      <td className="px-4 py-3 text-right tabular-nums text-leaf-600">
                         {formatKobo(d.merchantCharge)}
                       </td>
                       <td
                         className={`px-4 py-3 text-right tabular-nums font-medium ${
-                          d.deliveryMargin >= 0 ? "text-purple-600" : "text-cinnabar-500"
+                          d.deliveryMargin >= 0 ? "text-leaf-600" : "text-pepper-500"
                         }`}
                         title={`Platform: customer paid ${formatKobo(d.customerDeliveryFees)}, rider cost ${formatKobo(d.riderCosts)} · Own/3rd commission ${formatKobo(d.ownCommission)}${d.pendingPlatformDeliveries > 0 ? ` · ${d.pendingPlatformDeliveries} platform order(s) pending delivery` : ""}`}
                       >
@@ -525,14 +525,14 @@ export function SettlementsClient({
                           {formatKobo(Math.abs(d.deliveryMargin))}
                         </span>
                         {d.pendingPlatformDeliveries > 0 && (
-                          <span className="ml-1 text-[9px] text-dixie-500 font-normal">
+                          <span className="ml-1 text-[9px] text-saffron-500 font-normal">
                             +{d.pendingPlatformDeliveries} pending
                           </span>
                         )}
                       </td>
                       <td
                         className={`px-4 py-3 text-right tabular-nums font-bold ${
-                          d.foodoNet >= 0 ? "text-viridian-600" : "text-cinnabar-500"
+                          d.foodoNet >= 0 ? "text-success-600" : "text-pepper-500"
                         }`}
                       >
                         {d.foodoNet >= 0 ? "" : "−"}
@@ -544,7 +544,7 @@ export function SettlementsClient({
               </tbody>
             </table>
           </div>
-          <div className="px-4 py-2.5 border-t border-black-100 bg-black-50 text-[11px] text-black-400">
+          <div className="px-4 py-2.5 border-t border-ink-100 bg-ink-50 text-[11px] text-ink-400">
             Only includes orders from merchants integrated with Foodo&rsquo;s Paystack (test merchants excluded). Paystack fee: 1.5% + ₦100/order (₦100 waived under ₦2,500, capped at ₦2,000). Delivery margin uses rider costs from delivered platform-rider orders only.
           </div>
         </div>
@@ -566,32 +566,32 @@ export function SettlementsClient({
           title="Daily Payout Summary"
           subtitle="Per-day breakdown of merchant payouts · click any row to expand by merchant"
         />
-      <div className="bg-white rounded-2xl border border-black-200 overflow-hidden">
-        <div className="px-4 py-3 border-b border-black-200">
-          <p className="text-xs text-black-400">{dailyGroups.length} days</p>
+      <div className="bg-surface rounded-2xl border border-ink-200 overflow-hidden">
+        <div className="px-4 py-3 border-b border-ink-200">
+          <p className="text-xs text-ink-400">{dailyGroups.length} days</p>
         </div>
 
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-black-100 bg-black-50">
-                <th className="text-left px-4 py-2.5 text-xs font-semibold text-black-500 w-8" />
-                <th className="text-left px-4 py-2.5 text-xs font-semibold text-black-500">Date</th>
-                <th className="text-right px-4 py-2.5 text-xs font-semibold text-black-500">Orders</th>
-                <th className="text-right px-4 py-2.5 text-xs font-semibold text-black-500">Gross Total</th>
-                <th className="text-right px-4 py-2.5 text-xs font-semibold text-black-500">Merchant Charge</th>
-                <th className="text-right px-4 py-2.5 text-xs font-semibold text-black-500">
+              <tr className="border-b border-ink-100 bg-ink-50">
+                <th className="text-left px-4 py-2.5 text-xs font-semibold text-ink-500 w-8" />
+                <th className="text-left px-4 py-2.5 text-xs font-semibold text-ink-500">Date</th>
+                <th className="text-right px-4 py-2.5 text-xs font-semibold text-ink-500">Orders</th>
+                <th className="text-right px-4 py-2.5 text-xs font-semibold text-ink-500">Gross Total</th>
+                <th className="text-right px-4 py-2.5 text-xs font-semibold text-ink-500">Merchant Charge</th>
+                <th className="text-right px-4 py-2.5 text-xs font-semibold text-ink-500">
                   Delivery Commission
                 </th>
-                <th className="text-right px-4 py-2.5 text-xs font-semibold text-black-500">Net Payout</th>
-                <th className="text-center px-4 py-2.5 text-xs font-semibold text-black-500">Status</th>
-                <th className="text-center px-4 py-2.5 text-xs font-semibold text-black-500">Actions</th>
+                <th className="text-right px-4 py-2.5 text-xs font-semibold text-ink-500">Net Payout</th>
+                <th className="text-center px-4 py-2.5 text-xs font-semibold text-ink-500">Status</th>
+                <th className="text-center px-4 py-2.5 text-xs font-semibold text-ink-500">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-black-50">
+            <tbody className="divide-y divide-ink-50">
               {dailyGroups.length === 0 ? (
                 <tr>
-                  <td colSpan={9} className="text-center py-10 text-black-400 text-sm">
+                  <td colSpan={9} className="text-center py-10 text-ink-400 text-sm">
                     No completed orders found
                   </td>
                 </tr>
@@ -624,11 +624,11 @@ export function SettlementsClient({
           title="Merchant Directory"
           subtitle="Per-merchant balances, paid-out totals, and bank-account status"
         />
-      <div className="bg-white rounded-2xl border border-black-200 overflow-hidden">
-        <div className="px-4 py-3 border-b border-black-200">
+      <div className="bg-surface rounded-2xl border border-ink-200 overflow-hidden">
+        <div className="px-4 py-3 border-b border-ink-200">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
             <div>
-              <p className="text-xs text-black-400">
+              <p className="text-xs text-ink-400">
                 {merchantSummaries.length} restaurants · Click to view details
               </p>
             </div>
@@ -637,7 +637,7 @@ export function SettlementsClient({
               value={merchantSearch}
               onChange={(e) => setMerchantSearch(e.target.value)}
               placeholder="Search restaurant…"
-              className="px-3 py-1.5 text-xs rounded-lg border border-black-200 text-black-900 focus:outline-none focus:border-purple-500 w-48"
+              className="px-3 py-1.5 text-xs rounded-lg border border-ink-200 text-ink-900 focus:outline-none focus:border-leaf-500 w-48"
             />
           </div>
         </div>
@@ -645,36 +645,36 @@ export function SettlementsClient({
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-black-100 bg-black-50">
-                <th className="text-left px-4 py-2.5 text-xs font-semibold text-black-500">
+              <tr className="border-b border-ink-100 bg-ink-50">
+                <th className="text-left px-4 py-2.5 text-xs font-semibold text-ink-500">
                   Restaurant
                 </th>
-                <th className="text-right px-4 py-2.5 text-xs font-semibold text-black-500">
+                <th className="text-right px-4 py-2.5 text-xs font-semibold text-ink-500">
                   Total Earned
                 </th>
-                <th className="text-right px-4 py-2.5 text-xs font-semibold text-black-500">
+                <th className="text-right px-4 py-2.5 text-xs font-semibold text-ink-500">
                   Total Paid
                 </th>
-                <th className="text-right px-4 py-2.5 text-xs font-semibold text-black-500">
+                <th className="text-right px-4 py-2.5 text-xs font-semibold text-ink-500">
                   Outstanding
                 </th>
-                <th className="text-center px-4 py-2.5 text-xs font-semibold text-black-500">Bank</th>
+                <th className="text-center px-4 py-2.5 text-xs font-semibold text-ink-500">Bank</th>
                 <th
-                  className="text-center px-4 py-2.5 text-xs font-semibold text-black-500"
+                  className="text-center px-4 py-2.5 text-xs font-semibold text-ink-500"
                   title="Foodo's commission on this merchant's own/third-party delivery fees"
                 >
                   In-house %
                 </th>
-                <th className="text-center px-4 py-2.5 text-xs font-semibold text-black-500">
+                <th className="text-center px-4 py-2.5 text-xs font-semibold text-ink-500">
                   Auto-pay
                 </th>
-                <th className="text-center px-4 py-2.5 text-xs font-semibold text-black-500">
+                <th className="text-center px-4 py-2.5 text-xs font-semibold text-ink-500">
                   Payouts
                 </th>
-                <th className="text-center px-4 py-2.5 text-xs font-semibold text-black-500" />
+                <th className="text-center px-4 py-2.5 text-xs font-semibold text-ink-500" />
               </tr>
             </thead>
-            <tbody className="divide-y divide-black-50">
+            <tbody className="divide-y divide-ink-50">
               {merchantSummaries
                 .filter(
                   (m) =>
@@ -686,26 +686,26 @@ export function SettlementsClient({
                   return (
                     <tr
                       key={m.restaurant_id}
-                      className="hover:bg-black-25 transition-colors group"
+                      className="hover:bg-ink-25 transition-colors group"
                     >
                       <td className="px-4 py-3">
-                        <p className="font-semibold text-black-900 truncate max-w-[200px]">
+                        <p className="font-semibold text-ink-900 truncate max-w-[200px]">
                           {m.restaurant_name}
                         </p>
                       </td>
-                      <td className="px-4 py-3 text-right tabular-nums text-black-700">
+                      <td className="px-4 py-3 text-right tabular-nums text-ink-700">
                         {formatKobo(m.total_earned_kobo)}
                       </td>
-                      <td className="px-4 py-3 text-right tabular-nums text-viridian-600 font-medium">
+                      <td className="px-4 py-3 text-right tabular-nums text-success-600 font-medium">
                         {formatKobo(m.total_paid_kobo)}
                       </td>
-                      <td className="px-4 py-3 text-right tabular-nums font-semibold text-black-900">
+                      <td className="px-4 py-3 text-right tabular-nums font-semibold text-ink-900">
                         {formatKobo(outstanding)}
                       </td>
                       <td className="px-4 py-3 text-center">
                         <span
                           className={`inline-block w-2 h-2 rounded-full ${
-                            m.has_bank_account ? "bg-viridian-500" : "bg-cinnabar-400"
+                            m.has_bank_account ? "bg-success-500" : "bg-pepper-400"
                           }`}
                           title={m.has_bank_account ? "Bank account linked" : "No bank account"}
                         />
@@ -725,13 +725,13 @@ export function SettlementsClient({
                           hasBankAccount={m.has_bank_account}
                         />
                       </td>
-                      <td className="px-4 py-3 text-center text-black-500 tabular-nums">
+                      <td className="px-4 py-3 text-center text-ink-500 tabular-nums">
                         {m.settlement_count}
                       </td>
                       <td className="px-4 py-3 text-center">
                         <Link
                           href={`/admin/settlements/${m.restaurant_id}`}
-                          className="text-xs text-purple-500 hover:text-purple-400 font-medium opacity-0 group-hover:opacity-100 transition-opacity"
+                          className="text-xs text-leaf-500 hover:text-leaf-400 font-medium opacity-0 group-hover:opacity-100 transition-opacity"
                         >
                           View →
                         </Link>
@@ -741,7 +741,7 @@ export function SettlementsClient({
                 })}
               {merchantSummaries.length === 0 && (
                 <tr>
-                  <td colSpan={9} className="text-center py-10 text-black-400 text-sm">
+                  <td colSpan={9} className="text-center py-10 text-ink-400 text-sm">
                     No merchants found
                   </td>
                 </tr>
@@ -760,10 +760,10 @@ export function SettlementsClient({
           title="Settlement History"
           subtitle="Chronological log of every payout transfer to merchants"
         />
-      <div className="bg-white rounded-2xl border border-black-200 overflow-hidden">
-        <div className="px-4 py-3 border-b border-black-200 flex flex-wrap gap-2 items-center justify-between">
+      <div className="bg-surface rounded-2xl border border-ink-200 overflow-hidden">
+        <div className="px-4 py-3 border-b border-ink-200 flex flex-wrap gap-2 items-center justify-between">
           <div>
-            <p className="text-xs text-black-400">Recorded payouts to restaurants</p>
+            <p className="text-xs text-ink-400">Recorded payouts to restaurants</p>
           </div>
           <div className="flex gap-2 flex-wrap">
             {(["all", "pending", "processing", "paid", "failed"] as const).map((s) => (
@@ -772,8 +772,8 @@ export function SettlementsClient({
                 onClick={() => setStatusFilter(s)}
                 className={`px-3 py-1 text-xs rounded-lg font-medium border capitalize transition-colors ${
                   statusFilter === s
-                    ? "bg-purple-500 text-white border-purple-500"
-                    : "bg-white text-black-500 border-black-200 hover:bg-black-50"
+                    ? "bg-brand text-white border-leaf-500"
+                    : "bg-surface text-ink-500 border-ink-200 hover:bg-ink-50"
                 }`}
               >
                 {s}
@@ -783,14 +783,14 @@ export function SettlementsClient({
         </div>
 
         {filteredSettlements.length === 0 ? (
-          <p className="text-black-400 text-sm text-center py-10">No settlements found</p>
+          <p className="text-ink-400 text-sm text-center py-10">No settlements found</p>
         ) : (
-          <div className="divide-y divide-black-100">
+          <div className="divide-y divide-ink-100">
             {filteredSettlements.map((s) => (
               <div key={s.id} className="flex items-center gap-4 px-4 py-3">
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2">
-                    <p className="text-sm font-semibold text-black-900 truncate">
+                    <p className="text-sm font-semibold text-ink-900 truncate">
                       {s.restaurants?.name ?? "Unknown"}
                     </p>
                     <span
@@ -801,7 +801,7 @@ export function SettlementsClient({
                       {s.settlement_type}
                     </span>
                   </div>
-                  <p className="text-xs text-black-400 mt-0.5">
+                  <p className="text-xs text-ink-400 mt-0.5">
                     {s.period_date ? `Period: ${s.period_date} · ` : ""}
                     {s.order_count > 0 ? `${s.order_count} orders · ` : ""}
                     {new Date(s.created_at).toLocaleDateString("en-NG", {
@@ -815,16 +815,16 @@ export function SettlementsClient({
                       : ""}
                   </p>
                   {s.failure_reason && (
-                    <p className="text-xs text-cinnabar-500 mt-0.5">{s.failure_reason}</p>
+                    <p className="text-xs text-pepper-500 mt-0.5">{s.failure_reason}</p>
                   )}
                 </div>
                 <div className="text-right flex-shrink-0">
-                  <p className="text-sm font-semibold text-black-900 tabular-nums">
+                  <p className="text-sm font-semibold text-ink-900 tabular-nums">
                     {formatKobo(s.amount_kobo)}
                   </p>
                   <span
                     className={`inline-block mt-1 text-xs font-medium px-2 py-0.5 rounded-full capitalize ${
-                      STATUS_STYLES[s.status] ?? "bg-black-100 text-black-500"
+                      STATUS_STYLES[s.status] ?? "bg-ink-100 text-ink-500"
                     }`}
                   >
                     {s.status}
@@ -845,11 +845,11 @@ export function SettlementsClient({
           title="Per-Order Fee Breakdown"
           subtitle="Drill into every order and the exact fee components applied"
         />
-      <div className="bg-white rounded-2xl border border-black-200 overflow-hidden">
-        <div className="px-4 py-3 border-b border-black-200">
+      <div className="bg-surface rounded-2xl border border-ink-200 overflow-hidden">
+        <div className="px-4 py-3 border-b border-ink-200">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
             <div>
-              <p className="text-xs text-black-400">
+              <p className="text-xs text-ink-400">
                 {filteredOrderBreakdown.length} of {completedOrders.length} orders
               </p>
             </div>
@@ -859,7 +859,7 @@ export function SettlementsClient({
                 value={orderSearch}
                 onChange={(e) => setOrderSearch(e.target.value)}
                 placeholder="Search order or restaurant…"
-                className="px-3 py-1.5 text-xs rounded-lg border border-black-200 text-black-900 focus:outline-none focus:border-purple-500 w-52"
+                className="px-3 py-1.5 text-xs rounded-lg border border-ink-200 text-ink-900 focus:outline-none focus:border-leaf-500 w-52"
               />
               {(["all", "settled", "unsettled"] as const).map((f) => (
                 <button
@@ -867,8 +867,8 @@ export function SettlementsClient({
                   onClick={() => setOrderFilter(f)}
                   className={`px-3 py-1 text-xs rounded-lg font-medium border capitalize transition-colors ${
                     orderFilter === f
-                      ? "bg-purple-500 text-white border-purple-500"
-                      : "bg-white text-black-500 border-black-200 hover:bg-black-50"
+                      ? "bg-brand text-white border-leaf-500"
+                      : "bg-surface text-ink-500 border-ink-200 hover:bg-ink-50"
                   }`}
                 >
                   {f}
@@ -881,55 +881,55 @@ export function SettlementsClient({
         <div className="overflow-x-auto">
           <table className="w-full text-xs">
             <thead>
-              <tr className="border-b border-black-100 bg-black-50">
-                <th className="text-left px-3 py-2.5 font-semibold text-black-500 whitespace-nowrap">
+              <tr className="border-b border-ink-100 bg-ink-50">
+                <th className="text-left px-3 py-2.5 font-semibold text-ink-500 whitespace-nowrap">
                   Order #
                 </th>
-                <th className="text-left px-3 py-2.5 font-semibold text-black-500 whitespace-nowrap">
+                <th className="text-left px-3 py-2.5 font-semibold text-ink-500 whitespace-nowrap">
                   Restaurant
                 </th>
-                <th className="text-left px-3 py-2.5 font-semibold text-black-500 whitespace-nowrap">
+                <th className="text-left px-3 py-2.5 font-semibold text-ink-500 whitespace-nowrap">
                   Date
                 </th>
-                <th className="text-right px-3 py-2.5 font-semibold text-black-500 whitespace-nowrap">
+                <th className="text-right px-3 py-2.5 font-semibold text-ink-500 whitespace-nowrap">
                   Subtotal
                 </th>
-                <th className="text-right px-3 py-2.5 font-semibold text-black-500 whitespace-nowrap">
+                <th className="text-right px-3 py-2.5 font-semibold text-ink-500 whitespace-nowrap">
                   VAT
                 </th>
-                <th className="text-right px-3 py-2.5 font-semibold text-black-500 whitespace-nowrap">
+                <th className="text-right px-3 py-2.5 font-semibold text-ink-500 whitespace-nowrap">
                   Del. Fee
                 </th>
-                <th className="text-right px-3 py-2.5 font-semibold text-black-500 whitespace-nowrap">
+                <th className="text-right px-3 py-2.5 font-semibold text-ink-500 whitespace-nowrap">
                   Cust. Svc Fee
                 </th>
-                <th className="text-right px-3 py-2.5 font-semibold text-black-900 whitespace-nowrap">
+                <th className="text-right px-3 py-2.5 font-semibold text-ink-900 whitespace-nowrap">
                   Paystack Total
                 </th>
-                <th className="text-right px-3 py-2.5 font-semibold text-purple-600 whitespace-nowrap">
+                <th className="text-right px-3 py-2.5 font-semibold text-leaf-600 whitespace-nowrap">
                   Merch. Charge ({(merchantChargePct * 100).toFixed(0)}%)
                 </th>
-                <th className="text-left px-3 py-2.5 font-semibold text-black-500 whitespace-nowrap">
+                <th className="text-left px-3 py-2.5 font-semibold text-ink-500 whitespace-nowrap">
                   Dispatch
                 </th>
-                <th className="text-right px-3 py-2.5 font-semibold text-purple-600 whitespace-nowrap">
+                <th className="text-right px-3 py-2.5 font-semibold text-leaf-600 whitespace-nowrap">
                   Del. Commission
                 </th>
-                <th className="text-right px-3 py-2.5 font-semibold text-viridian-600 whitespace-nowrap">
+                <th className="text-right px-3 py-2.5 font-semibold text-success-600 whitespace-nowrap">
                   Foodo Revenue
                 </th>
-                <th className="text-right px-3 py-2.5 font-semibold text-black-500 whitespace-nowrap">
+                <th className="text-right px-3 py-2.5 font-semibold text-ink-500 whitespace-nowrap">
                   Merchant Net
                 </th>
-                <th className="text-center px-3 py-2.5 font-semibold text-black-500 whitespace-nowrap">
+                <th className="text-center px-3 py-2.5 font-semibold text-ink-500 whitespace-nowrap">
                   Settled
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-black-50">
+            <tbody className="divide-y divide-ink-50">
               {filteredOrderBreakdown.length === 0 ? (
                 <tr>
-                  <td colSpan={14} className="text-center py-8 text-black-400">
+                  <td colSpan={14} className="text-center py-8 text-ink-400">
                     No orders found
                   </td>
                 </tr>
@@ -944,12 +944,12 @@ export function SettlementsClient({
                     o.fulfillment_type !== "delivery"
                       ? null
                       : o.dispatch_type === "platform_rider"
-                      ? { text: "Platform", pct: "100%", style: "bg-purple-100 text-purple-700" }
+                      ? { text: "Platform", pct: "100%", style: "bg-leaf-100 text-leaf-700" }
                       : o.dispatch_type === "own_rider"
-                      ? { text: "In-House", pct: `${(orderCommissionPct * 100).toFixed(0)}%`, style: "bg-black-100 text-black-700" }
+                      ? { text: "In-House", pct: `${(orderCommissionPct * 100).toFixed(0)}%`, style: "bg-ink-100 text-ink-700" }
                       : o.dispatch_type === "third_party"
-                      ? { text: "3rd Party", pct: `${(orderCommissionPct * 100).toFixed(0)}%`, style: "bg-blue-100 text-blue-700" }
-                      : { text: "Pending", pct: "", style: "bg-dixie-100 text-dixie-700" };
+                      ? { text: "3rd Party", pct: `${(orderCommissionPct * 100).toFixed(0)}%`, style: "bg-info-100 text-info-700" }
+                      : { text: "Pending", pct: "", style: "bg-saffron-100 text-saffron-700" };
                   const dateLabel = new Date(o.created_at).toLocaleDateString("en-NG", {
                     day: "numeric",
                     month: "short",
@@ -960,32 +960,32 @@ export function SettlementsClient({
                   });
 
                   return (
-                    <tr key={o.id} className="hover:bg-black-25 transition-colors">
-                      <td className="px-3 py-2.5 font-mono text-black-700 whitespace-nowrap">
+                    <tr key={o.id} className="hover:bg-ink-25 transition-colors">
+                      <td className="px-3 py-2.5 font-mono text-ink-700 whitespace-nowrap">
                         {o.order_number ?? "—"}
                       </td>
-                      <td className="px-3 py-2.5 text-black-700 max-w-[140px] truncate">
+                      <td className="px-3 py-2.5 text-ink-700 max-w-[140px] truncate">
                         {o.restaurants?.name ?? "Unknown"}
                       </td>
-                      <td className="px-3 py-2.5 text-black-500 whitespace-nowrap">
+                      <td className="px-3 py-2.5 text-ink-500 whitespace-nowrap">
                         {dateLabel} {timeLabel}
                       </td>
-                      <td className="px-3 py-2.5 text-right tabular-nums text-black-700">
+                      <td className="px-3 py-2.5 text-right tabular-nums text-ink-700">
                         {formatKobo(o.subtotal_kobo)}
                       </td>
-                      <td className="px-3 py-2.5 text-right tabular-nums text-black-500">
+                      <td className="px-3 py-2.5 text-right tabular-nums text-ink-500">
                         {formatKobo(o.vat_kobo)}
                       </td>
-                      <td className="px-3 py-2.5 text-right tabular-nums text-black-700">
+                      <td className="px-3 py-2.5 text-right tabular-nums text-ink-700">
                         {formatKobo(o.delivery_fee_kobo)}
                       </td>
-                      <td className="px-3 py-2.5 text-right tabular-nums text-black-500">
+                      <td className="px-3 py-2.5 text-right tabular-nums text-ink-500">
                         {formatKobo(o.service_fee_kobo)}
                       </td>
-                      <td className="px-3 py-2.5 text-right tabular-nums font-semibold text-black-900">
+                      <td className="px-3 py-2.5 text-right tabular-nums font-semibold text-ink-900">
                         {formatKobo(pTotal)}
                       </td>
-                      <td className="px-3 py-2.5 text-right tabular-nums text-purple-600">
+                      <td className="px-3 py-2.5 text-right tabular-nums text-leaf-600">
                         {formatKobo(merchantCharge)}
                       </td>
                       <td className="px-3 py-2.5 whitespace-nowrap">
@@ -995,24 +995,24 @@ export function SettlementsClient({
                             {dispatchLabel.pct && <span className="opacity-70">· {dispatchLabel.pct}</span>}
                           </span>
                         ) : (
-                          <span className="text-[10px] text-black-300">Pickup</span>
+                          <span className="text-[10px] text-ink-300">Pickup</span>
                         )}
                       </td>
-                      <td className="px-3 py-2.5 text-right tabular-nums text-purple-600">
+                      <td className="px-3 py-2.5 text-right tabular-nums text-leaf-600">
                         {formatKobo(delCommission)}
                       </td>
-                      <td className="px-3 py-2.5 text-right tabular-nums font-semibold text-viridian-600">
+                      <td className="px-3 py-2.5 text-right tabular-nums font-semibold text-success-600">
                         {formatKobo(foodoRevenue)}
                       </td>
-                      <td className="px-3 py-2.5 text-right tabular-nums text-black-700">
+                      <td className="px-3 py-2.5 text-right tabular-nums text-ink-700">
                         {formatKobo(merchantNet)}
                       </td>
                       <td className="px-3 py-2.5 text-center">
                         <span
                           className={`inline-block text-[10px] font-semibold px-1.5 py-0.5 rounded-full ${
                             o.settlement_id
-                              ? "bg-viridian-100 text-viridian-600"
-                              : "bg-dixie-100 text-dixie-600"
+                              ? "bg-success-100 text-success-600"
+                              : "bg-saffron-100 text-saffron-600"
                           }`}
                         >
                           {o.settlement_id ? "Yes" : "No"}
@@ -1025,7 +1025,7 @@ export function SettlementsClient({
             </tbody>
           </table>
           {filteredOrderBreakdown.length > 200 && (
-            <p className="text-xs text-black-400 text-center py-3 border-t border-black-100">
+            <p className="text-xs text-ink-400 text-center py-3 border-t border-ink-100">
               Showing 200 of {filteredOrderBreakdown.length} orders
             </p>
           )}
@@ -1069,34 +1069,34 @@ function DailyRow({
 
   return (
     <>
-      <tr className="hover:bg-black-25 transition-colors cursor-pointer" onClick={onToggle}>
+      <tr className="hover:bg-ink-25 transition-colors cursor-pointer" onClick={onToggle}>
         <td className="px-4 py-2.5">
           {expanded ? (
-            <ChevronDown size={14} className="text-black-400" />
+            <ChevronDown size={14} className="text-ink-400" />
           ) : (
-            <ChevronRight size={14} className="text-black-400" />
+            <ChevronRight size={14} className="text-ink-400" />
           )}
         </td>
-        <td className="px-4 py-2.5 font-medium text-black-900 whitespace-nowrap">{dateLabel}</td>
-        <td className="px-4 py-2.5 text-right tabular-nums text-black-700">{day.orderCount}</td>
-        <td className="px-4 py-2.5 text-right tabular-nums text-black-700">
+        <td className="px-4 py-2.5 font-medium text-ink-900 whitespace-nowrap">{dateLabel}</td>
+        <td className="px-4 py-2.5 text-right tabular-nums text-ink-700">{day.orderCount}</td>
+        <td className="px-4 py-2.5 text-right tabular-nums text-ink-700">
           {formatKobo(day.gross)}
         </td>
-        <td className="px-4 py-2.5 text-right tabular-nums text-purple-600">
+        <td className="px-4 py-2.5 text-right tabular-nums text-leaf-600">
           {formatKobo(day.merchantChargeTotal)}
         </td>
-        <td className="px-4 py-2.5 text-right tabular-nums text-purple-600">
+        <td className="px-4 py-2.5 text-right tabular-nums text-leaf-600">
           {formatKobo(day.commission)}
         </td>
-        <td className="px-4 py-2.5 text-right tabular-nums font-semibold text-black-900">
+        <td className="px-4 py-2.5 text-right tabular-nums font-semibold text-ink-900">
           {formatKobo(day.net)}
         </td>
         <td className="px-4 py-2.5 text-center">
           <span
             className={`inline-block text-[10px] font-semibold px-2 py-0.5 rounded-full ${
               day.allSettled
-                ? "bg-viridian-100 text-viridian-600"
-                : "bg-dixie-100 text-dixie-600"
+                ? "bg-success-100 text-success-600"
+                : "bg-saffron-100 text-saffron-600"
             }`}
           >
             {day.allSettled ? "Settled" : "Pending"}
@@ -1107,7 +1107,7 @@ function DailyRow({
             <button
               onClick={onExport}
               disabled={exporting}
-              className="inline-flex items-center gap-1 text-xs text-purple-500 hover:text-purple-400 font-medium disabled:opacity-50"
+              className="inline-flex items-center gap-1 text-xs text-leaf-500 hover:text-leaf-400 font-medium disabled:opacity-50"
             >
               <Download size={12} />
               {exporting ? "…" : "CSV"}
@@ -1117,11 +1117,11 @@ function DailyRow({
       </tr>
       {expanded && (
         <tr>
-          <td colSpan={9} className="bg-black-25 px-8 py-3">
+          <td colSpan={9} className="bg-ink-25 px-8 py-3">
             <div className="text-xs space-y-1">
-              <p className="font-semibold text-black-600 mb-1.5">Merchant Breakdown</p>
+              <p className="font-semibold text-ink-600 mb-1.5">Merchant Breakdown</p>
               {day.merchants.map((m, i) => (
-                <div key={i} className="flex justify-between text-black-600">
+                <div key={i} className="flex justify-between text-ink-600">
                   <span>
                     {m.name} ({m.orders} orders)
                   </span>
@@ -1141,8 +1141,8 @@ function DailyRow({
 function SectionHeader({ title, subtitle }: { title: string; subtitle?: string }) {
   return (
     <div>
-      <h2 className="text-base font-extrabold text-black-900">{title}</h2>
-      {subtitle && <p className="text-xs text-black-500 mt-0.5">{subtitle}</p>}
+      <h2 className="text-base font-extrabold text-ink-900">{title}</h2>
+      {subtitle && <p className="text-xs text-ink-500 mt-0.5">{subtitle}</p>}
     </div>
   );
 }
@@ -1162,19 +1162,19 @@ function SummaryCard({
     <div
       className={`rounded-2xl border px-4 py-4 ${
         highlight === "green"
-          ? "border-viridian-200 bg-viridian-50"
-          : "bg-white border-black-200"
+          ? "border-success-200 bg-success-50"
+          : "bg-surface border-ink-200"
       }`}
     >
-      <p className="text-xs text-black-500 font-medium">{label}</p>
+      <p className="text-xs text-ink-500 font-medium">{label}</p>
       <p
         className={`text-lg font-bold mt-1 ${
-          highlight === "green" ? "text-viridian-600" : "text-black-900"
+          highlight === "green" ? "text-success-600" : "text-ink-900"
         }`}
       >
         {value}
       </p>
-      <p className="text-[10px] text-black-400 mt-0.5">{sublabel}</p>
+      <p className="text-[10px] text-ink-400 mt-0.5">{sublabel}</p>
     </div>
   );
 }

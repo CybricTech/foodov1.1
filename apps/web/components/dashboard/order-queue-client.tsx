@@ -561,41 +561,41 @@ export function OrderQueueClient({
   });
 
   return (
-    <div className="min-h-screen bg-black-50">
+    <div className="min-h-screen bg-canvas">
       {/* ── Page header ─────────────────────────────────────────────────── */}
       {/* No bottom border: the header and the tab strip are one white block,
           and the tabs' own border closes it. */}
-      <div className="bg-white px-4 md:px-6 pt-5 pb-4">
+      <div className="bg-surface px-4 md:px-6 pt-5 pb-4">
         <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
           <div className="min-w-0">
             <div className="flex items-center gap-2.5">
-              <h1 className="text-xl font-bold text-black-900 tracking-tight">Orders</h1>
+              <h1 className="text-xl font-bold text-ink-900 tracking-tight">Orders</h1>
               {counts.new > 0 && (
-                <span className="flex items-center gap-1 bg-dixie-100 text-dixie-500 text-xs font-bold px-2 py-0.5 rounded-full">
-                  <span className="w-1.5 h-1.5 bg-dixie-500 rounded-full animate-pulse" />
+                <span className="flex items-center gap-1 bg-saffron-100 text-saffron-500 text-xs font-bold px-2 py-0.5 rounded-full">
+                  <span className="w-1.5 h-1.5 bg-saffron-500 rounded-full animate-pulse" />
                   {counts.new} new
                 </span>
               )}
             </div>
             {/* Date and counts read as context under the heading rather than
                 competing with the actions for the right edge. */}
-            <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-black-400">
+            <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-ink-400">
               <span className="inline-flex items-center gap-1">
                 <Clock size={12} />
                 {today}
               </span>
               {counts.scheduled > 0 && (
                 <>
-                  <span className="w-px h-3 bg-black-200" />
+                  <span className="w-px h-3 bg-ink-200" />
                   <span className="inline-flex items-center gap-1">
                     <CalendarClock size={12} />
                     {counts.scheduled} scheduled
                   </span>
                 </>
               )}
-              <span className="w-px h-3 bg-black-200" />
+              <span className="w-px h-3 bg-ink-200" />
               <span>{counts.new + counts.in_progress} active</span>
-              <span className="w-px h-3 bg-black-200" />
+              <span className="w-px h-3 bg-ink-200" />
               <span>{counts.completed} completed today</span>
             </div>
           </div>
@@ -605,7 +605,7 @@ export function OrderQueueClient({
           <div className="flex items-center gap-2">
             <Link
               href="/dashboard/payment-links"
-              className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-black-200 bg-white px-3 text-sm font-semibold text-black-700 hover:bg-black-50 transition-colors duration-150"
+              className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-ink-200 bg-surface px-3 text-sm font-semibold text-ink-700 hover:bg-ink-50 transition-colors duration-150"
             >
               <Link2 size={14} />
               Payment links
@@ -622,7 +622,7 @@ export function OrderQueueClient({
       </div>
 
       {/* ── Tabs ─────────────────────────────────────────────────────────── */}
-      <div className="bg-white border-b border-black-100 px-4 md:px-6">
+      <div className="bg-surface border-b border-ink-100 px-4 md:px-6">
         {/* Spacing comes from the gap, not per-tab padding, so the first tab
             starts on the same left edge as the heading and the list below.
             Scrolls within the page padding so a narrow screen never pushes the
@@ -644,8 +644,8 @@ export function OrderQueueClient({
               className={cn(
                 "flex items-center gap-2 py-3.5 text-sm font-semibold border-b-2 transition-colors duration-150 cursor-pointer whitespace-nowrap",
                 activeTab === key
-                  ? "border-purple-600 text-purple-600"
-                  : "border-transparent text-black-400 hover:text-black-700"
+                  ? "border-leaf-600 text-leaf-600"
+                  : "border-transparent text-ink-400 hover:text-ink-700"
               )}
             >
               {label}
@@ -655,9 +655,9 @@ export function OrderQueueClient({
                     "text-[11px] font-bold min-w-[20px] h-5 px-1.5 rounded-full flex items-center justify-center",
                     activeTab === key
                       ? key === "new"
-                        ? "bg-dixie-500 text-white"
-                        : "bg-purple-600 text-white"
-                      : "bg-black-100 text-black-500"
+                        ? "bg-saffron-500 text-white"
+                        : "bg-brand text-white"
+                      : "bg-ink-100 text-ink-500"
                   )}
                 >
                   {counts[key]}
@@ -671,7 +671,7 @@ export function OrderQueueClient({
       {/* ── Error banner ─────────────────────────────────────────────────── */}
       {actionError && (
         <div className="px-4 md:px-6 pt-4">
-          <div className="bg-cinnabar-100 text-cinnabar-500 text-sm px-4 py-3 rounded-xl border border-cinnabar-200">
+          <div className="bg-pepper-100 text-pepper-500 text-sm px-4 py-3 rounded-xl border border-pepper-200">
             {actionError}
           </div>
         </div>
@@ -680,9 +680,9 @@ export function OrderQueueClient({
       {/* ── Order list ───────────────────────────────────────────────────── */}
       <div className="px-4 md:px-6 py-4 max-w-2xl">
         {filteredOrders.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-20 text-black-300">
+          <div className="flex flex-col items-center justify-center py-20 text-ink-300">
             <Inbox size={36} strokeWidth={1.5} className="mb-3" />
-            <p className="text-sm font-medium text-black-400">
+            <p className="text-sm font-medium text-ink-400">
               {activeTab === "scheduled"
                 ? "No scheduled orders"
                 : activeTab === "new"
@@ -691,7 +691,7 @@ export function OrderQueueClient({
                 ? "Nothing in progress"
                 : "No completed orders yet"}
             </p>
-            <p className="text-xs text-black-300 mt-1">
+            <p className="text-xs text-ink-300 mt-1">
               {activeTab === "new"
                 ? "New orders will appear here in real time"
                 : activeTab === "scheduled"
@@ -703,7 +703,7 @@ export function OrderQueueClient({
           <div className="space-y-6">
             {completedByDate.map((group) => (
               <div key={group.label}>
-                <p className="text-xs font-semibold text-black-400 uppercase tracking-wide mb-3">
+                <p className="text-xs font-semibold text-ink-400 uppercase tracking-wide mb-3">
                   {group.label}
                 </p>
                 <div className="space-y-3">
@@ -906,17 +906,17 @@ function OrderCard({
   const canCancel = ["pending", "confirmed"].includes(order.status);
 
   return (
-    <div className="bg-white rounded-2xl border border-black-100 overflow-hidden shadow-card">
+    <div className="bg-surface rounded-2xl border border-ink-100 overflow-hidden shadow-card">
       {/* ── Card header ── */}
       <button
         onClick={() => setExpanded((e) => !e)}
-        className="w-full px-4 py-3.5 flex items-start justify-between text-left cursor-pointer hover:bg-black-50 transition-colors duration-150"
+        className="w-full px-4 py-3.5 flex items-start justify-between text-left cursor-pointer hover:bg-ink-50 transition-colors duration-150"
       >
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="font-bold text-black-900 text-sm">#{order.order_number}</span>
+            <span className="font-bold text-ink-900 text-sm">#{order.order_number}</span>
             {isScheduled ? (
-              <span className="inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-full font-semibold bg-dixie-100 text-dixie-500">
+              <span className="inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-full font-semibold bg-saffron-100 text-saffron-500">
                 <CalendarClock size={11} />
                 Scheduled
               </span>
@@ -925,11 +925,11 @@ function OrderCard({
             )}
           </div>
           <div className="flex items-center gap-2 mt-1 flex-wrap">
-            <span className="text-xs text-black-500 font-medium">{order.customer_name}</span>
+            <span className="text-xs text-ink-500 font-medium">{order.customer_name}</span>
             {order.customer_phone && (
               <>
-                <span className="text-black-200 text-xs">·</span>
-                <span className="inline-flex items-center gap-0.5 text-xs text-black-400">
+                <span className="text-ink-200 text-xs">·</span>
+                <span className="inline-flex items-center gap-0.5 text-xs text-ink-400">
                   <Phone size={10} />
                   {order.customer_phone}
                 </span>
@@ -939,33 +939,33 @@ function OrderCard({
         </div>
         <div className="flex items-center gap-3 ml-3 flex-shrink-0">
           <div className="text-right">
-            <p className="text-sm font-bold text-black-900">{formatKobo(order.total_kobo)}</p>
+            <p className="text-sm font-bold text-ink-900">{formatKobo(order.total_kobo)}</p>
             {isScheduled && order.scheduled_for ? (
-              <p className="text-[10px] font-bold text-dixie-500 mt-0.5">
+              <p className="text-[10px] font-bold text-saffron-500 mt-0.5">
                 starts {formatUntil(order.scheduled_for)}
               </p>
             ) : (
-              <p className="text-[10px] text-black-300 mt-0.5">{formatTimeAgo(order.created_at)}</p>
+              <p className="text-[10px] text-ink-300 mt-0.5">{formatTimeAgo(order.created_at)}</p>
             )}
           </div>
           {expanded
-            ? <ChevronUp size={16} className="text-black-300" />
-            : <ChevronDown size={16} className="text-black-300" />
+            ? <ChevronUp size={16} className="text-ink-300" />
+            : <ChevronDown size={16} className="text-ink-300" />
           }
         </div>
       </button>
 
       {/* ── Expanded body ── */}
       {expanded && (
-        <div className="border-t border-black-100 divide-y divide-black-50">
+        <div className="border-t border-ink-100 divide-y divide-ink-50">
 
           {/* Scheduled slot banner */}
           {isScheduled && order.scheduled_for && (
-            <div className="px-4 py-3 bg-dixie-100/40">
+            <div className="px-4 py-3 bg-saffron-100/40">
               <div className="flex items-center justify-between gap-2 flex-wrap">
                 <div className="flex items-center gap-2">
-                  <CalendarClock size={14} className="text-dixie-500 flex-shrink-0" />
-                  <p className="text-sm font-bold text-black-900">
+                  <CalendarClock size={14} className="text-saffron-500 flex-shrink-0" />
+                  <p className="text-sm font-bold text-ink-900">
                     {formatLagosSlotLabel(new Date(order.scheduled_for))}
                   </p>
                 </div>
@@ -974,8 +974,8 @@ function OrderCard({
                     className={cn(
                       "inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full",
                       slotCount >= capacity
-                        ? "bg-cinnabar-100 text-cinnabar-500"
-                        : "bg-black-100 text-black-500"
+                        ? "bg-pepper-100 text-pepper-500"
+                        : "bg-ink-100 text-ink-500"
                     )}
                     title="Pre-orders booked for this exact slot (informational — booking is never blocked)"
                   >
@@ -984,7 +984,7 @@ function OrderCard({
                   </span>
                 )}
               </div>
-              <p className="text-[11px] text-black-400 mt-1">
+              <p className="text-[11px] text-ink-400 mt-1">
                 Paid in full — enters your live queue automatically at the booked time.
               </p>
             </div>
@@ -1000,12 +1000,12 @@ function OrderCard({
                 <div key={item.id}>
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-start gap-2 flex-1 min-w-0">
-                      <span className="w-5 h-5 rounded-md bg-purple-50 text-purple-600 text-[11px] font-bold flex items-center justify-center flex-shrink-0 mt-0.5">
+                      <span className="w-5 h-5 rounded-md bg-leaf-50 text-leaf-600 text-[11px] font-bold flex items-center justify-center flex-shrink-0 mt-0.5">
                         {item.quantity}
                       </span>
-                      <span className="text-sm font-medium text-black-900 leading-snug">{item.item_name}</span>
+                      <span className="text-sm font-medium text-ink-900 leading-snug">{item.item_name}</span>
                     </div>
-                    <span className="text-sm font-semibold text-black-900 flex-shrink-0">
+                    <span className="text-sm font-semibold text-ink-900 flex-shrink-0">
                       {formatKobo(item.line_total_kobo)}
                     </span>
                   </div>
@@ -1016,11 +1016,11 @@ function OrderCard({
                           const qty = c.quantity ?? 1;
                           return (
                             <div key={c.choiceId} className="flex items-center justify-between">
-                              <span className="text-xs text-black-400">
+                              <span className="text-xs text-ink-400">
                                 {qty > 1 ? `${qty}× ` : ""}{c.choiceName}
                               </span>
                               {c.priceModifierKobo > 0 && (
-                                <span className="text-xs text-black-400">
+                                <span className="text-xs text-ink-400">
                                   +{formatKobo(c.priceModifierKobo * qty)}
                                 </span>
                               )}
@@ -1036,9 +1036,9 @@ function OrderCard({
                     just another muted modifier line the kitchen can skim past.
                   */}
                   {item.special_request && (
-                    <div className="ml-7 mt-1.5 flex items-start gap-1.5 rounded-lg bg-amber-50 border border-amber-200 px-2 py-1.5">
-                      <span aria-hidden="true" className="text-amber-600 text-xs leading-none mt-0.5">⚠</span>
-                      <span className="text-xs font-medium text-amber-900 leading-snug">
+                    <div className="ml-7 mt-1.5 flex items-start gap-1.5 rounded-lg bg-saffron-50 border border-saffron-200 px-2 py-1.5">
+                      <span aria-hidden="true" className="text-saffron-600 text-xs leading-none mt-0.5">⚠</span>
+                      <span className="text-xs font-medium text-saffron-900 leading-snug">
                         <span className="sr-only">Special request: </span>
                         {item.special_request}
                       </span>
@@ -1050,34 +1050,34 @@ function OrderCard({
           </div>
 
           {/* Price breakdown */}
-          <div className="px-4 py-3 space-y-1.5 bg-black-50">
-            <div className="flex justify-between text-xs text-black-500">
+          <div className="px-4 py-3 space-y-1.5 bg-ink-50">
+            <div className="flex justify-between text-xs text-ink-500">
               <span>Items</span>
               <span>{formatKobo(order.subtotal_kobo)}</span>
             </div>
             {order.fulfillment_type === "delivery" && (
-              <div className="flex justify-between text-xs text-black-500">
+              <div className="flex justify-between text-xs text-ink-500">
                 <span>Delivery fee</span>
                 <span>{order.delivery_fee_kobo > 0 ? formatKobo(order.delivery_fee_kobo) : "Free"}</span>
               </div>
             )}
-            <div className="flex justify-between text-xs text-black-500">
+            <div className="flex justify-between text-xs text-ink-500">
               <span>VAT</span>
               <span>{order.vat_kobo > 0 ? formatKobo(order.vat_kobo) : "₦0.00"}</span>
             </div>
             {order.service_fee_kobo > 0 && (
-              <div className="flex justify-between text-xs text-black-500">
+              <div className="flex justify-between text-xs text-ink-500">
                 <span>Service fee</span>
                 <span>{formatKobo(order.service_fee_kobo)}</span>
               </div>
             )}
             {order.discount_kobo > 0 && (
-              <div className="flex justify-between text-xs text-purple-600 font-medium">
+              <div className="flex justify-between text-xs text-leaf-600 font-medium">
                 <span>Discount{order.discount_code ? ` (${order.discount_code})` : ""}</span>
                 <span>−{formatKobo(order.discount_kobo)}</span>
               </div>
             )}
-            <div className="flex justify-between text-sm font-bold text-black-900 pt-1.5 border-t border-black-200">
+            <div className="flex justify-between text-sm font-bold text-ink-900 pt-1.5 border-t border-ink-200">
               <span>Total</span>
               <span>{formatKobo(order.total_kobo)}</span>
             </div>
@@ -1089,8 +1089,8 @@ function OrderCard({
               className={cn(
                 "inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-lg",
                 order.fulfillment_type === "delivery"
-                  ? "bg-purple-50 text-purple-600"
-                  : "bg-black-100 text-black-500"
+                  ? "bg-leaf-50 text-leaf-600"
+                  : "bg-ink-100 text-ink-500"
               )}
             >
               {order.fulfillment_type === "delivery"
@@ -1099,10 +1099,10 @@ function OrderCard({
               }
             </div>
             {order.fulfillment_type === "delivery" && order.delivery_address && (
-              <p className="text-xs text-black-500 leading-relaxed">{order.delivery_address}</p>
+              <p className="text-xs text-ink-500 leading-relaxed">{order.delivery_address}</p>
             )}
             {order.special_instructions && (
-              <div className="flex items-start gap-2 bg-dixie-100 border border-dixie-100 text-dixie-500 text-xs px-3 py-2 rounded-xl mt-1">
+              <div className="flex items-start gap-2 bg-saffron-100 border border-saffron-100 text-saffron-500 text-xs px-3 py-2 rounded-xl mt-1">
                 <StickyNote size={13} className="flex-shrink-0 mt-0.5" />
                 <span>{order.special_instructions}</span>
               </div>
@@ -1115,7 +1115,7 @@ function OrderCard({
               <button
                 onClick={() => onActivateNow(order.id)}
                 disabled={loading}
-                className="w-full bg-purple-600 hover:bg-purple-500 disabled:opacity-60 text-white text-sm font-semibold py-2.5 rounded-xl transition-colors duration-150 cursor-pointer flex items-center justify-center gap-1.5"
+                className="w-full bg-brand hover:bg-brand-hover disabled:opacity-60 text-white text-sm font-semibold py-2.5 rounded-xl transition-colors duration-150 cursor-pointer flex items-center justify-center gap-1.5"
               >
                 <Zap size={14} />
                 {loading ? "Starting…" : "Pull forward — start now"}
@@ -1124,14 +1124,14 @@ function OrderCard({
                 <button
                   onClick={() => setShowReschedule(true)}
                   disabled={loading}
-                  className="flex-1 px-4 text-black-600 border border-black-200 text-sm font-medium rounded-xl hover:bg-black-50 transition-colors duration-150 cursor-pointer disabled:opacity-50"
+                  className="flex-1 px-4 text-ink-600 border border-ink-200 text-sm font-medium rounded-xl hover:bg-ink-50 transition-colors duration-150 cursor-pointer disabled:opacity-50"
                 >
                   Reschedule
                 </button>
                 <button
                   onClick={() => setShowDecline(true)}
                   disabled={loading}
-                  className="flex-1 px-4 text-cinnabar-500 border border-cinnabar-200 text-sm font-medium rounded-xl hover:bg-cinnabar-100 transition-colors duration-150 cursor-pointer disabled:opacity-50"
+                  className="flex-1 px-4 text-pepper-500 border border-pepper-200 text-sm font-medium rounded-xl hover:bg-pepper-100 transition-colors duration-150 cursor-pointer disabled:opacity-50"
                 >
                   Decline
                 </button>
@@ -1143,7 +1143,7 @@ function OrderCard({
               SAME shared slot generator the storefront picker uses. */}
           {isScheduled && showReschedule && (
             <div className="px-4 py-3 space-y-3">
-              <p className="text-sm font-semibold text-black-900">
+              <p className="text-sm font-semibold text-ink-900">
                 Reschedule order #{order.order_number}
               </p>
               <ScheduleSlotPicker
@@ -1159,7 +1159,7 @@ function OrderCard({
               />
               <button
                 onClick={() => setShowReschedule(false)}
-                className="w-full text-black-500 border border-black-200 text-sm font-medium rounded-xl py-2.5 hover:bg-black-50 transition-colors duration-150 cursor-pointer"
+                className="w-full text-ink-500 border border-ink-200 text-sm font-medium rounded-xl py-2.5 hover:bg-ink-50 transition-colors duration-150 cursor-pointer"
               >
                 Cancel
               </button>
@@ -1169,10 +1169,10 @@ function OrderCard({
           {/* Inline decline panel — requires a reason (sent to the customer). */}
           {isScheduled && showDecline && (
             <div className="px-4 py-3 space-y-2.5">
-              <p className="text-sm font-semibold text-black-900">
+              <p className="text-sm font-semibold text-ink-900">
                 Decline order #{order.order_number}?
               </p>
-              <p className="text-xs text-black-400">
+              <p className="text-xs text-ink-400">
                 The customer will be notified by SMS and a refund processed manually.
               </p>
               <input
@@ -1180,7 +1180,7 @@ function OrderCard({
                 placeholder="Reason (shown to the customer)…"
                 value={declineReason}
                 onChange={(e) => setDeclineReason(e.target.value)}
-                className="w-full px-3 py-2.5 text-sm border border-black-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-cinnabar-500/20 focus:border-cinnabar-500 placeholder:text-black-300"
+                className="w-full px-3 py-2.5 text-sm border border-ink-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-pepper-500/20 focus:border-pepper-500 placeholder:text-ink-300"
                 autoFocus
               />
               <div className="flex gap-2">
@@ -1193,13 +1193,13 @@ function OrderCard({
                     }
                   }}
                   disabled={!declineReason.trim() || loading}
-                  className="flex-1 bg-cinnabar-500 hover:bg-cinnabar-500/90 disabled:opacity-50 text-white text-sm font-semibold py-2.5 rounded-xl transition-colors duration-150 cursor-pointer"
+                  className="flex-1 bg-danger hover:bg-danger-hover disabled:opacity-50 text-white text-sm font-semibold py-2.5 rounded-xl transition-colors duration-150 cursor-pointer"
                 >
                   {loading ? "Declining…" : "Confirm Decline"}
                 </button>
                 <button
                   onClick={() => { setShowDecline(false); setDeclineReason(""); }}
-                  className="px-4 text-black-500 border border-black-200 text-sm font-medium rounded-xl hover:bg-black-50 transition-colors duration-150 cursor-pointer"
+                  className="px-4 text-ink-500 border border-ink-200 text-sm font-medium rounded-xl hover:bg-ink-50 transition-colors duration-150 cursor-pointer"
                 >
                   Keep
                 </button>
@@ -1211,22 +1211,22 @@ function OrderCard({
           {!isScheduled && needsDeliveryChoice && !showCancel && (
             <div className="px-4 py-4 space-y-3">
               <div>
-                <p className="text-sm font-bold text-black-900">Choose delivery method</p>
-                <p className="text-xs text-black-400 mt-0.5">How will this order reach the customer?</p>
+                <p className="text-sm font-bold text-ink-900">Choose delivery method</p>
+                <p className="text-xs text-ink-400 mt-0.5">How will this order reach the customer?</p>
               </div>
               <div className="grid grid-cols-2 gap-2.5">
                 {/* Platform rider */}
                 <button
                   onClick={() => onDispatch(order.id, "platform_rider")}
                   disabled={loading}
-                  className="flex flex-col items-start gap-2.5 p-3.5 rounded-2xl border-2 border-purple-200 bg-purple-50 hover:border-purple-400 hover:bg-purple-100 disabled:opacity-60 transition-all duration-150 cursor-pointer text-left group"
+                  className="flex flex-col items-start gap-2.5 p-3.5 rounded-2xl border-2 border-leaf-200 bg-leaf-50 hover:border-leaf-400 hover:bg-leaf-100 disabled:opacity-60 transition-all duration-150 cursor-pointer text-left group"
                 >
-                  <div className="w-9 h-9 rounded-xl bg-purple-500 flex items-center justify-center flex-shrink-0 group-hover:bg-purple-600 transition-colors duration-150">
+                  <div className="w-9 h-9 rounded-xl bg-brand flex items-center justify-center flex-shrink-0 group-hover:bg-brand-hover transition-colors duration-150">
                     <Radio size={17} className="text-white" strokeWidth={2} />
                   </div>
                   <div>
-                    <p className="text-sm font-bold text-purple-700 leading-tight">Platform Rider</p>
-                    <p className="text-[11px] text-purple-500 mt-0.5 leading-snug">Request a rider from the app</p>
+                    <p className="text-sm font-bold text-leaf-700 leading-tight">Platform Rider</p>
+                    <p className="text-[11px] text-leaf-500 mt-0.5 leading-snug">Request a rider from the app</p>
                   </div>
                 </button>
 
@@ -1234,19 +1234,19 @@ function OrderCard({
                 <button
                   onClick={() => onDispatch(order.id, "own_rider")}
                   disabled={loading}
-                  className="flex flex-col items-start gap-2.5 p-3.5 rounded-2xl border-2 border-black-200 bg-white hover:border-black-400 hover:bg-black-50 disabled:opacity-60 transition-all duration-150 cursor-pointer text-left group"
+                  className="flex flex-col items-start gap-2.5 p-3.5 rounded-2xl border-2 border-ink-200 bg-surface hover:border-ink-400 hover:bg-ink-50 disabled:opacity-60 transition-all duration-150 cursor-pointer text-left group"
                 >
-                  <div className="w-9 h-9 rounded-xl bg-black-900 flex items-center justify-center flex-shrink-0 group-hover:bg-black-700 transition-colors duration-150">
+                  <div className="w-9 h-9 rounded-xl bg-ink-900 flex items-center justify-center flex-shrink-0 group-hover:bg-ink-700 transition-colors duration-150">
                     <UserCheck size={17} className="text-white" strokeWidth={2} />
                   </div>
                   <div>
-                    <p className="text-sm font-bold text-black-900 leading-tight">In-House</p>
-                    <p className="text-[11px] text-black-400 mt-0.5 leading-snug">Your own rider handles it</p>
+                    <p className="text-sm font-bold text-ink-900 leading-tight">In-House</p>
+                    <p className="text-[11px] text-ink-400 mt-0.5 leading-snug">Your own rider handles it</p>
                   </div>
                 </button>
               </div>
               {loading && (
-                <p className="text-xs text-center text-black-400 animate-pulse">Updating…</p>
+                <p className="text-xs text-center text-ink-400 animate-pulse">Updating…</p>
               )}
             </div>
           )}
@@ -1254,14 +1254,14 @@ function OrderCard({
           {/* ── Platform-rider handover indicator ── */}
           {!isScheduled && platformRiderHandling && !showCancel && (
             <div className="px-4 py-3">
-              <div className="flex items-center gap-2 px-3 py-2.5 rounded-xl bg-purple-50 border border-purple-100 text-purple-700">
+              <div className="flex items-center gap-2 px-3 py-2.5 rounded-xl bg-leaf-50 border border-leaf-100 text-leaf-700">
                 <Radio size={14} className="flex-shrink-0" />
                 <div className="flex-1">
                   <p className="text-xs font-bold leading-tight">
                     {RIDER_PROGRESS_LABELS[order.dispatch_state ?? ""] ??
                       "Foodo rider handling delivery"}
                   </p>
-                  <p className="text-[11px] text-purple-500 mt-0.5 leading-snug">
+                  <p className="text-[11px] text-leaf-500 mt-0.5 leading-snug">
                     {platformRiderLocksActions
                       ? "We'll mark this delivered once the customer has it."
                       : "Carry on cooking — we're getting a rider to you for when it's ready."}
@@ -1297,7 +1297,7 @@ function OrderCard({
                     }
                   }}
                   disabled={loading}
-                  className="flex-1 bg-purple-600 hover:bg-purple-500 disabled:opacity-60 text-white text-sm font-semibold py-2.5 rounded-xl transition-colors duration-150 cursor-pointer"
+                  className="flex-1 bg-brand hover:bg-brand-hover disabled:opacity-60 text-white text-sm font-semibold py-2.5 rounded-xl transition-colors duration-150 cursor-pointer"
                 >
                   {loading ? "Updating…" : resolvedActionLabel}
                 </button>
@@ -1306,7 +1306,7 @@ function OrderCard({
                 <button
                   onClick={() => setShowCancel(true)}
                   disabled={loading}
-                  className="px-4 text-cinnabar-500 border border-cinnabar-200 text-sm font-medium rounded-xl hover:bg-cinnabar-100 transition-colors duration-150 cursor-pointer disabled:opacity-50"
+                  className="px-4 text-pepper-500 border border-pepper-200 text-sm font-medium rounded-xl hover:bg-pepper-100 transition-colors duration-150 cursor-pointer disabled:opacity-50"
                 >
                   Cancel
                 </button>
@@ -1319,8 +1319,8 @@ function OrderCard({
           {showConfirm && (
             <div className="px-4 py-3 space-y-3">
               <div>
-                <p className="text-sm font-semibold text-black-900">Confirm order #{order.order_number}</p>
-                <p className="text-xs text-black-400 mt-0.5">
+                <p className="text-sm font-semibold text-ink-900">Confirm order #{order.order_number}</p>
+                <p className="text-xs text-ink-400 mt-0.5">
                   How long until it&rsquo;s ready? The customer sees this estimate.
                 </p>
               </div>
@@ -1329,7 +1329,7 @@ function OrderCard({
                   type="button"
                   onClick={() => setConfirmMinutes((m) => Math.max(1, m - 5))}
                   disabled={loading}
-                  className="w-10 h-10 rounded-xl border border-black-200 text-black-600 text-lg font-semibold hover:bg-black-50 transition-colors cursor-pointer disabled:opacity-50"
+                  className="w-10 h-10 rounded-xl border border-ink-200 text-ink-600 text-lg font-semibold hover:bg-ink-50 transition-colors cursor-pointer disabled:opacity-50"
                   aria-label="Decrease 5 minutes"
                 >
                   −
@@ -1344,15 +1344,15 @@ function OrderCard({
                       const v = parseInt(e.target.value, 10);
                       setConfirmMinutes(Number.isFinite(v) ? Math.min(240, Math.max(1, v)) : 1);
                     }}
-                    className="w-16 text-center text-2xl font-extrabold text-black-900 border-b-2 border-black-200 focus:outline-none focus:border-purple-500 tabular-nums"
+                    className="w-16 text-center text-2xl font-extrabold text-ink-900 border-b-2 border-ink-200 focus:outline-none focus:border-leaf-500 tabular-nums"
                   />
-                  <span className="text-sm text-black-500">min</span>
+                  <span className="text-sm text-ink-500">min</span>
                 </div>
                 <button
                   type="button"
                   onClick={() => setConfirmMinutes((m) => Math.min(240, m + 5))}
                   disabled={loading}
-                  className="w-10 h-10 rounded-xl border border-black-200 text-black-600 text-lg font-semibold hover:bg-black-50 transition-colors cursor-pointer disabled:opacity-50"
+                  className="w-10 h-10 rounded-xl border border-ink-200 text-ink-600 text-lg font-semibold hover:bg-ink-50 transition-colors cursor-pointer disabled:opacity-50"
                   aria-label="Increase 5 minutes"
                 >
                   +
@@ -1365,13 +1365,13 @@ function OrderCard({
                     setShowConfirm(false);
                   }}
                   disabled={loading}
-                  className="flex-1 bg-purple-600 hover:bg-purple-500 disabled:opacity-60 text-white text-sm font-semibold py-2.5 rounded-xl transition-colors duration-150 cursor-pointer"
+                  className="flex-1 bg-brand hover:bg-brand-hover disabled:opacity-60 text-white text-sm font-semibold py-2.5 rounded-xl transition-colors duration-150 cursor-pointer"
                 >
                   {loading ? "Confirming…" : resolvedActionLabel ?? "Confirm Order"}
                 </button>
                 <button
                   onClick={() => setShowConfirm(false)}
-                  className="px-4 text-black-500 border border-black-200 text-sm font-medium rounded-xl hover:bg-black-50 transition-colors duration-150 cursor-pointer"
+                  className="px-4 text-ink-500 border border-ink-200 text-sm font-medium rounded-xl hover:bg-ink-50 transition-colors duration-150 cursor-pointer"
                 >
                   Back
                 </button>
@@ -1382,13 +1382,13 @@ function OrderCard({
           {/* Inline cancel confirmation */}
           {showCancel && (
             <div className="px-4 py-3 space-y-2.5">
-              <p className="text-sm font-semibold text-black-900">Cancel order #{order.order_number}?</p>
+              <p className="text-sm font-semibold text-ink-900">Cancel order #{order.order_number}?</p>
               <input
                 type="text"
                 placeholder="Reason for cancellation…"
                 value={cancelReason}
                 onChange={(e) => setCancelReason(e.target.value)}
-                className="w-full px-3 py-2.5 text-sm border border-black-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-cinnabar-500/20 focus:border-cinnabar-500 placeholder:text-black-300"
+                className="w-full px-3 py-2.5 text-sm border border-ink-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-pepper-500/20 focus:border-pepper-500 placeholder:text-ink-300"
                 autoFocus
               />
               <div className="flex gap-2">
@@ -1401,13 +1401,13 @@ function OrderCard({
                     }
                   }}
                   disabled={!cancelReason.trim() || loading}
-                  className="flex-1 bg-cinnabar-500 hover:bg-cinnabar-500/90 disabled:opacity-50 text-white text-sm font-semibold py-2.5 rounded-xl transition-colors duration-150 cursor-pointer"
+                  className="flex-1 bg-danger hover:bg-danger-hover disabled:opacity-50 text-white text-sm font-semibold py-2.5 rounded-xl transition-colors duration-150 cursor-pointer"
                 >
                   {loading ? "Cancelling…" : "Confirm Cancel"}
                 </button>
                 <button
                   onClick={() => { setShowCancel(false); setCancelReason(""); }}
-                  className="px-4 text-black-500 border border-black-200 text-sm font-medium rounded-xl hover:bg-black-50 transition-colors duration-150 cursor-pointer"
+                  className="px-4 text-ink-500 border border-ink-200 text-sm font-medium rounded-xl hover:bg-ink-50 transition-colors duration-150 cursor-pointer"
                 >
                   Keep
                 </button>
@@ -1424,20 +1424,20 @@ function OrderCard({
 
 function StatusBadge({ status, fulfillmentType }: { status: string; fulfillmentType?: string }) {
   const config: Record<string, { label: string; className: string }> = {
-    pending:          { label: "Pending",   className: "bg-dixie-100 text-dixie-500" },
-    confirmed:        { label: "Confirmed", className: "bg-purple-50 text-purple-500" },
-    preparing:        { label: "Preparing", className: "bg-purple-100 text-purple-600" },
-    ready_for_pickup: { label: "Ready",     className: "bg-viridian-100 text-viridian-500" },
-    assigned_to_rider:{ label: "Assigned",  className: "bg-viridian-100 text-viridian-500" },
-    in_transit:       { label: "In Transit", className: "bg-purple-100 text-purple-700" },
+    pending:          { label: "Pending",   className: "bg-saffron-100 text-saffron-500" },
+    confirmed:        { label: "Confirmed", className: "bg-leaf-50 text-leaf-500" },
+    preparing:        { label: "Preparing", className: "bg-leaf-100 text-leaf-600" },
+    ready_for_pickup: { label: "Ready",     className: "bg-success-100 text-success-500" },
+    assigned_to_rider:{ label: "Assigned",  className: "bg-success-100 text-success-500" },
+    in_transit:       { label: "In Transit", className: "bg-leaf-100 text-leaf-700" },
     // A collected pickup order ends as "delivered" internally — show "Collected".
     delivered:        {
       label: fulfillmentType === "pickup" ? "Collected" : "Delivered",
-      className: "bg-black-100 text-black-400",
+      className: "bg-ink-100 text-ink-400",
     },
-    cancelled:        { label: "Cancelled", className: "bg-cinnabar-100 text-cinnabar-500" },
+    cancelled:        { label: "Cancelled", className: "bg-pepper-100 text-pepper-500" },
   };
-  const c = config[status] ?? { label: status, className: "bg-black-100 text-black-500" };
+  const c = config[status] ?? { label: status, className: "bg-ink-100 text-ink-500" };
   return (
     <span className={cn("text-[11px] px-2 py-0.5 rounded-full font-semibold", c.className)}>
       {c.label}

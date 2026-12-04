@@ -66,7 +66,7 @@ export function MenuItemCard({ item, onSelect, sale = null }: MenuItemCardProps)
       onClick={() => !unavailable && onSelect(item)}
       disabled={unavailable}
       className={cn(
-        "group flex gap-3 w-full text-left p-3 rounded-xl bg-white border border-black-100 transition-all",
+        "group flex gap-3 w-full text-left p-3 rounded-xl bg-surface border border-ink-100 transition-all",
         unavailable
           ? "cursor-default"
           : "hover:border-primary/40 hover:shadow-sm cursor-pointer"
@@ -78,7 +78,7 @@ export function MenuItemCard({ item, onSelect, sale = null }: MenuItemCardProps)
           <p
             className={cn(
               "font-semibold text-sm leading-snug line-clamp-2",
-              unavailable ? "text-black-400" : "text-black-900"
+              unavailable ? "text-ink-400" : "text-ink-900"
             )}
           >
             {item.name}
@@ -86,13 +86,13 @@ export function MenuItemCard({ item, onSelect, sale = null }: MenuItemCardProps)
           {item.show_new_badge && !unavailable && <NewBadge />}
           {madeToOrder && !unavailable && <MadeToOrderBadge />}
           {unavailable && (
-            <span className="flex-shrink-0 text-[10px] font-semibold text-black-400 bg-black-100 px-1.5 py-0.5 rounded-full">
+            <span className="flex-shrink-0 text-[10px] font-semibold text-ink-400 bg-ink-100 px-1.5 py-0.5 rounded-full">
               Unavailable
             </span>
           )}
         </div>
         {item.description && (
-          <p className="mt-0.5 text-xs text-black-400 line-clamp-2">
+          <p className="mt-0.5 text-xs text-ink-400 line-clamp-2">
             {item.description}
           </p>
         )}
@@ -108,7 +108,7 @@ export function MenuItemCard({ item, onSelect, sale = null }: MenuItemCardProps)
 
       {/* Image */}
       {item.image_url ? (
-        <div className="relative flex-shrink-0 w-24 h-24 rounded-lg overflow-hidden bg-black-100">
+        <div className="relative flex-shrink-0 w-24 h-24 rounded-lg overflow-hidden bg-ink-100">
           <Image
             src={transformImage(item.image_url, { width: 96, height: 96 })}
             alt={item.name}
@@ -137,7 +137,7 @@ export function MenuItemCard({ item, onSelect, sale = null }: MenuItemCardProps)
         <div
           className={cn(
             "flex-shrink-0 w-10 h-10 rounded-full flex items-center justify-center self-center",
-            unavailable ? "bg-black-100" : "bg-primary/10"
+            unavailable ? "bg-ink-100" : "bg-primary/10"
           )}
         >
           {!unavailable && (

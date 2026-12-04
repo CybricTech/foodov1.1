@@ -53,7 +53,7 @@ export function CategoryTabs({
   }
 
   return (
-    <div className="sticky top-0 z-20 bg-white/95 backdrop-blur-sm border-b border-black-100 shadow-sm">
+    <div className="sticky top-0 z-20 bg-white/95 backdrop-blur-sm border-b border-ink-100 shadow-sm">
       <div
         ref={tabsRef}
         className="flex gap-1.5 overflow-x-auto scrollbar-hide px-4 py-2.5"
@@ -77,8 +77,8 @@ export function CategoryTabs({
                   : isSoldOut
                     // Sold out → soft dashed "ghost" chip: muted and clearly
                     // unavailable without a strikethrough, and not tappable.
-                    ? "border border-dashed border-black-200 bg-black-50 text-black-400 cursor-default"
-                    : "bg-black-100 text-black-500 hover:bg-black-200 hover:text-black-900 cursor-pointer"
+                    ? "border border-dashed border-ink-200 bg-ink-50 text-ink-400 cursor-default"
+                    : "bg-ink-100 text-ink-500 hover:bg-ink-200 hover:text-ink-900 cursor-pointer"
               )}
             >
               {cat.name}

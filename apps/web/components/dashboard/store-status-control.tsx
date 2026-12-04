@@ -116,20 +116,20 @@ export function StoreStatusControl({
         className={cn(
           "flex items-center gap-1.5 text-sm font-semibold px-3 py-2 rounded-xl min-h-[36px] transition-colors cursor-pointer",
           effectiveOpen
-            ? "bg-viridian-50 text-viridian-700 hover:bg-viridian-100"
+            ? "bg-success-50 text-success-700 hover:bg-success-100"
             : scheduleClosed
-              ? "bg-dixie-50 text-dixie-600 hover:bg-dixie-100"
-              : "bg-cinnabar-50 text-cinnabar-600 hover:bg-cinnabar-100"
+              ? "bg-saffron-50 text-saffron-600 hover:bg-saffron-100"
+              : "bg-pepper-50 text-pepper-600 hover:bg-pepper-100"
         )}
       >
         <span
           className={cn(
             "w-1.5 h-1.5 rounded-full flex-shrink-0",
             effectiveOpen
-              ? "bg-viridian-500 animate-pulse"
+              ? "bg-success-500 animate-pulse"
               : scheduleClosed
-                ? "bg-dixie-500"
-                : "bg-cinnabar-500"
+                ? "bg-saffron-500"
+                : "bg-danger"
           )}
         />
         {effectiveOpen ? "Open" : "Closed"}
@@ -151,21 +151,21 @@ export function StoreStatusControl({
           {/* Bottom sheet on phones, anchored dropdown on desktop. */}
           <div
             className={cn(
-              "z-50 bg-white border border-black-100 shadow-xl overflow-hidden",
+              "z-50 bg-surface border border-ink-100 shadow-xl overflow-hidden",
               "fixed inset-x-0 bottom-0 rounded-t-2xl",
               "md:absolute md:inset-x-auto md:right-0 md:top-full md:bottom-auto md:mt-1.5 md:w-80 md:rounded-2xl"
             )}
           >
             <div className="md:hidden flex justify-center pt-2.5 pb-1">
-              <span className="w-9 h-1 rounded-full bg-black-200" />
+              <span className="w-9 h-1 rounded-full bg-ink-200" />
             </div>
             {/* Current state + primary action */}
-            <div className="p-4 border-b border-black-50">
+            <div className="p-4 border-b border-ink-50">
             <div className="flex items-center gap-2.5">
               <span
                 className={cn(
                   "w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0",
-                  effectiveOpen ? "bg-viridian-50" : scheduleClosed ? "bg-dixie-50" : "bg-cinnabar-50"
+                  effectiveOpen ? "bg-success-50" : scheduleClosed ? "bg-saffron-50" : "bg-pepper-50"
                 )}
               >
                 <Power
@@ -173,18 +173,18 @@ export function StoreStatusControl({
                   strokeWidth={2.5}
                   className={
                     effectiveOpen
-                      ? "text-viridian-600"
+                      ? "text-success-600"
                       : scheduleClosed
-                        ? "text-dixie-600"
-                        : "text-cinnabar-500"
+                        ? "text-saffron-600"
+                        : "text-pepper-500"
                   }
                 />
               </span>
               <div className="min-w-0">
-                <p className="text-sm font-bold text-black-900">
+                <p className="text-sm font-bold text-ink-900">
                   Store is {effectiveOpen ? "open" : "closed"}
                 </p>
-                <p className="text-xs text-black-400">
+                <p className="text-xs text-ink-400">
                   {effectiveOpen
                     ? "Accepting orders now"
                     : scheduleClosed
@@ -195,7 +195,7 @@ export function StoreStatusControl({
             </div>
 
             {scheduleClosed && (
-              <p className="mt-2.5 text-[11px] leading-snug text-dixie-600 bg-dixie-50 rounded-lg px-2.5 py-2">
+              <p className="mt-2.5 text-[11px] leading-snug text-saffron-600 bg-saffron-50 rounded-lg px-2.5 py-2">
                 You&rsquo;re set to accept orders, but customers can&rsquo;t order outside your
                 opening hours. Change them in Settings → Operating hours.
               </p>
@@ -205,7 +205,7 @@ export function StoreStatusControl({
               <button
                 onClick={() => persist(false, message)}
                 disabled={saving}
-                className="mt-3 w-full bg-cinnabar-500 hover:bg-cinnabar-500/90 disabled:opacity-60 text-white text-sm font-semibold py-2.5 rounded-xl transition-colors cursor-pointer"
+                className="mt-3 w-full bg-danger hover:bg-danger-hover disabled:opacity-60 text-white text-sm font-semibold py-2.5 rounded-xl transition-colors cursor-pointer"
               >
                 {saving ? "Closing…" : "Close store"}
               </button>
@@ -213,7 +213,7 @@ export function StoreStatusControl({
               <button
                 onClick={() => persist(true, "")}
                 disabled={saving}
-                className="mt-3 w-full bg-viridian-500 hover:bg-viridian-500/90 disabled:opacity-60 text-white text-sm font-semibold py-2.5 rounded-xl transition-colors cursor-pointer"
+                className="mt-3 w-full bg-brand hover:bg-success-500/90 disabled:opacity-60 text-white text-sm font-semibold py-2.5 rounded-xl transition-colors cursor-pointer"
               >
                 {saving ? "Opening…" : "Open store"}
               </button>
@@ -223,7 +223,7 @@ export function StoreStatusControl({
           {/* Closure message picker — relevant when closing/closed */}
           <div className="p-4 space-y-3 max-h-[50vh] overflow-y-auto">
             <div>
-              <p className="text-[11px] font-bold text-black-400 uppercase tracking-wide mb-1.5">
+              <p className="text-[11px] font-bold text-ink-400 uppercase tracking-wide mb-1.5">
                 Closure message
               </p>
               <textarea
@@ -232,13 +232,13 @@ export function StoreStatusControl({
                 rows={2}
                 maxLength={200}
                 placeholder="Shown to customers while you're closed (optional)"
-                className="w-full px-3 py-2 text-sm border border-black-200 rounded-xl focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-100 resize-none"
+                className="w-full px-3 py-2 text-sm border border-ink-200 rounded-xl focus:outline-none focus:border-leaf-500 focus:ring-2 focus:ring-leaf-100 resize-none"
               />
             </div>
 
             {history.length > 0 && (
               <div>
-                <p className="text-[11px] font-semibold text-black-400 flex items-center gap-1 mb-1.5">
+                <p className="text-[11px] font-semibold text-ink-400 flex items-center gap-1 mb-1.5">
                   <Clock size={11} /> Recently used
                 </p>
                 <div className="flex flex-wrap gap-1.5">
@@ -250,7 +250,7 @@ export function StoreStatusControl({
             )}
 
             <div>
-              <p className="text-[11px] font-semibold text-black-400 mb-1.5">Suggestions</p>
+              <p className="text-[11px] font-semibold text-ink-400 mb-1.5">Suggestions</p>
               <div className="flex flex-wrap gap-1.5">
                 {SUGGESTIONS.map((m) => (
                   <MessageChip key={m} text={m} active={message.trim() === m} onClick={() => setMessage(m)} />
@@ -262,13 +262,13 @@ export function StoreStatusControl({
               <button
                 onClick={() => persist(false, message)}
                 disabled={saving}
-                className="w-full bg-purple-600 hover:bg-purple-500 disabled:opacity-60 text-white text-sm font-semibold py-2.5 rounded-xl transition-colors cursor-pointer"
+                className="w-full bg-brand hover:bg-brand-hover disabled:opacity-60 text-white text-sm font-semibold py-2.5 rounded-xl transition-colors cursor-pointer"
               >
                 {saving ? "Saving…" : "Save message"}
               </button>
             )}
 
-            {error && <p className="text-xs text-cinnabar-600">{error}</p>}
+            {error && <p className="text-xs text-pepper-600">{error}</p>}
             </div>
           </div>
         </>
@@ -292,8 +292,8 @@ function MessageChip({
       className={cn(
         "text-left text-xs px-2.5 py-1.5 rounded-lg border transition-colors cursor-pointer flex items-center gap-1.5 max-w-full",
         active
-          ? "border-purple-300 bg-purple-50 text-purple-700"
-          : "border-black-200 text-black-600 hover:bg-black-50"
+          ? "border-leaf-300 bg-leaf-50 text-leaf-700"
+          : "border-ink-200 text-ink-600 hover:bg-ink-50"
       )}
     >
       {active && <Check size={12} className="flex-shrink-0" />}

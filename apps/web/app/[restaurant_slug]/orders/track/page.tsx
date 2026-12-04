@@ -44,7 +44,7 @@ function StatusBadge({ status, brandColor }: { status: string; brandColor: strin
     <span
       className={cn(
         "inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide",
-        isTerminal && "bg-black-100 text-black-500"
+        isTerminal && "bg-ink-100 text-ink-500"
       )}
       style={!isTerminal ? { backgroundColor: `${brandColor}15`, color: brandColor } : undefined}
     >
@@ -55,9 +55,9 @@ function StatusBadge({ status, brandColor }: { status: string; brandColor: strin
 
 function FulfillmentIcon({ type }: { type: string }) {
   return type === "delivery" ? (
-    <Bike size={14} className="text-black-400" />
+    <Bike size={14} className="text-ink-400" />
   ) : (
-    <Package size={14} className="text-black-400" />
+    <Package size={14} className="text-ink-400" />
   );
 }
 
@@ -71,7 +71,7 @@ export default function TrackOrderPage() {
   const [error, setError] = useState("");
   const [orders, setOrders] = useState<ActiveOrder[] | null>(null);
 
-  const brandColor = restaurant.primary_color ?? "#2D6A4F";
+  const brandColor = restaurant.primary_color ?? "#0D5C45";
 
   // Auto-focus on mount
   useEffect(() => {
@@ -124,7 +124,7 @@ export default function TrackOrderPage() {
   }
 
   return (
-    <div className="min-h-screen bg-black-50 flex flex-col">
+    <div className="min-h-screen bg-canvas flex flex-col">
       {/* ── Branded Header ─────────────────────────────────────────── */}
       <div className="px-4 pt-6 pb-8 text-white relative overflow-hidden" style={{ backgroundColor: brandColor }}>
         <div className="flex items-center gap-3 relative z-10">
@@ -145,7 +145,7 @@ export default function TrackOrderPage() {
       {/* ── Content ────────────────────────────────────────────────── */}
       <div className="flex-1 flex flex-col px-4 -mt-4 relative z-10">
         {/* Search card */}
-        <div className="bg-white rounded-2xl border border-black-100 shadow-sm p-5">
+        <div className="bg-surface rounded-2xl border border-ink-100 shadow-sm p-5">
           {!orders ? (
             <>
               <div className="flex flex-col items-center text-center mb-6">
@@ -155,8 +155,8 @@ export default function TrackOrderPage() {
                 >
                   <PackageSearch size={32} style={{ color: brandColor }} strokeWidth={1.5} />
                 </div>
-                <h2 className="text-lg font-bold text-black-900">Enter your phone number</h2>
-                <p className="text-sm text-black-400 mt-1 max-w-xs leading-relaxed">
+                <h2 className="text-lg font-bold text-ink-900">Enter your phone number</h2>
+                <p className="text-sm text-ink-400 mt-1 max-w-xs leading-relaxed">
                   We’ll find all your active orders linked to this number.
                 </p>
               </div>
@@ -165,7 +165,7 @@ export default function TrackOrderPage() {
                 <div className="relative">
                   <Phone
                     size={16}
-                    className="absolute left-4 top-1/2 -translate-y-1/2 text-black-300 pointer-events-none"
+                    className="absolute left-4 top-1/2 -translate-y-1/2 text-ink-300 pointer-events-none"
                   />
                   <input
                     ref={inputRef}
@@ -177,14 +177,14 @@ export default function TrackOrderPage() {
                     }}
                     placeholder="e.g. 0803 123 4567"
                     className={cn(
-                      "w-full pl-11 pr-4 py-3.5 text-sm font-medium text-black-900",
-                      "bg-white border rounded-2xl",
-                      "placeholder:text-black-300 placeholder:font-normal",
+                      "w-full pl-11 pr-4 py-3.5 text-sm font-medium text-ink-900",
+                      "bg-surface border rounded-2xl",
+                      "placeholder:text-ink-300 placeholder:font-normal",
                       "focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary",
                       "transition-all duration-150",
                       error
-                        ? "border-cinnabar-300 focus:ring-cinnabar-100 focus:border-cinnabar-400"
-                        : "border-black-200"
+                        ? "border-pepper-300 focus:ring-pepper-100 focus:border-pepper-400"
+                        : "border-ink-200"
                     )}
                     autoComplete="tel"
                     inputMode="tel"
@@ -193,7 +193,7 @@ export default function TrackOrderPage() {
                 </div>
 
                 {error && (
-                  <div className="flex items-start gap-2 text-cinnabar-500 text-xs px-1">
+                  <div className="flex items-start gap-2 text-pepper-500 text-xs px-1">
                     <AlertCircle size={13} className="flex-shrink-0 mt-0.5" />
                     <span>{error}</span>
                   </div>
@@ -225,8 +225,8 @@ export default function TrackOrderPage() {
             <>
               <div className="flex items-center justify-between mb-4">
                 <div>
-                  <h2 className="text-lg font-bold text-black-900">Your orders</h2>
-                  <p className="text-xs text-black-400 mt-0.5">
+                  <h2 className="text-lg font-bold text-ink-900">Your orders</h2>
+                  <p className="text-xs text-ink-400 mt-0.5">
                     Found {orders.length} order{orders.length !== 1 ? "s" : ""} for {phone}
                   </p>
                 </div>
@@ -236,7 +236,7 @@ export default function TrackOrderPage() {
                     setPhone("");
                     setError("");
                   }}
-                  className="text-xs font-semibold px-3 py-1.5 rounded-full border hover:bg-black-50 transition-colors"
+                  className="text-xs font-semibold px-3 py-1.5 rounded-full border hover:bg-ink-50 transition-colors"
                   style={{ borderColor: `${brandColor}40`, color: brandColor }}
                 >
                   Search again
@@ -248,18 +248,18 @@ export default function TrackOrderPage() {
                   <button
                     key={order.id}
                     onClick={() => router.push(`/${restaurant.slug}/orders/${order.id}`)}
-                    className="w-full text-left bg-white border border-black-100 rounded-2xl p-4 hover:shadow-md hover:border-black-200 transition-all active:scale-[0.99]"
+                    className="w-full text-left bg-surface border border-ink-100 rounded-2xl p-4 hover:shadow-md hover:border-ink-200 transition-all active:scale-[0.99]"
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2 mb-1">
-                          <span className="text-sm font-black text-black-900">#{order.order_number}</span>
+                          <span className="text-sm font-black text-ink-900">#{order.order_number}</span>
                           <StatusBadge status={order.status} brandColor={brandColor} />
                         </div>
-                        <p className="text-xs text-black-500 truncate">
+                        <p className="text-xs text-ink-500 truncate">
                           {order.customer_name ?? "Guest"} · {formatKobo(order.total_kobo)}
                         </p>
-                        <div className="flex items-center gap-3 mt-2 text-xs text-black-400">
+                        <div className="flex items-center gap-3 mt-2 text-xs text-ink-400">
                           <span className="flex items-center gap-1">
                             <Clock size={12} />
                             {new Date(order.created_at).toLocaleDateString("en-NG", {
@@ -276,7 +276,7 @@ export default function TrackOrderPage() {
                           </span>
                         </div>
                         {order.fulfillment_type === "delivery" && order.delivery_address && (
-                          <p className="text-[11px] text-black-400 mt-1.5 flex items-center gap-1 truncate">
+                          <p className="text-[11px] text-ink-400 mt-1.5 flex items-center gap-1 truncate">
                             <MapPin size={11} />
                             {order.delivery_address}
                           </p>

@@ -42,18 +42,18 @@ export function FeaturesSection() {
   const active = TABS.find((t) => t.id === activeId)!;
 
   return (
-    <section className="py-24 bg-white">
+    <section className="py-24 bg-surface">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Heading */}
         <h2
-          className="text-4xl md:text-5xl font-semibold text-[#12271F] leading-tight mb-12 max-w-3xl"
+          className="text-4xl md:text-5xl font-semibold text-ink-900 leading-tight mb-12 max-w-3xl"
           style={{ fontFamily: "Gabarito, system-ui, sans-serif" }}
         >
           With Foodo, you get more traffic, more sales, more repeat customers.
         </h2>
 
         {/* Tab nav */}
-        <div className="flex items-end gap-0 border-b border-gray-200 mb-8 overflow-x-auto">
+        <div className="flex items-end gap-0 border-b border-ink-200 mb-8 overflow-x-auto">
           {TABS.map((tab) => {
             const isActive = tab.id === activeId;
             return (
@@ -63,8 +63,8 @@ export function FeaturesSection() {
                 onClick={() => setActiveId(tab.id)}
                 className={`flex-shrink-0 pb-3 px-5 text-sm font-medium transition-colors duration-200 border-b-2 cursor-pointer whitespace-nowrap ${
                   isActive
-                    ? "border-[#0D5C45] text-[#0D5C45]"
-                    : "border-transparent text-[#12271F]/40 hover:text-[#12271F]/70"
+                    ? "border-leaf-700 text-leaf-700"
+                    : "border-transparent text-ink-900/40 hover:text-ink-900/70"
                 }`}
               >
                 {tab.label}
@@ -78,7 +78,7 @@ export function FeaturesSection() {
           {/* Left — text content */}
           <div className="flex flex-col justify-center px-8 md:px-14 py-12 md:py-16 md:w-[55%] z-10">
             <span
-              className="inline-block text-xs font-semibold text-[#F5B52E] uppercase tracking-widest mb-4"
+              className="inline-block text-xs font-semibold text-saffron-500 uppercase tracking-widest mb-4"
               style={{ fontFamily: "Gabarito, system-ui, sans-serif" }}
             >
               {active.badge}

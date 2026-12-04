@@ -36,7 +36,7 @@ export function AccordionSection() {
   const toggle = (id: number) => setOpenId((prev) => (prev === id ? null : id));
 
   return (
-    <section className="py-24 bg-[#0A4836]">
+    <section className="py-24 bg-leaf-800">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-start">
           {/* Left — heading + device mockup */}
@@ -46,7 +46,7 @@ export function AccordionSection() {
               style={{ fontFamily: "Gabarito, system-ui, sans-serif" }}
             >
               What sets{" "}
-              <span className="text-[#F5B52E]">Foodo</span> apart
+              <span className="text-saffron-500">Foodo</span> apart
             </h2>
             <p className="text-white/60 text-lg mb-10">
               Every feature is purpose-built for food businesses. No bloated
@@ -72,19 +72,19 @@ export function AccordionSection() {
                 <div key={item.id} className="py-1">
                   <button
                     onClick={() => toggle(item.id)}
-                    className="w-full flex items-center justify-between py-5 text-left group focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F5B52E] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0A4836] rounded-sm"
+                    className="w-full flex items-center justify-between py-5 text-left group focus:outline-none focus-visible:ring-2 focus-visible:ring-saffron-500 focus-visible:ring-offset-2 focus-visible:ring-offset-leaf-800 rounded-sm"
                     aria-expanded={isOpen}
                     aria-controls={`accordion-body-${item.id}`}
                   >
                     <span className="flex items-center gap-4">
-                      <span className="flex-shrink-0 w-8 h-8 rounded-full bg-white/10 text-[#F5B52E] font-bold text-sm flex items-center justify-center group-hover:bg-white/20 transition-colors">
+                      <span className="flex-shrink-0 w-8 h-8 rounded-full bg-white/10 text-saffron-500 font-bold text-sm flex items-center justify-center group-hover:bg-white/20 transition-colors">
                         {item.id}
                       </span>
                       <span
                         className={`text-lg font-semibold transition-colors ${
                           isOpen
-                            ? "text-[#F5B52E]"
-                            : "text-white group-hover:text-[#F5B52E]"
+                            ? "text-saffron-500"
+                            : "text-white group-hover:text-saffron-500"
                         }`}
                       >
                         {item.title}
@@ -93,8 +93,8 @@ export function AccordionSection() {
                     <span
                       className={`flex-shrink-0 ml-4 w-6 h-6 flex items-center justify-center rounded-full border transition-all duration-200 ${
                         isOpen
-                          ? "border-[#F5B52E] bg-[#F5B52E] text-[#12271F] rotate-180"
-                          : "border-white/30 text-white/50 group-hover:border-[#F5B52E] group-hover:text-[#F5B52E]"
+                          ? "border-saffron-500 bg-accent text-ink-900 rotate-180"
+                          : "border-white/30 text-white/50 group-hover:border-saffron-500 group-hover:text-saffron-500"
                       }`}
                       aria-hidden="true"
                     >

@@ -41,7 +41,7 @@ export default function OrderTrackingPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  const brandColor = restaurant.primary_color ?? "#2D6A4F";
+  const brandColor = restaurant.primary_color ?? "#0D5C45";
 
   // Orders are read through /api/orders/[id]/track on the service client. The
   // browser used to query `orders` directly, which only worked because the
@@ -98,9 +98,9 @@ export default function OrderTrackingPage() {
       <div className="min-h-screen flex items-center justify-center px-4 text-center">
         <div className="space-y-3">
           <div className="flex justify-center">
-            <AlertCircle size={48} className="text-black-300" strokeWidth={1.5} />
+            <AlertCircle size={48} className="text-ink-300" strokeWidth={1.5} />
           </div>
-          <p className="text-black-500 font-medium">{error || "Order not found"}</p>
+          <p className="text-ink-500 font-medium">{error || "Order not found"}</p>
         </div>
       </div>
     );
@@ -139,18 +139,18 @@ export default function OrderTrackingPage() {
     (order.status === "pending" || order.status === "confirmed");
 
   return (
-    <div className="min-h-screen bg-black-50 pb-10">
+    <div className="min-h-screen bg-canvas pb-10">
       {/* ── Branded Header ─────────────────────────────────────────── */}
-      <div className="bg-white border-b border-black-100 px-4 py-4">
+      <div className="bg-surface border-b border-ink-100 px-4 py-4">
         <div className="flex items-center gap-3">
           <a
             href={`/${params.restaurant_slug}`}
-            className="w-9 h-9 rounded-xl bg-black-50 flex items-center justify-center hover:bg-black-100 transition-colors"
+            className="w-9 h-9 rounded-xl bg-ink-50 flex items-center justify-center hover:bg-ink-100 transition-colors"
           >
-            <ArrowLeft size={16} className="text-black-600" />
+            <ArrowLeft size={16} className="text-ink-600" />
           </a>
           {restaurant.logo_url ? (
-            <div className="relative w-9 h-9 rounded-lg overflow-hidden border border-black-100 flex-shrink-0">
+            <div className="relative w-9 h-9 rounded-lg overflow-hidden border border-ink-100 flex-shrink-0">
               <Image
                 src={transformImage(restaurant.logo_url, { width: 36, height: 36 })}
                 alt={restaurant.name}
@@ -160,13 +160,13 @@ export default function OrderTrackingPage() {
               />
             </div>
           ) : (
-            <div className="w-9 h-9 rounded-lg bg-black-50 flex items-center justify-center flex-shrink-0">
-              <Store size={18} className="text-black-400" />
+            <div className="w-9 h-9 rounded-lg bg-ink-50 flex items-center justify-center flex-shrink-0">
+              <Store size={18} className="text-ink-400" />
             </div>
           )}
           <div>
-            <p className="text-xs text-black-400 font-medium">{restaurant.name}</p>
-            <h1 className="font-bold text-black-900 text-lg leading-tight">
+            <p className="text-xs text-ink-400 font-medium">{restaurant.name}</p>
+            <h1 className="font-bold text-ink-900 text-lg leading-tight">
               Order #{order.order_number}
             </h1>
           </div>
@@ -179,8 +179,8 @@ export default function OrderTrackingPage() {
           className={cn(
             "rounded-2xl p-6 flex flex-col items-center text-center gap-4",
             isCancelled
-              ? "bg-cinnabar-50 border border-cinnabar-100"
-              : "bg-white border border-black-100 shadow-sm"
+              ? "bg-pepper-50 border border-pepper-100"
+              : "bg-surface border border-ink-100 shadow-sm"
           )}
         >
           <OrderStatusAnimation
@@ -191,19 +191,19 @@ export default function OrderTrackingPage() {
           <div>
             <p className={cn(
               "text-lg font-black",
-              isCancelled ? "text-cinnabar-600" : "text-black-900"
+              isCancelled ? "text-pepper-600" : "text-ink-900"
             )}>
               {isScheduledPending
                 ? "Order scheduled"
                 : statusLabel(customerFacingStatus, order.fulfillment_type as "delivery" | "pickup")}
             </p>
             {order.status === "cancelled" && order.cancellation_reason && (
-              <p className="text-sm text-black-400 mt-1 leading-relaxed">
+              <p className="text-sm text-ink-400 mt-1 leading-relaxed">
                 {order.cancellation_reason}
               </p>
             )}
             {!isCancelled && (
-              <p className="text-xs text-black-400 mt-1">
+              <p className="text-xs text-ink-400 mt-1">
                 {isScheduledPending
                   ? "We’ll start preparing your order at your booked time"
                   : "We’ll update you as your order progresses"}
@@ -228,8 +228,8 @@ export default function OrderTrackingPage() {
 
         {/* ── Progress Stepper ─────────────────────────────────────── */}
         {!isCancelled && !isScheduledPending && (
-          <div className="bg-white rounded-2xl border border-black-100 shadow-sm px-4 py-5">
-            <h2 className="text-sm font-bold text-black-700 mb-4">Order progress</h2>
+          <div className="bg-surface rounded-2xl border border-ink-100 shadow-sm px-4 py-5">
+            <h2 className="text-sm font-bold text-ink-700 mb-4">Order progress</h2>
             <div className="space-y-0">
               {progressSteps.map((stepStatus, idx) => {
                 const isCompleted = idx <= currentStepIndex;
@@ -243,19 +243,19 @@ export default function OrderTrackingPage() {
                       <div
                         className={cn(
                           "w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0 transition-colors duration-300",
-                          isCompleted ? "" : "bg-black-100"
+                          isCompleted ? "" : "bg-ink-100"
                         )}
                         style={isCompleted ? { backgroundColor: brandColor } : undefined}
                       >
                         {isCompleted ? (
                           <Check size={13} className="text-white" strokeWidth={2.5} />
                         ) : (
-                          <span className="text-xs font-bold text-black-300">{idx + 1}</span>
+                          <span className="text-xs font-bold text-ink-300">{idx + 1}</span>
                         )}
                       </div>
                       {!isLast && (
                         <div
-                          className={cn("w-0.5 h-6 transition-colors duration-300", isCompleted ? "" : "bg-black-100")}
+                          className={cn("w-0.5 h-6 transition-colors duration-300", isCompleted ? "" : "bg-ink-100")}
                           style={isCompleted ? { backgroundColor: `${brandColor}40` } : undefined}
                         />
                       )}
@@ -265,12 +265,12 @@ export default function OrderTrackingPage() {
                     <div className={cn("pt-1", !isLast && "pb-4")}>
                       <p className={cn(
                         "text-sm font-bold transition-colors",
-                        isActive ? "text-black-900" : isCompleted ? "text-black-700" : "text-black-300"
+                        isActive ? "text-ink-900" : isCompleted ? "text-ink-700" : "text-ink-300"
                       )}>
                         {statusLabel(stepStatus, order.fulfillment_type as "delivery" | "pickup")}
                       </p>
                       {isActive && (
-                        <p className="text-xs text-black-400 mt-0.5">In progress</p>
+                        <p className="text-xs text-ink-400 mt-0.5">In progress</p>
                       )}
                     </div>
                   </div>
@@ -281,30 +281,30 @@ export default function OrderTrackingPage() {
         )}
 
         {/* ── Order Items ──────────────────────────────────────────── */}
-        <div className="bg-white rounded-2xl border border-black-100 shadow-sm overflow-hidden">
-          <div className="px-4 py-3 border-b border-black-100 flex items-center gap-2">
+        <div className="bg-surface rounded-2xl border border-ink-100 shadow-sm overflow-hidden">
+          <div className="px-4 py-3 border-b border-ink-100 flex items-center gap-2">
             <div className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: brandColor }} />
-            <h2 className="font-bold text-black-900 text-sm">Your order</h2>
+            <h2 className="font-bold text-ink-900 text-sm">Your order</h2>
           </div>
-          <div className="divide-y divide-black-50">
+          <div className="divide-y divide-ink-50">
             {order.order_items.map((item) => (
               <div
                 key={item.id}
                 className="px-4 py-3 flex justify-between items-center"
               >
-                <span className="text-sm text-black-900">
+                <span className="text-sm text-ink-900">
                   <span className="font-bold" style={{ color: brandColor }}>{item.quantity}×</span>{" "}
                   {item.item_name}
                 </span>
-                <span className="text-sm font-bold text-black-900">
+                <span className="text-sm font-bold text-ink-900">
                   {formatKobo(item.line_total_kobo)}
                 </span>
               </div>
             ))}
           </div>
-          <div className="px-4 py-3 flex justify-between border-t border-black-100">
-            <span className="text-sm font-black text-black-900">Total</span>
-            <span className="text-sm font-black text-black-900">
+          <div className="px-4 py-3 flex justify-between border-t border-ink-100">
+            <span className="text-sm font-black text-ink-900">Total</span>
+            <span className="text-sm font-black text-ink-900">
               {formatKobo(order.total_kobo)}
             </span>
           </div>
@@ -312,11 +312,11 @@ export default function OrderTrackingPage() {
 
         {/* Delivery address */}
         {order.fulfillment_type === "delivery" && order.delivery_address && (
-          <div className="bg-white rounded-2xl border border-black-100 shadow-sm px-4 py-4 flex items-start gap-3">
-            <MapPin size={15} className="text-black-400 mt-0.5 flex-shrink-0" />
+          <div className="bg-surface rounded-2xl border border-ink-100 shadow-sm px-4 py-4 flex items-start gap-3">
+            <MapPin size={15} className="text-ink-400 mt-0.5 flex-shrink-0" />
             <div>
-              <p className="text-xs text-black-400 font-medium mb-0.5">Delivery to</p>
-              <p className="text-sm text-black-900 leading-relaxed">{order.delivery_address}</p>
+              <p className="text-xs text-ink-400 font-medium mb-0.5">Delivery to</p>
+              <p className="text-sm text-ink-900 leading-relaxed">{order.delivery_address}</p>
             </div>
           </div>
         )}
@@ -384,7 +384,7 @@ function ScheduledOrderCard({
   }
 
   return (
-    <div className="bg-white rounded-2xl border border-black-100 shadow-sm px-4 py-5 space-y-4">
+    <div className="bg-surface rounded-2xl border border-ink-100 shadow-sm px-4 py-5 space-y-4">
       <div className="flex items-center gap-3">
         <div
           className="w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0"
@@ -393,8 +393,8 @@ function ScheduledOrderCard({
           <CalendarClock size={20} style={{ color: brandColor }} />
         </div>
         <div>
-          <p className="text-xs text-black-400 font-medium">Scheduled for</p>
-          <p className="text-base font-black text-black-900">
+          <p className="text-xs text-ink-400 font-medium">Scheduled for</p>
+          <p className="text-base font-black text-ink-900">
             {formatLagosSlotRangeLabel(slot, schedulingSettings.slot_granularity_minutes)}
           </p>
         </div>
@@ -403,7 +403,7 @@ function ScheduledOrderCard({
       {canCancel && !confirming && (
         <button
           onClick={() => setConfirming(true)}
-          className="w-full py-2.5 rounded-xl border border-cinnabar-200 text-cinnabar-500 text-sm font-medium hover:bg-cinnabar-50 transition-colors cursor-pointer"
+          className="w-full py-2.5 rounded-xl border border-pepper-200 text-pepper-500 text-sm font-medium hover:bg-pepper-50 transition-colors cursor-pointer"
         >
           Cancel order
         </button>
@@ -411,14 +411,14 @@ function ScheduledOrderCard({
 
       {canCancel && confirming && (
         <div className="space-y-2">
-          <p className="text-sm font-semibold text-black-900 text-center">
+          <p className="text-sm font-semibold text-ink-900 text-center">
             Cancel this scheduled order?
           </p>
           <div className="flex gap-2">
             <button
               onClick={handleCancel}
               disabled={cancelling}
-              className="flex-1 bg-cinnabar-500 hover:bg-cinnabar-500/90 disabled:opacity-60 text-white text-sm font-semibold py-2.5 rounded-xl transition-colors cursor-pointer flex items-center justify-center gap-1.5"
+              className="flex-1 bg-danger hover:bg-danger-hover disabled:opacity-60 text-white text-sm font-semibold py-2.5 rounded-xl transition-colors cursor-pointer flex items-center justify-center gap-1.5"
             >
               {cancelling ? (
                 <>
@@ -432,7 +432,7 @@ function ScheduledOrderCard({
             <button
               onClick={() => setConfirming(false)}
               disabled={cancelling}
-              className="px-4 text-black-500 border border-black-200 text-sm font-medium rounded-xl hover:bg-black-50 transition-colors cursor-pointer"
+              className="px-4 text-ink-500 border border-ink-200 text-sm font-medium rounded-xl hover:bg-ink-50 transition-colors cursor-pointer"
             >
               Keep it
             </button>
@@ -441,14 +441,14 @@ function ScheduledOrderCard({
       )}
 
       {!canCancel && (
-        <p className="text-xs text-black-400 text-center">
+        <p className="text-xs text-ink-400 text-center">
           It&rsquo;s too close to your slot to cancel online — please call{" "}
           {restaurant.name} if something changed.
         </p>
       )}
 
       {cancelError && (
-        <p className="text-xs text-cinnabar-500 text-center">{cancelError}</p>
+        <p className="text-xs text-pepper-500 text-center">{cancelError}</p>
       )}
     </div>
   );
@@ -482,21 +482,21 @@ function OrderDetailsCard({ order, brandColor }: { order: OrderWithItems; brandC
   const isDelivery = order.fulfillment_type === "delivery";
 
   return (
-    <div className="bg-white rounded-2xl border border-black-100 shadow-sm px-4 py-5">
+    <div className="bg-surface rounded-2xl border border-ink-100 shadow-sm px-4 py-5">
       <div className="flex items-center gap-2 mb-4">
         <div className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: brandColor }} />
-        <h2 className="text-sm font-bold text-black-700">Order details</h2>
+        <h2 className="text-sm font-bold text-ink-700">Order details</h2>
       </div>
 
       <div className="space-y-3">
         {/* Fulfillment row */}
         <div className="flex items-center gap-2.5">
           {isDelivery ? (
-            <Bike size={15} className="text-black-400 flex-shrink-0" strokeWidth={1.75} />
+            <Bike size={15} className="text-ink-400 flex-shrink-0" strokeWidth={1.75} />
           ) : (
-            <Package size={15} className="text-black-400 flex-shrink-0" strokeWidth={1.75} />
+            <Package size={15} className="text-ink-400 flex-shrink-0" strokeWidth={1.75} />
           )}
-          <span className="text-sm text-black-900 font-medium">
+          <span className="text-sm text-ink-900 font-medium">
             {isDelivery && order.delivery_address
               ? `Delivery to ${order.delivery_address}`
               : "Pickup"}
@@ -505,15 +505,15 @@ function OrderDetailsCard({ order, brandColor }: { order: OrderWithItems; brandC
 
         {/* Placed at */}
         <div className="flex items-center justify-between text-sm">
-          <span className="text-black-500">Placed at</span>
-          <span className="text-black-900 font-medium">{placedAtDate} · {placedAtTime}</span>
+          <span className="text-ink-500">Placed at</span>
+          <span className="text-ink-900 font-medium">{placedAtDate} · {placedAtTime}</span>
         </div>
 
         {/* Booked slot — persists after activation so history still shows it */}
         {typeof raw.scheduled_for === "string" && (
           <div className="flex items-center justify-between text-sm">
-            <span className="text-black-500">Booked for</span>
-            <span className="text-black-900 font-medium">
+            <span className="text-ink-500">Booked for</span>
+            <span className="text-ink-900 font-medium">
               {formatLagosSlotLabel(new Date(raw.scheduled_for))}
             </span>
           </div>
@@ -521,30 +521,30 @@ function OrderDetailsCard({ order, brandColor }: { order: OrderWithItems; brandC
 
         {/* Price breakdown */}
         {subtotalKobo > 0 && (
-          <div className="border-t border-black-100 pt-3 space-y-2">
+          <div className="border-t border-ink-100 pt-3 space-y-2">
             <div className="flex items-center justify-between text-sm">
-              <span className="text-black-500">Subtotal</span>
-              <span className="text-black-900 font-medium">{formatKobo(subtotalKobo)}</span>
+              <span className="text-ink-500">Subtotal</span>
+              <span className="text-ink-900 font-medium">{formatKobo(subtotalKobo)}</span>
             </div>
 
             {isDelivery && deliveryFeeKobo > 0 && (
               <div className="flex items-center justify-between text-sm">
-                <span className="text-black-500">Delivery fee</span>
-                <span className="text-black-900 font-medium">{formatKobo(deliveryFeeKobo)}</span>
+                <span className="text-ink-500">Delivery fee</span>
+                <span className="text-ink-900 font-medium">{formatKobo(deliveryFeeKobo)}</span>
               </div>
             )}
 
             {vatKobo > 0 && (
               <div className="flex items-center justify-between text-sm">
-                <span className="text-black-500">VAT</span>
-                <span className="text-black-900 font-medium">{formatKobo(vatKobo)}</span>
+                <span className="text-ink-500">VAT</span>
+                <span className="text-ink-900 font-medium">{formatKobo(vatKobo)}</span>
               </div>
             )}
 
             {serviceFeeKobo > 0 && (
               <div className="flex items-center justify-between text-sm">
-                <span className="text-black-500">Service fee</span>
-                <span className="text-black-900 font-medium">{formatKobo(serviceFeeKobo)}</span>
+                <span className="text-ink-500">Service fee</span>
+                <span className="text-ink-900 font-medium">{formatKobo(serviceFeeKobo)}</span>
               </div>
             )}
 
@@ -559,19 +559,19 @@ function OrderDetailsCard({ order, brandColor }: { order: OrderWithItems; brandC
               </div>
             )}
 
-            <div className="flex items-center justify-between text-sm border-t border-black-100 pt-2">
-              <span className="font-black text-black-900">Total</span>
-              <span className="font-black text-black-900">{formatKobo(order.total_kobo)}</span>
+            <div className="flex items-center justify-between text-sm border-t border-ink-100 pt-2">
+              <span className="font-black text-ink-900">Total</span>
+              <span className="font-black text-ink-900">{formatKobo(order.total_kobo)}</span>
             </div>
           </div>
         )}
 
         {/* Special instructions */}
         {specialInstructions && (
-          <div className="border-t border-black-100 pt-3">
-            <p className="text-xs text-black-500 font-medium mb-1.5">Special instructions</p>
+          <div className="border-t border-ink-100 pt-3">
+            <p className="text-xs text-ink-500 font-medium mb-1.5">Special instructions</p>
             <div className="rounded-xl px-3 py-2.5" style={{ backgroundColor: `${brandColor}08` }}>
-              <p className="text-sm text-black-600 italic leading-relaxed">{specialInstructions}</p>
+              <p className="text-sm text-ink-600 italic leading-relaxed">{specialInstructions}</p>
             </div>
           </div>
         )}

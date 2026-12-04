@@ -239,7 +239,7 @@ export function WalletClient({
 
       {/* Page label */}
       <div className="px-4 md:px-0 pt-4 md:pt-0 mb-3">
-        <p className="text-xs font-semibold text-black-400 uppercase tracking-widest">Wallet</p>
+        <p className="text-xs font-semibold text-ink-400 uppercase tracking-widest">Wallet</p>
       </div>
 
       {/* Balance card — full-bleed on mobile, rounded on desktop */}
@@ -305,29 +305,29 @@ export function WalletClient({
         ].map(({ label, value, sub }, i) => (
           <div
             key={label}
-            className="bg-white rounded-2xl border border-black-100 px-3 py-3 text-center"
+            className="bg-surface rounded-2xl border border-ink-100 px-3 py-3 text-center"
             style={{ animation: `statFadeUp 0.35s cubic-bezier(0.22,1,0.36,1) ${0.1 + i * 0.06}s both` }}
           >
-            <p className="text-[10px] font-semibold text-black-400 uppercase tracking-wide leading-none mb-1.5 truncate">
+            <p className="text-[10px] font-semibold text-ink-400 uppercase tracking-wide leading-none mb-1.5 truncate">
               {label}
             </p>
-            <p className="text-sm font-extrabold text-black-900 leading-none truncate">{value}</p>
-            <p className="text-[10px] text-black-400 mt-1 truncate">{sub}</p>
+            <p className="text-sm font-extrabold text-ink-900 leading-none truncate">{value}</p>
+            <p className="text-[10px] text-ink-400 mt-1 truncate">{sub}</p>
           </div>
         ))}
       </div>
 
       {/* Tabs + content */}
       <div className="px-4 md:px-0">
-        <div className="flex gap-1 bg-black-100 rounded-xl p-1 w-fit mb-4">
+        <div className="flex gap-1 bg-ink-100 rounded-xl p-1 w-fit mb-4">
           {(["activity", "payouts"] as const).map((tab) => (
             <button
               key={tab}
               onClick={() => setActiveTab(tab)}
               className={`px-4 py-1.5 text-sm font-medium rounded-lg transition-colors capitalize ${
                 activeTab === tab
-                  ? "bg-white text-black-900 shadow-sm"
-                  : "text-black-500 hover:text-black-700"
+                  ? "bg-surface text-ink-900 shadow-sm"
+                  : "text-ink-500 hover:text-ink-700"
               }`}
             >
               {tab === "activity" ? "Activity" : "Payouts"}
@@ -342,22 +342,22 @@ export function WalletClient({
               <button
                 onClick={handleExport}
                 disabled={exporting}
-                className="text-sm text-purple-500 border border-purple-500 px-4 py-1.5 rounded-xl hover:bg-purple-50 disabled:opacity-60 transition-colors font-medium"
+                className="text-sm text-leaf-500 border border-leaf-500 px-4 py-1.5 rounded-xl hover:bg-leaf-50 disabled:opacity-60 transition-colors font-medium"
               >
                 {exporting ? "Exporting…" : "Export CSV"}
               </button>
             </div>
-            <div className="bg-white rounded-2xl border border-black-100 overflow-hidden">
+            <div className="bg-surface rounded-2xl border border-ink-100 overflow-hidden">
               {activityItems.length === 0 ? (
-                <p className="text-black-400 text-sm text-center py-10">No earnings yet</p>
+                <p className="text-ink-400 text-sm text-center py-10">No earnings yet</p>
               ) : (
                 <div>
                   {activityGroups.map(({ label, items }) => (
                     <div key={label}>
-                      <div className="px-4 py-2 bg-black-50 border-b border-black-100">
-                        <p className="text-xs font-semibold text-black-400 uppercase tracking-wide">{label}</p>
+                      <div className="px-4 py-2 bg-ink-50 border-b border-ink-100">
+                        <p className="text-xs font-semibold text-ink-400 uppercase tracking-wide">{label}</p>
                       </div>
-                      <div className="divide-y divide-black-100">
+                      <div className="divide-y divide-ink-100">
                         {items.map((t) => <ActivityRow key={t.id} txn={t} />)}
                       </div>
                     </div>
@@ -374,37 +374,37 @@ export function WalletClient({
             {pendingOrders.length > 0 && (
               <button
                 onClick={() => setShowPendingDetail(true)}
-                className="w-full mb-3 flex items-center gap-3 px-4 py-3.5 text-left bg-white rounded-2xl border border-dixie-200 hover:border-dixie-300 transition-colors"
+                className="w-full mb-3 flex items-center gap-3 px-4 py-3.5 text-left bg-surface rounded-2xl border border-saffron-200 hover:border-saffron-300 transition-colors"
               >
-                <div className="w-9 h-9 rounded-full bg-dixie-100 flex items-center justify-center flex-shrink-0">
-                  <Hourglass size={16} className="text-dixie-600" />
+                <div className="w-9 h-9 rounded-full bg-saffron-100 flex items-center justify-center flex-shrink-0">
+                  <Hourglass size={16} className="text-saffron-600" />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-semibold text-black-900">Pending payout</p>
-                  <p className="text-xs text-black-400 mt-0.5">
+                  <p className="text-sm font-semibold text-ink-900">Pending payout</p>
+                  <p className="text-xs text-ink-400 mt-0.5">
                     {pendingBreakdown.orderCount} order{pendingBreakdown.orderCount === 1 ? "" : "s"} awaiting settlement
                   </p>
                 </div>
                 <div className="text-right flex-shrink-0 space-y-1">
-                  <p className="text-sm font-bold text-black-900">{formatKobo(pendingBalance)}</p>
-                  <span className="inline-block text-xs font-medium px-2 py-0.5 rounded-full bg-dixie-100 text-dixie-600">
+                  <p className="text-sm font-bold text-ink-900">{formatKobo(pendingBalance)}</p>
+                  <span className="inline-block text-xs font-medium px-2 py-0.5 rounded-full bg-saffron-100 text-saffron-600">
                     Pending
                   </span>
                 </div>
-                <ChevronRight size={16} className="text-black-300 flex-shrink-0" />
+                <ChevronRight size={16} className="text-ink-300 flex-shrink-0" />
               </button>
             )}
-            <div className="bg-white rounded-2xl border border-black-100 overflow-hidden">
+            <div className="bg-surface rounded-2xl border border-ink-100 overflow-hidden">
             {settlements.length === 0 ? (
-              <p className="text-black-400 text-sm text-center py-10">No payouts yet</p>
+              <p className="text-ink-400 text-sm text-center py-10">No payouts yet</p>
             ) : (
               <div>
                 {payoutGroups.map(({ label, items }) => (
                   <div key={label}>
-                    <div className="px-4 py-2 bg-black-50 border-b border-black-100">
-                      <p className="text-xs font-semibold text-black-400 uppercase tracking-wide">{label}</p>
+                    <div className="px-4 py-2 bg-ink-50 border-b border-ink-100">
+                      <p className="text-xs font-semibold text-ink-400 uppercase tracking-wide">{label}</p>
                     </div>
-                    <div className="divide-y divide-black-100">
+                    <div className="divide-y divide-ink-100">
                       {items.map((s) => (
                         <SettlementPayoutRow
                           key={s.id}
@@ -459,15 +459,15 @@ function ActivityRow({ txn }: { txn: TxnRow }) {
   });
   return (
     <div className="flex items-center gap-3 px-4 py-3">
-      <div className="w-9 h-9 rounded-full bg-viridian-50 flex items-center justify-center flex-shrink-0">
-        <span className="text-viridian-600 text-sm font-bold">₦</span>
+      <div className="w-9 h-9 rounded-full bg-success-50 flex items-center justify-center flex-shrink-0">
+        <span className="text-success-600 text-sm font-bold">₦</span>
       </div>
       <div className="flex-1 min-w-0">
-        <p className="text-sm font-semibold text-black-900">{orderLabel}</p>
-        <p className="text-xs text-black-400 mt-0.5">{date}</p>
+        <p className="text-sm font-semibold text-ink-900">{orderLabel}</p>
+        <p className="text-xs text-ink-400 mt-0.5">{date}</p>
       </div>
       <div className="text-right flex-shrink-0 space-y-1">
-        <p className="text-sm font-bold text-viridian-600">+{formatKobo(txn.amount_kobo)}</p>
+        <p className="text-sm font-bold text-success-600">+{formatKobo(txn.amount_kobo)}</p>
         <TxnStatusBadge status={txn.status} />
       </div>
     </div>
@@ -494,28 +494,28 @@ function SettlementPayoutRow({
   return (
     <button
       onClick={onClick}
-      className="w-full flex items-center gap-3 px-4 py-3 text-left hover:bg-black-25 transition-colors"
+      className="w-full flex items-center gap-3 px-4 py-3 text-left hover:bg-ink-25 transition-colors"
     >
-      <div className="w-9 h-9 rounded-full bg-purple-50 flex items-center justify-center flex-shrink-0">
+      <div className="w-9 h-9 rounded-full bg-leaf-50 flex items-center justify-center flex-shrink-0">
         <BankIcon />
       </div>
       <div className="flex-1 min-w-0">
-        <p className="text-sm font-semibold text-black-900">Payout</p>
-        <p className="text-xs text-black-400 mt-0.5">
+        <p className="text-sm font-semibold text-ink-900">Payout</p>
+        <p className="text-xs text-ink-400 mt-0.5">
           {date}
           {settlement.order_count ? ` · ${settlement.order_count} orders` : ""}
           {settlement.period_date ? ` · ${settlement.period_date}` : ""}
           {ref ? ` · ${ref}` : ""}
         </p>
         {settlement.failure_reason && (
-          <p className="text-xs text-cinnabar-500 mt-0.5">{settlement.failure_reason}</p>
+          <p className="text-xs text-pepper-500 mt-0.5">{settlement.failure_reason}</p>
         )}
       </div>
       <div className="text-right flex-shrink-0 space-y-1">
-        <p className="text-sm font-bold text-black-900">-{formatKobo(computedNet)}</p>
+        <p className="text-sm font-bold text-ink-900">-{formatKobo(computedNet)}</p>
         <SettlementStatusBadge status={settlement.status} />
       </div>
-      <ChevronRight size={16} className="text-black-300 flex-shrink-0" />
+      <ChevronRight size={16} className="text-ink-300 flex-shrink-0" />
     </button>
   );
 }
@@ -606,17 +606,17 @@ function BreakdownRow({
   return (
     <div className="flex justify-between items-start gap-3">
       <div className="min-w-0">
-        <p className={negative ? "text-purple-600" : "text-black-700"}>
+        <p className={negative ? "text-leaf-600" : "text-ink-700"}>
           {negative ? "− " : ""}
           {label}
         </p>
-        {hint && <p className="text-[11px] leading-tight text-black-400 mt-0.5">{hint}</p>}
+        {hint && <p className="text-[11px] leading-tight text-ink-400 mt-0.5">{hint}</p>}
       </div>
       <span
         className={
           negative
-            ? "tabular-nums text-purple-600 flex-shrink-0"
-            : "tabular-nums font-medium text-black-700 flex-shrink-0"
+            ? "tabular-nums text-leaf-600 flex-shrink-0"
+            : "tabular-nums font-medium text-ink-700 flex-shrink-0"
         }
       >
         {negative ? `(${formatKobo(amountKobo)})` : formatKobo(amountKobo)}
@@ -664,17 +664,17 @@ function PayoutDetailModal({
       onClick={onClose}
     >
       <div
-        className="bg-white rounded-t-2xl md:rounded-2xl border border-black-200 w-full md:max-w-lg md:mx-4 max-h-[85vh] flex flex-col shadow-xl"
+        className="bg-surface rounded-t-2xl md:rounded-2xl border border-ink-200 w-full md:max-w-lg md:mx-4 max-h-[85vh] flex flex-col shadow-xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-black-100 flex-shrink-0">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-ink-100 flex-shrink-0">
           <div>
-            <h3 className="font-bold text-black-900">Payout Details</h3>
-            <p className="text-xs text-black-400 mt-0.5">{dateLabel}</p>
+            <h3 className="font-bold text-ink-900">Payout Details</h3>
+            <p className="text-xs text-ink-400 mt-0.5">{dateLabel}</p>
           </div>
-          <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-black-100 transition-colors">
-            <X size={18} className="text-black-400" />
+          <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-ink-100 transition-colors">
+            <X size={18} className="text-ink-400" />
           </button>
         </div>
 
@@ -683,15 +683,15 @@ function PayoutDetailModal({
           {/* Amount + status */}
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-xs text-black-400">Net Payout</p>
-              <p className="text-2xl font-extrabold text-black-900">{formatKobo(computedNet)}</p>
+              <p className="text-xs text-ink-400">Net Payout</p>
+              <p className="text-2xl font-extrabold text-ink-900">{formatKobo(computedNet)}</p>
             </div>
             <SettlementStatusBadge status={settlement.status} />
           </div>
 
           {/* Breakdown — what made up this payout, merchant's view */}
           {showBreakdown && (
-            <div className="bg-black-50 rounded-xl px-4 py-3 space-y-2.5 text-sm">
+            <div className="bg-ink-50 rounded-xl px-4 py-3 space-y-2.5 text-sm">
               <BreakdownRow
                 label="Food sales"
                 hint={breakdown.discountKobo > 0 ? "Your menu items, before promos" : "Your menu items"}
@@ -726,7 +726,7 @@ function PayoutDetailModal({
                 amountKobo={breakdown.merchantChargeKobo}
                 negative
               />
-              <div className="border-t border-black-200 pt-2 flex justify-between font-bold text-black-900">
+              <div className="border-t border-ink-200 pt-2 flex justify-between font-bold text-ink-900">
                 <span>= Net Payout</span>
                 <span className="tabular-nums">{formatKobo(computedNet)}</span>
               </div>
@@ -735,18 +735,18 @@ function PayoutDetailModal({
 
           {/* Reference */}
           {(settlement.bank_reference || settlement.monnify_disbursement_reference || settlement.paystack_transfer_ref) && (
-            <div className="text-sm text-black-500">
-              Ref: <span className="font-medium text-black-700">{settlement.bank_reference ?? settlement.monnify_disbursement_reference ?? settlement.paystack_transfer_ref}</span>
+            <div className="text-sm text-ink-500">
+              Ref: <span className="font-medium text-ink-700">{settlement.bank_reference ?? settlement.monnify_disbursement_reference ?? settlement.paystack_transfer_ref}</span>
             </div>
           )}
 
           {/* Orders list */}
           <div>
-            <p className="text-xs font-semibold text-black-400 uppercase tracking-wide mb-2">
+            <p className="text-xs font-semibold text-ink-400 uppercase tracking-wide mb-2">
               Orders in this payout ({orders.length})
             </p>
             {orders.length === 0 ? (
-              <p className="text-sm text-black-400">No order details available.</p>
+              <p className="text-sm text-ink-400">No order details available.</p>
             ) : (
               <div className="space-y-2">
                 {orders.map((o) => {
@@ -757,11 +757,11 @@ function PayoutDetailModal({
                   return (
                     <div
                       key={o.id}
-                      className="flex items-center justify-between bg-white border border-black-100 rounded-xl px-3 py-2.5"
+                      className="flex items-center justify-between bg-surface border border-ink-100 rounded-xl px-3 py-2.5"
                     >
                       <div className="min-w-0">
-                        <p className="text-sm font-semibold text-black-900">{o.order_number}</p>
-                        <p className="text-xs text-black-400">
+                        <p className="text-sm font-semibold text-ink-900">{o.order_number}</p>
+                        <p className="text-xs text-ink-400">
                           {new Date(o.created_at).toLocaleDateString("en-NG", {
                             day: "numeric", month: "short",
                             hour: "2-digit", minute: "2-digit",
@@ -771,8 +771,8 @@ function PayoutDetailModal({
                         </p>
                       </div>
                       <div className="text-right flex-shrink-0">
-                        <p className="text-sm font-bold text-black-900">{formatKobo(oNet)}</p>
-                        <p className="text-[10px] text-black-400">you earned</p>
+                        <p className="text-sm font-bold text-ink-900">{formatKobo(oNet)}</p>
+                        <p className="text-[10px] text-ink-400">you earned</p>
                       </div>
                     </div>
                   );
@@ -817,19 +817,19 @@ function PendingPayoutModal({
       onClick={onClose}
     >
       <div
-        className="bg-white rounded-t-2xl md:rounded-2xl border border-black-200 w-full md:max-w-lg md:mx-4 max-h-[85vh] flex flex-col shadow-xl"
+        className="bg-surface rounded-t-2xl md:rounded-2xl border border-ink-200 w-full md:max-w-lg md:mx-4 max-h-[85vh] flex flex-col shadow-xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-black-100 flex-shrink-0">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-ink-100 flex-shrink-0">
           <div>
-            <h3 className="font-bold text-black-900">Pending Payout</h3>
-            <p className="text-xs text-black-400 mt-0.5">
+            <h3 className="font-bold text-ink-900">Pending Payout</h3>
+            <p className="text-xs text-ink-400 mt-0.5">
               {breakdown.orderCount} order{breakdown.orderCount === 1 ? "" : "s"} awaiting settlement
             </p>
           </div>
-          <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-black-100 transition-colors">
-            <X size={18} className="text-black-400" />
+          <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-ink-100 transition-colors">
+            <X size={18} className="text-ink-400" />
           </button>
         </div>
 
@@ -838,16 +838,16 @@ function PendingPayoutModal({
           {/* Amount + status */}
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-xs text-black-400">Expected Payout</p>
-              <p className="text-2xl font-extrabold text-black-900">{formatKobo(netKobo)}</p>
+              <p className="text-xs text-ink-400">Expected Payout</p>
+              <p className="text-2xl font-extrabold text-ink-900">{formatKobo(netKobo)}</p>
             </div>
-            <span className="inline-block text-xs font-medium px-2 py-0.5 rounded-full bg-dixie-100 text-dixie-600">
+            <span className="inline-block text-xs font-medium px-2 py-0.5 rounded-full bg-saffron-100 text-saffron-600">
               Pending
             </span>
           </div>
 
           {/* Breakdown — what you earned, then what Foodo takes */}
-          <div className="bg-black-50 rounded-xl px-4 py-3 space-y-2.5 text-sm">
+          <div className="bg-ink-50 rounded-xl px-4 py-3 space-y-2.5 text-sm">
             <BreakdownRow
               label="Food sales"
               hint="Your menu items, after any promos"
@@ -861,8 +861,8 @@ function PendingPayoutModal({
               />
             )}
 
-            <div className="border-t border-black-200 pt-2.5 space-y-2.5">
-              <p className="text-[11px] font-semibold text-black-400 uppercase tracking-wide">
+            <div className="border-t border-ink-200 pt-2.5 space-y-2.5">
+              <p className="text-[11px] font-semibold text-ink-400 uppercase tracking-wide">
                 Foodo&rsquo;s cut
               </p>
               {breakdown.platformRiderFeesKobo > 0 && (
@@ -890,7 +890,7 @@ function PendingPayoutModal({
             </div>
 
             {reconciles && (
-              <div className="border-t border-black-200 pt-2 flex justify-between font-bold text-black-900">
+              <div className="border-t border-ink-200 pt-2 flex justify-between font-bold text-ink-900">
                 <span>= Expected Payout</span>
                 <span className="tabular-nums">{formatKobo(netKobo)}</span>
               </div>
@@ -899,11 +899,11 @@ function PendingPayoutModal({
 
           {/* Orders list */}
           <div>
-            <p className="text-xs font-semibold text-black-400 uppercase tracking-wide mb-2">
+            <p className="text-xs font-semibold text-ink-400 uppercase tracking-wide mb-2">
               Orders awaiting payout ({orders.length})
             </p>
             {orders.length === 0 ? (
-              <p className="text-sm text-black-400">No order details available.</p>
+              <p className="text-sm text-ink-400">No order details available.</p>
             ) : (
               <div className="space-y-2">
                 {orders.map((o) => {
@@ -911,11 +911,11 @@ function PendingPayoutModal({
                   return (
                     <div
                       key={o.id}
-                      className="flex items-center justify-between bg-white border border-black-100 rounded-xl px-3 py-2.5"
+                      className="flex items-center justify-between bg-surface border border-ink-100 rounded-xl px-3 py-2.5"
                     >
                       <div className="min-w-0">
-                        <p className="text-sm font-semibold text-black-900">{o.order_number}</p>
-                        <p className="text-xs text-black-400">
+                        <p className="text-sm font-semibold text-ink-900">{o.order_number}</p>
+                        <p className="text-xs text-ink-400">
                           {new Date(o.created_at).toLocaleDateString("en-NG", {
                             day: "numeric", month: "short",
                             hour: "2-digit", minute: "2-digit",
@@ -925,8 +925,8 @@ function PendingPayoutModal({
                         </p>
                       </div>
                       <div className="text-right flex-shrink-0">
-                        <p className="text-sm font-bold text-black-900">{formatKobo(oNet)}</p>
-                        <p className="text-[10px] text-black-400">you earn</p>
+                        <p className="text-sm font-bold text-ink-900">{formatKobo(oNet)}</p>
+                        <p className="text-[10px] text-ink-400">you earn</p>
                       </div>
                     </div>
                   );
@@ -946,13 +946,13 @@ function PendingPayoutModal({
 
 function TxnStatusBadge({ status }: { status: string }) {
   const styles: Record<string, string> = {
-    pending: "bg-dixie-100 text-dixie-600",
-    available: "bg-viridian-100 text-viridian-600",
-    settled: "bg-black-100 text-black-400",
+    pending: "bg-saffron-100 text-saffron-600",
+    available: "bg-success-100 text-success-600",
+    settled: "bg-ink-100 text-ink-400",
   };
   const labels: Record<string, string> = { pending: "Pending", available: "Available", settled: "Paid" };
   return (
-    <span className={`inline-block text-xs font-medium px-2 py-0.5 rounded-full ${styles[status] ?? "bg-black-100 text-black-400"}`}>
+    <span className={`inline-block text-xs font-medium px-2 py-0.5 rounded-full ${styles[status] ?? "bg-ink-100 text-ink-400"}`}>
       {labels[status] ?? status}
     </span>
   );
@@ -960,16 +960,16 @@ function TxnStatusBadge({ status }: { status: string }) {
 
 function SettlementStatusBadge({ status }: { status: string }) {
   const styles: Record<string, string> = {
-    pending: "bg-dixie-100 text-dixie-600",
-    processing: "bg-purple-100 text-purple-600",
-    paid: "bg-viridian-100 text-viridian-600",
-    failed: "bg-cinnabar-100 text-cinnabar-500",
+    pending: "bg-saffron-100 text-saffron-600",
+    processing: "bg-leaf-100 text-leaf-600",
+    paid: "bg-success-100 text-success-600",
+    failed: "bg-pepper-100 text-pepper-500",
   };
   const labels: Record<string, string> = {
     pending: "Pending", processing: "Processing", paid: "Paid", failed: "Failed",
   };
   return (
-    <span className={`inline-block text-xs font-medium px-2 py-0.5 rounded-full capitalize ${styles[status] ?? "bg-black-100 text-black-400"}`}>
+    <span className={`inline-block text-xs font-medium px-2 py-0.5 rounded-full capitalize ${styles[status] ?? "bg-ink-100 text-ink-400"}`}>
       {labels[status] ?? status}
     </span>
   );
@@ -987,7 +987,7 @@ function BankIcon() {
       strokeWidth="2"
       strokeLinecap="round"
       strokeLinejoin="round"
-      className="text-purple-500"
+      className="text-leaf-500"
       aria-hidden="true"
     >
       <line x1="3" y1="22" x2="21" y2="22" />

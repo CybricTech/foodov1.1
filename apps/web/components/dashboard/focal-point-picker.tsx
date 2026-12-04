@@ -63,7 +63,7 @@ export function FocalPointPicker({
 
   return (
     <div className="space-y-3">
-      <div className="inline-flex rounded-lg border border-black-200 p-0.5 bg-black-50">
+      <div className="inline-flex rounded-lg border border-ink-200 p-0.5 bg-ink-50">
         <button
           type="button"
           onClick={() => setTab("mobile")}
@@ -86,7 +86,7 @@ export function FocalPointPicker({
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerUp}
-        className="relative overflow-hidden rounded-xl border border-black-100 bg-black-100 cursor-crosshair select-none touch-none mx-auto"
+        className="relative overflow-hidden rounded-xl border border-ink-100 bg-ink-100 cursor-crosshair select-none touch-none mx-auto"
         style={{
           aspectRatio: tab === "mobile" ? "9 / 13" : "20 / 9",
           maxWidth: tab === "mobile" ? 240 : "100%",
@@ -107,13 +107,13 @@ export function FocalPointPicker({
       </div>
 
       <div className="flex items-center justify-between">
-        <p className="text-xs text-black-400">
+        <p className="text-xs text-ink-400">
           Drag to set what stays centered on {tab}.
         </p>
         <button
           type="button"
           onClick={() => onChange({ x: 50, y: 50 })}
-          className="text-xs font-medium text-purple-600 hover:underline"
+          className="text-xs font-medium text-leaf-600 hover:underline"
         >
           Reset to center
         </button>
@@ -125,6 +125,6 @@ export function FocalPointPicker({
 function tabCls(active: boolean) {
   return cn(
     "px-3 py-1.5 rounded-md text-xs font-semibold transition-colors",
-    active ? "bg-white text-black-900 shadow-sm" : "text-black-400 hover:text-black-600"
+    active ? "bg-surface text-ink-900 shadow-sm" : "text-ink-400 hover:text-ink-600"
   );
 }

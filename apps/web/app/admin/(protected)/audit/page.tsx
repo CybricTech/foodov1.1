@@ -17,8 +17,8 @@ export default async function AuditLogPage() {
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="text-xl font-bold text-black-900">Audit Log</h1>
-        <p className="text-sm text-black-500 mt-0.5">
+        <h1 className="text-xl font-bold text-ink-900">Audit Log</h1>
+        <p className="text-sm text-ink-500 mt-0.5">
           Sign-ins and changes to sensitive data platform-wide, recorded by database
           triggers so browser-direct writes are covered too.
         </p>

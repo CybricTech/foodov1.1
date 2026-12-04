@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, useEffect, useCallback } from "react";
+import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { createBrowserClient } from "@/lib/supabase/client";
 import { compressImage } from "@/lib/images";
 import { cn } from "@foodo/ui";
@@ -47,13 +48,13 @@ export type MerchantAgreementRow = {
 };
 
 const AGREEMENT_STATUS_META: Record<string, { label: string; className: string }> = {
-  draft: { label: "Preparing", className: "bg-black-100 text-black-500" },
-  sent: { label: "Awaiting your signature", className: "bg-purple-100 text-purple-600" },
-  merchant_signed: { label: "Awaiting Foodo countersignature", className: "bg-dixie-100 text-dixie-600" },
-  completed: { label: "Signed", className: "bg-viridian-100 text-viridian-600" },
-  declined: { label: "Declined", className: "bg-cinnabar-100 text-cinnabar-600" },
-  expired: { label: "Expired — contact Foodo", className: "bg-black-100 text-black-400" },
-  voided: { label: "Voided — contact Foodo", className: "bg-black-100 text-black-400" },
+  draft: { label: "Preparing", className: "bg-ink-100 text-ink-500" },
+  sent: { label: "Awaiting your signature", className: "bg-leaf-100 text-leaf-600" },
+  merchant_signed: { label: "Awaiting Foodo countersignature", className: "bg-saffron-100 text-saffron-600" },
+  completed: { label: "Signed", className: "bg-success-100 text-success-600" },
+  declined: { label: "Declined", className: "bg-pepper-100 text-pepper-600" },
+  expired: { label: "Expired — contact Foodo", className: "bg-ink-100 text-ink-400" },
+  voided: { label: "Voided — contact Foodo", className: "bg-ink-100 text-ink-400" },
 };
 
 function AgreementSection({ agreement }: { agreement: MerchantAgreementRow | null }) {
@@ -82,7 +83,7 @@ function AgreementSection({ agreement }: { agreement: MerchantAgreementRow | nul
   if (!agreement) {
     return (
       <Section title="Merchant agreement">
-        <p className="text-sm text-black-400">
+        <p className="text-sm text-ink-400">
           Foodo hasn&rsquo;t sent your Merchant Agreement yet — you&rsquo;ll see it here as soon as it&rsquo;s ready to sign.
         </p>
       </Section>
@@ -98,7 +99,7 @@ function AgreementSection({ agreement }: { agreement: MerchantAgreementRow | nul
           {meta.label}
         </span>
 
-        {error && <p className="text-xs text-cinnabar-500">{error}</p>}
+        {error && <p className="text-xs text-pepper-500">{error}</p>}
 
         <div className="flex flex-wrap gap-2">
           {agreement.status === "sent" && (
@@ -106,7 +107,7 @@ function AgreementSection({ agreement }: { agreement: MerchantAgreementRow | nul
               type="button"
               onClick={handleReviewAndSign}
               disabled={loading}
-              className="text-sm font-semibold bg-purple-600 hover:bg-purple-500 text-white px-4 py-2 rounded-xl transition-colors disabled:opacity-40"
+              className="text-sm font-semibold bg-brand hover:bg-brand-hover text-white px-4 py-2 rounded-xl transition-colors disabled:opacity-40"
             >
               {loading ? "Loading…" : "Review & sign"}
             </button>
@@ -116,7 +117,7 @@ function AgreementSection({ agreement }: { agreement: MerchantAgreementRow | nul
               href="/api/merchant/agreement/file"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-sm font-semibold text-purple-500 hover:underline"
+              className="text-sm font-semibold text-leaf-500 hover:underline"
             >
               View signed agreement
             </a>
@@ -187,23 +188,23 @@ function BankAccountSection({ restaurantId, initialData }: {
     <Section title="Bank account">
       {saved?.bank_account_name ? (
         <div className="space-y-3">
-          <div className="bg-black-50 rounded-xl px-4 py-3">
-            <p className="text-xs text-black-500 font-medium">Account name</p>
-            <p className="text-sm font-semibold text-black-900 mt-0.5">{saved.bank_account_name}</p>
+          <div className="bg-ink-50 rounded-xl px-4 py-3">
+            <p className="text-xs text-ink-500 font-medium">Account name</p>
+            <p className="text-sm font-semibold text-ink-900 mt-0.5">{saved.bank_account_name}</p>
           </div>
-          <div className="bg-black-50 rounded-xl px-4 py-3">
-            <p className="text-xs text-black-500 font-medium">Account number</p>
-            <p className="text-sm font-semibold text-black-900 mt-0.5">{saved.bank_account_number}</p>
+          <div className="bg-ink-50 rounded-xl px-4 py-3">
+            <p className="text-xs text-ink-500 font-medium">Account number</p>
+            <p className="text-sm font-semibold text-ink-900 mt-0.5">{saved.bank_account_number}</p>
           </div>
           {(saved.paystack_recipient_code || saved.monnify_bank_verified_at) && (
-            <p className="text-xs text-viridian-500">
+            <p className="text-xs text-success-500">
               Verified — ready for automatic settlement
             </p>
           )}
           <button
             type="button"
             onClick={() => { loadBanks(); setShowForm(true); }}
-            className="text-sm text-purple-500 font-medium hover:underline"
+            className="text-sm text-leaf-500 font-medium hover:underline"
           >
             Update bank account
           </button>
@@ -213,7 +214,7 @@ function BankAccountSection({ restaurantId, initialData }: {
           <button
             type="button"
             onClick={() => { loadBanks(); setShowForm(true); }}
-            className="w-full py-2.5 rounded-xl border border-dashed border-black-200 text-sm text-black-500 hover:border-purple-500 hover:text-purple-500 transition-colors"
+            className="w-full py-2.5 rounded-xl border border-dashed border-ink-200 text-sm text-ink-500 hover:border-leaf-500 hover:text-leaf-500 transition-colors"
           >
             + Add bank account
           </button>
@@ -223,12 +224,12 @@ function BankAccountSection({ restaurantId, initialData }: {
       {showForm && (
         <form onSubmit={handleSubmit} className="space-y-3">
           <div>
-            <label className="block text-sm font-medium text-black-500 mb-1">Bank</label>
+            <label className="block text-sm font-medium text-ink-500 mb-1">Bank</label>
             <select
               value={bankCode}
               onChange={(e) => setBankCode(e.target.value)}
               required
-              className={cn(inputCls, "bg-white")}
+              className={cn(inputCls, "bg-surface")}
             >
               <option value="">Select bank…</option>
               {banks.map((b) => (
@@ -237,7 +238,7 @@ function BankAccountSection({ restaurantId, initialData }: {
             </select>
           </div>
           <div>
-            <label className="block text-sm font-medium text-black-500 mb-1">Account number</label>
+            <label className="block text-sm font-medium text-ink-500 mb-1">Account number</label>
             <input
               type="text"
               value={accountNumber}
@@ -249,19 +250,19 @@ function BankAccountSection({ restaurantId, initialData }: {
               className={inputCls}
             />
           </div>
-          {error && <p className="text-xs text-cinnabar-500">{error}</p>}
+          {error && <p className="text-xs text-pepper-500">{error}</p>}
           <div className="flex gap-2">
             <button
               type="submit"
               disabled={saving}
-              className="flex-1 bg-purple-500 hover:bg-purple-400 disabled:opacity-60 text-white text-sm font-semibold py-2.5 rounded-xl transition-colors"
+              className="flex-1 bg-brand hover:bg-brand-hover disabled:opacity-60 text-white text-sm font-semibold py-2.5 rounded-xl transition-colors"
             >
               {saving ? "Verifying…" : "Save bank account"}
             </button>
             <button
               type="button"
               onClick={() => setShowForm(false)}
-              className="px-4 py-2.5 rounded-xl border border-black-200 text-sm text-black-500 hover:bg-black-50 transition-colors"
+              className="px-4 py-2.5 rounded-xl border border-ink-200 text-sm text-ink-500 hover:bg-ink-50 transition-colors"
             >
               Cancel
             </button>
@@ -331,14 +332,14 @@ function RestaurantDeliveryPricingSection({
 
   return (
     <Section title="Delivery pricing">
-      <p className="text-xs text-black-400">
+      <p className="text-xs text-ink-400">
         Set your own delivery pricing. Leave fields blank to use the platform default.
         Formula: Base fee + (distance × per-km rate), capped at max fee.
       </p>
       <form onSubmit={handleSave} className="space-y-4">
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="block text-xs font-medium text-black-500 mb-1">Base fee (₦)</label>
+            <label className="block text-xs font-medium text-ink-500 mb-1">Base fee (₦)</label>
             <input
               type="number"
               step="1"
@@ -346,11 +347,11 @@ function RestaurantDeliveryPricingSection({
               value={baseFeeNgn}
               onChange={(e) => setBaseFeeNgn(e.target.value)}
               placeholder="Platform default"
-              className="w-full px-3 py-2.5 rounded-xl border border-black-200 text-sm text-black-900 focus:outline-none focus:border-purple-500"
+              className="w-full px-3 py-2.5 rounded-xl border border-ink-200 text-sm text-ink-900 focus:outline-none focus:border-leaf-500"
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-black-500 mb-1">Per km rate (₦/km)</label>
+            <label className="block text-xs font-medium text-ink-500 mb-1">Per km rate (₦/km)</label>
             <input
               type="number"
               step="1"
@@ -358,11 +359,11 @@ function RestaurantDeliveryPricingSection({
               value={perKmNgn}
               onChange={(e) => setPerKmNgn(e.target.value)}
               placeholder="Platform default"
-              className="w-full px-3 py-2.5 rounded-xl border border-black-200 text-sm text-black-900 focus:outline-none focus:border-purple-500"
+              className="w-full px-3 py-2.5 rounded-xl border border-ink-200 text-sm text-ink-900 focus:outline-none focus:border-leaf-500"
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-black-500 mb-1">Max fee cap (₦)</label>
+            <label className="block text-xs font-medium text-ink-500 mb-1">Max fee cap (₦)</label>
             <input
               type="number"
               step="1"
@@ -370,11 +371,11 @@ function RestaurantDeliveryPricingSection({
               value={maxFeeNgn}
               onChange={(e) => setMaxFeeNgn(e.target.value)}
               placeholder="Platform default"
-              className="w-full px-3 py-2.5 rounded-xl border border-black-200 text-sm text-black-900 focus:outline-none focus:border-purple-500"
+              className="w-full px-3 py-2.5 rounded-xl border border-ink-200 text-sm text-ink-900 focus:outline-none focus:border-leaf-500"
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-black-500 mb-1">Max delivery radius (km)</label>
+            <label className="block text-xs font-medium text-ink-500 mb-1">Max delivery radius (km)</label>
             <input
               type="number"
               step="1"
@@ -383,25 +384,25 @@ function RestaurantDeliveryPricingSection({
               value={maxRadius}
               onChange={(e) => setMaxRadius(e.target.value)}
               placeholder="Platform default"
-              className="w-full px-3 py-2.5 rounded-xl border border-black-200 text-sm text-black-900 focus:outline-none focus:border-purple-500"
+              className="w-full px-3 py-2.5 rounded-xl border border-ink-200 text-sm text-ink-900 focus:outline-none focus:border-leaf-500"
             />
           </div>
         </div>
 
         {(baseFeeNgn || perKmNgn) && (
-          <div className="bg-black-50 rounded-xl px-4 py-3 text-xs text-black-500">
-            <span className="font-medium text-black-700">Preview: </span>
+          <div className="bg-ink-50 rounded-xl px-4 py-3 text-xs text-ink-500">
+            <span className="font-medium text-ink-700">Preview: </span>
             at 3km → {previewFee(3)} &nbsp;|&nbsp;
             at 7km → {previewFee(7)} &nbsp;|&nbsp;
             at 15km → {previewFee(15)}
           </div>
         )}
 
-        {error && <p className="text-xs text-cinnabar-500">{error}</p>}
+        {error && <p className="text-xs text-pepper-500">{error}</p>}
         <button
           type="submit"
           disabled={saving}
-          className="bg-purple-500 hover:bg-purple-400 disabled:opacity-60 text-white text-sm font-semibold px-6 py-2.5 rounded-xl transition-colors"
+          className="bg-brand hover:bg-brand-hover disabled:opacity-60 text-white text-sm font-semibold px-6 py-2.5 rounded-xl transition-colors"
         >
           {saving ? "Saving…" : saved ? "Saved!" : "Save delivery pricing"}
         </button>
@@ -467,7 +468,7 @@ function RestaurantLocationSection({
 
   return (
     <Section title="Restaurant location">
-      <p className="text-xs text-black-400">
+      <p className="text-xs text-ink-400">
         Pick your exact address below. This is the address shown on your storefront, the point
         delivery fees are measured from, and where riders are sent to collect orders.
       </p>
@@ -483,7 +484,7 @@ function RestaurantLocationSection({
           onInvalidate={() => setPicked(null)}
         />
         <div>
-          <label className="block text-xs font-medium text-black-500 mb-1">Max delivery radius (km)</label>
+          <label className="block text-xs font-medium text-ink-500 mb-1">Max delivery radius (km)</label>
           <input
             type="number"
             step="1"
@@ -492,17 +493,17 @@ function RestaurantLocationSection({
             value={maxRadius}
             onChange={(e) => setMaxRadius(e.target.value)}
             placeholder="e.g. 15"
-            className="w-full px-3 py-2.5 rounded-xl border border-black-200 text-sm text-black-900 focus:outline-none focus:border-purple-500"
+            className="w-full px-3 py-2.5 rounded-xl border border-ink-200 text-sm text-ink-900 focus:outline-none focus:border-leaf-500"
           />
-          <p className="text-xs text-black-400 mt-1">
+          <p className="text-xs text-ink-400 mt-1">
             Orders beyond this distance will be rejected. Leave blank to use the platform default.
           </p>
         </div>
-        {error && <p className="text-xs text-cinnabar-500">{error}</p>}
+        {error && <p className="text-xs text-pepper-500">{error}</p>}
         <button
           type="submit"
           disabled={saving}
-          className="bg-purple-500 hover:bg-purple-400 disabled:opacity-60 text-white text-sm font-semibold px-6 py-2.5 rounded-xl transition-colors"
+          className="bg-brand hover:bg-brand-hover disabled:opacity-60 text-white text-sm font-semibold px-6 py-2.5 rounded-xl transition-colors"
         >
           {saving ? "Saving…" : saved ? "Saved!" : "Save location"}
         </button>
@@ -534,7 +535,7 @@ function RiderPickupPointSection({
 
   return (
     <Section title="Rider pickup point">
-      <p className="text-xs text-black-400">
+      <p className="text-xs text-ink-400">
         Riders are given a street name, not your business name — so if the name they get is the
         road behind you, they arrive on the wrong side and call to ask. Check what they&apos;re
         told, and move the pickup to the street your entrance is on.
@@ -629,13 +630,13 @@ function RiderContactSection({
   const optionCls = (selected: boolean) =>
     cn(
       "flex items-start gap-3 rounded-xl border px-3.5 py-3 cursor-pointer transition-colors",
-      selected ? "border-purple-500 bg-purple-50" : "border-black-200 hover:border-black-400"
+      selected ? "border-leaf-500 bg-leaf-50" : "border-ink-200 hover:border-ink-400"
     );
 
   return (
     <Section title="Rider contact">
       <div className="flex items-start justify-between gap-3">
-        <p className="text-xs text-black-400 leading-relaxed">
+        <p className="text-xs text-ink-400 leading-relaxed">
           When a Foodo rider arrives to collect an order, this is the number they call. The
           customer&apos;s number is already in the rider&apos;s instructions for the drop-off, so
           you&apos;ll only hear from riders about pickups.
@@ -643,13 +644,13 @@ function RiderContactSection({
         <span
           className={cn(
             "shrink-0 inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium",
-            status.live ? "bg-viridian-100 text-viridian-500" : "bg-black-100 text-black-500"
+            status.live ? "bg-success-100 text-success-500" : "bg-ink-100 text-ink-500"
           )}
         >
           <span
             className={cn(
               "inline-block w-1.5 h-1.5 rounded-full",
-              status.live ? "bg-viridian-500" : "bg-black-400"
+              status.live ? "bg-success-500" : "bg-ink-400"
             )}
           />
           {status.live ? "Active" : "Coming soon"}
@@ -657,7 +658,7 @@ function RiderContactSection({
       </div>
 
       {!status.live && (
-        <p className="text-xs text-black-500 bg-black-50 rounded-xl px-3 py-2.5 leading-relaxed">
+        <p className="text-xs text-ink-500 bg-ink-50 rounded-xl px-3 py-2.5 leading-relaxed">
           For now, riders call Foodo and we pass the message on. Set your number now and
           we&apos;ll start using it as soon as your store is switched over.
         </p>
@@ -671,20 +672,20 @@ function RiderContactSection({
               name="rider-contact"
               checked={choice === "whatsapp"}
               onChange={() => setChoice("whatsapp")}
-              className="mt-0.5 w-4 h-4 accent-purple-500 cursor-pointer"
+              className="mt-0.5 w-4 h-4 accent-leaf-500 cursor-pointer"
             />
             <span className="min-w-0">
-              <span className="block text-sm font-medium text-black-900">
+              <span className="block text-sm font-medium text-ink-900">
                 My WhatsApp alert number
               </span>
               <span
                 className={cn(
                   "block text-xs mt-0.5",
                   whatsappPhone
-                    ? "text-black-500 tabular-nums"
+                    ? "text-ink-500 tabular-nums"
                     : whatsappNumber.trim()
-                      ? "text-cinnabar-500"
-                      : "text-black-400"
+                      ? "text-pepper-500"
+                      : "text-ink-400"
                 )}
               >
                 {whatsappPhone
@@ -702,11 +703,11 @@ function RiderContactSection({
               name="rider-contact"
               checked={choice === "custom"}
               onChange={() => setChoice("custom")}
-              className="mt-0.5 w-4 h-4 accent-purple-500 cursor-pointer"
+              className="mt-0.5 w-4 h-4 accent-leaf-500 cursor-pointer"
             />
             <span className="min-w-0 flex-1">
-              <span className="block text-sm font-medium text-black-900">A different number</span>
-              <span className="block text-xs text-black-400 mt-0.5">
+              <span className="block text-sm font-medium text-ink-900">A different number</span>
+              <span className="block text-xs text-ink-400 mt-0.5">
                 Like your kitchen or front-desk phone
               </span>
               {choice === "custom" && (
@@ -721,8 +722,8 @@ function RiderContactSection({
                   aria-invalid={!customBlank && !parsedCustom.ok}
                   className={cn(
                     inputCls,
-                    "mt-2 bg-white",
-                    !customBlank && !parsedCustom.ok && "border-cinnabar-500 focus:border-cinnabar-500"
+                    "mt-2 bg-surface",
+                    !customBlank && !parsedCustom.ok && "border-pepper-500 focus:border-pepper-500"
                   )}
                 />
               )}
@@ -732,34 +733,34 @@ function RiderContactSection({
 
         {/* What riders will actually get, given the choice above. */}
         {choice === "custom" && !customBlank && !parsedCustom.ok ? (
-          <p className="text-xs text-cinnabar-500">{parsedCustom.error}</p>
+          <p className="text-xs text-pepper-500">{parsedCustom.error}</p>
         ) : choice === "custom" && customBlank ? (
-          <p className="text-xs text-black-400">Enter the number riders should call.</p>
+          <p className="text-xs text-ink-400">Enter the number riders should call.</p>
         ) : preview.ok ? (
-          <p className="text-xs text-black-500">
+          <p className="text-xs text-ink-500">
             Riders will call{" "}
-            <span className="font-semibold text-black-900 tabular-nums">
+            <span className="font-semibold text-ink-900 tabular-nums">
               {formatPhoneDisplay(preview.phone)}
             </span>
             {status.live ? "." : " once your store is switched over."}
           </p>
         ) : (
-          <p className="text-xs text-black-900 bg-dixie-100 border border-dixie-500/40 rounded-xl px-3 py-2">
+          <p className="text-xs text-ink-900 bg-saffron-100 border border-saffron-500/40 rounded-xl px-3 py-2">
             Without a working number, riders will keep calling Foodo. Add a WhatsApp number above
             or choose a different number.
           </p>
         )}
 
-        <p className="text-[11px] text-black-400 leading-relaxed">
+        <p className="text-[11px] text-ink-400 leading-relaxed">
           Choose a phone someone answers during opening hours. Riders call when they arrive, or if
           they can&apos;t find you. Bolt may also text this number about the rider.
         </p>
 
-        {error && <p className="text-xs text-cinnabar-500">{error}</p>}
+        {error && <p className="text-xs text-pepper-500">{error}</p>}
         <button
           type="submit"
           disabled={saving || !dirty}
-          className="bg-purple-500 hover:bg-purple-400 disabled:opacity-60 text-white text-sm font-semibold px-6 py-2.5 rounded-xl transition-colors"
+          className="bg-brand hover:bg-brand-hover disabled:opacity-60 text-white text-sm font-semibold px-6 py-2.5 rounded-xl transition-colors"
         >
           {saving ? "Saving…" : saved ? "Saved!" : "Save rider contact"}
         </button>
@@ -824,7 +825,7 @@ export function SettingsClient({
   const [phone, setPhone] = useState(r.phone ?? "");
   const [city, setCity] = useState(r.city ?? "");
   const [state, setState] = useState(r.state ?? "");
-  const [primaryColor, setPrimaryColor] = useState(r.primary_color ?? "#2D6A4F");
+  const [primaryColor, setPrimaryColor] = useState(r.primary_color ?? "#0D5C45");
   const [minOrderNgn, setMinOrderNgn] = useState(
     r.min_order_amount ? (r.min_order_amount / 100).toString() : ""
   );
@@ -1071,11 +1072,19 @@ export function SettingsClient({
   return (
     <div className="flex flex-col min-h-screen">
       <div className="flex-1 md:pt-6 md:px-6 pb-6">
-        <div className="bg-white md:rounded-2xl border-b md:border border-black-100 px-4 py-4">
-          <h1 className="font-bold text-black-900 text-lg">Settings</h1>
+        <div className="bg-surface md:rounded-2xl border-b md:border border-ink-100 px-4 py-4">
+          <h1 className="font-bold text-ink-900 text-lg">Settings</h1>
         </div>
 
         <div className="mt-4 px-4 md:px-0 space-y-6">
+          {/* Appearance: per device, saved in this browser */}
+          <Section title="Appearance">
+            <p className="text-sm text-ink-500 -mt-1">
+              Dark mode is easier on the eyes during late service. Saved on this device.
+            </p>
+            <ThemeToggle className="max-w-sm" />
+          </Section>
+
           {/* Restaurant profile */}
           <Section title="Restaurant profile">
             <Field label="Restaurant name">
@@ -1129,9 +1138,9 @@ export function SettingsClient({
                   type="color"
                   value={primaryColor}
                   onChange={(e) => setPrimaryColor(e.target.value)}
-                  className="w-12 h-10 rounded-lg border border-black-200 cursor-pointer p-0.5"
+                  className="w-12 h-10 rounded-lg border border-ink-200 cursor-pointer p-0.5"
                 />
-                <span className="text-sm text-black-500">{primaryColor}</span>
+                <span className="text-sm text-ink-500">{primaryColor}</span>
               </div>
             </Field>
 
@@ -1151,7 +1160,7 @@ export function SettingsClient({
 
               {logoUrl ? (
                 <div className="space-y-3">
-                  <div className="relative w-24 h-24 rounded-full overflow-hidden border border-black-100 bg-black-100 mx-auto sm:mx-0">
+                  <div className="relative w-24 h-24 rounded-full overflow-hidden border border-ink-100 bg-ink-100 mx-auto sm:mx-0">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={logoUrl} alt="Store logo preview" className="w-full h-full object-cover" />
                   </div>
@@ -1160,7 +1169,7 @@ export function SettingsClient({
                       type="button"
                       onClick={() => logoInputRef.current?.click()}
                       disabled={logoUploading}
-                      className="py-2 px-4 rounded-xl border border-black-200 text-sm font-medium text-black-900 hover:bg-black-50 disabled:opacity-50 transition-colors"
+                      className="py-2 px-4 rounded-xl border border-ink-200 text-sm font-medium text-ink-900 hover:bg-ink-50 disabled:opacity-50 transition-colors"
                     >
                       {logoUploading ? "Uploading…" : "Replace logo"}
                     </button>
@@ -1168,7 +1177,7 @@ export function SettingsClient({
                       type="button"
                       onClick={handleLogoRemove}
                       disabled={logoUploading}
-                      className="py-2 px-4 rounded-xl border border-cinnabar-500/30 text-sm font-medium text-cinnabar-500 hover:bg-cinnabar-100 disabled:opacity-50 transition-colors"
+                      className="py-2 px-4 rounded-xl border border-pepper-500/30 text-sm font-medium text-pepper-500 hover:bg-pepper-100 disabled:opacity-50 transition-colors"
                     >
                       Remove
                     </button>
@@ -1180,9 +1189,9 @@ export function SettingsClient({
                   onClick={() => logoInputRef.current?.click()}
                   disabled={logoUploading}
                   className={cn(
-                    "w-full h-28 rounded-xl border-2 border-dashed border-black-200",
+                    "w-full h-28 rounded-xl border-2 border-dashed border-ink-200",
                     "flex flex-col items-center justify-center gap-1.5",
-                    "text-black-400 hover:border-purple-500 hover:text-purple-500",
+                    "text-ink-400 hover:border-leaf-500 hover:text-leaf-500",
                     "disabled:opacity-50 transition-colors"
                   )}
                 >
@@ -1195,7 +1204,7 @@ export function SettingsClient({
               )}
 
               {logoError && (
-                <p className="text-xs text-cinnabar-500 mt-1">{logoError}</p>
+                <p className="text-xs text-pepper-500 mt-1">{logoError}</p>
               )}
             </Field>
 
@@ -1227,7 +1236,7 @@ export function SettingsClient({
                       type="button"
                       onClick={() => bannerInputRef.current?.click()}
                       disabled={bannerUploading}
-                      className="flex-1 py-2 rounded-xl border border-black-200 text-sm font-medium text-black-900 hover:bg-black-50 disabled:opacity-50 transition-colors"
+                      className="flex-1 py-2 rounded-xl border border-ink-200 text-sm font-medium text-ink-900 hover:bg-ink-50 disabled:opacity-50 transition-colors"
                     >
                       {bannerUploading ? "Uploading…" : "Replace photo"}
                     </button>
@@ -1235,7 +1244,7 @@ export function SettingsClient({
                       type="button"
                       onClick={handleBannerRemove}
                       disabled={bannerUploading}
-                      className="py-2 px-4 rounded-xl border border-cinnabar-500/30 text-sm font-medium text-cinnabar-500 hover:bg-cinnabar-100 disabled:opacity-50 transition-colors"
+                      className="py-2 px-4 rounded-xl border border-pepper-500/30 text-sm font-medium text-pepper-500 hover:bg-pepper-100 disabled:opacity-50 transition-colors"
                     >
                       Remove
                     </button>
@@ -1247,9 +1256,9 @@ export function SettingsClient({
                   onClick={() => bannerInputRef.current?.click()}
                   disabled={bannerUploading}
                   className={cn(
-                    "w-full h-28 rounded-xl border-2 border-dashed border-black-200",
+                    "w-full h-28 rounded-xl border-2 border-dashed border-ink-200",
                     "flex flex-col items-center justify-center gap-1.5",
-                    "text-black-400 hover:border-purple-500 hover:text-purple-500",
+                    "text-ink-400 hover:border-leaf-500 hover:text-leaf-500",
                     "disabled:opacity-50 transition-colors"
                   )}
                 >
@@ -1262,7 +1271,7 @@ export function SettingsClient({
               )}
 
               {bannerError && (
-                <p className="text-xs text-cinnabar-500 mt-1">{bannerError}</p>
+                <p className="text-xs text-pepper-500 mt-1">{bannerError}</p>
               )}
             </Field>
           </Section>
@@ -1278,12 +1287,12 @@ export function SettingsClient({
                 type="email"
               />
               {notificationEmail ? (
-                <p className="text-xs text-viridian-500 font-medium mt-1.5 flex items-center gap-1">
-                  <span className="inline-block w-1.5 h-1.5 rounded-full bg-viridian-500" />
+                <p className="text-xs text-success-500 font-medium mt-1.5 flex items-center gap-1">
+                  <span className="inline-block w-1.5 h-1.5 rounded-full bg-success-500" />
                   ✓ Email alerts active
                 </p>
               ) : (
-                <p className="text-xs text-black-400 mt-1.5">No notification email set</p>
+                <p className="text-xs text-ink-400 mt-1.5">No notification email set</p>
               )}
             </Field>
             <Field label="WhatsApp Alert Number" hint="Order alerts will be sent to this WhatsApp number. Must be in international format (e.g. +2348012345678)">
@@ -1293,32 +1302,32 @@ export function SettingsClient({
                 className={cn(
                   inputCls,
                   whatsappNumber && !/^\+[0-9]{9,14}$/.test(whatsappNumber)
-                    ? "border-cinnabar-500 focus:border-cinnabar-500"
+                    ? "border-pepper-500 focus:border-pepper-500"
                     : ""
                 )}
                 placeholder="+2348012345678"
                 type="tel"
               />
               {whatsappNumber && /^\+[0-9]{9,14}$/.test(whatsappNumber) && (
-                <p className="text-xs text-viridian-500 font-medium mt-1.5 flex items-center gap-1">
-                  <span className="inline-block w-1.5 h-1.5 rounded-full bg-viridian-500" />
+                <p className="text-xs text-success-500 font-medium mt-1.5 flex items-center gap-1">
+                  <span className="inline-block w-1.5 h-1.5 rounded-full bg-success-500" />
                   ✓ WhatsApp alerts active
                 </p>
               )}
               {whatsappNumber && !/^\+[0-9]{9,14}$/.test(whatsappNumber) && (
-                <p className="text-xs text-cinnabar-500 mt-1.5">
+                <p className="text-xs text-pepper-500 mt-1.5">
                   Invalid format — must start with + followed by 10-15 digits (e.g. +2348012345678)
                 </p>
               )}
               {!whatsappNumber && (
-                <p className="text-xs text-black-400 mt-1.5">
+                <p className="text-xs text-ink-400 mt-1.5">
                   No WhatsApp number set — alerts will be sent via SMS
                 </p>
               )}
               {/* Only once it's true. Before the rollout reaches this store,
                   riders still call Foodo whatever this field says. */}
               {riderContact?.live && !riderContact.customPhone && (
-                <p className="text-xs text-black-400 mt-1">
+                <p className="text-xs text-ink-400 mt-1">
                   Riders collecting your orders also call this number, unless you choose a
                   different one under Rider contact below.
                 </p>
@@ -1412,13 +1421,13 @@ export function SettingsClient({
                 value={dispatchPolicy}
                 disabled={dispatchPolicyLocked}
                 onChange={(e) => setDispatchPolicy(e.target.value as DispatchPolicy)}
-                className={cn(inputCls, "bg-white", dispatchPolicyLocked && "opacity-60")}
+                className={cn(inputCls, "bg-surface", dispatchPolicyLocked && "opacity-60")}
               >
                 <option value="platform">Foodo delivers for me</option>
                 <option value="in_house">I use my own riders</option>
                 <option value="hybrid">Both — I choose per order</option>
               </select>
-              <p className="text-[11px] text-black-400 mt-1.5 leading-relaxed">
+              <p className="text-[11px] text-ink-400 mt-1.5 leading-relaxed">
                 {dispatchPolicyLocked
                   ? "This is set by your Foodo account manager. Get in touch to change it."
                   : DISPATCH_POLICY_HINTS[dispatchPolicy]}
@@ -1428,7 +1437,7 @@ export function SettingsClient({
 
           {/* Fulfillment methods */}
           <Section title="Fulfillment methods">
-            <p className="text-xs text-black-400 -mt-1 mb-1">
+            <p className="text-xs text-ink-400 -mt-1 mb-1">
               Choose how customers can receive orders. At least one method must stay on.
             </p>
             {(
@@ -1447,10 +1456,10 @@ export function SettingsClient({
                 },
               ]
             ).map(({ key, title, sub, value }) => (
-              <div key={key} className="flex items-center justify-between py-3 border-b border-black-100 last:border-b-0">
+              <div key={key} className="flex items-center justify-between py-3 border-b border-ink-100 last:border-b-0">
                 <div>
-                  <p className="text-sm font-medium text-black-900">{title}</p>
-                  <p className="text-xs text-black-400">{sub}</p>
+                  <p className="text-sm font-medium text-ink-900">{title}</p>
+                  <p className="text-xs text-ink-400">{sub}</p>
                 </div>
                 <button
                   type="button"
@@ -1469,7 +1478,7 @@ export function SettingsClient({
                   role="switch"
                   className={cn(
                     "relative w-12 h-6 rounded-full transition-colors flex-shrink-0",
-                    value ? "bg-purple-500" : "bg-black-200"
+                    value ? "bg-brand" : "bg-ink-200"
                   )}
                 >
                   <span
@@ -1482,19 +1491,19 @@ export function SettingsClient({
               </div>
             ))}
             {fulfillmentHint && (
-              <p className="text-xs text-cinnabar-500 mt-1">{fulfillmentHint}</p>
+              <p className="text-xs text-pepper-500 mt-1">{fulfillmentHint}</p>
             )}
           </Section>
 
           {/* Close store */}
           <Section title="Close store">
-            <p className="text-xs text-black-400 -mt-1 mb-1">
+            <p className="text-xs text-ink-400 -mt-1 mb-1">
               Manually close the store at any time. This is separate from your operating hours — use it for unexpected closures, breaks, or holidays.
             </p>
-            <div className="flex items-center justify-between py-3 border-b border-black-100">
+            <div className="flex items-center justify-between py-3 border-b border-ink-100">
               <div>
-                <p className="text-sm font-medium text-black-900">Store is open</p>
-                <p className="text-xs text-black-400">Toggle off to close the store immediately</p>
+                <p className="text-sm font-medium text-ink-900">Store is open</p>
+                <p className="text-xs text-ink-400">Toggle off to close the store immediately</p>
               </div>
               <button
                 type="button"
@@ -1504,7 +1513,7 @@ export function SettingsClient({
                 role="switch"
                 className={cn(
                   "relative w-12 h-6 rounded-full transition-colors flex-shrink-0",
-                  acceptsOrders ? "bg-purple-500" : "bg-black-200"
+                  acceptsOrders ? "bg-brand" : "bg-ink-200"
                 )}
               >
                 <span
@@ -1532,7 +1541,7 @@ export function SettingsClient({
 
           {/* Operating hours */}
           <Section title="Operating hours">
-            <p className="text-xs text-black-400 mb-3">
+            <p className="text-xs text-ink-400 mb-3">
               Customers will see a &quot;closed&quot; notice outside these hours. Disabled days are treated as closed all day.
             </p>
             <div className="space-y-2">
@@ -1553,7 +1562,7 @@ export function SettingsClient({
                       }
                       className={cn(
                         "relative w-10 h-5 rounded-full flex-shrink-0 transition-colors",
-                        day.enabled ? "bg-purple-500" : "bg-black-200"
+                        day.enabled ? "bg-brand" : "bg-ink-200"
                       )}
                     >
                       <span
@@ -1564,7 +1573,7 @@ export function SettingsClient({
                       />
                     </button>
                     {/* Day label */}
-                    <span className={cn("text-sm w-24 flex-shrink-0", day.enabled ? "text-black-900 font-medium" : "text-black-400")}>
+                    <span className={cn("text-sm w-24 flex-shrink-0", day.enabled ? "text-ink-900 font-medium" : "text-ink-400")}>
                       {label}
                     </span>
                     {/* Time pickers */}
@@ -1579,9 +1588,9 @@ export function SettingsClient({
                               [key]: { ...day, open: e.target.value },
                             }))
                           }
-                          className="flex-1 text-sm border border-black-200 rounded-lg px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-purple-300"
+                          className="flex-1 text-sm border border-ink-200 rounded-lg px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-leaf-300"
                         />
-                        <span className="text-xs text-black-400">to</span>
+                        <span className="text-xs text-ink-400">to</span>
                         <input
                           type="time"
                           value={day.close}
@@ -1591,11 +1600,11 @@ export function SettingsClient({
                               [key]: { ...day, close: e.target.value },
                             }))
                           }
-                          className="flex-1 text-sm border border-black-200 rounded-lg px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-purple-300"
+                          className="flex-1 text-sm border border-ink-200 rounded-lg px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-leaf-300"
                         />
                       </div>
                     ) : (
-                      <span className="text-xs text-black-400 italic">Closed</span>
+                      <span className="text-xs text-ink-400 italic">Closed</span>
                     )}
                   </div>
                 );
@@ -1605,16 +1614,16 @@ export function SettingsClient({
 
           {/* Pre-orders (scheduled orders) */}
           <Section title="Pre-orders">
-            <p className="text-xs text-black-400 -mt-1 mb-1">
+            <p className="text-xs text-ink-400 -mt-1 mb-1">
               Let customers book a future time slot at checkout — even while
               you&rsquo;re closed, so they can order ahead for when you open.
               A pre-order is paid in full up front and enters your live queue
               automatically at the booked time.
             </p>
-            <div className="flex items-center justify-between py-3 border-b border-black-100">
+            <div className="flex items-center justify-between py-3 border-b border-ink-100">
               <div>
-                <p className="text-sm font-medium text-black-900">Accept scheduled orders</p>
-                <p className="text-xs text-black-400">Adds a &ldquo;Schedule for later&rdquo; option at checkout</p>
+                <p className="text-sm font-medium text-ink-900">Accept scheduled orders</p>
+                <p className="text-xs text-ink-400">Adds a &ldquo;Schedule for later&rdquo; option at checkout</p>
               </div>
               <button
                 type="button"
@@ -1630,7 +1639,7 @@ export function SettingsClient({
                 role="switch"
                 className={cn(
                   "relative w-12 h-6 rounded-full transition-colors flex-shrink-0",
-                  schedulingSettings.enabled ? "bg-purple-500" : "bg-black-200"
+                  schedulingSettings.enabled ? "bg-brand" : "bg-ink-200"
                 )}
               >
                 <span
@@ -1670,7 +1679,7 @@ export function SettingsClient({
                           slot_granularity_minutes: parseInt(e.target.value, 10),
                         }))
                       }
-                      className={cn(inputCls, "bg-white")}
+                      className={cn(inputCls, "bg-surface")}
                     >
                       <option value={15}>15 minutes</option>
                       <option value={30}>30 minutes</option>
@@ -1812,15 +1821,15 @@ export function SettingsClient({
           {/* Staff management */}
           <StaffManagementSection restaurantId={r.id} />
 
-          {error && <p className="text-sm text-cinnabar-500">{error}</p>}
+          {error && <p className="text-sm text-pepper-500">{error}</p>}
         </div>
       </div>
 
-      <div className="sticky bottom-16 md:bottom-0 bg-white border-t border-black-100 px-4 md:px-6 py-4 z-10">
+      <div className="sticky bottom-16 md:bottom-0 bg-surface border-t border-ink-100 px-4 md:px-6 py-4 z-10">
         <button
           onClick={handleSave}
           disabled={saving}
-          className="w-full md:max-w-xs bg-purple-500 hover:bg-purple-400 disabled:opacity-60 text-white font-semibold py-3 rounded-xl transition-colors"
+          className="w-full md:max-w-xs bg-brand hover:bg-brand-hover disabled:opacity-60 text-white font-semibold py-3 rounded-xl transition-colors"
         >
           {saving ? "Saving…" : saved ? "✓ Saved!" : "Save changes"}
         </button>
@@ -1968,7 +1977,7 @@ function StaffManagementSection({ restaurantId: _restaurantId }: { restaurantId:
     return (
       <Section title="Frontline staff">
         <div className="py-6 flex items-center justify-center">
-          <div className="w-5 h-5 border-2 border-purple-500 border-t-transparent rounded-full animate-spin" />
+          <div className="w-5 h-5 border-2 border-leaf-500 border-t-transparent rounded-full animate-spin" />
         </div>
       </Section>
     );
@@ -1976,19 +1985,19 @@ function StaffManagementSection({ restaurantId: _restaurantId }: { restaurantId:
 
   return (
     <Section title="Frontline staff">
-      <p className="text-xs text-black-400 -mt-1">
+      <p className="text-xs text-ink-400 -mt-1">
         Create a staff account for your operations team. They&apos;ll get a simplified dashboard with
         just Orders and Menu.
       </p>
 
       {/* Success messages */}
       {createSuccess && (
-        <div className="bg-viridian-50 text-viridian-600 text-sm px-4 py-3 rounded-xl border border-viridian-200">
+        <div className="bg-success-50 text-success-600 text-sm px-4 py-3 rounded-xl border border-success-200">
           {createSuccess}
         </div>
       )}
       {resetSuccess && (
-        <div className="bg-viridian-50 text-viridian-600 text-sm px-4 py-3 rounded-xl border border-viridian-200">
+        <div className="bg-success-50 text-success-600 text-sm px-4 py-3 rounded-xl border border-success-200">
           {resetSuccess}
         </div>
       )}
@@ -1996,9 +2005,9 @@ function StaffManagementSection({ restaurantId: _restaurantId }: { restaurantId:
       {staff ? (
         /* ── Existing staff view ── */
         <div className="space-y-4">
-          <div className="bg-black-50 rounded-xl px-4 py-3.5 flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-purple-100 flex items-center justify-center flex-shrink-0">
-              <span className="text-sm font-bold text-purple-600">
+          <div className="bg-ink-50 rounded-xl px-4 py-3.5 flex items-center gap-3">
+            <div className="w-10 h-10 rounded-full bg-leaf-100 flex items-center justify-center flex-shrink-0">
+              <span className="text-sm font-bold text-leaf-600">
                 {staff.full_name
                   .split(/\s+/)
                   .map((n) => n[0])
@@ -2008,10 +2017,10 @@ function StaffManagementSection({ restaurantId: _restaurantId }: { restaurantId:
               </span>
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-semibold text-black-900">{staff.full_name}</p>
-              <p className="text-xs text-black-500 truncate">{staff.email}</p>
+              <p className="text-sm font-semibold text-ink-900">{staff.full_name}</p>
+              <p className="text-xs text-ink-500 truncate">{staff.email}</p>
             </div>
-            <span className="text-[10px] font-semibold text-viridian-600 bg-viridian-50 border border-viridian-200 px-2 py-0.5 rounded-full flex-shrink-0">
+            <span className="text-[10px] font-semibold text-success-600 bg-success-50 border border-success-200 px-2 py-0.5 rounded-full flex-shrink-0">
               Active
             </span>
           </div>
@@ -2021,7 +2030,7 @@ function StaffManagementSection({ restaurantId: _restaurantId }: { restaurantId:
             href="/dashboard/frontline/orders"
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-2 text-sm font-medium text-purple-500 hover:text-purple-400 transition-colors"
+            className="flex items-center gap-2 text-sm font-medium text-leaf-500 hover:text-leaf-400 transition-colors"
           >
             <ExternalLink size={14} />
             Preview frontline view
@@ -2031,7 +2040,7 @@ function StaffManagementSection({ restaurantId: _restaurantId }: { restaurantId:
           {showResetForm ? (
             <form onSubmit={handleResetPassword} className="space-y-3">
               <div>
-                <label className="block text-sm font-medium text-black-500 mb-1">New password</label>
+                <label className="block text-sm font-medium text-ink-500 mb-1">New password</label>
                 <div className="relative">
                   <input
                     type={showNewPassword ? "text" : "password"}
@@ -2045,19 +2054,19 @@ function StaffManagementSection({ restaurantId: _restaurantId }: { restaurantId:
                   <button
                     type="button"
                     onClick={() => setShowNewPassword((v) => !v)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-black-400 hover:text-black-600 cursor-pointer"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-400 hover:text-ink-600 cursor-pointer"
                     aria-label={showNewPassword ? "Hide password" : "Show password"}
                   >
                     {showNewPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                   </button>
                 </div>
               </div>
-              {resetError && <p className="text-xs text-cinnabar-500">{resetError}</p>}
+              {resetError && <p className="text-xs text-pepper-500">{resetError}</p>}
               <div className="flex gap-2">
                 <button
                   type="submit"
                   disabled={resetting}
-                  className="flex-1 bg-purple-500 hover:bg-purple-400 disabled:opacity-60 text-white text-sm font-semibold py-2.5 rounded-xl transition-colors cursor-pointer"
+                  className="flex-1 bg-brand hover:bg-brand-hover disabled:opacity-60 text-white text-sm font-semibold py-2.5 rounded-xl transition-colors cursor-pointer"
                 >
                   {resetting ? "Updating…" : "Update password"}
                 </button>
@@ -2068,7 +2077,7 @@ function StaffManagementSection({ restaurantId: _restaurantId }: { restaurantId:
                     setResetError("");
                     setNewPassword("");
                   }}
-                  className="px-4 py-2.5 rounded-xl border border-black-200 text-sm text-black-500 hover:bg-black-50 transition-colors cursor-pointer"
+                  className="px-4 py-2.5 rounded-xl border border-ink-200 text-sm text-ink-500 hover:bg-ink-50 transition-colors cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -2078,7 +2087,7 @@ function StaffManagementSection({ restaurantId: _restaurantId }: { restaurantId:
             <div className="flex gap-2">
               <button
                 onClick={() => setShowResetForm(true)}
-                className="flex items-center gap-1.5 text-sm font-medium text-black-500 hover:text-purple-500 border border-black-200 hover:border-purple-300 px-3 py-2 rounded-xl transition-colors cursor-pointer"
+                className="flex items-center gap-1.5 text-sm font-medium text-ink-500 hover:text-leaf-500 border border-ink-200 hover:border-leaf-300 px-3 py-2 rounded-xl transition-colors cursor-pointer"
               >
                 <KeyRound size={14} />
                 Reset password
@@ -2086,7 +2095,7 @@ function StaffManagementSection({ restaurantId: _restaurantId }: { restaurantId:
               <button
                 onClick={handleDelete}
                 disabled={deleting}
-                className="flex items-center gap-1.5 text-sm font-medium text-cinnabar-500 hover:text-cinnabar-400 border border-cinnabar-200 hover:bg-cinnabar-50 disabled:opacity-60 px-3 py-2 rounded-xl transition-colors cursor-pointer"
+                className="flex items-center gap-1.5 text-sm font-medium text-pepper-500 hover:text-pepper-400 border border-pepper-200 hover:bg-pepper-50 disabled:opacity-60 px-3 py-2 rounded-xl transition-colors cursor-pointer"
               >
                 <Trash2 size={14} />
                 {deleting ? "Deleting…" : "Remove"}
@@ -2094,13 +2103,13 @@ function StaffManagementSection({ restaurantId: _restaurantId }: { restaurantId:
             </div>
           )}
 
-          {deleteError && <p className="text-xs text-cinnabar-500">{deleteError}</p>}
+          {deleteError && <p className="text-xs text-pepper-500">{deleteError}</p>}
         </div>
       ) : showCreateForm ? (
         /* ── Create staff form ── */
         <form onSubmit={handleCreate} className="space-y-3">
           <div>
-            <label className="block text-sm font-medium text-black-500 mb-1">Full name</label>
+            <label className="block text-sm font-medium text-ink-500 mb-1">Full name</label>
             <input
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
@@ -2112,7 +2121,7 @@ function StaffManagementSection({ restaurantId: _restaurantId }: { restaurantId:
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-black-500 mb-1">Email address</label>
+            <label className="block text-sm font-medium text-ink-500 mb-1">Email address</label>
             <input
               type="email"
               value={email}
@@ -2123,7 +2132,7 @@ function StaffManagementSection({ restaurantId: _restaurantId }: { restaurantId:
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-black-500 mb-1">Password</label>
+            <label className="block text-sm font-medium text-ink-500 mb-1">Password</label>
             <div className="relative">
               <input
                 type={showPassword ? "text" : "password"}
@@ -2137,19 +2146,19 @@ function StaffManagementSection({ restaurantId: _restaurantId }: { restaurantId:
               <button
                 type="button"
                 onClick={() => setShowPassword((v) => !v)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-black-400 hover:text-black-600 cursor-pointer"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-400 hover:text-ink-600 cursor-pointer"
                 aria-label={showPassword ? "Hide password" : "Show password"}
               >
                 {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
               </button>
             </div>
           </div>
-          {createError && <p className="text-xs text-cinnabar-500">{createError}</p>}
+          {createError && <p className="text-xs text-pepper-500">{createError}</p>}
           <div className="flex gap-2">
             <button
               type="submit"
               disabled={creating}
-              className="flex-1 bg-purple-500 hover:bg-purple-400 disabled:opacity-60 text-white text-sm font-semibold py-2.5 rounded-xl transition-colors cursor-pointer"
+              className="flex-1 bg-brand hover:bg-brand-hover disabled:opacity-60 text-white text-sm font-semibold py-2.5 rounded-xl transition-colors cursor-pointer"
             >
               {creating ? "Creating…" : "Create staff account"}
             </button>
@@ -2159,7 +2168,7 @@ function StaffManagementSection({ restaurantId: _restaurantId }: { restaurantId:
                 setShowCreateForm(false);
                 setCreateError("");
               }}
-              className="px-4 py-2.5 rounded-xl border border-black-200 text-sm text-black-500 hover:bg-black-50 transition-colors cursor-pointer"
+              className="px-4 py-2.5 rounded-xl border border-ink-200 text-sm text-ink-500 hover:bg-ink-50 transition-colors cursor-pointer"
             >
               Cancel
             </button>
@@ -2170,7 +2179,7 @@ function StaffManagementSection({ restaurantId: _restaurantId }: { restaurantId:
         <button
           type="button"
           onClick={() => setShowCreateForm(true)}
-          className="w-full flex items-center justify-center gap-2 py-3 rounded-xl border border-dashed border-black-200 text-sm font-medium text-black-500 hover:border-purple-500 hover:text-purple-500 transition-colors cursor-pointer"
+          className="w-full flex items-center justify-center gap-2 py-3 rounded-xl border border-dashed border-ink-200 text-sm font-medium text-ink-500 hover:border-leaf-500 hover:text-leaf-500 transition-colors cursor-pointer"
         >
           <UserPlus size={16} />
           Add staff member
@@ -2182,9 +2191,9 @@ function StaffManagementSection({ restaurantId: _restaurantId }: { restaurantId:
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="bg-white rounded-2xl border border-black-100 overflow-hidden">
-      <div className="px-4 py-3 border-b border-black-100">
-        <h2 className="font-semibold text-black-900 text-sm">{title}</h2>
+    <div className="bg-surface rounded-2xl border border-ink-100 overflow-hidden">
+      <div className="px-4 py-3 border-b border-ink-100">
+        <h2 className="font-semibold text-ink-900 text-sm">{title}</h2>
       </div>
       <div className="px-4 py-4 space-y-4">{children}</div>
     </div>
@@ -2194,15 +2203,15 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 function Field({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
   return (
     <div>
-      <label className="block text-sm font-medium text-black-500 mb-1">{label}</label>
+      <label className="block text-sm font-medium text-ink-500 mb-1">{label}</label>
       {children}
-      {hint && <p className="text-xs text-black-400 mt-1">{hint}</p>}
+      {hint && <p className="text-xs text-ink-400 mt-1">{hint}</p>}
     </div>
   );
 }
 
 const inputCls =
-  "w-full px-4 py-2.5 rounded-xl border border-black-200 text-sm text-black-900 focus:outline-none focus:border-purple-500";
+  "w-full px-4 py-2.5 rounded-xl border border-ink-200 text-sm text-ink-900 focus:outline-none focus:border-leaf-500";
 
 function clampInt(raw: string, min: number, max: number, fallback: number): number {
   const v = parseInt(raw, 10);
@@ -2238,10 +2247,10 @@ function PausedRangesField({
 
   return (
     <div>
-      <label className="block text-sm font-medium text-black-500 mb-1">
+      <label className="block text-sm font-medium text-ink-500 mb-1">
         Blackout windows
       </label>
-      <p className="text-xs text-black-400 mb-2">
+      <p className="text-xs text-ink-400 mb-2">
         No slots will be offered inside these ranges (holidays, private events).
       </p>
       {ranges.length > 0 && (
@@ -2249,9 +2258,9 @@ function PausedRangesField({
           {ranges.map((r, idx) => (
             <div
               key={`${r.from}-${r.to}`}
-              className="flex items-center justify-between gap-2 bg-black-50 rounded-lg px-3 py-2"
+              className="flex items-center justify-between gap-2 bg-ink-50 rounded-lg px-3 py-2"
             >
-              <span className="text-xs text-black-700">
+              <span className="text-xs text-ink-700">
                 {new Date(r.from).toLocaleString("en-NG", { dateStyle: "medium", timeStyle: "short" })}
                 {" – "}
                 {new Date(r.to).toLocaleString("en-NG", { dateStyle: "medium", timeStyle: "short" })}
@@ -2259,7 +2268,7 @@ function PausedRangesField({
               <button
                 type="button"
                 onClick={() => removeRange(idx)}
-                className="text-black-400 hover:text-cinnabar-500 transition-colors cursor-pointer flex-shrink-0"
+                className="text-ink-400 hover:text-pepper-500 transition-colors cursor-pointer flex-shrink-0"
                 aria-label="Remove blackout window"
               >
                 <X size={14} />
@@ -2273,20 +2282,20 @@ function PausedRangesField({
           type="datetime-local"
           value={from}
           onChange={(e) => setFrom(e.target.value)}
-          className="flex-1 text-sm border border-black-200 rounded-lg px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-purple-300"
+          className="flex-1 text-sm border border-ink-200 rounded-lg px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-leaf-300"
         />
-        <span className="text-xs text-black-400">to</span>
+        <span className="text-xs text-ink-400">to</span>
         <input
           type="datetime-local"
           value={to}
           onChange={(e) => setTo(e.target.value)}
-          className="flex-1 text-sm border border-black-200 rounded-lg px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-purple-300"
+          className="flex-1 text-sm border border-ink-200 rounded-lg px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-leaf-300"
         />
         <button
           type="button"
           onClick={addRange}
           disabled={!from || !to}
-          className="w-8 h-8 flex-shrink-0 rounded-lg bg-purple-500 hover:bg-purple-400 disabled:opacity-40 text-white flex items-center justify-center transition-colors cursor-pointer"
+          className="w-8 h-8 flex-shrink-0 rounded-lg bg-brand hover:bg-brand-hover disabled:opacity-40 text-white flex items-center justify-center transition-colors cursor-pointer"
           aria-label="Add blackout window"
         >
           <Plus size={15} />

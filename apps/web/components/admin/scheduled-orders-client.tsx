@@ -146,41 +146,41 @@ export function ScheduledOrdersClient({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <div className="flex items-center gap-3">
-            <h1 className="text-2xl font-extrabold text-black-900">
+            <h1 className="text-2xl font-extrabold text-ink-900">
               Scheduled Orders
             </h1>
             <span
               className={cn(
                 "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider",
-                live ? "bg-viridian-100 text-emerald-700" : "bg-gold-100 text-gold-600"
+                live ? "bg-success-100 text-success-700" : "bg-saffron-100 text-saffron-600"
               )}
             >
               <span className="relative flex h-2 w-2">
                 {live && (
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-60" />
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-success-500 opacity-60" />
                 )}
                 <span
                   className={cn(
                     "relative inline-flex h-2 w-2 rounded-full",
-                    live ? "bg-emerald-500" : "bg-gold"
+                    live ? "bg-success-500" : "bg-gold"
                   )}
                 />
               </span>
               {live ? "Live" : "Connecting"}
             </span>
           </div>
-          <p className="text-black-500 text-sm mt-1">
+          <p className="text-ink-500 text-sm mt-1">
             Every pre-order booked across Foodo — paid up front, waiting on its slot
           </p>
         </div>
 
         <div className="relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-black-400" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-ink-400" />
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search order, customer, merchant…"
-            className="w-64 rounded-xl border border-black-200 bg-white pl-9 pr-3 py-2 text-sm text-black-900 placeholder:text-black-400 focus:outline-none focus:ring-2 focus:ring-purple-400"
+            className="w-64 rounded-xl border border-ink-200 bg-surface pl-9 pr-3 py-2 text-sm text-ink-900 placeholder:text-ink-400 focus:outline-none focus:ring-2 focus:ring-leaf-400"
           />
         </div>
       </div>
@@ -212,7 +212,7 @@ export function ScheduledOrdersClient({
       </div>
 
       {/* Tabs */}
-      <div className="flex gap-2 border-b border-black-200">
+      <div className="flex gap-2 border-b border-ink-200">
         {(
           [
             { key: "pending", label: "Pending Activation" },
@@ -226,22 +226,22 @@ export function ScheduledOrdersClient({
             className={cn(
               "px-4 py-2.5 text-sm font-semibold border-b-2 transition-colors",
               tab === key
-                ? "border-purple-600 text-purple-600"
-                : "border-transparent text-black-400 hover:text-black-700"
+                ? "border-leaf-600 text-leaf-600"
+                : "border-transparent text-ink-400 hover:text-ink-700"
             )}
           >
             {label}
             {counts[key] > 0 && (
-              <span className="ml-1.5 text-xs text-black-400">({counts[key]})</span>
+              <span className="ml-1.5 text-xs text-ink-400">({counts[key]})</span>
             )}
           </button>
         ))}
       </div>
 
       {/* List */}
-      <div className="bg-white rounded-2xl border border-black-200 divide-y divide-black-100">
+      <div className="bg-surface rounded-2xl border border-ink-200 divide-y divide-ink-100">
         {filtered.length === 0 ? (
-          <div className="p-10 text-center text-sm text-black-500">
+          <div className="p-10 text-center text-sm text-ink-500">
             {tab === "pending"
               ? "No scheduled orders waiting on activation."
               : tab === "activated"
@@ -272,12 +272,12 @@ function Kpi({
   tone?: "purple" | "amber";
 }) {
   const valueColor =
-    tone === "purple" ? "text-purple-600" : tone === "amber" ? "text-gold-600" : "text-black-900";
+    tone === "purple" ? "text-leaf-600" : tone === "amber" ? "text-saffron-600" : "text-ink-900";
   return (
-    <div className="bg-white rounded-2xl border border-black-200 px-3.5 py-3">
-      <div className="flex items-center gap-1.5 text-black-400">
+    <div className="bg-surface rounded-2xl border border-ink-200 px-3.5 py-3">
+      <div className="flex items-center gap-1.5 text-ink-400">
         {icon}
-        <p className="text-[11px] text-black-500 font-medium truncate">{label}</p>
+        <p className="text-[11px] text-ink-500 font-medium truncate">{label}</p>
       </div>
       <p className={cn("text-xl font-extrabold mt-1", valueColor)}>{value}</p>
     </div>
@@ -295,41 +295,41 @@ function ScheduledOrderRowItem({ order, now }: { order: ScheduledOrderRow; now: 
         <img
           src={restaurant.logo_url}
           alt={restaurant.name}
-          className="h-9 w-9 rounded-xl object-cover border border-black-100 flex-shrink-0"
+          className="h-9 w-9 rounded-xl object-cover border border-ink-100 flex-shrink-0"
         />
       ) : (
-        <div className="h-9 w-9 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center font-extrabold flex-shrink-0">
+        <div className="h-9 w-9 rounded-xl bg-leaf-50 text-leaf-600 flex items-center justify-center font-extrabold flex-shrink-0">
           <Store className="h-4 w-4" />
         </div>
       )}
 
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2 flex-wrap">
-          <span className="text-sm font-bold text-black-900">#{order.order_number}</span>
+          <span className="text-sm font-bold text-ink-900">#{order.order_number}</span>
           {restaurant && (
             <Link
               href={`/admin/merchants/${restaurant.id}`}
-              className="text-xs font-medium text-purple-600 hover:underline truncate"
+              className="text-xs font-medium text-leaf-600 hover:underline truncate"
             >
               {restaurant.name}
             </Link>
           )}
           <BucketBadge bucket={bucket} />
         </div>
-        <p className="text-xs text-black-500 truncate mt-0.5">
+        <p className="text-xs text-ink-500 truncate mt-0.5">
           {order.customer_name ?? "Guest"} · {formatKobo(order.total_kobo)}
           {order.status === "cancelled" && order.cancellation_reason && (
-            <span className="text-cinnabar-500"> · {order.cancellation_reason}</span>
+            <span className="text-pepper-500"> · {order.cancellation_reason}</span>
           )}
         </p>
       </div>
 
       <div className="text-right flex-shrink-0">
-        <p className="text-xs font-bold text-black-900">
+        <p className="text-xs font-bold text-ink-900">
           {formatLagosSlotLabel(new Date(order.scheduled_for))}
         </p>
         {bucket === "pending" && (
-          <p className="text-[10px] font-semibold text-purple-600 mt-0.5">
+          <p className="text-[10px] font-semibold text-leaf-600 mt-0.5">
             in {formatUntil(order.scheduled_for, now)}
           </p>
         )}
@@ -340,9 +340,9 @@ function ScheduledOrderRowItem({ order, now }: { order: ScheduledOrderRow; now: 
 
 function BucketBadge({ bucket }: { bucket: Bucket }) {
   const config: Record<Bucket, { label: string; className: string }> = {
-    pending: { label: "Scheduled", className: "bg-purple-50 text-purple-600" },
-    activated: { label: "Live", className: "bg-viridian-100 text-emerald-700" },
-    cancelled: { label: "Cancelled", className: "bg-cinnabar-100 text-cinnabar-500" },
+    pending: { label: "Scheduled", className: "bg-leaf-50 text-leaf-600" },
+    activated: { label: "Live", className: "bg-success-100 text-success-700" },
+    cancelled: { label: "Cancelled", className: "bg-pepper-100 text-pepper-500" },
   };
   const c = config[bucket];
   return (

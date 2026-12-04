@@ -330,7 +330,7 @@ export function PickupPointMap({
 
   return (
     <div className="space-y-3">
-      <p className="text-xs text-black-500">
+      <p className="text-xs text-ink-500">
         Drag the red pin to where a rider should stop — usually your gate or entrance — or tap the
         map to drop it there. It has to stay inside the circle ({maxOffsetM}m from your store
         address, the dark dot).
@@ -341,16 +341,16 @@ export function PickupPointMap({
           ref={mapDivRef}
           role="application"
           aria-label="Map of your store. Drag the red pin to where riders should stop."
-          className="w-full h-[300px] rounded-xl overflow-hidden bg-black-100 border border-black-100"
+          className="w-full h-[300px] rounded-xl overflow-hidden bg-ink-100 border border-ink-100"
         />
         {!mapReady && (
-          <div className="absolute inset-0 flex items-center justify-center gap-2 text-xs text-black-500">
+          <div className="absolute inset-0 flex items-center justify-center gap-2 text-xs text-ink-500">
             <Loader2 className="w-4 h-4 animate-spin" />
             Loading map…
           </div>
         )}
         {mapReady && (
-          <div className="absolute top-2 left-2 flex rounded-lg bg-white shadow-sm overflow-hidden text-xs font-semibold">
+          <div className="absolute top-2 left-2 flex rounded-lg bg-surface shadow-sm overflow-hidden text-xs font-semibold">
             {(
               [
                 ["hybrid", "Satellite"],
@@ -363,7 +363,7 @@ export function PickupPointMap({
                 aria-pressed={mapType === type}
                 onClick={() => setMapType(type)}
                 className={`px-3 py-1.5 transition-colors ${
-                  mapType === type ? "bg-purple-500 text-white" : "text-black-900 hover:bg-black-50"
+                  mapType === type ? "bg-brand text-white" : "text-ink-900 hover:bg-ink-50"
                 }`}
               >
                 {label}
@@ -374,17 +374,17 @@ export function PickupPointMap({
       </div>
 
       {notice && (
-        <p className="flex items-start gap-2 text-xs text-black-900 bg-dixie-100 rounded-xl px-3 py-2.5">
-          <AlertTriangle className="w-4 h-4 text-dixie-500 mt-0.5 shrink-0" />
+        <p className="flex items-start gap-2 text-xs text-ink-900 bg-saffron-100 rounded-xl px-3 py-2.5">
+          <AlertTriangle className="w-4 h-4 text-saffron-500 mt-0.5 shrink-0" />
           {notice}
         </p>
       )}
 
       <div
         aria-live="polite"
-        className="flex items-start gap-2 bg-purple-50 rounded-xl px-3 py-2.5 text-xs"
+        className="flex items-start gap-2 bg-leaf-50 rounded-xl px-3 py-2.5 text-xs"
       >
-        <Navigation className="w-4 h-4 text-purple-500 mt-0.5 shrink-0" />
+        <Navigation className="w-4 h-4 text-leaf-500 mt-0.5 shrink-0" />
         <PreviewText
           preview={preview}
           moved={moved}
@@ -393,14 +393,14 @@ export function PickupPointMap({
         />
       </div>
 
-      {error && <p className="text-xs text-cinnabar-500">{error}</p>}
+      {error && <p className="text-xs text-pepper-500">{error}</p>}
 
       <div className="flex flex-wrap items-center gap-2">
         <button
           type="button"
           disabled={!canSave}
           onClick={saveCurrentPin}
-          className="inline-flex items-center gap-2 bg-purple-500 hover:bg-purple-400 disabled:opacity-60 text-white text-sm font-semibold px-5 py-2 rounded-xl transition-colors"
+          className="inline-flex items-center gap-2 bg-brand hover:bg-brand-hover disabled:opacity-60 text-white text-sm font-semibold px-5 py-2 rounded-xl transition-colors"
         >
           {saving && <Loader2 className="w-4 h-4 animate-spin" />}
           {saving ? "Saving…" : "Save pickup point"}
@@ -410,7 +410,7 @@ export function PickupPointMap({
             type="button"
             disabled={saving}
             onClick={() => save(null)}
-            className="inline-flex items-center gap-1.5 bg-black-100 hover:bg-black-200 disabled:opacity-60 text-black-900 text-sm font-semibold px-4 py-2 rounded-xl transition-colors"
+            className="inline-flex items-center gap-1.5 bg-ink-100 hover:bg-ink-200 disabled:opacity-60 text-ink-900 text-sm font-semibold px-4 py-2 rounded-xl transition-colors"
           >
             <MapPin className="w-4 h-4" />
             Use store address
@@ -419,7 +419,7 @@ export function PickupPointMap({
         <button
           type="button"
           onClick={onCancel}
-          className="text-sm text-black-500 hover:text-black-900 px-2 py-2"
+          className="text-sm text-ink-500 hover:text-ink-900 px-2 py-2"
         >
           Cancel
         </button>
@@ -431,7 +431,7 @@ export function PickupPointMap({
             type="button"
             onClick={loadStreets}
             disabled={streetsLoading}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-purple-500 hover:text-purple-600 disabled:opacity-60"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-leaf-500 hover:text-leaf-600 disabled:opacity-60"
           >
             {streetsLoading ? (
               <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -442,7 +442,7 @@ export function PickupPointMap({
           </button>
         ) : (
           <div className="space-y-1.5">
-            <p className="text-xs text-black-500">
+            <p className="text-xs text-ink-500">
               Streets Bolt can name around your store. Picking one moves the pin there.
             </p>
             <CandidateList
@@ -473,7 +473,7 @@ function PreviewText({
 
   if (preview.state === "loading") {
     return (
-      <p className="inline-flex items-center gap-1.5 text-black-500">
+      <p className="inline-flex items-center gap-1.5 text-ink-500">
         <Loader2 className="w-3.5 h-3.5 animate-spin" />
         Checking what Bolt will tell riders here…
       </p>
@@ -481,18 +481,18 @@ function PreviewText({
   }
 
   if (preview.state === "error") {
-    return <p className="text-cinnabar-500">{preview.error}</p>;
+    return <p className="text-pepper-500">{preview.error}</p>;
   }
 
   if (preview.state === "ok") {
     return preview.label ? (
-      <p className="text-black-500">
+      <p className="text-ink-500">
         Riders will be sent here — Bolt will tell them:{" "}
-        <span className="font-semibold text-black-900">{preview.label}</span> (
+        <span className="font-semibold text-ink-900">{preview.label}</span> (
         {distance(preview.distanceM)})
       </p>
     ) : (
-      <p className="text-black-500">
+      <p className="text-ink-500">
         Riders will be sent here ({distance(preview.distanceM)}). Bolt didn&apos;t return a street
         name for this spot just now — the rider still gets the exact pin.
       </p>
@@ -502,12 +502,12 @@ function PreviewText({
   // Idle: the pin is still where riders go today.
   if (!moved) {
     return (
-      <p className="text-black-500">
+      <p className="text-ink-500">
         {current.isStorefront ? "Riders go to your store address today" : "Riders are sent here today"}
         {current.label ? (
           <>
             {" "}
-            — Bolt tells them: <span className="font-semibold text-black-900">{current.label}</span>
+            — Bolt tells them: <span className="font-semibold text-ink-900">{current.label}</span>
           </>
         ) : null}
         {!current.isStorefront && ` (${distance(distanceFromStoreM)})`}. Move the pin to change

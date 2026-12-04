@@ -23,18 +23,18 @@ export default function StorefrontError({
   }, [error]);
 
   return (
-    <div className="min-h-screen bg-white flex items-center justify-center px-6">
+    <div className="min-h-screen bg-surface flex items-center justify-center px-6">
       <div className="max-w-sm w-full text-center space-y-5">
-        <div className="mx-auto w-16 h-16 rounded-3xl bg-black-100 flex items-center justify-center">
+        <div className="mx-auto w-16 h-16 rounded-3xl bg-ink-100 flex items-center justify-center">
           <span className="text-3xl" role="img" aria-label="plate">
             🍽️
           </span>
         </div>
         <div className="space-y-2">
-          <h1 className="text-xl font-extrabold text-black-900">
+          <h1 className="text-xl font-extrabold text-ink-900">
             Something went wrong
           </h1>
-          <p className="text-sm text-black-500 leading-relaxed">
+          <p className="text-sm text-ink-500 leading-relaxed">
             We couldn&apos;t load this page just now. It&apos;s usually
             temporary — give it another try.
           </p>
@@ -46,7 +46,7 @@ export default function StorefrontError({
           Try again
         </button>
         {error.digest && (
-          <p className="text-[11px] text-black-400">Ref: {error.digest}</p>
+          <p className="text-[11px] text-ink-400">Ref: {error.digest}</p>
         )}
       </div>
     </div>

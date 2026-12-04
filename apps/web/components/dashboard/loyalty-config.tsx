@@ -29,7 +29,7 @@ import { StampGrid } from "@/components/storefront/loyalty-progress-card";
 const BRAND_GRADIENT = "linear-gradient(140deg, #0A3D2E 0%, #0D5C45 55%, #1F8A66 100%)";
 
 const INPUT_CLS =
-  "w-full px-3.5 py-2.5 rounded-xl border border-black-200 text-sm text-black-900 focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-100 bg-white transition";
+  "w-full px-3.5 py-2.5 rounded-xl border border-ink-200 text-sm text-ink-900 focus:outline-none focus:border-leaf-500 focus:ring-2 focus:ring-leaf-100 bg-surface transition";
 
 /** Minimal menu item shape used by the loyalty item pickers. */
 export type LoyaltyMenuItem = {
@@ -195,7 +195,7 @@ export function LoyaltyConfig({
       {/* ── Form column ─────────────────────────────────────────────── */}
       <div className="space-y-4">
         {error && (
-          <div className="flex items-start gap-2 rounded-xl border border-cinnabar-200 bg-cinnabar-100 px-4 py-2.5 text-sm text-cinnabar-500">
+          <div className="flex items-start gap-2 rounded-xl border border-pepper-200 bg-pepper-100 px-4 py-2.5 text-sm text-pepper-500">
             <X size={16} className="mt-0.5 flex-shrink-0" />
             <span>{error}</span>
           </div>
@@ -209,8 +209,8 @@ export function LoyaltyConfig({
         >
           <label className="flex cursor-pointer items-center justify-between gap-4">
             <div>
-              <p className="text-sm font-semibold text-black-900">Enable loyalty program</p>
-              <p className="mt-0.5 text-xs text-black-400">
+              <p className="text-sm font-semibold text-ink-900">Enable loyalty program</p>
+              <p className="mt-0.5 text-xs text-ink-400">
                 Customers start earning stamps on every paid order, keyed by their phone.
               </p>
             </div>
@@ -218,7 +218,7 @@ export function LoyaltyConfig({
               type="button"
               onClick={() => set("is_active", !form.is_active)}
               className={`relative h-6 w-11 flex-shrink-0 rounded-full transition-colors ${
-                form.is_active ? "bg-purple-500" : "bg-black-200"
+                form.is_active ? "bg-brand" : "bg-ink-200"
               }`}
               aria-pressed={form.is_active}
               aria-label="Enable loyalty program"
@@ -375,12 +375,12 @@ export function LoyaltyConfig({
           <button
             onClick={save}
             disabled={saving}
-            className="cursor-pointer rounded-xl bg-purple-500 px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-purple-600 disabled:opacity-60"
+            className="cursor-pointer rounded-xl bg-brand px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-hover disabled:opacity-60"
           >
             {saving ? "Saving…" : program ? "Save changes" : "Create program"}
           </button>
           {justSaved && (
-            <span className="flex items-center gap-1.5 text-sm font-semibold text-viridian-500">
+            <span className="flex items-center gap-1.5 text-sm font-semibold text-success-500">
               <Check size={15} strokeWidth={3} /> Saved
             </span>
           )}
@@ -389,7 +389,7 @@ export function LoyaltyConfig({
 
       {/* ── Live preview column (sticky on desktop) ─────────────────── */}
       <div className="lg:sticky lg:top-4 lg:self-start">
-        <p className="mb-2 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.15em] text-black-400">
+        <p className="mb-2 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.15em] text-ink-400">
           <Sparkles size={12} /> Live preview
         </p>
         <div
@@ -412,7 +412,7 @@ export function LoyaltyConfig({
               </span>
               <span
                 className={`ml-auto rounded-full px-2 py-0.5 text-[11px] font-bold ${
-                  form.is_active ? "bg-viridian-100 text-viridian-500" : "bg-white/15 text-white/70"
+                  form.is_active ? "bg-success-100 text-success-500" : "bg-white/15 text-white/70"
                 }`}
               >
                 {form.is_active ? "Active" : "Off"}
@@ -438,7 +438,7 @@ export function LoyaltyConfig({
           </div>
         </div>
 
-        <p className="mt-3 text-xs leading-relaxed text-black-400">
+        <p className="mt-3 text-xs leading-relaxed text-ink-400">
           Customers earn stamps automatically on paid orders. The reward applies itself at checkout
           once they qualify.
         </p>
@@ -463,14 +463,14 @@ function Section({
   children: React.ReactNode;
 }) {
   return (
-    <section className="rounded-2xl border border-black-100 bg-white p-5">
+    <section className="rounded-2xl border border-ink-100 bg-surface p-5">
       <div className="mb-4 flex items-start gap-3">
-        <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl bg-purple-50 text-purple-500">
+        <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl bg-leaf-50 text-leaf-500">
           {icon}
         </span>
         <div>
-          <h3 className="text-sm font-bold text-black-900">{title}</h3>
-          <p className="mt-0.5 text-xs text-black-400">{subtitle}</p>
+          <h3 className="text-sm font-bold text-ink-900">{title}</h3>
+          <p className="mt-0.5 text-xs text-ink-400">{subtitle}</p>
         </div>
       </div>
       <div className="space-y-4">{children}</div>
@@ -481,7 +481,7 @@ function Section({
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div>
-      <label className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-black-500">
+      <label className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-ink-500">
         {label}
       </label>
       {children}
@@ -509,21 +509,21 @@ function ScopeChoice({
       onClick={onClick}
       className={`flex cursor-pointer items-start gap-2.5 rounded-xl border p-3 text-left transition ${
         active
-          ? "border-purple-500 bg-purple-50 ring-1 ring-purple-500"
-          : "border-black-200 bg-white hover:border-purple-200 hover:bg-purple-50"
+          ? "border-leaf-500 bg-leaf-50 ring-1 ring-leaf-500"
+          : "border-ink-200 bg-surface hover:border-leaf-200 hover:bg-leaf-50"
       }`}
       aria-pressed={active}
     >
       <span
-        className={`mt-0.5 flex-shrink-0 ${active ? "text-purple-500" : "text-black-400"}`}
+        className={`mt-0.5 flex-shrink-0 ${active ? "text-leaf-500" : "text-ink-400"}`}
       >
         {icon}
       </span>
       <span className="min-w-0">
-        <span className={`block text-sm font-semibold ${active ? "text-purple-700" : "text-black-900"}`}>
+        <span className={`block text-sm font-semibold ${active ? "text-leaf-700" : "text-ink-900"}`}>
           {title}
         </span>
-        <span className="mt-0.5 block text-xs text-black-400">{desc}</span>
+        <span className="mt-0.5 block text-xs text-ink-400">{desc}</span>
       </span>
     </button>
   );
@@ -549,7 +549,7 @@ function ItemPicker({
 
   if (items.length === 0) {
     return (
-      <p className="rounded-xl border border-dashed border-black-200 bg-black-50 px-3.5 py-3 text-xs text-black-400">
+      <p className="rounded-xl border border-dashed border-ink-200 bg-ink-50 px-3.5 py-3 text-xs text-ink-400">
         {emptyHint}
       </p>
     );
@@ -567,14 +567,14 @@ function ItemPicker({
           {selectedItems.map((item) => (
             <span
               key={item.id}
-              className="inline-flex items-center gap-1.5 rounded-full bg-purple-50 py-1 pl-3 pr-1.5 text-xs font-semibold text-purple-700 ring-1 ring-purple-100"
+              className="inline-flex items-center gap-1.5 rounded-full bg-leaf-50 py-1 pl-3 pr-1.5 text-xs font-semibold text-leaf-700 ring-1 ring-leaf-100"
             >
               {item.name}
               <button
                 type="button"
                 onClick={() => onToggle(item.id)}
                 aria-label={`Remove ${item.name}`}
-                className="flex h-4 w-4 cursor-pointer items-center justify-center rounded-full text-purple-400 transition hover:bg-purple-100 hover:text-purple-700"
+                className="flex h-4 w-4 cursor-pointer items-center justify-center rounded-full text-leaf-400 transition hover:bg-leaf-100 hover:text-leaf-700"
               >
                 <X size={11} strokeWidth={3} />
               </button>
@@ -584,19 +584,19 @@ function ItemPicker({
       )}
 
       {/* Search + list */}
-      <div className="overflow-hidden rounded-xl border border-black-200">
-        <div className="flex items-center gap-2 border-b border-black-100 px-3 py-2">
-          <Search size={14} className="flex-shrink-0 text-black-400" />
+      <div className="overflow-hidden rounded-xl border border-ink-200">
+        <div className="flex items-center gap-2 border-b border-ink-100 px-3 py-2">
+          <Search size={14} className="flex-shrink-0 text-ink-400" />
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search menu items…"
-            className="w-full bg-transparent text-sm text-black-900 placeholder:text-black-400 focus:outline-none"
+            className="w-full bg-transparent text-sm text-ink-900 placeholder:text-ink-400 focus:outline-none"
           />
         </div>
         <div className="max-h-52 overflow-y-auto">
           {filtered.length === 0 ? (
-            <p className="px-3.5 py-4 text-center text-xs text-black-400">
+            <p className="px-3.5 py-4 text-center text-xs text-ink-400">
               No items match &ldquo;{query}&rdquo;.
             </p>
           ) : (
@@ -608,30 +608,30 @@ function ItemPicker({
                   type="button"
                   onClick={() => onToggle(item.id)}
                   className={`flex w-full items-center gap-2.5 px-3.5 py-2.5 text-left transition ${
-                    on ? "bg-purple-50" : "hover:bg-black-50"
+                    on ? "bg-leaf-50" : "hover:bg-ink-50"
                   }`}
                 >
                   <span
                     className={`flex h-4 w-4 flex-shrink-0 items-center justify-center rounded-md border transition ${
-                      on ? "border-purple-500 bg-purple-500" : "border-black-200 bg-white"
+                      on ? "border-leaf-500 bg-brand" : "border-ink-200 bg-surface"
                     }`}
                   >
                     {on && <Check size={11} strokeWidth={3} className="text-white" />}
                   </span>
                   <span
                     className={`flex-1 truncate text-sm ${
-                      on ? "font-semibold text-purple-700" : "text-black-900"
+                      on ? "font-semibold text-leaf-700" : "text-ink-900"
                     }`}
                   >
                     {item.name}
                     {!item.is_available && (
-                      <span className="ml-1.5 text-[11px] font-medium text-black-400">
+                      <span className="ml-1.5 text-[11px] font-medium text-ink-400">
                         (unavailable)
                       </span>
                     )}
                   </span>
                   {item.price_kobo > 0 && (
-                    <span className="flex-shrink-0 text-xs text-black-400">
+                    <span className="flex-shrink-0 text-xs text-ink-400">
                       ₦{(item.price_kobo / 100).toLocaleString()}
                     </span>
                   )}

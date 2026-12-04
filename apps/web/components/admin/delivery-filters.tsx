@@ -79,7 +79,7 @@ export function DeliveryFilters({ restaurants, totalCount }: DeliveryFiltersProp
   }
 
   return (
-    <div className="border-b border-black-100">
+    <div className="border-b border-ink-100">
       {/* Period tabs */}
       <div className="px-5 pt-3 pb-0 flex items-center gap-1">
         {PERIODS.map((p) => (
@@ -88,8 +88,8 @@ export function DeliveryFilters({ restaurants, totalCount }: DeliveryFiltersProp
             onClick={() => handlePeriodChange(p.value)}
             className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors ${
               period === p.value
-                ? "bg-black-900 text-white"
-                : "text-black-500 hover:bg-black-100"
+                ? "bg-inverse text-on-inverse"
+                : "text-ink-500 hover:bg-ink-100"
             }`}
           >
             {p.label}
@@ -104,19 +104,19 @@ export function DeliveryFilters({ restaurants, totalCount }: DeliveryFiltersProp
             type="date"
             value={customFrom}
             onChange={(e) => setCustomFrom(e.target.value)}
-            className="text-sm border border-black-200 rounded-lg px-3 py-1.5 text-black-700 focus:outline-none focus:border-black-400"
+            className="text-sm border border-ink-200 rounded-lg px-3 py-1.5 text-ink-700 focus:outline-none focus:border-ink-400"
           />
-          <span className="text-xs text-black-400">to</span>
+          <span className="text-xs text-ink-400">to</span>
           <input
             type="date"
             value={customTo}
             onChange={(e) => setCustomTo(e.target.value)}
-            className="text-sm border border-black-200 rounded-lg px-3 py-1.5 text-black-700 focus:outline-none focus:border-black-400"
+            className="text-sm border border-ink-200 rounded-lg px-3 py-1.5 text-ink-700 focus:outline-none focus:border-ink-400"
           />
           <button
             onClick={applyCustomRange}
             disabled={!customFrom && !customTo}
-            className="text-sm font-semibold bg-black-900 text-white px-4 py-1.5 rounded-lg hover:bg-black-700 disabled:opacity-40 transition-colors"
+            className="text-sm font-semibold bg-inverse text-on-inverse px-4 py-1.5 rounded-lg hover:bg-inverse-hover disabled:opacity-40 transition-colors"
           >
             Apply
           </button>
@@ -128,7 +128,7 @@ export function DeliveryFilters({ restaurants, totalCount }: DeliveryFiltersProp
         <select
           value={restaurant}
           onChange={(e) => updateParam({ restaurant: e.target.value })}
-          className="text-sm border border-black-200 rounded-lg px-3 py-1.5 text-black-700 focus:outline-none focus:border-black-400 bg-white min-w-[160px]"
+          className="text-sm border border-ink-200 rounded-lg px-3 py-1.5 text-ink-700 focus:outline-none focus:border-ink-400 bg-surface min-w-[160px]"
         >
           <option value="">All restaurants</option>
           {restaurants.map((r) => (
@@ -141,7 +141,7 @@ export function DeliveryFilters({ restaurants, totalCount }: DeliveryFiltersProp
         <select
           value={status}
           onChange={(e) => updateParam({ status: e.target.value })}
-          className="text-sm border border-black-200 rounded-lg px-3 py-1.5 text-black-700 focus:outline-none focus:border-black-400 bg-white"
+          className="text-sm border border-ink-200 rounded-lg px-3 py-1.5 text-ink-700 focus:outline-none focus:border-ink-400 bg-surface"
         >
           <option value="">All statuses</option>
           <option value="delivered">Delivered</option>
@@ -155,13 +155,13 @@ export function DeliveryFilters({ restaurants, totalCount }: DeliveryFiltersProp
         {hasFilters && (
           <button
             onClick={clearAll}
-            className="text-xs text-black-400 hover:text-black-700 underline transition-colors"
+            className="text-xs text-ink-400 hover:text-ink-700 underline transition-colors"
           >
             Clear all
           </button>
         )}
 
-        <span className="ml-auto text-xs text-black-400 font-medium">
+        <span className="ml-auto text-xs text-ink-400 font-medium">
           {totalCount} record{totalCount !== 1 ? "s" : ""}
         </span>
       </div>

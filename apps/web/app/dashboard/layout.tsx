@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ThemeRoot } from "@/components/theme/theme-provider";
 
 /**
  * Keeps the merchant dashboard out of search results, login page included.
@@ -17,5 +18,12 @@ export default function DashboardRootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  return <>{children}</>;
+  // Light / dark / device. Storefronts and marketing never mount this, so
+  // they stay light. See lib/theme.ts.
+  return (
+    <>
+      <ThemeRoot />
+      {children}
+    </>
+  );
 }

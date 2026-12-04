@@ -61,8 +61,8 @@ export function MenuSections({
       {featured.length > 0 && (
         <section className="mb-7">
           <div className="flex items-center gap-1.5 mb-3">
-            <Star size={15} className="text-dixie-500" fill="currentColor" />
-            <h2 className="text-base font-bold text-black-900">Featured</h2>
+            <Star size={15} className="text-saffron-500" fill="currentColor" />
+            <h2 className="text-base font-bold text-ink-900">Featured</h2>
           </div>
           <div className="flex gap-3 overflow-x-auto scrollbar-hide -mx-4 px-4 pb-2">
             {featured.map((item) => (
@@ -80,9 +80,9 @@ export function MenuSections({
         if (catItems.length === 0) return null;
         return (
           <section key={cat.id} id={`cat-${cat.id}`} className="mb-8 scroll-mt-16">
-            <h2 className="text-lg font-bold text-black-900 mb-1">{cat.name}</h2>
+            <h2 className="text-lg font-bold text-ink-900 mb-1">{cat.name}</h2>
             {cat.description && (
-              <p className="text-xs text-black-400 mb-3 leading-relaxed">{cat.description}</p>
+              <p className="text-xs text-ink-400 mb-3 leading-relaxed">{cat.description}</p>
             )}
             <div className="grid grid-cols-1 gap-3">
               {catItems.map((item) => (
@@ -96,7 +96,7 @@ export function MenuSections({
       {/* Uncategorized */}
       {uncategorized.length > 0 && (
         <section id="cat-uncategorized" className="mb-8 scroll-mt-16">
-          <h2 className="text-lg font-bold text-black-900 mb-3">More</h2>
+          <h2 className="text-lg font-bold text-ink-900 mb-3">More</h2>
           <div className="grid grid-cols-1 gap-3">
             {uncategorized.map((item) => (
               <MenuItemCard key={item.id} item={item} onSelect={handleSelect} sale={sale} />

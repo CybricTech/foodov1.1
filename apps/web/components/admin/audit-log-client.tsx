@@ -20,11 +20,11 @@ export interface AuditRow {
 }
 
 const OP_STYLES: Record<string, string> = {
-  INSERT: "bg-viridian-100 text-viridian-700",
-  UPDATE: "bg-purple-100 text-purple-700",
-  DELETE: "bg-cinnabar-100 text-cinnabar-700",
-  sign_in: "bg-viridian-100 text-viridian-700",
-  sign_out: "bg-black-100 text-black-600",
+  INSERT: "bg-success-100 text-success-700",
+  UPDATE: "bg-leaf-100 text-leaf-700",
+  DELETE: "bg-pepper-100 text-pepper-700",
+  sign_in: "bg-success-100 text-success-700",
+  sign_out: "bg-ink-100 text-ink-600",
 };
 
 const TABLE_LABELS: Record<string, string> = {
@@ -61,16 +61,16 @@ function DetailBody({ row }: { row: AuditRow }) {
     const ip = row.detail.ip as string | undefined;
     const ua = row.detail.user_agent as string | undefined;
     return (
-      <div className="text-xs text-black-600 space-y-1">
-        <div><span className="text-black-400">IP:</span> {ip ?? "—"}</div>
-        <div><span className="text-black-400">Device:</span> {ua ?? "—"}</div>
+      <div className="text-xs text-ink-600 space-y-1">
+        <div><span className="text-ink-400">IP:</span> {ip ?? "—"}</div>
+        <div><span className="text-ink-400">Device:</span> {ua ?? "—"}</div>
       </div>
     );
   }
 
   const entries = Object.entries(row.detail);
   if (entries.length === 0) {
-    return <p className="text-xs text-black-400">No column changes recorded.</p>;
+    return <p className="text-xs text-ink-400">No column changes recorded.</p>;
   }
 
   return (
@@ -81,17 +81,17 @@ function DetailBody({ row }: { row: AuditRow }) {
         const hasNew = "new" in c;
         return (
           <div key={col} className="text-xs">
-            <span className="font-mono text-black-500">{col}</span>{" "}
+            <span className="font-mono text-ink-500">{col}</span>{" "}
             {hasOld && hasNew ? (
               <>
-                <span className="text-cinnabar-600 line-through">{formatValue(c.old)}</span>
+                <span className="text-pepper-600 line-through">{formatValue(c.old)}</span>
                 {" → "}
-                <span className="text-viridian-700 font-medium">{formatValue(c.new)}</span>
+                <span className="text-success-700 font-medium">{formatValue(c.new)}</span>
               </>
             ) : hasNew ? (
-              <span className="text-viridian-700 font-medium">{formatValue(c.new)}</span>
+              <span className="text-success-700 font-medium">{formatValue(c.new)}</span>
             ) : (
-              <span className="text-cinnabar-600 line-through">{formatValue(c.old)}</span>
+              <span className="text-pepper-600 line-through">{formatValue(c.old)}</span>
             )}
           </div>
         );
@@ -144,8 +144,8 @@ export function AuditLogClient({
             className={cn(
               "px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors",
               sourceFilter === f
-                ? "bg-purple-500 text-white"
-                : "text-black-500 hover:bg-black-50 bg-black-50/60"
+                ? "bg-brand text-white"
+                : "text-ink-500 hover:bg-ink-50 bg-ink-50/60"
             )}
           >
             {f === "all" ? "All" : f === "activity" ? "Data changes" : "Sign-ins"}
@@ -154,62 +154,62 @@ export function AuditLogClient({
       </div>
 
       {visible.length === 0 ? (
-        <p className="text-sm text-black-400 py-8 text-center">No activity recorded yet.</p>
+        <p className="text-sm text-ink-400 py-8 text-center">No activity recorded yet.</p>
       ) : (
-        <div className="bg-white rounded-2xl border border-black-200 overflow-hidden">
+        <div className="bg-surface rounded-2xl border border-ink-200 overflow-hidden">
           {visible.map((row) => {
             const isOpen = expanded === row.id;
             const badgeKey = row.source === "auth" ? row.table_name : (row.operation ?? "");
             return (
-              <div key={row.id} className="border-b border-black-100 last:border-0">
+              <div key={row.id} className="border-b border-ink-100 last:border-0">
                 <button
                   onClick={() => setExpanded(isOpen ? null : row.id)}
-                  className="w-full flex items-center gap-3 px-4 py-3 text-left hover:bg-black-50/50 transition-colors cursor-pointer"
+                  className="w-full flex items-center gap-3 px-4 py-3 text-left hover:bg-ink-50/50 transition-colors cursor-pointer"
                 >
                   {row.source === "auth" ? (
                     row.table_name === "sign_in" ? (
-                      <LogIn size={14} className="text-viridian-600 flex-shrink-0" />
+                      <LogIn size={14} className="text-success-600 flex-shrink-0" />
                     ) : (
-                      <LogOut size={14} className="text-black-400 flex-shrink-0" />
+                      <LogOut size={14} className="text-ink-400 flex-shrink-0" />
                     )
                   ) : (
-                    <RefreshCw size={14} className="text-purple-500 flex-shrink-0" />
+                    <RefreshCw size={14} className="text-leaf-500 flex-shrink-0" />
                   )}
 
                   <span
                     className={cn(
                       "text-[10px] font-bold uppercase px-2 py-0.5 rounded-full flex-shrink-0",
-                      OP_STYLES[badgeKey] ?? "bg-black-100 text-black-600"
+                      OP_STYLES[badgeKey] ?? "bg-ink-100 text-ink-600"
                     )}
                   >
                     {summary(row)}
                   </span>
 
-                  <span className="flex-1 min-w-0 text-sm text-black-900 truncate">
+                  <span className="flex-1 min-w-0 text-sm text-ink-900 truncate">
                     {row.actor_name || row.actor_email || (
-                      <span className="text-black-400 italic">system</span>
+                      <span className="text-ink-400 italic">system</span>
                     )}
                     {!restaurantId && row.restaurant_name && (
-                      <span className="text-black-400"> · {row.restaurant_name}</span>
+                      <span className="text-ink-400"> · {row.restaurant_name}</span>
                     )}
                   </span>
 
-                  <span className="text-xs text-black-400 flex-shrink-0">
+                  <span className="text-xs text-ink-400 flex-shrink-0">
                     {new Date(row.created_at).toLocaleString("en-NG")}
                   </span>
 
                   {isOpen ? (
-                    <ChevronUp size={14} className="text-black-300 flex-shrink-0" />
+                    <ChevronUp size={14} className="text-ink-300 flex-shrink-0" />
                   ) : (
-                    <ChevronDown size={14} className="text-black-300 flex-shrink-0" />
+                    <ChevronDown size={14} className="text-ink-300 flex-shrink-0" />
                   )}
                 </button>
 
                 {isOpen && (
-                  <div className="px-4 pb-3 pl-11 bg-black-50/30">
+                  <div className="px-4 pb-3 pl-11 bg-ink-50/30">
                     <DetailBody row={row} />
                     {row.actor_email && (
-                      <p className="text-[11px] text-black-400 mt-2">
+                      <p className="text-[11px] text-ink-400 mt-2">
                         {row.actor_email}
                         {row.actor_role_label ? ` · ${row.actor_role_label}` : ""}
                       </p>
@@ -227,7 +227,7 @@ export function AuditLogClient({
           <button
             onClick={loadMore}
             disabled={loadingMore}
-            className="px-4 py-2 rounded-xl text-sm font-medium text-black-500 hover:bg-black-50 disabled:opacity-60 transition-colors cursor-pointer"
+            className="px-4 py-2 rounded-xl text-sm font-medium text-ink-500 hover:bg-ink-50 disabled:opacity-60 transition-colors cursor-pointer"
           >
             {loadingMore ? "Loading…" : "Load more"}
           </button>

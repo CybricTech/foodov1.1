@@ -112,18 +112,18 @@ export function LandingBlogEditorClient({ mode, initial }: Props) {
     <div className="p-6 max-w-3xl">
       <Link
         href="/admin/landing/blog"
-        className="inline-flex items-center gap-2 text-sm text-black-500 hover:text-black-900 mb-4"
+        className="inline-flex items-center gap-2 text-sm text-ink-500 hover:text-ink-900 mb-4"
       >
         <ArrowLeft size={16} />
         Back to posts
       </Link>
 
-      <h1 className="text-2xl font-bold text-black-900 mb-6">
+      <h1 className="text-2xl font-bold text-ink-900 mb-6">
         {mode === "create" ? "New post" : "Edit post"}
       </h1>
 
       {error && (
-        <div className="bg-red-50 border border-red-200 text-red-700 text-sm px-4 py-3 rounded-xl mb-4">
+        <div className="bg-pepper-50 border border-pepper-200 text-pepper-700 text-sm px-4 py-3 rounded-xl mb-4">
           {error}
         </div>
       )}
@@ -135,7 +135,7 @@ export function LandingBlogEditorClient({ mode, initial }: Props) {
             value={title}
             onChange={(e) => handleTitleChange(e.target.value)}
             placeholder="How we 10x'd our orders in 60 days"
-            className="w-full bg-white border border-black-200 rounded-xl px-4 py-2.5 text-black-900 focus:outline-none focus:border-purple-500"
+            className="w-full bg-surface border border-ink-200 rounded-xl px-4 py-2.5 text-ink-900 focus:outline-none focus:border-leaf-500"
           />
         </Field>
 
@@ -152,7 +152,7 @@ export function LandingBlogEditorClient({ mode, initial }: Props) {
               setSlugTouched(true);
             }}
             placeholder="how-we-10xed-our-orders"
-            className="w-full bg-white border border-black-200 rounded-xl px-4 py-2.5 text-black-900 focus:outline-none focus:border-purple-500 font-mono text-sm"
+            className="w-full bg-surface border border-ink-200 rounded-xl px-4 py-2.5 text-ink-900 focus:outline-none focus:border-leaf-500 font-mono text-sm"
           />
         </Field>
 
@@ -162,7 +162,7 @@ export function LandingBlogEditorClient({ mode, initial }: Props) {
             onChange={(e) => setExcerpt(e.target.value)}
             rows={2}
             placeholder="A short hook readers see before they click through."
-            className="w-full bg-white border border-black-200 rounded-xl px-4 py-2.5 text-black-900 focus:outline-none focus:border-purple-500"
+            className="w-full bg-surface border border-ink-200 rounded-xl px-4 py-2.5 text-ink-900 focus:outline-none focus:border-leaf-500"
           />
         </Field>
 
@@ -173,18 +173,18 @@ export function LandingBlogEditorClient({ mode, initial }: Props) {
               <img
                 src={coverImageUrl}
                 alt=""
-                className="w-full aspect-[16/9] object-cover rounded-xl border border-black-200"
+                className="w-full aspect-[16/9] object-cover rounded-xl border border-ink-200"
               />
               <button
                 onClick={() => setCoverImageUrl("")}
                 type="button"
-                className="absolute top-2 right-2 bg-white/90 hover:bg-white text-black-900 p-2 rounded-lg shadow"
+                className="absolute top-2 right-2 bg-white/90 hover:bg-surface text-ink-900 p-2 rounded-lg shadow"
               >
                 <Trash2 size={14} />
               </button>
             </div>
           ) : (
-            <label className="flex flex-col items-center justify-center gap-2 border-2 border-dashed border-black-200 rounded-xl py-10 cursor-pointer hover:border-purple-500 transition-colors">
+            <label className="flex flex-col items-center justify-center gap-2 border-2 border-dashed border-ink-200 rounded-xl py-10 cursor-pointer hover:border-leaf-500 transition-colors">
               <input
                 type="file"
                 accept="image/jpeg,image/png,image/webp"
@@ -195,11 +195,11 @@ export function LandingBlogEditorClient({ mode, initial }: Props) {
                 className="hidden"
               />
               {uploading ? (
-                <Loader2 size={20} className="text-black-500 animate-spin" />
+                <Loader2 size={20} className="text-ink-500 animate-spin" />
               ) : (
-                <ImagePlus size={20} className="text-black-500" />
+                <ImagePlus size={20} className="text-ink-500" />
               )}
-              <span className="text-sm text-black-500">
+              <span className="text-sm text-ink-500">
                 {uploading ? "Uploading…" : "Click to upload (JPEG, PNG, or WebP, ≤5MB)"}
               </span>
             </label>
@@ -212,7 +212,7 @@ export function LandingBlogEditorClient({ mode, initial }: Props) {
               type="text"
               value={authorName}
               onChange={(e) => setAuthorName(e.target.value)}
-              className="w-full bg-white border border-black-200 rounded-xl px-4 py-2.5 text-black-900 focus:outline-none focus:border-purple-500"
+              className="w-full bg-surface border border-ink-200 rounded-xl px-4 py-2.5 text-ink-900 focus:outline-none focus:border-leaf-500"
             />
           </Field>
           <Field label="Read time (minutes)">
@@ -223,7 +223,7 @@ export function LandingBlogEditorClient({ mode, initial }: Props) {
               value={readMinutes}
               onChange={(e) => setReadMinutes(e.target.value)}
               placeholder="5"
-              className="w-full bg-white border border-black-200 rounded-xl px-4 py-2.5 text-black-900 focus:outline-none focus:border-purple-500"
+              className="w-full bg-surface border border-ink-200 rounded-xl px-4 py-2.5 text-ink-900 focus:outline-none focus:border-leaf-500"
             />
           </Field>
         </div>
@@ -238,7 +238,7 @@ export function LandingBlogEditorClient({ mode, initial }: Props) {
             onChange={(e) => setContent(e.target.value)}
             rows={18}
             placeholder="Write your post in Markdown..."
-            className="w-full bg-white border border-black-200 rounded-xl px-4 py-3 text-black-900 focus:outline-none focus:border-purple-500 font-mono text-sm leading-relaxed"
+            className="w-full bg-surface border border-ink-200 rounded-xl px-4 py-3 text-ink-900 focus:outline-none focus:border-leaf-500 font-mono text-sm leading-relaxed"
           />
         </Field>
 
@@ -247,17 +247,17 @@ export function LandingBlogEditorClient({ mode, initial }: Props) {
             type="checkbox"
             checked={isPublished}
             onChange={(e) => setIsPublished(e.target.checked)}
-            className="w-4 h-4 accent-purple-500"
+            className="w-4 h-4 accent-leaf-500"
           />
-          <span className="text-sm font-medium text-black-900">
+          <span className="text-sm font-medium text-ink-900">
             Publish immediately
           </span>
         </label>
 
-        <div className="flex items-center justify-end gap-2 pt-4 border-t border-black-200">
+        <div className="flex items-center justify-end gap-2 pt-4 border-t border-ink-200">
           <Link
             href="/admin/landing/blog"
-            className="px-4 py-2 text-sm font-medium text-black-500 hover:bg-black-100 rounded-xl transition-colors"
+            className="px-4 py-2 text-sm font-medium text-ink-500 hover:bg-ink-100 rounded-xl transition-colors"
           >
             Cancel
           </Link>
@@ -265,7 +265,7 @@ export function LandingBlogEditorClient({ mode, initial }: Props) {
             type="button"
             onClick={handleSave}
             disabled={saving || !title.trim() || !slug.trim() || !content.trim()}
-            className="flex items-center gap-2 bg-purple-500 hover:bg-purple-400 text-white text-sm font-semibold px-5 py-2 rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex items-center gap-2 bg-brand hover:bg-brand-hover text-white text-sm font-semibold px-5 py-2 rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {saving ? (
               <Loader2 size={16} className="animate-spin" />
@@ -294,11 +294,11 @@ function Field({
   return (
     <div>
       <div className="flex items-center justify-between mb-1.5">
-        <label className="text-sm font-medium text-black-900">
+        <label className="text-sm font-medium text-ink-900">
           {label}
-          {required && <span className="text-red-500 ml-0.5">*</span>}
+          {required && <span className="text-pepper-500 ml-0.5">*</span>}
         </label>
-        {hint && <span className="text-xs text-black-500">{hint}</span>}
+        {hint && <span className="text-xs text-ink-500">{hint}</span>}
       </div>
       {children}
     </div>

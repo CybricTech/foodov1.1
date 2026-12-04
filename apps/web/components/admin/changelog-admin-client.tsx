@@ -122,60 +122,60 @@ export function ChangelogAdminClient({ initialEntries }: { initialEntries: Entry
     <div className="p-6 max-w-4xl">
       <div className="flex items-center justify-between mb-1">
         <div className="flex items-center gap-3">
-          <Sparkles size={20} className="text-purple-500" />
-          <h1 className="text-2xl font-bold text-black-900">What&rsquo;s New</h1>
+          <Sparkles size={20} className="text-leaf-500" />
+          <h1 className="text-2xl font-bold text-ink-900">What&rsquo;s New</h1>
         </div>
         <button
           onClick={() => { setDraft({ ...EMPTY }); setError(""); }}
-          className="flex items-center gap-1.5 bg-purple-600 hover:bg-purple-500 text-white text-sm font-semibold px-4 py-2 rounded-xl transition-colors cursor-pointer"
+          className="flex items-center gap-1.5 bg-brand hover:bg-brand-hover text-white text-sm font-semibold px-4 py-2 rounded-xl transition-colors cursor-pointer"
         >
           <Plus size={16} /> New entry
         </button>
       </div>
-      <p className="text-black-500 text-sm mb-6">
+      <p className="text-ink-500 text-sm mb-6">
         Publish feature announcements to all merchants. Published entries appear in the
         in-app &ldquo;What&rsquo;s New&rdquo; popup on web and mobile.
       </p>
 
       {error && (
-        <div className="mb-4 text-sm text-cinnabar-600 bg-cinnabar-50 border border-cinnabar-200 rounded-xl px-4 py-2.5">
+        <div className="mb-4 text-sm text-pepper-600 bg-pepper-50 border border-pepper-200 rounded-xl px-4 py-2.5">
           {error}
         </div>
       )}
 
       {/* Editor */}
       {draft && (
-        <div className="mb-6 bg-white border border-black-200 rounded-2xl p-5 space-y-4 shadow-sm">
-          <h2 className="font-bold text-black-900">{draft.id ? "Edit entry" : "New entry"}</h2>
+        <div className="mb-6 bg-surface border border-ink-200 rounded-2xl p-5 space-y-4 shadow-sm">
+          <h2 className="font-bold text-ink-900">{draft.id ? "Edit entry" : "New entry"}</h2>
 
           <div>
-            <label className="block text-xs font-bold text-black-500 uppercase tracking-wide mb-1.5">Title</label>
+            <label className="block text-xs font-bold text-ink-500 uppercase tracking-wide mb-1.5">Title</label>
             <input
               value={draft.title}
               onChange={(e) => setDraft({ ...draft, title: e.target.value })}
               placeholder="e.g. Set prep time per item"
-              className="w-full px-4 py-2.5 rounded-xl border border-black-200 text-sm focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-100"
+              className="w-full px-4 py-2.5 rounded-xl border border-ink-200 text-sm focus:outline-none focus:border-leaf-500 focus:ring-2 focus:ring-leaf-100"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-black-500 uppercase tracking-wide mb-1.5">Description</label>
+            <label className="block text-xs font-bold text-ink-500 uppercase tracking-wide mb-1.5">Description</label>
             <textarea
               value={draft.body}
               onChange={(e) => setDraft({ ...draft, body: e.target.value })}
               rows={4}
               placeholder="Short, friendly explanation of the feature…"
-              className="w-full px-4 py-2.5 rounded-xl border border-black-200 text-sm focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-100 resize-none"
+              className="w-full px-4 py-2.5 rounded-xl border border-ink-200 text-sm focus:outline-none focus:border-leaf-500 focus:ring-2 focus:ring-leaf-100 resize-none"
             />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-bold text-black-500 uppercase tracking-wide mb-1.5">Tag</label>
+              <label className="block text-xs font-bold text-ink-500 uppercase tracking-wide mb-1.5">Tag</label>
               <select
                 value={draft.tag}
                 onChange={(e) => setDraft({ ...draft, tag: e.target.value })}
-                className="w-full px-4 py-2.5 rounded-xl border border-black-200 text-sm bg-white focus:outline-none focus:border-purple-500 capitalize"
+                className="w-full px-4 py-2.5 rounded-xl border border-ink-200 text-sm bg-surface focus:outline-none focus:border-leaf-500 capitalize"
               >
                 {TAGS.map((t) => (
                   <option key={t} value={t}>{t}</option>
@@ -183,23 +183,23 @@ export function ChangelogAdminClient({ initialEntries }: { initialEntries: Entry
               </select>
             </div>
             <div>
-              <label className="block text-xs font-bold text-black-500 uppercase tracking-wide mb-1.5">Version label (optional)</label>
+              <label className="block text-xs font-bold text-ink-500 uppercase tracking-wide mb-1.5">Version label (optional)</label>
               <input
                 value={draft.version_label}
                 onChange={(e) => setDraft({ ...draft, version_label: e.target.value })}
                 placeholder="e.g. June 2026"
-                className="w-full px-4 py-2.5 rounded-xl border border-black-200 text-sm focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-100"
+                className="w-full px-4 py-2.5 rounded-xl border border-ink-200 text-sm focus:outline-none focus:border-leaf-500 focus:ring-2 focus:ring-leaf-100"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-black-500 uppercase tracking-wide mb-1.5">Image URL (optional)</label>
+            <label className="block text-xs font-bold text-ink-500 uppercase tracking-wide mb-1.5">Image URL (optional)</label>
             <input
               value={draft.image_url}
               onChange={(e) => setDraft({ ...draft, image_url: e.target.value })}
               placeholder="https://…"
-              className="w-full px-4 py-2.5 rounded-xl border border-black-200 text-sm focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-100"
+              className="w-full px-4 py-2.5 rounded-xl border border-ink-200 text-sm focus:outline-none focus:border-leaf-500 focus:ring-2 focus:ring-leaf-100"
             />
           </div>
 
@@ -207,17 +207,17 @@ export function ChangelogAdminClient({ initialEntries }: { initialEntries: Entry
             <button
               onClick={save}
               disabled={saving}
-              className="bg-purple-600 hover:bg-purple-500 disabled:opacity-60 text-white text-sm font-semibold px-5 py-2.5 rounded-xl transition-colors cursor-pointer"
+              className="bg-brand hover:bg-brand-hover disabled:opacity-60 text-white text-sm font-semibold px-5 py-2.5 rounded-xl transition-colors cursor-pointer"
             >
               {saving ? "Saving…" : "Save"}
             </button>
             <button
               onClick={() => { setDraft(null); setError(""); }}
-              className="text-black-500 border border-black-200 text-sm font-medium px-5 py-2.5 rounded-xl hover:bg-black-50 transition-colors cursor-pointer"
+              className="text-ink-500 border border-ink-200 text-sm font-medium px-5 py-2.5 rounded-xl hover:bg-ink-50 transition-colors cursor-pointer"
             >
               Cancel
             </button>
-            <span className="self-center text-xs text-black-400 ml-2">
+            <span className="self-center text-xs text-ink-400 ml-2">
               Saving keeps drafts hidden — use Publish on the list to make it live.
             </span>
           </div>
@@ -227,7 +227,7 @@ export function ChangelogAdminClient({ initialEntries }: { initialEntries: Entry
       {/* List */}
       <div className="space-y-2.5">
         {entries.length === 0 ? (
-          <p className="text-black-400 text-sm text-center py-12 bg-white border border-black-100 rounded-2xl">
+          <p className="text-ink-400 text-sm text-center py-12 bg-surface border border-ink-100 rounded-2xl">
             No entries yet. Create your first announcement.
           </p>
         ) : (
@@ -236,32 +236,32 @@ export function ChangelogAdminClient({ initialEntries }: { initialEntries: Entry
             return (
               <div
                 key={entry.id}
-                className="bg-white border border-black-100 rounded-2xl px-4 py-3.5 flex items-start gap-3"
+                className="bg-surface border border-ink-100 rounded-2xl px-4 py-3.5 flex items-start gap-3"
               >
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-0.5">
-                    <span className="text-sm font-bold text-black-900">{entry.title}</span>
-                    <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-purple-100 text-purple-600 capitalize">
+                    <span className="text-sm font-bold text-ink-900">{entry.title}</span>
+                    <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-leaf-100 text-leaf-600 capitalize">
                       {entry.tag}
                     </span>
                     <span
                       className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${
-                        published ? "bg-viridian-100 text-viridian-600" : "bg-black-100 text-black-500"
+                        published ? "bg-success-100 text-success-600" : "bg-ink-100 text-ink-500"
                       }`}
                     >
                       {published ? "Published" : "Draft"}
                     </span>
                   </div>
-                  <p className="text-xs text-black-500 line-clamp-2">{entry.body}</p>
+                  <p className="text-xs text-ink-500 line-clamp-2">{entry.body}</p>
                   {entry.version_label && (
-                    <p className="text-[11px] text-black-400 mt-1">{entry.version_label}</p>
+                    <p className="text-[11px] text-ink-400 mt-1">{entry.version_label}</p>
                   )}
                 </div>
                 <div className="flex items-center gap-1 flex-shrink-0">
                   <button
                     onClick={() => togglePublish(entry)}
                     title={published ? "Unpublish" : "Publish"}
-                    className="p-2 rounded-lg text-black-400 hover:text-purple-600 hover:bg-purple-50 transition-colors cursor-pointer"
+                    className="p-2 rounded-lg text-ink-400 hover:text-leaf-600 hover:bg-leaf-50 transition-colors cursor-pointer"
                   >
                     {published ? <EyeOff size={16} /> : <Eye size={16} />}
                   </button>
@@ -277,14 +277,14 @@ export function ChangelogAdminClient({ initialEntries }: { initialEntries: Entry
                       })
                     }
                     title="Edit"
-                    className="p-2 rounded-lg text-black-400 hover:text-black-700 hover:bg-black-50 transition-colors cursor-pointer"
+                    className="p-2 rounded-lg text-ink-400 hover:text-ink-700 hover:bg-ink-50 transition-colors cursor-pointer"
                   >
                     <Pencil size={16} />
                   </button>
                   <button
                     onClick={() => remove(entry)}
                     title="Delete"
-                    className="p-2 rounded-lg text-black-400 hover:text-cinnabar-500 hover:bg-cinnabar-50 transition-colors cursor-pointer"
+                    className="p-2 rounded-lg text-ink-400 hover:text-pepper-500 hover:bg-pepper-50 transition-colors cursor-pointer"
                   >
                     <Trash2 size={16} />
                   </button>

@@ -47,23 +47,23 @@ export function CartSheet({ open, onClose }: CartSheetProps) {
     <>
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-black-900/50 z-40 animate-fade-in"
+        className="fixed inset-0 bg-scrim/50 z-40 animate-fade-in"
         onClick={onClose}
       />
 
       {/* Sheet */}
-      <div className="fixed bottom-0 left-0 right-0 z-50 bg-white rounded-t-2xl max-h-[92vh] flex flex-col animate-slide-up">
+      <div className="fixed bottom-0 left-0 right-0 z-50 bg-surface rounded-t-2xl max-h-[92vh] flex flex-col animate-slide-up">
         {/* Header */}
         <div className="flex items-center justify-between px-5 pt-5 pb-4 flex-shrink-0">
           <div>
-            <h2 className="text-xl font-bold text-black-900">Your cart</h2>
-            <p className="text-xs text-black-400 mt-0.5">
+            <h2 className="text-xl font-bold text-ink-900">Your cart</h2>
+            <p className="text-xs text-ink-400 mt-0.5">
               {items.reduce((s, i) => s + i.quantity, 0)} item{items.reduce((s, i) => s + i.quantity, 0) !== 1 ? "s" : ""}
             </p>
           </div>
           <button
             onClick={onClose}
-            className="w-9 h-9 rounded-full bg-black-100 flex items-center justify-center text-black-500 hover:bg-black-200 transition-colors cursor-pointer"
+            className="w-9 h-9 rounded-full bg-ink-100 flex items-center justify-center text-ink-500 hover:bg-ink-200 transition-colors cursor-pointer"
             aria-label="Close cart"
           >
             <X size={16} />
@@ -71,7 +71,7 @@ export function CartSheet({ open, onClose }: CartSheetProps) {
         </div>
 
         {/* Cart items */}
-        <div className="flex-1 overflow-y-auto divide-y divide-black-50">
+        <div className="flex-1 overflow-y-auto divide-y divide-ink-50">
           {items.map((item) => {
             const summary = optionsSummary(item);
             return (
@@ -85,41 +85,41 @@ export function CartSheet({ open, onClose }: CartSheetProps) {
                   <img
                     src={transformImage(item.imageUrl, { width: 56, height: 56 })}
                     alt={item.name}
-                    className="w-14 h-14 rounded-xl object-cover flex-shrink-0 bg-black-100"
+                    className="w-14 h-14 rounded-xl object-cover flex-shrink-0 bg-ink-100"
                   />
                 ) : (
-                  <div className="w-14 h-14 rounded-xl bg-black-50 flex-shrink-0 flex items-center justify-center">
-                    <UtensilsCrossed size={20} className="text-black-200" />
+                  <div className="w-14 h-14 rounded-xl bg-ink-50 flex-shrink-0 flex items-center justify-center">
+                    <UtensilsCrossed size={20} className="text-ink-200" />
                   </div>
                 )}
 
                 {/* Info */}
                 <div className="flex-1 min-w-0">
-                  <p className="font-semibold text-sm text-black-900 leading-snug">
+                  <p className="font-semibold text-sm text-ink-900 leading-snug">
                     {item.name}
                   </p>
                   {summary && (
-                    <p className="text-xs text-black-400 mt-0.5 line-clamp-1">{summary}</p>
+                    <p className="text-xs text-ink-400 mt-0.5 line-clamp-1">{summary}</p>
                   )}
                   {item.specialRequest && (
-                    <p className="text-xs text-black-400 mt-0.5 italic line-clamp-1">
+                    <p className="text-xs text-ink-400 mt-0.5 italic line-clamp-1">
                       &ldquo;{item.specialRequest}&rdquo;
                     </p>
                   )}
 
                   {/* Quantity stepper */}
                   <div className="flex items-center gap-2 mt-2">
-                    <div className="flex items-center gap-1 border border-black-200 rounded-xl overflow-hidden">
+                    <div className="flex items-center gap-1 border border-ink-200 rounded-xl overflow-hidden">
                       <button
                         onClick={() =>
                           updateQuantity(item.menuItemId, item.optionsKey, item.quantity - 1)
                         }
-                        className="w-8 h-8 flex items-center justify-center text-black-500 hover:bg-black-50 transition-colors cursor-pointer"
+                        className="w-8 h-8 flex items-center justify-center text-ink-500 hover:bg-ink-50 transition-colors cursor-pointer"
                         aria-label="Decrease quantity"
                       >
                         <Minus size={13} />
                       </button>
-                      <span className="w-6 text-center text-sm font-semibold text-black-900 select-none">
+                      <span className="w-6 text-center text-sm font-semibold text-ink-900 select-none">
                         {item.quantity}
                       </span>
                       <button
@@ -136,7 +136,7 @@ export function CartSheet({ open, onClose }: CartSheetProps) {
                 </div>
 
                 {/* Line total */}
-                <p className="text-sm font-bold text-black-900 flex-shrink-0 pt-0.5">
+                <p className="text-sm font-bold text-ink-900 flex-shrink-0 pt-0.5">
                   {formatKobo(item.lineTotal)}
                 </p>
               </div>
@@ -145,13 +145,13 @@ export function CartSheet({ open, onClose }: CartSheetProps) {
         </div>
 
         {/* Footer */}
-        <div className="flex-shrink-0 px-5 pt-4 pb-6 border-t border-black-100 bg-white space-y-4">
+        <div className="flex-shrink-0 px-5 pt-4 pb-6 border-t border-ink-100 bg-surface space-y-4">
           <div className="flex items-center justify-between">
-            <span className="text-base font-semibold text-black-600">Subtotal</span>
-            <span className="text-base font-bold text-black-900">{formatKobo(subtotal)}</span>
+            <span className="text-base font-semibold text-ink-600">Subtotal</span>
+            <span className="text-base font-bold text-ink-900">{formatKobo(subtotal)}</span>
           </div>
           {!isOpen && (
-            <p className="text-xs text-center text-cinnabar-500 font-medium -mb-1">
+            <p className="text-xs text-center text-pepper-500 font-medium -mb-1">
               This restaurant is currently closed
             </p>
           )}

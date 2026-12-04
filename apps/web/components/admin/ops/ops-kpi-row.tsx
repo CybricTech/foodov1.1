@@ -116,24 +116,24 @@ function PrimaryKpi({
 }) {
   const valueColor =
     tone === "purple"
-      ? "text-purple-600"
+      ? "text-leaf-600"
       : tone === "red"
-        ? "text-cinnabar-500"
+        ? "text-pepper-500"
         : tone === "amber"
-          ? "text-gold-600"
-          : "text-black-900";
+          ? "text-saffron-600"
+          : "text-ink-900";
 
   const body = (
     <div
       className={cn(
-        "bg-white rounded-2xl border px-3.5 py-3 h-full",
-        tone === "red" ? "border-cinnabar-200" : "border-black-200",
+        "bg-surface rounded-2xl border px-3.5 py-3 h-full",
+        tone === "red" ? "border-pepper-200" : "border-ink-200",
         href && "hover:shadow-card transition-shadow"
       )}
     >
-      <div className="flex items-center gap-1.5 text-black-400">
+      <div className="flex items-center gap-1.5 text-ink-400">
         {icon}
-        <p className="text-[11px] text-black-500 font-medium truncate">
+        <p className="text-[11px] text-ink-500 font-medium truncate">
           {label}
         </p>
       </div>
@@ -142,7 +142,7 @@ function PrimaryKpi({
         <div className="mt-0.5 flex items-center gap-1.5">
           <KpiDelta deltaPct={deltaPct ?? null} />
           {sub && (
-            <p className="text-[11px] text-black-400 mt-0.5 truncate">{sub}</p>
+            <p className="text-[11px] text-ink-400 mt-0.5 truncate">{sub}</p>
           )}
         </div>
       )}

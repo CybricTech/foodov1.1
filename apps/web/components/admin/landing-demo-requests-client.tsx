@@ -23,14 +23,14 @@ interface Props {
 }
 
 const STATUS_OPTIONS: { value: DemoRequest["status"]; label: string; tone: string }[] = [
-  { value: "new", label: "New", tone: "bg-purple-100 text-purple-700" },
-  { value: "contacted", label: "Contacted", tone: "bg-blue-100 text-blue-700" },
-  { value: "closed_won", label: "Closed — won", tone: "bg-viridian-100 text-viridian-700" },
-  { value: "closed_lost", label: "Closed — lost", tone: "bg-black-100 text-black-500" },
+  { value: "new", label: "New", tone: "bg-leaf-100 text-leaf-700" },
+  { value: "contacted", label: "Contacted", tone: "bg-info-100 text-info-700" },
+  { value: "closed_won", label: "Closed — won", tone: "bg-success-100 text-success-700" },
+  { value: "closed_lost", label: "Closed — lost", tone: "bg-ink-100 text-ink-500" },
 ];
 
 function toneFor(status: DemoRequest["status"]) {
-  return STATUS_OPTIONS.find((o) => o.value === status)?.tone ?? "bg-black-100 text-black-500";
+  return STATUS_OPTIONS.find((o) => o.value === status)?.tone ?? "bg-ink-100 text-ink-500";
 }
 
 function labelFor(status: DemoRequest["status"]) {
@@ -94,15 +94,15 @@ export function LandingDemoRequestsClient({ initialRequests }: Props) {
     <div className="p-6 max-w-5xl">
       <Link
         href="/admin/landing"
-        className="inline-flex items-center gap-2 text-sm text-black-500 hover:text-black-900 mb-4"
+        className="inline-flex items-center gap-2 text-sm text-ink-500 hover:text-ink-900 mb-4"
       >
         <ArrowLeft size={16} />
         Back to Landing
       </Link>
 
       <div className="flex items-center gap-3 mb-6">
-        <Inbox size={20} className="text-purple-500" />
-        <h1 className="text-2xl font-bold text-black-900">
+        <Inbox size={20} className="text-leaf-500" />
+        <h1 className="text-2xl font-bold text-ink-900">
           Demo Requests ({requests.length})
         </h1>
       </div>
@@ -124,26 +124,26 @@ export function LandingDemoRequestsClient({ initialRequests }: Props) {
       </div>
 
       {filtered.length === 0 ? (
-        <div className="bg-white rounded-2xl border border-black-200 p-12 text-center">
-          <Inbox size={32} className="text-black-300 mx-auto mb-3" />
-          <p className="text-black-500 text-sm">No demo requests in this view.</p>
+        <div className="bg-surface rounded-2xl border border-ink-200 p-12 text-center">
+          <Inbox size={32} className="text-ink-300 mx-auto mb-3" />
+          <p className="text-ink-500 text-sm">No demo requests in this view.</p>
         </div>
       ) : (
-        <div className="bg-white rounded-2xl border border-black-200 overflow-hidden">
+        <div className="bg-surface rounded-2xl border border-ink-200 overflow-hidden">
           {filtered.map((req) => (
             <button
               key={req.id}
               onClick={() => setSelected(req)}
-              className="w-full text-left flex items-start gap-4 px-4 py-4 border-b border-black-200 last:border-0 hover:bg-black-50 transition-colors"
+              className="w-full text-left flex items-start gap-4 px-4 py-4 border-b border-ink-200 last:border-0 hover:bg-ink-50 transition-colors"
             >
-              <div className="w-10 h-10 rounded-xl bg-purple-100 flex items-center justify-center flex-shrink-0">
-                <span className="text-purple-700 font-semibold text-sm">
+              <div className="w-10 h-10 rounded-xl bg-leaf-100 flex items-center justify-center flex-shrink-0">
+                <span className="text-leaf-700 font-semibold text-sm">
                   {req.restaurant_name.charAt(0).toUpperCase()}
                 </span>
               </div>
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 mb-0.5">
-                  <p className="font-semibold text-black-900 truncate">
+                  <p className="font-semibold text-ink-900 truncate">
                     {req.restaurant_name}
                   </p>
                   <span
@@ -152,11 +152,11 @@ export function LandingDemoRequestsClient({ initialRequests }: Props) {
                     {labelFor(req.status)}
                   </span>
                 </div>
-                <p className="text-xs text-black-500 truncate">
+                <p className="text-xs text-ink-500 truncate">
                   {req.name} · {req.email}
                 </p>
               </div>
-              <div className="flex items-center gap-1 text-xs text-black-500 flex-shrink-0">
+              <div className="flex items-center gap-1 text-xs text-ink-500 flex-shrink-0">
                 <Clock size={12} />
                 {timeAgo(req.created_at)}
               </div>
@@ -193,8 +193,8 @@ function FilterChip({
       onClick={onClick}
       className={
         active
-          ? "px-3 py-1.5 rounded-full text-xs font-semibold bg-purple-500 text-white whitespace-nowrap"
-          : "px-3 py-1.5 rounded-full text-xs font-semibold text-black-500 hover:bg-black-100 whitespace-nowrap"
+          ? "px-3 py-1.5 rounded-full text-xs font-semibold bg-brand text-white whitespace-nowrap"
+          : "px-3 py-1.5 rounded-full text-xs font-semibold text-ink-500 hover:bg-ink-100 whitespace-nowrap"
       }
     >
       {label}
@@ -219,18 +219,18 @@ function DetailPanel({
 
   return (
     <div className="fixed inset-0 z-50 bg-black/50 flex items-end md:items-center justify-center p-0 md:p-4">
-      <div className="bg-white w-full md:max-w-lg md:rounded-2xl max-h-[90vh] overflow-y-auto">
-        <div className="px-6 py-5 border-b border-black-200 flex items-start justify-between gap-4">
+      <div className="bg-surface w-full md:max-w-lg md:rounded-2xl max-h-[90vh] overflow-y-auto">
+        <div className="px-6 py-5 border-b border-ink-200 flex items-start justify-between gap-4">
           <div>
-            <h2 className="text-lg font-bold text-black-900">{request.restaurant_name}</h2>
-            <p className="text-xs text-black-500">
+            <h2 className="text-lg font-bold text-ink-900">{request.restaurant_name}</h2>
+            <p className="text-xs text-ink-500">
               {timeAgo(request.created_at)} · from {request.source}
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="text-black-500 hover:text-black-900 text-2xl leading-none"
+            className="text-ink-500 hover:text-ink-900 text-2xl leading-none"
             aria-label="Close"
           >
             ×
@@ -239,26 +239,26 @@ function DetailPanel({
 
         <div className="px-6 py-5 space-y-4">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-black-500 mb-2">
+            <p className="text-xs font-semibold uppercase tracking-wider text-ink-500 mb-2">
               Contact
             </p>
             <div className="space-y-1.5 text-sm">
               <p className="flex items-center gap-2">
-                <Building2 size={14} className="text-black-300" />
+                <Building2 size={14} className="text-ink-300" />
                 {request.name}
               </p>
               <a
                 href={`mailto:${request.email}`}
-                className="flex items-center gap-2 text-purple-700 hover:underline"
+                className="flex items-center gap-2 text-leaf-700 hover:underline"
               >
-                <Mail size={14} className="text-black-300" />
+                <Mail size={14} className="text-ink-300" />
                 {request.email}
               </a>
               <a
                 href={`tel:${request.phone}`}
-                className="flex items-center gap-2 text-purple-700 hover:underline"
+                className="flex items-center gap-2 text-leaf-700 hover:underline"
               >
-                <Phone size={14} className="text-black-300" />
+                <Phone size={14} className="text-ink-300" />
                 {request.phone}
               </a>
             </div>
@@ -266,17 +266,17 @@ function DetailPanel({
 
           {request.message && (
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-black-500 mb-2">
+              <p className="text-xs font-semibold uppercase tracking-wider text-ink-500 mb-2">
                 Message
               </p>
-              <p className="text-sm text-black-900 bg-black-50 rounded-xl p-3 whitespace-pre-wrap">
+              <p className="text-sm text-ink-900 bg-ink-50 rounded-xl p-3 whitespace-pre-wrap">
                 {request.message}
               </p>
             </div>
           )}
 
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-black-500 mb-2">
+            <p className="text-xs font-semibold uppercase tracking-wider text-ink-500 mb-2">
               Status
             </p>
             <div className="flex flex-wrap gap-2">
@@ -289,7 +289,7 @@ function DetailPanel({
                   className={
                     request.status === opt.value
                       ? `text-xs px-3 py-1.5 rounded-full font-semibold ${opt.tone}`
-                      : "text-xs px-3 py-1.5 rounded-full font-medium text-black-500 border border-black-200 hover:bg-black-100"
+                      : "text-xs px-3 py-1.5 rounded-full font-medium text-ink-500 border border-ink-200 hover:bg-ink-100"
                   }
                 >
                   {opt.label}
@@ -299,7 +299,7 @@ function DetailPanel({
           </div>
 
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-black-500 mb-2">
+            <p className="text-xs font-semibold uppercase tracking-wider text-ink-500 mb-2">
               Notes (internal)
             </p>
             <textarea
@@ -310,7 +310,7 @@ function DetailPanel({
               }}
               rows={4}
               placeholder="Add follow-up notes…"
-              className="w-full bg-white border border-black-200 rounded-xl px-3 py-2 text-sm text-black-900 focus:outline-none focus:border-purple-500"
+              className="w-full bg-surface border border-ink-200 rounded-xl px-3 py-2 text-sm text-ink-900 focus:outline-none focus:border-leaf-500"
             />
           </div>
         </div>

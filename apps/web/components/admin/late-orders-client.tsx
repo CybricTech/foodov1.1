@@ -39,12 +39,12 @@ const STATUS_LABELS: Record<string, string> = {
 };
 
 const STATUS_STYLES: Record<string, string> = {
-  pending: "bg-dixie-100 text-dixie-600",
-  confirmed: "bg-purple-100 text-purple-600",
-  preparing: "bg-amber-100 text-amber-700",
-  ready_for_pickup: "bg-viridian-100 text-viridian-600",
-  assigned_to_rider: "bg-blue-100 text-blue-600",
-  in_transit: "bg-indigo-100 text-indigo-700",
+  pending: "bg-saffron-100 text-saffron-600",
+  confirmed: "bg-leaf-100 text-leaf-600",
+  preparing: "bg-saffron-100 text-saffron-700",
+  ready_for_pickup: "bg-success-100 text-success-600",
+  assigned_to_rider: "bg-info-100 text-info-600",
+  in_transit: "bg-info-100 text-info-700",
 };
 
 function minutesOverdue(lateAt: string | null, now: Date): number {
@@ -78,15 +78,15 @@ export function LateOrdersClient({ orders }: LateOrdersClientProps) {
       <div className="flex items-start justify-between mb-6">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-bold text-black-900">Late Orders</h1>
+            <h1 className="text-2xl font-bold text-ink-900">Late Orders</h1>
             {orders.length > 0 && (
-              <span className="flex items-center gap-1 bg-cinnabar-500 text-white text-xs font-semibold px-2 py-0.5 rounded-full">
+              <span className="flex items-center gap-1 bg-danger text-white text-xs font-semibold px-2 py-0.5 rounded-full">
                 <AlertTriangle size={11} />
                 {orders.length}
               </span>
             )}
           </div>
-          <p className="text-sm text-black-500 mt-0.5">
+          <p className="text-sm text-ink-500 mt-0.5">
             Orders past their estimated delivery time
           </p>
         </div>
@@ -94,44 +94,44 @@ export function LateOrdersClient({ orders }: LateOrdersClientProps) {
 
       {/* Empty state */}
       {orders.length === 0 && (
-        <div className="bg-white rounded-2xl border border-black-200 py-16 flex flex-col items-center justify-center gap-3">
-          <div className="w-12 h-12 rounded-full bg-viridian-100 flex items-center justify-center">
-            <CheckCircle size={24} className="text-viridian-500" />
+        <div className="bg-surface rounded-2xl border border-ink-200 py-16 flex flex-col items-center justify-center gap-3">
+          <div className="w-12 h-12 rounded-full bg-success-100 flex items-center justify-center">
+            <CheckCircle size={24} className="text-success-500" />
           </div>
-          <p className="text-sm font-medium text-black-900">No late orders right now</p>
-          <p className="text-xs text-black-400">All active orders are within their delivery window</p>
+          <p className="text-sm font-medium text-ink-900">No late orders right now</p>
+          <p className="text-xs text-ink-400">All active orders are within their delivery window</p>
         </div>
       )}
 
       {/* Desktop table */}
       {orders.length > 0 && (
         <>
-          <div className="hidden md:block bg-white rounded-2xl border border-black-200 overflow-hidden">
+          <div className="hidden md:block bg-surface rounded-2xl border border-ink-200 overflow-hidden">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-black-200 bg-black-50">
-                  <th className="text-left px-4 py-3 text-xs font-semibold text-black-500 uppercase tracking-wide">
+                <tr className="border-b border-ink-200 bg-ink-50">
+                  <th className="text-left px-4 py-3 text-xs font-semibold text-ink-500 uppercase tracking-wide">
                     #
                   </th>
-                  <th className="text-left px-4 py-3 text-xs font-semibold text-black-500 uppercase tracking-wide">
+                  <th className="text-left px-4 py-3 text-xs font-semibold text-ink-500 uppercase tracking-wide">
                     Restaurant
                   </th>
-                  <th className="text-left px-4 py-3 text-xs font-semibold text-black-500 uppercase tracking-wide">
+                  <th className="text-left px-4 py-3 text-xs font-semibold text-ink-500 uppercase tracking-wide">
                     Order
                   </th>
-                  <th className="text-left px-4 py-3 text-xs font-semibold text-black-500 uppercase tracking-wide">
+                  <th className="text-left px-4 py-3 text-xs font-semibold text-ink-500 uppercase tracking-wide">
                     Customer
                   </th>
-                  <th className="text-left px-4 py-3 text-xs font-semibold text-black-500 uppercase tracking-wide">
+                  <th className="text-left px-4 py-3 text-xs font-semibold text-ink-500 uppercase tracking-wide">
                     Status
                   </th>
-                  <th className="text-left px-4 py-3 text-xs font-semibold text-black-500 uppercase tracking-wide">
+                  <th className="text-left px-4 py-3 text-xs font-semibold text-ink-500 uppercase tracking-wide">
                     ETA
                   </th>
-                  <th className="text-left px-4 py-3 text-xs font-semibold text-black-500 uppercase tracking-wide">
+                  <th className="text-left px-4 py-3 text-xs font-semibold text-ink-500 uppercase tracking-wide">
                     Overdue
                   </th>
-                  <th className="text-right px-4 py-3 text-xs font-semibold text-black-500 uppercase tracking-wide">
+                  <th className="text-right px-4 py-3 text-xs font-semibold text-ink-500 uppercase tracking-wide">
                     Total
                   </th>
                 </tr>
@@ -142,33 +142,33 @@ export function LateOrdersClient({ orders }: LateOrdersClientProps) {
                   return (
                     <tr
                       key={order.id}
-                      className="border-b border-black-200 last:border-0 hover:bg-black-50 transition-colors"
+                      className="border-b border-ink-200 last:border-0 hover:bg-ink-50 transition-colors"
                     >
-                      <td className="px-4 py-3 text-black-400 text-xs">{idx + 1}</td>
+                      <td className="px-4 py-3 text-ink-400 text-xs">{idx + 1}</td>
                       <td className="px-4 py-3">
                         {order.restaurants ? (
                           <Link
                             href={`/admin/merchants/${order.restaurants.id}`}
-                            className="font-medium text-black-900 hover:text-purple-500 transition-colors"
+                            className="font-medium text-ink-900 hover:text-leaf-500 transition-colors"
                           >
                             {order.restaurants.name}
                           </Link>
                         ) : (
-                          <span className="text-black-900">—</span>
+                          <span className="text-ink-900">—</span>
                         )}
                       </td>
                       <td className="px-4 py-3">
-                        <p className="font-mono text-black-900 text-xs">
+                        <p className="font-mono text-ink-900 text-xs">
                           #{order.order_number}
                         </p>
-                        <p className="text-xs text-black-400 mt-0.5 capitalize">
+                        <p className="text-xs text-ink-400 mt-0.5 capitalize">
                           {order.fulfillment_type?.replace(/_/g, " ")}
                         </p>
                       </td>
                       <td className="px-4 py-3">
-                        <p className="text-black-900">{order.customer_name ?? "—"}</p>
+                        <p className="text-ink-900">{order.customer_name ?? "—"}</p>
                         {order.customer_phone && (
-                          <p className="text-xs text-black-400 mt-0.5 flex items-center gap-1">
+                          <p className="text-xs text-ink-400 mt-0.5 flex items-center gap-1">
                             <Phone size={10} />
                             {order.customer_phone}
                           </p>
@@ -178,7 +178,7 @@ export function LateOrdersClient({ orders }: LateOrdersClientProps) {
                         <span
                           className={cn(
                             "text-xs px-2 py-0.5 rounded-full font-medium",
-                            STATUS_STYLES[order.status] ?? "bg-black-100 text-black-500"
+                            STATUS_STYLES[order.status] ?? "bg-ink-100 text-ink-500"
                           )}
                         >
                           {STATUS_LABELS[order.status] ?? order.status}
@@ -186,7 +186,7 @@ export function LateOrdersClient({ orders }: LateOrdersClientProps) {
                       </td>
                       <td className="px-4 py-3">
                         {order.estimated_delivery_at ? (
-                          <p className="text-xs text-black-500 flex items-center gap-1">
+                          <p className="text-xs text-ink-500 flex items-center gap-1">
                             <Clock size={11} />
                             {new Date(order.estimated_delivery_at).toLocaleTimeString([], {
                               hour: "2-digit",
@@ -194,7 +194,7 @@ export function LateOrdersClient({ orders }: LateOrdersClientProps) {
                             })}
                           </p>
                         ) : (
-                          <span className="text-xs text-black-400">—</span>
+                          <span className="text-xs text-ink-400">—</span>
                         )}
                       </td>
                       <td className="px-4 py-3">
@@ -202,16 +202,16 @@ export function LateOrdersClient({ orders }: LateOrdersClientProps) {
                           className={cn(
                             "text-xs font-semibold px-2 py-0.5 rounded-full",
                             overdue >= 30
-                              ? "bg-cinnabar-100 text-cinnabar-600"
+                              ? "bg-pepper-100 text-pepper-600"
                               : overdue >= 15
-                              ? "bg-dixie-100 text-dixie-700"
-                              : "bg-amber-100 text-amber-700"
+                              ? "bg-saffron-100 text-saffron-700"
+                              : "bg-saffron-100 text-saffron-700"
                           )}
                         >
                           {overdue}m overdue
                         </span>
                       </td>
-                      <td className="px-4 py-3 text-right font-medium text-black-900">
+                      <td className="px-4 py-3 text-right font-medium text-ink-900">
                         {formatKobo(order.total_kobo)}
                       </td>
                     </tr>
@@ -228,21 +228,21 @@ export function LateOrdersClient({ orders }: LateOrdersClientProps) {
               return (
                 <div
                   key={order.id}
-                  className="bg-white rounded-2xl border border-black-200 px-4 py-4 space-y-3"
+                  className="bg-surface rounded-2xl border border-ink-200 px-4 py-4 space-y-3"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div>
                       {order.restaurants ? (
                         <Link
                           href={`/admin/merchants/${order.restaurants.id}`}
-                          className="font-semibold text-black-900 hover:text-purple-500 transition-colors text-sm"
+                          className="font-semibold text-ink-900 hover:text-leaf-500 transition-colors text-sm"
                         >
                           {order.restaurants.name}
                         </Link>
                       ) : (
-                        <span className="font-semibold text-black-900 text-sm">—</span>
+                        <span className="font-semibold text-ink-900 text-sm">—</span>
                       )}
-                      <p className="font-mono text-xs text-black-400 mt-0.5">
+                      <p className="font-mono text-xs text-ink-400 mt-0.5">
                         #{order.order_number}
                       </p>
                     </div>
@@ -250,10 +250,10 @@ export function LateOrdersClient({ orders }: LateOrdersClientProps) {
                       className={cn(
                         "text-xs font-semibold px-2 py-0.5 rounded-full flex-shrink-0",
                         overdue >= 30
-                          ? "bg-cinnabar-100 text-cinnabar-600"
+                          ? "bg-pepper-100 text-pepper-600"
                           : overdue >= 15
-                          ? "bg-dixie-100 text-dixie-700"
-                          : "bg-amber-100 text-amber-700"
+                          ? "bg-saffron-100 text-saffron-700"
+                          : "bg-saffron-100 text-saffron-700"
                       )}
                     >
                       {overdue}m overdue
@@ -264,30 +264,30 @@ export function LateOrdersClient({ orders }: LateOrdersClientProps) {
                     <span
                       className={cn(
                         "text-xs px-2 py-0.5 rounded-full font-medium",
-                        STATUS_STYLES[order.status] ?? "bg-black-100 text-black-500"
+                        STATUS_STYLES[order.status] ?? "bg-ink-100 text-ink-500"
                       )}
                     >
                       {STATUS_LABELS[order.status] ?? order.status}
                     </span>
-                    <span className="text-xs text-black-400 capitalize">
+                    <span className="text-xs text-ink-400 capitalize">
                       {order.fulfillment_type?.replace(/_/g, " ")}
                     </span>
                   </div>
 
                   <div className="flex items-center justify-between text-sm">
                     <div>
-                      <p className="text-black-900 text-sm">{order.customer_name ?? "—"}</p>
+                      <p className="text-ink-900 text-sm">{order.customer_name ?? "—"}</p>
                       {order.customer_phone && (
-                        <p className="text-xs text-black-400 flex items-center gap-1 mt-0.5">
+                        <p className="text-xs text-ink-400 flex items-center gap-1 mt-0.5">
                           <Phone size={10} />
                           {order.customer_phone}
                         </p>
                       )}
                     </div>
                     <div className="text-right">
-                      <p className="font-semibold text-black-900">{formatKobo(order.total_kobo)}</p>
+                      <p className="font-semibold text-ink-900">{formatKobo(order.total_kobo)}</p>
                       {order.estimated_delivery_at && (
-                        <p className="text-xs text-black-400 flex items-center gap-1 mt-0.5 justify-end">
+                        <p className="text-xs text-ink-400 flex items-center gap-1 mt-0.5 justify-end">
                           <Clock size={10} />
                           ETA{" "}
                           {new Date(order.estimated_delivery_at).toLocaleTimeString([], {

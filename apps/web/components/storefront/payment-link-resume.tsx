@@ -41,14 +41,14 @@ export function PaymentLinkResume({ token, restaurantId, restaurantSlug, restaur
     } catch (e) { setError(e instanceof Error ? e.message : "Unable to resume payment."); setBusy(false); }
   }
   return <main className="mx-auto max-w-lg px-5 py-12">
-    <div className="rounded-2xl border border-black-100 bg-white p-6 shadow-sm">
-      <p className="text-sm text-black-500">{restaurantName}</p>
+    <div className="rounded-2xl border border-ink-100 bg-surface p-6 shadow-sm">
+      <p className="text-sm text-ink-500">{restaurantName}</p>
       <h1 className="mt-2 text-2xl font-bold">{payment?.status === "paid" ? "Your order is paid" : "Continue your payment"}</h1>
-      <p className="mt-3 text-sm text-black-500">{payment?.status === "paid" ? "You can follow your order below." : "Your order details are saved. If you have already transferred, check payment status before paying again."}</p>
-      {payment && <div className="my-6 space-y-2"><p className="text-3xl font-bold">{formatKobo(payment.totalKobo)}</p><p>{payment.customerName}</p><p className="text-sm text-black-500">{payment.fulfillmentType === "pickup" ? "Pickup at the restaurant" : payment.deliveryAddress}</p></div>}
-      {error && <p role="alert" className="my-4 text-sm text-cinnabar-500">{error}</p>}
+      <p className="mt-3 text-sm text-ink-500">{payment?.status === "paid" ? "You can follow your order below." : "Your order details are saved. If you have already transferred, check payment status before paying again."}</p>
+      {payment && <div className="my-6 space-y-2"><p className="text-3xl font-bold">{formatKobo(payment.totalKobo)}</p><p>{payment.customerName}</p><p className="text-sm text-ink-500">{payment.fulfillmentType === "pickup" ? "Pickup at the restaurant" : payment.deliveryAddress}</p></div>}
+      {error && <p role="alert" className="my-4 text-sm text-pepper-500">{error}</p>}
       <button disabled={busy} onClick={resume} className="mt-4 w-full rounded-xl bg-primary px-5 py-3 font-bold text-white disabled:opacity-50">{busy ? "Opening payment…" : payment?.status === "paid" ? "Track order" : "Continue payment"}</button>
-      {payment && payment.status !== "paid" && <button onClick={() => track(payment)} className="mt-3 w-full rounded-xl border border-black-200 px-5 py-3 font-semibold">Check payment status</button>}
+      {payment && payment.status !== "paid" && <button onClick={() => track(payment)} className="mt-3 w-full rounded-xl border border-ink-200 px-5 py-3 font-semibold">Check payment status</button>}
     </div>
   </main>;
 }

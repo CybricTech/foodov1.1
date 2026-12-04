@@ -49,19 +49,19 @@ export default async function OrderSuccessPage({ params }: SuccessPageProps) {
 
   if (!order) {
     return (
-      <div className="min-h-screen bg-black-50 flex items-center justify-center px-4">
+      <div className="min-h-screen bg-canvas flex items-center justify-center px-4">
         <div className="text-center space-y-3">
-          <div className="w-12 h-12 rounded-full bg-black-100 flex items-center justify-center mx-auto animate-pulse">
-            <Clock size={24} className="text-black-400" />
+          <div className="w-12 h-12 rounded-full bg-ink-100 flex items-center justify-center mx-auto animate-pulse">
+            <Clock size={24} className="text-ink-400" />
           </div>
-          <p className="text-sm font-medium text-black-600">Confirming your order…</p>
-          <p className="text-xs text-black-400">This usually takes a few seconds.</p>
+          <p className="text-sm font-medium text-ink-600">Confirming your order…</p>
+          <p className="text-xs text-ink-400">This usually takes a few seconds.</p>
         </div>
       </div>
     );
   }
 
-  const brandColor = restaurant.primary_color ?? "#2D6A4F";
+  const brandColor = restaurant.primary_color ?? "#0D5C45";
   const isDelivery = order.fulfillment_type === "delivery";
 
   const placedAt = new Date(order.created_at);
@@ -84,7 +84,7 @@ export default async function OrderSuccessPage({ params }: SuccessPageProps) {
     : null;
 
   return (
-    <div className="min-h-screen bg-black-50 pb-10">
+    <div className="min-h-screen bg-canvas pb-10">
       {/* ── Branded Header ─────────────────────────────────────────── */}
       <div
         className="px-4 pt-6 pb-8 text-white relative overflow-hidden"
@@ -116,7 +116,7 @@ export default async function OrderSuccessPage({ params }: SuccessPageProps) {
 
         <div className="flex items-center gap-4 relative z-10">
           {restaurant.logo_url ? (
-            <div className="relative w-18 h-18 rounded-2xl overflow-hidden border-2 border-white/40 bg-white flex-shrink-0 shadow-lg">
+            <div className="relative w-18 h-18 rounded-2xl overflow-hidden border-2 border-white/40 bg-surface flex-shrink-0 shadow-lg">
               <Image
                 src={transformImage(restaurant.logo_url, { width: 72, height: 72 })}
                 alt={restaurant.name}
@@ -132,7 +132,7 @@ export default async function OrderSuccessPage({ params }: SuccessPageProps) {
           )}
           <div>
             <div className="flex items-center gap-2">
-              <div className="w-7 h-7 rounded-full bg-white flex items-center justify-center">
+              <div className="w-7 h-7 rounded-full bg-surface flex items-center justify-center">
                 <CheckCircle size={16} style={{ color: brandColor }} strokeWidth={2.5} />
               </div>
               <h1 className="text-2xl font-bold">Payment successful</h1>
@@ -146,12 +146,12 @@ export default async function OrderSuccessPage({ params }: SuccessPageProps) {
 
       <div className="px-4 -mt-4 space-y-4 relative z-10">
         {/* ── Order Receipt Card ───────────────────────────────────── */}
-        <div className="bg-white rounded-2xl border border-black-100 shadow-sm p-5 space-y-5">
+        <div className="bg-surface rounded-2xl border border-ink-100 shadow-sm p-5 space-y-5">
           {/* Order number + brand icon */}
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-xs text-black-400 font-medium">Order number</p>
-              <p className="text-3xl font-black text-black-900 mt-0.5 tracking-tight">
+              <p className="text-xs text-ink-400 font-medium">Order number</p>
+              <p className="text-3xl font-black text-ink-900 mt-0.5 tracking-tight">
                 #{order.order_number}
               </p>
             </div>
@@ -167,24 +167,24 @@ export default async function OrderSuccessPage({ params }: SuccessPageProps) {
           <div className="grid grid-cols-2 gap-3 text-sm">
             <div className="rounded-xl px-3 py-2.5" style={{ backgroundColor: `${brandColor}08` }}>
               <p className="text-xs mb-0.5" style={{ color: `${brandColor}aa` }}>Placed at</p>
-              <p className="font-bold text-black-900">{placedTime}</p>
+              <p className="font-bold text-ink-900">{placedTime}</p>
             </div>
             <div className="rounded-xl px-3 py-2.5" style={{ backgroundColor: `${brandColor}08` }}>
               <p className="text-xs mb-0.5" style={{ color: `${brandColor}aa` }}>
                 Ready by
               </p>
-              <p className="font-bold text-black-900">{eta ?? "—"}</p>
+              <p className="font-bold text-ink-900">{eta ?? "—"}</p>
             </div>
           </div>
         </div>
 
         {/* ── Order Items Card ─────────────────────────────────────── */}
-        <div className="bg-white rounded-2xl border border-black-100 shadow-sm overflow-hidden">
-          <div className="px-4 py-3 border-b border-black-100 flex items-center gap-2">
+        <div className="bg-surface rounded-2xl border border-ink-100 shadow-sm overflow-hidden">
+          <div className="px-4 py-3 border-b border-ink-100 flex items-center gap-2">
             <div className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: brandColor }} />
-            <h2 className="font-bold text-black-900 text-sm">Your order</h2>
+            <h2 className="font-bold text-ink-900 text-sm">Your order</h2>
           </div>
-          <div className="divide-y divide-black-50">
+          <div className="divide-y divide-ink-50">
             {(order.order_items as Array<{
               id: string;
               item_name: string;
@@ -196,11 +196,11 @@ export default async function OrderSuccessPage({ params }: SuccessPageProps) {
                 key={item.id}
                 className="px-4 py-3 flex justify-between items-center"
               >
-                <span className="text-sm text-black-900">
+                <span className="text-sm text-ink-900">
                   <span className="font-bold" style={{ color: brandColor }}>{item.quantity}×</span>{" "}
                   {item.item_name}
                 </span>
-                <span className="text-sm font-bold text-black-900">
+                <span className="text-sm font-bold text-ink-900">
                   {formatKobo(item.line_total_kobo)}
                 </span>
               </div>
@@ -209,26 +209,26 @@ export default async function OrderSuccessPage({ params }: SuccessPageProps) {
           <div className="px-4 py-3 space-y-2" style={{ backgroundColor: `${brandColor}06` }}>
             {Number(order.subtotal_kobo) > 0 && (
               <div className="flex items-center justify-between text-sm">
-                <span className="text-black-500">Subtotal</span>
-                <span className="text-black-900">{formatKobo(Number(order.subtotal_kobo))}</span>
+                <span className="text-ink-500">Subtotal</span>
+                <span className="text-ink-900">{formatKobo(Number(order.subtotal_kobo))}</span>
               </div>
             )}
             {isDelivery && Number(order.delivery_fee_kobo) > 0 && (
               <div className="flex items-center justify-between text-sm">
-                <span className="text-black-500">Delivery fee</span>
-                <span className="text-black-900">{formatKobo(Number(order.delivery_fee_kobo))}</span>
+                <span className="text-ink-500">Delivery fee</span>
+                <span className="text-ink-900">{formatKobo(Number(order.delivery_fee_kobo))}</span>
               </div>
             )}
             {Number(order.vat_kobo) > 0 && (
               <div className="flex items-center justify-between text-sm">
-                <span className="text-black-500">VAT</span>
-                <span className="text-black-900">{formatKobo(Number(order.vat_kobo))}</span>
+                <span className="text-ink-500">VAT</span>
+                <span className="text-ink-900">{formatKobo(Number(order.vat_kobo))}</span>
               </div>
             )}
             {Number(order.service_fee_kobo) > 0 && (
               <div className="flex items-center justify-between text-sm">
-                <span className="text-black-500">Service fee</span>
-                <span className="text-black-900">{formatKobo(Number(order.service_fee_kobo))}</span>
+                <span className="text-ink-500">Service fee</span>
+                <span className="text-ink-900">{formatKobo(Number(order.service_fee_kobo))}</span>
               </div>
             )}
             {Number((order as { discount_kobo?: number }).discount_kobo) > 0 && (
@@ -244,45 +244,45 @@ export default async function OrderSuccessPage({ params }: SuccessPageProps) {
                 </span>
               </div>
             )}
-            <div className="flex items-center justify-between text-sm border-t border-black-100 pt-2">
-              <span className="font-black text-black-900">Total paid</span>
-              <span className="font-black text-black-900">{formatKobo(Number(order.total_kobo))}</span>
+            <div className="flex items-center justify-between text-sm border-t border-ink-100 pt-2">
+              <span className="font-black text-ink-900">Total paid</span>
+              <span className="font-black text-ink-900">{formatKobo(Number(order.total_kobo))}</span>
             </div>
           </div>
         </div>
 
         {/* ── Customer & Delivery Details ──────────────────────────── */}
-        <div className="bg-white rounded-2xl border border-black-100 shadow-sm p-5 space-y-3">
+        <div className="bg-surface rounded-2xl border border-ink-100 shadow-sm p-5 space-y-3">
           <div className="flex items-center gap-2 mb-1">
             <div className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: brandColor }} />
-            <h2 className="font-bold text-black-900 text-sm">Order details</h2>
+            <h2 className="font-bold text-ink-900 text-sm">Order details</h2>
           </div>
 
           <div className="space-y-3 text-sm">
             <div className="flex items-start gap-2.5">
-              <Phone size={14} className="text-black-400 mt-0.5 flex-shrink-0" />
+              <Phone size={14} className="text-ink-400 mt-0.5 flex-shrink-0" />
               <div>
-                <p className="text-black-900 font-medium">{order.customer_name}</p>
-                <p className="text-black-500">{order.customer_phone}</p>
+                <p className="text-ink-900 font-medium">{order.customer_name}</p>
+                <p className="text-ink-500">{order.customer_phone}</p>
               </div>
             </div>
 
             {isDelivery && order.delivery_address && (
               <div className="flex items-start gap-2.5">
-                <MapPin size={14} className="text-black-400 mt-0.5 flex-shrink-0" />
+                <MapPin size={14} className="text-ink-400 mt-0.5 flex-shrink-0" />
                 <div>
-                  <p className="text-black-500">Delivery to</p>
-                  <p className="text-black-900 font-medium">{order.delivery_address}</p>
+                  <p className="text-ink-500">Delivery to</p>
+                  <p className="text-ink-900 font-medium">{order.delivery_address}</p>
                 </div>
               </div>
             )}
 
             {!isDelivery && (
               <div className="flex items-start gap-2.5">
-                <Store size={14} className="text-black-400 mt-0.5 flex-shrink-0" />
+                <Store size={14} className="text-ink-400 mt-0.5 flex-shrink-0" />
                 <div>
-                  <p className="text-black-500">Pickup from</p>
-                  <p className="text-black-900 font-medium">{restaurant.address ?? restaurant.name}</p>
+                  <p className="text-ink-500">Pickup from</p>
+                  <p className="text-ink-900 font-medium">{restaurant.address ?? restaurant.name}</p>
                 </div>
               </div>
             )}
@@ -290,7 +290,7 @@ export default async function OrderSuccessPage({ params }: SuccessPageProps) {
             {order.special_instructions && (
               <div className="rounded-xl px-3 py-2.5" style={{ backgroundColor: `${brandColor}08` }}>
                 <p className="text-xs font-medium mb-1" style={{ color: `${brandColor}aa` }}>Special instructions</p>
-                <p className="text-sm text-black-600 italic">{order.special_instructions}</p>
+                <p className="text-sm text-ink-600 italic">{order.special_instructions}</p>
               </div>
             )}
           </div>
@@ -307,7 +307,7 @@ export default async function OrderSuccessPage({ params }: SuccessPageProps) {
           </Link>
           <Link
             href={`/${params.restaurant_slug}/orders/${order.id}`}
-            className="block w-full text-center py-3.5 rounded-2xl font-semibold text-sm border text-black-700 hover:bg-black-50 transition-colors"
+            className="block w-full text-center py-3.5 rounded-2xl font-semibold text-sm border text-ink-700 hover:bg-ink-50 transition-colors"
             style={{ borderColor: `${brandColor}40` }}
           >
             Track your order

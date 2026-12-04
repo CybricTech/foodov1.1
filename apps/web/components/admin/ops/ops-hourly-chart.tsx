@@ -84,13 +84,13 @@ export function OpsHourlyChart({
   }, [hourlyToday, hourlyYesterday]);
 
   return (
-    <div className="bg-white rounded-2xl border border-black-200 p-4">
+    <div className="bg-surface rounded-2xl border border-ink-200 p-4">
       <div className="flex items-center justify-between gap-2">
-        <p className="text-xs font-semibold text-black-500 uppercase tracking-widest">
+        <p className="text-xs font-semibold text-ink-500 uppercase tracking-widest">
           Hourly Throughput
         </p>
         <div className="flex items-center gap-2">
-          <span className="text-[11px] text-black-400">
+          <span className="text-[11px] text-ink-400">
             today vs yesterday
           </span>
           <button
@@ -102,7 +102,7 @@ export function OpsHourlyChart({
                 ? "Collapse hourly throughput chart"
                 : "Expand hourly throughput chart"
             }
-            className="h-10 w-10 rounded-full flex items-center justify-center text-black-500 hover:bg-black-50 transition-colors"
+            className="h-10 w-10 rounded-full flex items-center justify-center text-ink-500 hover:bg-ink-50 transition-colors"
           >
             <ChevronDown
               className={cn(
@@ -116,7 +116,7 @@ export function OpsHourlyChart({
 
       {open &&
         (isEmptyDay ? (
-          <p className="text-black-400 text-sm py-10 text-center">
+          <p className="text-ink-400 text-sm py-10 text-center">
             No orders yet today
           </p>
         ) : (
@@ -126,19 +126,19 @@ export function OpsHourlyChart({
                 <ComposedChart data={chartData}>
                   <CartesianGrid
                     strokeDasharray="3 3"
-                    stroke="#F2F2F2"
+                    stroke="rgb(var(--c-ink-100))"
                   />
                   <XAxis
                     dataKey="hour"
-                    tick={{ fontSize: 11, fill: "#9E9E9E" }}
-                    axisLine={{ stroke: "#E0E0E0" }}
+                    tick={{ fontSize: 11, fill: "rgb(var(--c-ink-400))" }}
+                    axisLine={{ stroke: "rgb(var(--c-ink-200))" }}
                     tickLine={false}
                   />
                   <YAxis
                     yAxisId="orders"
                     allowDecimals={false}
                     width={36}
-                    tick={{ fontSize: 11, fill: "#9E9E9E" }}
+                    tick={{ fontSize: 11, fill: "rgb(var(--c-ink-400))" }}
                     axisLine={false}
                     tickLine={false}
                   />
@@ -146,7 +146,7 @@ export function OpsHourlyChart({
                     yAxisId="gmv"
                     orientation="right"
                     width={52}
-                    tick={{ fontSize: 11, fill: "#9E9E9E" }}
+                    tick={{ fontSize: 11, fill: "rgb(var(--c-ink-400))" }}
                     axisLine={false}
                     tickLine={false}
                     tickFormatter={(v: number) => formatChartKobo(v)}
@@ -161,14 +161,14 @@ export function OpsHourlyChart({
                   <Bar
                     dataKey="ordersToday"
                     name="Orders today"
-                    fill="#1F8A66"
+                    fill="rgb(var(--c-leaf-500))"
                     radius={[4, 4, 0, 0]}
                     maxBarSize={14}
                   />
                   <Bar
                     dataKey="ordersYesterday"
                     name="Orders yesterday"
-                    fill="#DCEFE6"
+                    fill="rgb(var(--c-leaf-100))"
                     radius={[4, 4, 0, 0]}
                     maxBarSize={14}
                   />
@@ -176,7 +176,7 @@ export function OpsHourlyChart({
                     type="monotone"
                     dataKey="gmvToday"
                     name="GMV today"
-                    stroke="#0E9F6E"
+                    stroke="rgb(var(--c-leaf-500))"
                     strokeWidth={2}
                     dot={false}
                     yAxisId="gmv"
@@ -185,7 +185,7 @@ export function OpsHourlyChart({
                     type="monotone"
                     dataKey="gmvYesterday"
                     name="GMV yesterday"
-                    stroke="#9E9E9E"
+                    stroke="rgb(var(--c-ink-400))"
                     strokeWidth={2}
                     strokeDasharray="4 4"
                     dot={false}
@@ -195,20 +195,20 @@ export function OpsHourlyChart({
               </ResponsiveContainer>
             </div>
 
-            <div className="flex flex-wrap items-center gap-4 mt-3 text-xs text-black-400">
+            <div className="flex flex-wrap items-center gap-4 mt-3 text-xs text-ink-400">
               <span className="flex items-center gap-1.5">
-                <span className="w-3 h-3 rounded-sm bg-[#1F8A66]" /> Orders
+                <span className="w-3 h-3 rounded-sm bg-leaf-500" /> Orders
                 today
               </span>
               <span className="flex items-center gap-1.5">
-                <span className="w-3 h-3 rounded-sm bg-[#DCEFE6]" /> Orders
+                <span className="w-3 h-3 rounded-sm bg-leaf-100" /> Orders
                 yesterday
               </span>
               <span className="flex items-center gap-1.5">
-                <span className="w-3 h-0.5 bg-[#0E9F6E]" /> GMV today
+                <span className="w-3 h-0.5 bg-leaf-500" /> GMV today
               </span>
               <span className="flex items-center gap-1.5">
-                <span className="w-3 h-0.5 bg-[#9E9E9E]" /> GMV yesterday
+                <span className="w-3 h-0.5 bg-ink-400" /> GMV yesterday
               </span>
             </div>
           </>

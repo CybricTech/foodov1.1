@@ -40,7 +40,7 @@ export function FinanceExportButton({ type, fromDate, toDate }: FinanceExportBut
     <button
       onClick={exportCSV}
       disabled={exporting}
-      className="text-sm font-semibold border border-black-200 hover:border-black-400 text-black-700 px-4 py-1.5 rounded-lg disabled:opacity-40 transition-colors"
+      className="text-sm font-semibold border border-ink-200 hover:border-ink-400 text-ink-700 px-4 py-1.5 rounded-lg disabled:opacity-40 transition-colors"
     >
       {exporting ? "Exporting…" : "Export CSV"}
     </button>

@@ -13,7 +13,7 @@ export function FinanceTabs() {
   const pathname = usePathname();
 
   return (
-    <div className="flex items-center gap-1 border-b border-black-200">
+    <div className="flex items-center gap-1 border-b border-ink-200">
       {TABS.map((tab) => {
         const active = pathname === tab.href;
         return (
@@ -22,8 +22,8 @@ export function FinanceTabs() {
             href={tab.href}
             className={`px-3 py-2 text-sm font-medium border-b-2 -mb-px transition-colors ${
               active
-                ? "border-purple-500 text-purple-600"
-                : "border-transparent text-black-500 hover:text-black-900"
+                ? "border-leaf-500 text-leaf-600"
+                : "border-transparent text-ink-500 hover:text-ink-900"
             }`}
           >
             {tab.label}

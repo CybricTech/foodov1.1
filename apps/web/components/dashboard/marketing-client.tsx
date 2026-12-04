@@ -51,7 +51,7 @@ interface MarketingClientProps {
 }
 
 const INPUT_CLS =
-  "w-full px-3.5 py-2.5 rounded-xl border border-black-200 text-sm focus:outline-none focus:border-purple-500 bg-white";
+  "w-full px-3.5 py-2.5 rounded-xl border border-ink-200 text-sm focus:outline-none focus:border-leaf-500 bg-surface";
 
 /* ------------------------------------------------------------------ */
 /*  Status derivation                                                   */
@@ -71,12 +71,12 @@ function deriveStatus(d: Discount, now = new Date()): DiscountStatus {
 }
 
 const STATUS_STYLES: Record<DiscountStatus, string> = {
-  active: "bg-viridian-100 text-viridian-700",
-  paused: "bg-black-100 text-black-500",
-  scheduled: "bg-purple-50 text-purple-700",
-  expired: "bg-cinnabar-100 text-cinnabar-600",
-  used_up: "bg-orange-100 text-orange-700",
-  archived: "bg-black-100 text-black-400",
+  active: "bg-success-100 text-success-700",
+  paused: "bg-ink-100 text-ink-500",
+  scheduled: "bg-leaf-50 text-leaf-700",
+  expired: "bg-pepper-100 text-pepper-600",
+  used_up: "bg-saffron-100 text-saffron-700",
+  archived: "bg-ink-100 text-ink-400",
 };
 
 const STATUS_LABELS: Record<DiscountStatus, string> = {
@@ -242,24 +242,24 @@ export function MarketingClient({
   return (
     <div className="md:p-6 pb-24">
       {/* Header */}
-      <div className="bg-white md:rounded-2xl border-b md:border border-black-100">
+      <div className="bg-surface md:rounded-2xl border-b md:border border-ink-100">
         <div className="px-4 py-4 flex flex-wrap gap-3 items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <span className="w-9 h-9 rounded-xl bg-purple-50 flex items-center justify-center">
-              <Megaphone size={18} className="text-purple-600" />
+            <span className="w-9 h-9 rounded-xl bg-leaf-50 flex items-center justify-center">
+              <Megaphone size={18} className="text-leaf-600" />
             </span>
             <div>
-              <h1 className="font-bold text-black-900 text-lg leading-tight">
+              <h1 className="font-bold text-ink-900 text-lg leading-tight">
                 Marketing
               </h1>
               {activeTab === "offers" && (
-                <p className="text-xs text-black-400">
+                <p className="text-xs text-ink-400">
                   {discounts.length} offer{discounts.length === 1 ? "" : "s"} ·{" "}
                   {activeCount} active
                 </p>
               )}
               {activeTab === "sms" && (
-                <p className="text-xs text-black-400">
+                <p className="text-xs text-ink-400">
                   {customerCounts.all} customer{customerCounts.all === 1 ? "" : "s"} reachable
                 </p>
               )}
@@ -268,7 +268,7 @@ export function MarketingClient({
           {activeTab === "offers" && (
             <button
               onClick={() => setCreating(true)}
-              className="text-sm text-white bg-purple-600 px-4 py-2.5 rounded-xl hover:bg-purple-700 transition-colors font-medium flex items-center gap-1.5"
+              className="text-sm text-white bg-brand px-4 py-2.5 rounded-xl hover:bg-brand-hover transition-colors font-medium flex items-center gap-1.5"
             >
               <Plus size={16} /> New offer
             </button>
@@ -276,14 +276,14 @@ export function MarketingClient({
         </div>
 
         {/* Tabs */}
-        <div className="flex border-t border-black-100 px-4">
+        <div className="flex border-t border-ink-100 px-4">
           <button
             onClick={() => setActiveTab("offers")}
             className={cn(
               "py-2.5 px-1 mr-5 text-sm font-medium border-b-2 transition-colors",
               activeTab === "offers"
-                ? "border-purple-600 text-purple-700"
-                : "border-transparent text-black-400 hover:text-black-700"
+                ? "border-leaf-600 text-leaf-700"
+                : "border-transparent text-ink-400 hover:text-ink-700"
             )}
           >
             Offers
@@ -293,8 +293,8 @@ export function MarketingClient({
             className={cn(
               "py-2.5 px-1 mr-5 text-sm font-medium border-b-2 transition-colors flex items-center gap-1.5",
               activeTab === "loyalty"
-                ? "border-purple-600 text-purple-700"
-                : "border-transparent text-black-400 hover:text-black-700"
+                ? "border-leaf-600 text-leaf-700"
+                : "border-transparent text-ink-400 hover:text-ink-700"
             )}
           >
             <Stamp size={14} />
@@ -305,8 +305,8 @@ export function MarketingClient({
             className={cn(
               "py-2.5 px-1 text-sm font-medium border-b-2 transition-colors flex items-center gap-1.5",
               activeTab === "sms"
-                ? "border-purple-600 text-purple-700"
-                : "border-transparent text-black-400 hover:text-black-700"
+                ? "border-leaf-600 text-leaf-700"
+                : "border-transparent text-ink-400 hover:text-ink-700"
             )}
           >
             <MessageSquare size={14} />
@@ -320,17 +320,17 @@ export function MarketingClient({
         <>
           {discounts.length === 0 ? (
             <div className="mt-10 flex flex-col items-center text-center px-6">
-              <span className="w-14 h-14 rounded-2xl bg-purple-50 flex items-center justify-center mb-4">
-                <Sparkles size={24} className="text-purple-600" />
+              <span className="w-14 h-14 rounded-2xl bg-leaf-50 flex items-center justify-center mb-4">
+                <Sparkles size={24} className="text-leaf-600" />
               </span>
-              <h2 className="font-bold text-black-900">No offers yet</h2>
-              <p className="text-sm text-black-400 mt-1 max-w-xs">
+              <h2 className="font-bold text-ink-900">No offers yet</h2>
+              <p className="text-sm text-ink-400 mt-1 max-w-xs">
                 Create a promo code or a time-based discount to bring customers back
                 and grow orders.
               </p>
               <button
                 onClick={() => setCreating(true)}
-                className="mt-5 text-sm text-white bg-purple-600 px-5 py-2.5 rounded-xl hover:bg-purple-700 transition-colors font-medium flex items-center gap-1.5"
+                className="mt-5 text-sm text-white bg-brand px-5 py-2.5 rounded-xl hover:bg-brand-hover transition-colors font-medium flex items-center gap-1.5"
               >
                 <Plus size={16} /> Create your first offer
               </button>
@@ -343,18 +343,18 @@ export function MarketingClient({
                 return (
                   <div
                     key={d.id}
-                    className="bg-white rounded-2xl border border-black-100 p-4 flex flex-col gap-3"
+                    className="bg-surface rounded-2xl border border-ink-100 p-4 flex flex-col gap-3"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex items-center gap-2.5 min-w-0">
-                        <span className="w-9 h-9 rounded-xl bg-black-50 flex items-center justify-center flex-shrink-0">
-                          <TypeIcon size={17} className="text-black-600" />
+                        <span className="w-9 h-9 rounded-xl bg-ink-50 flex items-center justify-center flex-shrink-0">
+                          <TypeIcon size={17} className="text-ink-600" />
                         </span>
                         <div className="min-w-0">
-                          <p className="font-semibold text-black-900 text-sm truncate">
+                          <p className="font-semibold text-ink-900 text-sm truncate">
                             {d.name}
                           </p>
-                          <p className="text-xs text-black-400">
+                          <p className="text-xs text-ink-400">
                             {describeValue(d)}
                           </p>
                         </div>
@@ -372,26 +372,26 @@ export function MarketingClient({
                     {/* Meta row */}
                     <div className="flex flex-wrap gap-1.5">
                       {d.trigger === "code" && d.code ? (
-                        <span className="inline-flex items-center gap-1 text-[11px] font-medium text-purple-700 bg-purple-50 px-2 py-0.5 rounded-md font-mono">
+                        <span className="inline-flex items-center gap-1 text-[11px] font-medium text-leaf-700 bg-leaf-50 px-2 py-0.5 rounded-md font-mono">
                           <Ticket size={12} /> {d.code}
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 text-[11px] font-medium text-black-500 bg-black-50 px-2 py-0.5 rounded-md">
+                        <span className="inline-flex items-center gap-1 text-[11px] font-medium text-ink-500 bg-ink-50 px-2 py-0.5 rounded-md">
                           <Clock size={12} /> Automatic
                         </span>
                       )}
                       {d.min_order_kobo > 0 && (
-                        <span className="text-[11px] font-medium text-black-500 bg-black-50 px-2 py-0.5 rounded-md">
+                        <span className="text-[11px] font-medium text-ink-500 bg-ink-50 px-2 py-0.5 rounded-md">
                           Min {formatKobo(d.min_order_kobo)}
                         </span>
                       )}
                       {d.fulfillment_type && (
-                        <span className="text-[11px] font-medium text-black-500 bg-black-50 px-2 py-0.5 rounded-md capitalize">
+                        <span className="text-[11px] font-medium text-ink-500 bg-ink-50 px-2 py-0.5 rounded-md capitalize">
                           {d.fulfillment_type} only
                         </span>
                       )}
                       {d.type === "free_delivery" && Array.isArray(d.delivery_zones) && d.delivery_zones.length > 0 && (
-                        <span className="inline-flex items-center gap-1 text-[11px] font-medium text-black-500 bg-black-50 px-2 py-0.5 rounded-md">
+                        <span className="inline-flex items-center gap-1 text-[11px] font-medium text-ink-500 bg-ink-50 px-2 py-0.5 rounded-md">
                           <MapPin size={12} /> {d.delivery_zones.length} area{d.delivery_zones.length > 1 ? "s" : ""}
                         </span>
                       )}
@@ -399,8 +399,8 @@ export function MarketingClient({
                         <span className={cn(
                           "inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-md",
                           d.free_delivery_dispatch === "own_rider"
-                            ? "text-emerald-700 bg-emerald-50"
-                            : "text-purple-700 bg-purple-50"
+                            ? "text-success-700 bg-success-50"
+                            : "text-leaf-700 bg-leaf-50"
                         )}>
                           {d.free_delivery_dispatch === "own_rider" ? <Truck size={12} /> : <Sparkles size={12} />}
                           {d.free_delivery_dispatch === "own_rider" ? "Own rider" : "Platform-funded"}
@@ -409,7 +409,7 @@ export function MarketingClient({
                     </div>
 
                     {/* Usage */}
-                    <div className="text-[11px] text-black-400">
+                    <div className="text-[11px] text-ink-400">
                       {d.times_redeemed} used
                       {d.usage_limit_total !== null &&
                         ` of ${d.usage_limit_total}`}
@@ -422,7 +422,7 @@ export function MarketingClient({
 
                     {/* Actions — archived promos are read-only history */}
                     {status === "archived" ? (
-                      <div className="pt-1 border-t border-black-50 text-[11px] text-black-400">
+                      <div className="pt-1 border-t border-ink-50 text-[11px] text-ink-400">
                         Archived
                         {d.archived_at
                           ? ` ${new Date(d.archived_at).toLocaleDateString("en-NG", {
@@ -434,15 +434,15 @@ export function MarketingClient({
                         · kept for history
                       </div>
                     ) : (
-                      <div className="flex items-center gap-1.5 pt-1 border-t border-black-50">
+                      <div className="flex items-center gap-1.5 pt-1 border-t border-ink-50">
                         <button
                           onClick={() => toggleActive(d)}
                           disabled={busyId === d.id}
                           className={cn(
                             "flex-1 text-xs font-medium px-2.5 py-2 rounded-lg flex items-center justify-center gap-1.5 transition-colors disabled:opacity-50",
                             d.is_active
-                              ? "text-black-600 hover:bg-black-50"
-                              : "text-viridian-700 hover:bg-viridian-100"
+                              ? "text-ink-600 hover:bg-ink-50"
+                              : "text-success-700 hover:bg-success-100"
                           )}
                         >
                           <Power size={13} />
@@ -451,14 +451,14 @@ export function MarketingClient({
                         <button
                           onClick={() => setEditing(d)}
                           disabled={busyId === d.id}
-                          className="flex-1 text-xs font-medium px-2.5 py-2 rounded-lg text-black-600 hover:bg-black-50 flex items-center justify-center gap-1.5 transition-colors disabled:opacity-50"
+                          className="flex-1 text-xs font-medium px-2.5 py-2 rounded-lg text-ink-600 hover:bg-ink-50 flex items-center justify-center gap-1.5 transition-colors disabled:opacity-50"
                         >
                           <Pencil size={13} /> Edit
                         </button>
                         <button
                           onClick={() => archive(d)}
                           disabled={busyId === d.id}
-                          className="text-xs font-medium px-2.5 py-2 rounded-lg text-cinnabar-600 hover:bg-cinnabar-100 flex items-center justify-center transition-colors disabled:opacity-50"
+                          className="text-xs font-medium px-2.5 py-2 rounded-lg text-pepper-600 hover:bg-pepper-100 flex items-center justify-center transition-colors disabled:opacity-50"
                           aria-label="Archive offer"
                         >
                           <Trash2 size={13} />
@@ -490,12 +490,12 @@ export function MarketingClient({
             />
           </div>
           <div className="absolute inset-0 flex items-start justify-center px-4 pt-12 md:pt-16">
-            <div className="bg-white border border-black-200 rounded-2xl shadow-lg px-6 py-6 text-center max-w-sm">
-              <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-purple-700 bg-purple-50 px-2.5 py-1 rounded-full">
+            <div className="bg-surface border border-ink-200 rounded-2xl shadow-lg px-6 py-6 text-center max-w-sm">
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-leaf-700 bg-leaf-50 px-2.5 py-1 rounded-full">
                 <Clock size={12} /> Coming soon
               </span>
-              <h3 className="font-bold text-black-900 mt-3">SMS Campaigns are almost here</h3>
-              <p className="text-sm text-black-500 mt-1.5">
+              <h3 className="font-bold text-ink-900 mt-3">SMS Campaigns are almost here</h3>
+              <p className="text-sm text-ink-500 mt-1.5">
                 We&rsquo;re finishing the discount integration that powers targeted campaigns.
                 You&rsquo;ll be able to message your customers shortly.
               </p>
@@ -599,11 +599,11 @@ function SmsComposer({
     <div className="px-4 md:px-0 mt-4 space-y-4">
       {/* Sender status banner */}
       {senderStatus === "approved" && senderName ? (
-        <div className="flex items-center gap-3 bg-viridian-50 border border-viridian-200 rounded-xl px-4 py-2.5">
-          <CheckCircle2 size={14} className="text-viridian-600 flex-shrink-0" />
-          <p className="text-xs text-viridian-700">
+        <div className="flex items-center gap-3 bg-success-50 border border-success-200 rounded-xl px-4 py-2.5">
+          <CheckCircle2 size={14} className="text-success-600 flex-shrink-0" />
+          <p className="text-xs text-success-700">
             Sending as{" "}
-            <span className="font-semibold text-viridian-900">{senderName}</span>
+            <span className="font-semibold text-success-900">{senderName}</span>
           </p>
         </div>
       ) : (
@@ -620,11 +620,11 @@ function SmsComposer({
 
       {/* Success result */}
       {result && (
-        <div className="flex items-start gap-3 bg-viridian-50 border border-viridian-200 rounded-xl px-4 py-3">
-          <CheckCircle2 size={16} className="text-viridian-600 flex-shrink-0 mt-0.5" />
+        <div className="flex items-start gap-3 bg-success-50 border border-success-200 rounded-xl px-4 py-3">
+          <CheckCircle2 size={16} className="text-success-600 flex-shrink-0 mt-0.5" />
           <div>
-            <p className="text-sm font-semibold text-viridian-800">Campaign sent</p>
-            <p className="text-xs text-viridian-700 mt-0.5">
+            <p className="text-sm font-semibold text-success-800">Campaign sent</p>
+            <p className="text-xs text-success-700 mt-0.5">
               {result.sent} delivered · {result.failed > 0 ? `${result.failed} failed · ` : ""}{result.total} total recipients
             </p>
           </div>
@@ -632,8 +632,8 @@ function SmsComposer({
       )}
 
       {/* Audience picker */}
-      <div className="bg-white rounded-2xl border border-black-100 p-4">
-        <p className="text-xs font-medium text-black-500 mb-3">Who receives this?</p>
+      <div className="bg-surface rounded-2xl border border-ink-100 p-4">
+        <p className="text-xs font-medium text-ink-500 mb-3">Who receives this?</p>
         <div className="space-y-2">
           {(
             [
@@ -648,38 +648,38 @@ function SmsComposer({
               className={cn(
                 "w-full flex items-center gap-3 px-3 py-2.5 rounded-xl border transition-colors text-left",
                 audience === opt.value
-                  ? "border-purple-500 bg-purple-50"
-                  : "border-black-100 hover:bg-black-50"
+                  ? "border-leaf-500 bg-leaf-50"
+                  : "border-ink-100 hover:bg-ink-50"
               )}
             >
               {/* Radio dot */}
               <div
                 className={cn(
                   "w-4 h-4 rounded-full border-2 flex items-center justify-center flex-shrink-0 transition-colors",
-                  audience === opt.value ? "border-purple-500" : "border-black-300"
+                  audience === opt.value ? "border-leaf-500" : "border-ink-300"
                 )}
               >
                 {audience === opt.value && (
-                  <div className="w-2 h-2 rounded-full bg-purple-500" />
+                  <div className="w-2 h-2 rounded-full bg-brand" />
                 )}
               </div>
               <div className="flex-1 min-w-0">
                 <p
                   className={cn(
                     "text-sm font-medium",
-                    audience === opt.value ? "text-purple-700" : "text-black-900"
+                    audience === opt.value ? "text-leaf-700" : "text-ink-900"
                   )}
                 >
                   {opt.label}
                 </p>
-                <p className="text-[11px] text-black-400">{opt.hint}</p>
+                <p className="text-[11px] text-ink-400">{opt.hint}</p>
               </div>
               <span
                 className={cn(
                   "text-xs font-semibold px-2 py-0.5 rounded-full flex-shrink-0",
                   audience === opt.value
-                    ? "bg-purple-100 text-purple-700"
-                    : "bg-black-100 text-black-500"
+                    ? "bg-leaf-100 text-leaf-700"
+                    : "bg-ink-100 text-ink-500"
                 )}
               >
                 {audienceCounts[opt.value]}
@@ -690,13 +690,13 @@ function SmsComposer({
       </div>
 
       {/* Message composer */}
-      <div className="bg-white rounded-2xl border border-black-100 p-4">
+      <div className="bg-surface rounded-2xl border border-ink-100 p-4">
         <div className="flex items-center justify-between mb-3">
-          <p className="text-xs font-medium text-black-500">Message</p>
+          <p className="text-xs font-medium text-ink-500">Message</p>
           <span
             className={cn(
               "text-[11px] tabular-nums",
-              charCount > MAX_CHARS ? "text-cinnabar-600 font-semibold" : "text-black-400"
+              charCount > MAX_CHARS ? "text-pepper-600 font-semibold" : "text-ink-400"
             )}
           >
             {charCount} / {MAX_CHARS} chars · {smsCount} SMS
@@ -708,11 +708,11 @@ function SmsComposer({
           placeholder={`Hi {name}! We have a special offer just for you — use code SAVE20 for 20% off your next order. Valid today only!`}
           rows={5}
           maxLength={MAX_CHARS}
-          className="w-full px-3.5 py-2.5 rounded-xl border border-black-200 text-sm focus:outline-none focus:border-purple-500 bg-white resize-none leading-relaxed"
+          className="w-full px-3.5 py-2.5 rounded-xl border border-ink-200 text-sm focus:outline-none focus:border-leaf-500 bg-surface resize-none leading-relaxed"
         />
-        <p className="text-[11px] text-black-400 mt-2">
+        <p className="text-[11px] text-ink-400 mt-2">
           Use{" "}
-          <span className="font-mono bg-black-50 px-1 rounded text-black-700">
+          <span className="font-mono bg-ink-50 px-1 rounded text-ink-700">
             {"{name}"}
           </span>{" "}
           to personalize with the customer&rsquo;s first name. Each SMS is 160 characters.
@@ -721,11 +721,11 @@ function SmsComposer({
 
       {/* Live preview */}
       {message && (
-        <div className="bg-black-50 rounded-xl px-4 py-3">
-          <p className="text-[11px] font-medium text-black-500 mb-1.5">
+        <div className="bg-ink-50 rounded-xl px-4 py-3">
+          <p className="text-[11px] font-medium text-ink-500 mb-1.5">
             Preview · as seen by Ahmed
           </p>
-          <p className="text-sm text-black-700 leading-relaxed whitespace-pre-wrap">
+          <p className="text-sm text-ink-700 leading-relaxed whitespace-pre-wrap">
             {previewText}
           </p>
         </div>
@@ -733,7 +733,7 @@ function SmsComposer({
 
       {/* Error */}
       {error && (
-        <p className="text-sm text-cinnabar-600 bg-cinnabar-100 rounded-xl px-3 py-2.5">
+        <p className="text-sm text-pepper-600 bg-pepper-100 rounded-xl px-3 py-2.5">
           {error}
         </p>
       )}
@@ -742,7 +742,7 @@ function SmsComposer({
       <button
         disabled={!message.trim() || charCount > MAX_CHARS || recipientCount === 0 || sending}
         onClick={() => setShowConfirm(true)}
-        className="w-full py-3 bg-purple-600 text-white font-semibold rounded-xl hover:bg-purple-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center justify-center gap-2 text-sm"
+        className="w-full py-3 bg-brand text-white font-semibold rounded-xl hover:bg-brand-hover disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center justify-center gap-2 text-sm"
       >
         {sending ? (
           <>Sending…</>
@@ -755,7 +755,7 @@ function SmsComposer({
       </button>
 
       {recipientCount === 0 && (
-        <p className="text-xs text-center text-black-400">
+        <p className="text-xs text-center text-ink-400">
           No customers in this segment yet.
         </p>
       )}
@@ -763,20 +763,20 @@ function SmsComposer({
       {/* Confirmation modal */}
       {showConfirm && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black-900/40 backdrop-blur-sm px-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-scrim/40 backdrop-blur-sm px-4"
           onClick={() => setShowConfirm(false)}
         >
           <div
-            className="bg-white rounded-2xl p-6 w-full max-w-sm shadow-xl"
+            className="bg-surface rounded-2xl p-6 w-full max-w-sm shadow-xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="w-10 h-10 rounded-xl bg-purple-50 flex items-center justify-center mb-4">
-              <MessageSquare size={20} className="text-purple-600" />
+            <div className="w-10 h-10 rounded-xl bg-leaf-50 flex items-center justify-center mb-4">
+              <MessageSquare size={20} className="text-leaf-600" />
             </div>
-            <h3 className="font-bold text-black-900 text-base">Send this campaign?</h3>
-            <p className="text-sm text-black-500 mt-2 leading-relaxed">
+            <h3 className="font-bold text-ink-900 text-base">Send this campaign?</h3>
+            <p className="text-sm text-ink-500 mt-2 leading-relaxed">
               This will send an SMS to{" "}
-              <span className="font-semibold text-black-900">
+              <span className="font-semibold text-ink-900">
                 {recipientCount} customer{recipientCount === 1 ? "" : "s"}
               </span>
               . This action cannot be undone.
@@ -784,13 +784,13 @@ function SmsComposer({
             <div className="mt-5 flex gap-3">
               <button
                 onClick={() => setShowConfirm(false)}
-                className="flex-1 py-2.5 rounded-xl border border-black-200 text-black-600 font-medium text-sm hover:bg-black-50 transition-colors"
+                className="flex-1 py-2.5 rounded-xl border border-ink-200 text-ink-600 font-medium text-sm hover:bg-ink-50 transition-colors"
               >
                 Cancel
               </button>
               <button
                 onClick={handleSend}
-                className="flex-1 py-2.5 rounded-xl bg-purple-600 text-white font-semibold text-sm hover:bg-purple-700 transition-colors"
+                className="flex-1 py-2.5 rounded-xl bg-brand text-white font-semibold text-sm hover:bg-brand-hover transition-colors"
               >
                 Send now
               </button>
@@ -966,21 +966,21 @@ function DiscountForm({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end md:items-center justify-center bg-black-900/40 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-end md:items-center justify-center bg-scrim/40 backdrop-blur-sm"
       onClick={onClose}
     >
       <div
-        className="bg-white w-full md:max-w-lg md:rounded-2xl rounded-t-2xl max-h-[92vh] overflow-y-auto"
+        className="bg-surface w-full md:max-w-lg md:rounded-2xl rounded-t-2xl max-h-[92vh] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="sticky top-0 bg-white border-b border-black-100 px-5 py-4 flex items-center justify-between z-10">
-          <h2 className="font-bold text-black-900">
+        <div className="sticky top-0 bg-surface border-b border-ink-100 px-5 py-4 flex items-center justify-between z-10">
+          <h2 className="font-bold text-ink-900">
             {isEdit ? "Edit offer" : "New offer"}
           </h2>
           <button
             onClick={onClose}
-            className="w-8 h-8 rounded-lg hover:bg-black-50 flex items-center justify-center text-black-400"
+            className="w-8 h-8 rounded-lg hover:bg-ink-50 flex items-center justify-center text-ink-400"
             aria-label="Close"
           >
             <X size={18} />
@@ -1029,7 +1029,7 @@ function DiscountForm({
                 <button
                   type="button"
                   onClick={() => setCode(generateCode())}
-                  className="px-3 rounded-xl border border-purple-500 text-purple-600 text-sm font-medium hover:bg-purple-50 transition-colors whitespace-nowrap"
+                  className="px-3 rounded-xl border border-leaf-500 text-leaf-600 text-sm font-medium hover:bg-leaf-50 transition-colors whitespace-nowrap"
                 >
                   Generate
                 </button>
@@ -1072,7 +1072,7 @@ function DiscountForm({
                     placeholder="20"
                     className={cn(INPUT_CLS, "pr-8")}
                   />
-                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-black-400 text-sm">
+                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-400 text-sm">
                     %
                   </span>
                 </div>
@@ -1091,7 +1091,7 @@ function DiscountForm({
 
           {type === "free_delivery" && (
             <>
-              <p className="text-xs text-black-400 bg-black-50 rounded-xl px-3 py-2.5">
+              <p className="text-xs text-ink-400 bg-ink-50 rounded-xl px-3 py-2.5">
                 Waives the delivery fee on qualifying delivery orders. Tip: set a
                 minimum order below so it stays profitable.
               </p>
@@ -1112,7 +1112,7 @@ function DiscountForm({
                     label="Platform rider"
                   />
                 </div>
-                <p className="text-[11px] text-black-400 mt-1.5">
+                <p className="text-[11px] text-ink-400 mt-1.5">
                   {dispatch === "own_rider"
                     ? "You deliver with your own rider — the platform isn't dispatched and only takes its standard delivery commission."
                     : "The platform dispatches a rider, and you fund the delivery — the full delivery fee is deducted from your settlement. A free-delivery promo never bills the platform."}
@@ -1193,24 +1193,24 @@ function DiscountForm({
           </div>
 
           {error && (
-            <p className="text-sm text-cinnabar-600 bg-cinnabar-100 rounded-xl px-3 py-2.5">
+            <p className="text-sm text-pepper-600 bg-pepper-100 rounded-xl px-3 py-2.5">
               {error}
             </p>
           )}
         </div>
 
         {/* Footer */}
-        <div className="sticky bottom-0 bg-white border-t border-black-100 px-5 py-4 flex gap-3">
+        <div className="sticky bottom-0 bg-surface border-t border-ink-100 px-5 py-4 flex gap-3">
           <button
             onClick={onClose}
-            className="flex-1 py-2.5 rounded-xl border border-black-200 text-black-600 font-medium text-sm hover:bg-black-50 transition-colors"
+            className="flex-1 py-2.5 rounded-xl border border-ink-200 text-ink-600 font-medium text-sm hover:bg-ink-50 transition-colors"
           >
             Cancel
           </button>
           <button
             onClick={handleSubmit}
             disabled={saving}
-            className="flex-1 py-2.5 rounded-xl bg-purple-600 text-white font-medium text-sm hover:bg-purple-700 disabled:opacity-60 transition-colors"
+            className="flex-1 py-2.5 rounded-xl bg-brand text-white font-medium text-sm hover:bg-brand-hover disabled:opacity-60 transition-colors"
           >
             {saving ? "Saving…" : isEdit ? "Save changes" : "Create offer"}
           </button>
@@ -1233,7 +1233,7 @@ function Field({
 }) {
   return (
     <label className="block">
-      <span className="text-xs font-medium text-black-500 mb-1.5 block">
+      <span className="text-xs font-medium text-ink-500 mb-1.5 block">
         {label}
       </span>
       {children}
@@ -1262,8 +1262,8 @@ function SegBtn({
         "flex flex-col items-center justify-center gap-1 rounded-xl border py-2.5 px-2 transition-colors text-center",
         small ? "text-[11px]" : "text-xs",
         active
-          ? "border-purple-500 bg-purple-50 text-purple-700 font-semibold"
-          : "border-black-200 text-black-500 hover:bg-black-50"
+          ? "border-leaf-500 bg-leaf-50 text-leaf-700 font-semibold"
+          : "border-ink-200 text-ink-500 hover:bg-ink-50"
       )}
     >
       {icon}
@@ -1283,7 +1283,7 @@ function NairaInput({
 }) {
   return (
     <div className="relative">
-      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-black-400 text-sm">
+      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-400 text-sm">
         ₦
       </span>
       <input
@@ -1404,7 +1404,7 @@ function ZoneEditor({
   return (
     <div className="space-y-2">
       <div className="relative">
-        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-black-400">
+        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-400">
           {resolving ? <Loader2 size={15} className="animate-spin" /> : <Search size={15} />}
         </span>
         <input
@@ -1417,7 +1417,7 @@ function ZoneEditor({
           autoComplete="off"
         />
         {showPred && predictions.length > 0 && (
-          <div className="absolute z-50 w-full bg-white border border-black-200 rounded-xl shadow-lg mt-1 overflow-hidden">
+          <div className="absolute z-50 w-full bg-surface border border-ink-200 rounded-xl shadow-lg mt-1 overflow-hidden">
             {predictions.map((p) => (
               <button
                 key={p.placeId}
@@ -1426,9 +1426,9 @@ function ZoneEditor({
                   e.preventDefault();
                   void addZone(p);
                 }}
-                className="w-full text-left px-3 py-2.5 text-sm text-black-900 hover:bg-black-50 border-b border-black-50 last:border-0 flex items-start gap-2"
+                className="w-full text-left px-3 py-2.5 text-sm text-ink-900 hover:bg-ink-50 border-b border-ink-50 last:border-0 flex items-start gap-2"
               >
-                <MapPin size={13} className="text-black-400 mt-0.5 flex-shrink-0" />
+                <MapPin size={13} className="text-ink-400 mt-0.5 flex-shrink-0" />
                 <span>{p.description}</span>
               </button>
             ))}
@@ -1437,7 +1437,7 @@ function ZoneEditor({
       </div>
 
       {zones.length === 0 ? (
-        <p className="text-[11px] text-black-400">
+        <p className="text-[11px] text-ink-400">
           Leave empty to waive delivery everywhere. Add areas to limit the offer
           (e.g. campuses, estates).
         </p>
@@ -1446,14 +1446,14 @@ function ZoneEditor({
           {zones.map((z, i) => (
             <div
               key={`${z.lat},${z.lng}`}
-              className="flex items-center gap-2 bg-black-50 rounded-xl px-3 py-2"
+              className="flex items-center gap-2 bg-ink-50 rounded-xl px-3 py-2"
             >
-              <MapPin size={14} className="text-purple-600 flex-shrink-0" />
-              <span className="text-sm text-black-800 truncate flex-1">{z.name}</span>
+              <MapPin size={14} className="text-leaf-600 flex-shrink-0" />
+              <span className="text-sm text-ink-800 truncate flex-1">{z.name}</span>
               <select
                 value={z.radius_m}
                 onChange={(e) => setRadius(i, Number(e.target.value))}
-                className="text-xs bg-white border border-black-200 rounded-lg px-1.5 py-1 text-black-600"
+                className="text-xs bg-surface border border-ink-200 rounded-lg px-1.5 py-1 text-ink-600"
                 aria-label="Coverage radius"
               >
                 {ZONE_RADIUS_OPTIONS.map((o) => (
@@ -1465,7 +1465,7 @@ function ZoneEditor({
               <button
                 type="button"
                 onClick={() => remove(i)}
-                className="w-6 h-6 rounded-lg hover:bg-black-100 flex items-center justify-center text-black-400 flex-shrink-0"
+                className="w-6 h-6 rounded-lg hover:bg-ink-100 flex items-center justify-center text-ink-400 flex-shrink-0"
                 aria-label={`Remove ${z.name}`}
               >
                 <X size={14} />

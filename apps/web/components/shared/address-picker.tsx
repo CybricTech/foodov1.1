@@ -166,7 +166,7 @@ export function AddressPicker({
 
   return (
     <div>
-      <label className="block text-xs font-medium text-black-500 mb-1">
+      <label className="block text-xs font-medium text-ink-500 mb-1">
         {label}
       </label>
       <div className="relative">
@@ -181,10 +181,10 @@ export function AddressPicker({
           }}
           placeholder="Start typing your street, estate or a landmark"
           autoComplete="off"
-          className="w-full px-3 py-2.5 rounded-xl border border-black-200 text-sm text-black-900 focus:outline-none focus:border-purple-500 disabled:opacity-60"
+          className="w-full px-3 py-2.5 rounded-xl border border-ink-200 text-sm text-ink-900 focus:outline-none focus:border-leaf-500 disabled:opacity-60"
         />
         {showPredictions && predictions.length > 0 && (
-          <div className="absolute z-50 w-full bg-white border border-black-200 rounded-xl shadow-lg mt-1 overflow-hidden">
+          <div className="absolute z-50 w-full bg-surface border border-ink-200 rounded-xl shadow-lg mt-1 overflow-hidden">
             {predictions.map((p) => (
               <button
                 key={p.placeId}
@@ -193,12 +193,12 @@ export function AddressPicker({
                   e.preventDefault();
                   void selectPrediction(p.description, p.placeId);
                 }}
-                className="w-full text-left px-4 py-3 text-sm text-black-900 hover:bg-black-50 border-b border-black-50 last:border-0 cursor-pointer transition-colors"
+                className="w-full text-left px-4 py-3 text-sm text-ink-900 hover:bg-ink-50 border-b border-ink-50 last:border-0 cursor-pointer transition-colors"
               >
                 <div className="flex items-start gap-2">
                   <MapPin
                     size={13}
-                    className="text-black-400 mt-0.5 flex-shrink-0"
+                    className="text-ink-400 mt-0.5 flex-shrink-0"
                   />
                   {p.description}
                 </div>
@@ -208,15 +208,15 @@ export function AddressPicker({
         )}
       </div>
 
-      {hint && <p className="text-xs text-black-400 mt-1">{hint}</p>}
+      {hint && <p className="text-xs text-ink-400 mt-1">{hint}</p>}
 
       {searching && (
-        <p className="text-xs text-black-400 mt-1 flex items-center gap-1">
+        <p className="text-xs text-ink-400 mt-1 flex items-center gap-1">
           <Loader2 size={12} className="animate-spin" /> Searching addresses…
         </p>
       )}
       {resolving && (
-        <p className="text-xs text-black-400 mt-1 flex items-center gap-1">
+        <p className="text-xs text-ink-400 mt-1 flex items-center gap-1">
           <Loader2 size={12} className="animate-spin" /> Pinning location…
         </p>
       )}
@@ -225,42 +225,42 @@ export function AddressPicker({
         input.trim().length >= 3 &&
         predictions.length === 0 &&
         !isVerified && (
-          <p className="text-xs text-black-400 mt-1">
+          <p className="text-xs text-ink-400 mt-1">
             No registered places match — try the area, estate or a nearby
             landmark.
           </p>
         )}
 
-      {error && <p className="text-xs text-cinnabar-500 mt-1">{error}</p>}
+      {error && <p className="text-xs text-pepper-500 mt-1">{error}</p>}
 
       {!searching && !resolving && hasCoords && (
         <div
           className={cn(
             "mt-2 rounded-xl px-3 py-2 flex items-start gap-2",
-            isVerified ? "bg-viridian-50" : "bg-dixie-50"
+            isVerified ? "bg-success-50" : "bg-saffron-50"
           )}
         >
           {isVerified ? (
             <Check
               size={13}
-              className="text-viridian-600 mt-0.5 flex-shrink-0"
+              className="text-success-600 mt-0.5 flex-shrink-0"
             />
           ) : (
             <TriangleAlert
               size={13}
-              className="text-dixie-600 mt-0.5 flex-shrink-0"
+              className="text-saffron-600 mt-0.5 flex-shrink-0"
             />
           )}
           <div className="min-w-0">
             <p
               className={cn(
                 "text-xs font-medium",
-                isVerified ? "text-viridian-700" : "text-dixie-700"
+                isVerified ? "text-success-700" : "text-saffron-700"
               )}
             >
               {isVerified ? "Location confirmed" : "Location unconfirmed"}
             </p>
-            <p className="text-xs text-black-400">
+            <p className="text-xs text-ink-400">
               {Number(activeLat).toFixed(6)}, {Number(activeLng).toFixed(6)}
               {!isVerified && " — pick your address above to confirm it"}
             </p>
@@ -269,16 +269,16 @@ export function AddressPicker({
       )}
 
       {!hasCoords && !searching && !resolving && (
-        <div className="mt-2 rounded-xl px-3 py-2 bg-dixie-50 flex items-start gap-2">
+        <div className="mt-2 rounded-xl px-3 py-2 bg-saffron-50 flex items-start gap-2">
           <TriangleAlert
             size={13}
-            className="text-dixie-600 mt-0.5 flex-shrink-0"
+            className="text-saffron-600 mt-0.5 flex-shrink-0"
           />
           <div>
-            <p className="text-xs font-medium text-dixie-700">
+            <p className="text-xs font-medium text-saffron-700">
               Location not set
             </p>
-            <p className="text-xs text-black-400">
+            <p className="text-xs text-ink-400">
               Delivery fees fall back to the flat base rate until this is set.
             </p>
           </div>

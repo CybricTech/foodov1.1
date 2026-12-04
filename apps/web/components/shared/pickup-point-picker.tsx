@@ -167,15 +167,15 @@ export function PickupPointPicker({
 
   return (
     <div className="space-y-3">
-      <div className="flex items-start gap-2 bg-black-50 rounded-xl px-3 py-2.5">
-        <MapPin className="w-4 h-4 text-black-400 mt-0.5 shrink-0" />
+      <div className="flex items-start gap-2 bg-ink-50 rounded-xl px-3 py-2.5">
+        <MapPin className="w-4 h-4 text-ink-400 mt-0.5 shrink-0" />
         <div className="text-xs">
-          <p className="text-black-500">Riders are currently told:</p>
-          <p className="font-semibold text-black-900 mt-0.5">
+          <p className="text-ink-500">Riders are currently told:</p>
+          <p className="font-semibold text-ink-900 mt-0.5">
             {status.label ?? "— not checked yet —"}
           </p>
           {status.isStorefront && status.label && (
-            <p className="text-black-400 mt-0.5">This is your store address pin.</p>
+            <p className="text-ink-400 mt-0.5">This is your store address pin.</p>
           )}
         </div>
       </div>
@@ -185,7 +185,7 @@ export function PickupPointPicker({
           type="button"
           onClick={open}
           disabled={mode === "loading"}
-          className="inline-flex items-center gap-2 bg-black-100 hover:bg-black-200 disabled:opacity-60 text-black-900 text-sm font-semibold px-4 py-2 rounded-xl transition-colors"
+          className="inline-flex items-center gap-2 bg-ink-100 hover:bg-ink-200 disabled:opacity-60 text-ink-900 text-sm font-semibold px-4 py-2 rounded-xl transition-colors"
         >
           {mode === "loading" ? (
             <Loader2 className="w-4 h-4 animate-spin" />
@@ -215,12 +215,12 @@ export function PickupPointPicker({
 
       {mode === "list" && options && (
         <div className="space-y-2">
-          <p className="text-xs text-black-500">
+          <p className="text-xs text-ink-500">
             Pick the street your entrance is on. Riders are sent to that exact spot.
           </p>
 
           {options.candidates.length <= 1 && (
-            <p className="text-xs text-black-400">
+            <p className="text-xs text-ink-400">
               Only one address is available within 100m of this store, so there is nothing
               to change — riders already get the closest name there is.
             </p>
@@ -232,7 +232,7 @@ export function PickupPointPicker({
             onSelect={(c) => setSelected(candidateKey(c))}
           />
 
-          {error && <p className="text-xs text-cinnabar-500">{error}</p>}
+          {error && <p className="text-xs text-pepper-500">{error}</p>}
 
           <div className="flex items-center gap-2">
             <button
@@ -242,7 +242,7 @@ export function PickupPointPicker({
                 const c = options.candidates.find((x) => candidateKey(x) === selected);
                 if (c) saveCandidate(c);
               }}
-              className="inline-flex items-center gap-2 bg-purple-500 hover:bg-purple-400 disabled:opacity-60 text-white text-sm font-semibold px-5 py-2 rounded-xl transition-colors"
+              className="inline-flex items-center gap-2 bg-brand hover:bg-brand-hover disabled:opacity-60 text-white text-sm font-semibold px-5 py-2 rounded-xl transition-colors"
             >
               {saving && <Loader2 className="w-4 h-4 animate-spin" />}
               {saving ? "Saving…" : "Save pickup point"}
@@ -250,7 +250,7 @@ export function PickupPointPicker({
             <button
               type="button"
               onClick={close}
-              className="text-sm text-black-500 hover:text-black-900 px-2 py-2"
+              className="text-sm text-ink-500 hover:text-ink-900 px-2 py-2"
             >
               Cancel
             </button>
@@ -259,7 +259,7 @@ export function PickupPointPicker({
       )}
 
       {justSaved && mode === "idle" && (
-        <p className="inline-flex items-center gap-1.5 text-xs text-viridian-600 font-medium">
+        <p className="inline-flex items-center gap-1.5 text-xs text-success-600 font-medium">
           <Check className="w-3.5 h-3.5" />
           {status.label
             ? `Saved. Riders will now be told ${status.label}.`
@@ -269,7 +269,7 @@ export function PickupPointPicker({
         </p>
       )}
 
-      {error && mode !== "list" && <p className="text-xs text-cinnabar-500">{error}</p>}
+      {error && mode !== "list" && <p className="text-xs text-pepper-500">{error}</p>}
     </div>
   );
 }

@@ -196,8 +196,8 @@ export function MerchantDetailClient({
             className={cn(
               "px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-colors",
               activeTab === tab.key
-                ? "bg-purple-500 text-white"
-                : "text-black-500 hover:bg-black-50"
+                ? "bg-brand text-white"
+                : "text-ink-500 hover:bg-ink-50"
             )}
           >
             {tab.label}
@@ -291,20 +291,20 @@ function OverviewTab({
           value={`${kpi.repeatRate.toFixed(1)}%`}
           sub={`${kpi.repeatCustomers} of ${kpi.totalCustomers} customers`}
         />
-        <div className="bg-white rounded-2xl border border-black-200 px-4 py-4">
-          <p className="text-xs text-black-500 font-semibold uppercase tracking-wide">
+        <div className="bg-surface rounded-2xl border border-ink-200 px-4 py-4">
+          <p className="text-xs text-ink-500 font-semibold uppercase tracking-wide">
             Wallet Balance
           </p>
           <div className="mt-2 space-y-1">
             <div className="flex items-center justify-between">
-              <span className="text-xs text-black-400">Available</span>
-              <span className="text-sm font-bold text-black-900">
+              <span className="text-xs text-ink-400">Available</span>
+              <span className="text-sm font-bold text-ink-900">
                 {formatKobo(wallet?.available_balance_kobo ?? 0)}
               </span>
             </div>
             <div className="flex items-center justify-between">
-              <span className="text-xs text-black-400">Pending</span>
-              <span className="text-sm font-semibold text-black-600">
+              <span className="text-xs text-ink-400">Pending</span>
+              <span className="text-sm font-semibold text-ink-600">
                 {formatKobo(wallet?.pending_balance_kobo ?? 0)}
               </span>
             </div>
@@ -320,20 +320,20 @@ function OverviewTab({
       {/* Top Items */}
       {topItemsList.length > 0 && (
         <section>
-          <h2 className="text-base font-bold text-black-900 mb-3">
+          <h2 className="text-base font-bold text-ink-900 mb-3">
             Top Menu Items
           </h2>
-          <div className="bg-white rounded-2xl border border-black-200 overflow-hidden">
+          <div className="bg-surface rounded-2xl border border-ink-200 overflow-hidden">
             {topItemsList.map(([name, count], i) => (
               <div
                 key={name}
-                className="flex items-center gap-4 px-5 py-3 border-b border-black-100 last:border-0"
+                className="flex items-center gap-4 px-5 py-3 border-b border-ink-100 last:border-0"
               >
-                <span className="text-sm font-bold text-purple-500 w-5 flex-shrink-0">
+                <span className="text-sm font-bold text-leaf-500 w-5 flex-shrink-0">
                   {i + 1}
                 </span>
-                <p className="flex-1 text-sm text-black-900">{name}</p>
-                <span className="text-sm font-semibold text-black-500">
+                <p className="flex-1 text-sm text-ink-900">{name}</p>
+                <span className="text-sm font-semibold text-ink-500">
                   {count} ordered
                 </span>
               </div>
@@ -352,7 +352,7 @@ function OverviewTab({
 function OrdersTab({ recentOrders }: { recentOrders: Order[] }) {
   return (
     <section>
-      <h2 className="text-base font-bold text-black-900 mb-3">Orders</h2>
+      <h2 className="text-base font-bold text-ink-900 mb-3">Orders</h2>
       <MerchantOrdersClient initialOrders={recentOrders} />
     </section>
   );
@@ -395,13 +395,13 @@ type CustomerOrder = {
 /* ------------------------------------------------------------------ */
 
 const ORDER_STATUS_STYLES: Record<string, string> = {
-  confirmed: "bg-purple-50 text-purple-700",
-  preparing: "bg-dixie-100 text-dixie-700",
-  ready_for_pickup: "bg-orange-100 text-orange-700",
-  in_transit: "bg-purple-100 text-purple-700",
-  delivered: "bg-viridian-100 text-viridian-700",
-  cancelled: "bg-cinnabar-100 text-cinnabar-600",
-  pending: "bg-black-100 text-black-500",
+  confirmed: "bg-leaf-50 text-leaf-700",
+  preparing: "bg-saffron-100 text-saffron-700",
+  ready_for_pickup: "bg-saffron-100 text-saffron-700",
+  in_transit: "bg-leaf-100 text-leaf-700",
+  delivered: "bg-success-100 text-success-700",
+  cancelled: "bg-pepper-100 text-pepper-600",
+  pending: "bg-ink-100 text-ink-500",
 };
 
 const ORDER_STATUS_LABELS: Record<string, string> = {
@@ -419,7 +419,7 @@ function OrderStatusBadge({ status }: { status: string }) {
     <span
       className={cn(
         "inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium",
-        ORDER_STATUS_STYLES[status] ?? "bg-black-100 text-black-600"
+        ORDER_STATUS_STYLES[status] ?? "bg-ink-100 text-ink-600"
       )}
     >
       {ORDER_STATUS_LABELS[status] ?? status}
@@ -455,30 +455,30 @@ function CustomersTab({ customers }: { customers: Customer[] }) {
 
   return (
     <section aria-label="Customer list">
-      <h2 className="text-base font-bold text-black-900 mb-3">Customers</h2>
-      <div className="bg-white rounded-2xl border border-black-200 overflow-hidden">
+      <h2 className="text-base font-bold text-ink-900 mb-3">Customers</h2>
+      <div className="bg-surface rounded-2xl border border-ink-200 overflow-hidden">
         {customers.length === 0 ? (
-          <p className="text-sm text-black-400 px-5 py-10 text-center">
+          <p className="text-sm text-ink-400 px-5 py-10 text-center">
             No customers yet
           </p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm" role="table">
               <thead>
-                <tr className="border-b border-black-100 bg-black-50">
-                  <th className="px-4 py-3 text-left text-xs font-semibold text-black-500 uppercase tracking-wide">
+                <tr className="border-b border-ink-100 bg-ink-50">
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-ink-500 uppercase tracking-wide">
                     Customer
                   </th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold text-black-500 uppercase tracking-wide">
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-ink-500 uppercase tracking-wide">
                     Phone
                   </th>
-                  <th className="px-4 py-3 text-right text-xs font-semibold text-black-500 uppercase tracking-wide">
+                  <th className="px-4 py-3 text-right text-xs font-semibold text-ink-500 uppercase tracking-wide">
                     Total Orders
                   </th>
-                  <th className="px-4 py-3 text-right text-xs font-semibold text-black-500 uppercase tracking-wide">
+                  <th className="px-4 py-3 text-right text-xs font-semibold text-ink-500 uppercase tracking-wide">
                     Total Spent
                   </th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold text-black-500 uppercase tracking-wide">
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-ink-500 uppercase tracking-wide">
                     Last Order
                   </th>
                   <th className="px-4 py-3 w-8" aria-label="View details" />
@@ -498,21 +498,21 @@ function CustomersTab({ customers }: { customers: Customer[] }) {
                         setSelectedCustomer(c);
                       }
                     }}
-                    className="border-b border-black-100 last:border-0 hover:bg-purple-50/40 transition-colors cursor-pointer group"
+                    className="border-b border-ink-100 last:border-0 hover:bg-leaf-50/40 transition-colors cursor-pointer group"
                   >
-                    <td className="px-4 py-3 text-xs font-medium text-black-700 whitespace-nowrap">
+                    <td className="px-4 py-3 text-xs font-medium text-ink-700 whitespace-nowrap">
                       {c.full_name ?? "Unknown"}
                     </td>
-                    <td className="px-4 py-3 text-xs text-black-500 whitespace-nowrap">
+                    <td className="px-4 py-3 text-xs text-ink-500 whitespace-nowrap">
                       {c.phone}
                     </td>
-                    <td className="px-4 py-3 text-right text-xs font-semibold text-black-900 whitespace-nowrap">
+                    <td className="px-4 py-3 text-right text-xs font-semibold text-ink-900 whitespace-nowrap">
                       {c.total_orders}
                     </td>
-                    <td className="px-4 py-3 text-right text-xs font-semibold text-black-900 whitespace-nowrap">
+                    <td className="px-4 py-3 text-right text-xs font-semibold text-ink-900 whitespace-nowrap">
                       {formatKobo(c.total_spent_kobo)}
                     </td>
-                    <td className="px-4 py-3 text-xs text-black-400 whitespace-nowrap">
+                    <td className="px-4 py-3 text-xs text-ink-400 whitespace-nowrap">
                       {c.last_order_at
                         ? new Date(c.last_order_at).toLocaleDateString(
                             "en-NG",
@@ -524,7 +524,7 @@ function CustomersTab({ customers }: { customers: Customer[] }) {
                           )
                         : "---"}
                     </td>
-                    <td className="px-4 py-3 text-black-300 group-hover:text-purple-500 transition-colors">
+                    <td className="px-4 py-3 text-ink-300 group-hover:text-leaf-500 transition-colors">
                       <svg
                         xmlns="http://www.w3.org/2000/svg"
                         width="16"
@@ -610,7 +610,7 @@ function CustomerDetailView({
       {/* Back button */}
       <button
         onClick={onBack}
-        className="flex items-center gap-1.5 text-sm text-black-500 hover:text-black-900 transition-colors mb-4 group"
+        className="flex items-center gap-1.5 text-sm text-ink-500 hover:text-ink-900 transition-colors mb-4 group"
         aria-label="Back to customers list"
       >
         <svg
@@ -632,15 +632,15 @@ function CustomerDetailView({
       </button>
 
       {/* Profile card */}
-      <div className="bg-white rounded-2xl border border-black-200 px-5 py-5 mb-6">
+      <div className="bg-surface rounded-2xl border border-ink-200 px-5 py-5 mb-6">
         <div className="flex items-start justify-between mb-4">
           <div>
-            <h2 className="text-lg font-bold text-black-900">
+            <h2 className="text-lg font-bold text-ink-900">
               {customer.full_name ?? "Unknown"}
             </h2>
-            <p className="text-sm text-black-400 mt-0.5">{customer.phone}</p>
+            <p className="text-sm text-ink-400 mt-0.5">{customer.phone}</p>
           </div>
-          <div className="flex items-center gap-1.5 bg-purple-50 text-purple-700 px-2.5 py-1 rounded-full text-xs font-medium">
+          <div className="flex items-center gap-1.5 bg-leaf-50 text-leaf-700 px-2.5 py-1 rounded-full text-xs font-medium">
             <svg
               xmlns="http://www.w3.org/2000/svg"
               width="12"
@@ -662,10 +662,10 @@ function CustomerDetailView({
 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
           <div>
-            <p className="text-xs text-black-400 font-medium uppercase tracking-wide mb-0.5">
+            <p className="text-xs text-ink-400 font-medium uppercase tracking-wide mb-0.5">
               Member Since
             </p>
-            <p className="text-sm font-semibold text-black-900">
+            <p className="text-sm font-semibold text-ink-900">
               {new Date(customer.created_at).toLocaleDateString("en-NG", {
                 day: "numeric",
                 month: "short",
@@ -674,26 +674,26 @@ function CustomerDetailView({
             </p>
           </div>
           <div>
-            <p className="text-xs text-black-400 font-medium uppercase tracking-wide mb-0.5">
+            <p className="text-xs text-ink-400 font-medium uppercase tracking-wide mb-0.5">
               Total Orders
             </p>
-            <p className="text-sm font-semibold text-black-900">
+            <p className="text-sm font-semibold text-ink-900">
               {customer.total_orders}
             </p>
           </div>
           <div>
-            <p className="text-xs text-black-400 font-medium uppercase tracking-wide mb-0.5">
+            <p className="text-xs text-ink-400 font-medium uppercase tracking-wide mb-0.5">
               Total Spent
             </p>
-            <p className="text-sm font-semibold text-black-900">
+            <p className="text-sm font-semibold text-ink-900">
               {formatKobo(customer.total_spent_kobo)}
             </p>
           </div>
           <div>
-            <p className="text-xs text-black-400 font-medium uppercase tracking-wide mb-0.5">
+            <p className="text-xs text-ink-400 font-medium uppercase tracking-wide mb-0.5">
               Avg Order Value
             </p>
-            <p className="text-sm font-semibold text-black-900">
+            <p className="text-sm font-semibold text-ink-900">
               {formatKobo(avgOrderValue)}
             </p>
           </div>
@@ -701,13 +701,13 @@ function CustomerDetailView({
       </div>
 
       {/* Order history */}
-      <h3 className="text-base font-bold text-black-900 mb-3">
+      <h3 className="text-base font-bold text-ink-900 mb-3">
         Order History
       </h3>
 
       {loading ? (
-        <div className="bg-white rounded-2xl border border-black-200 px-5 py-10 text-center">
-          <div className="inline-flex items-center gap-2 text-sm text-black-400">
+        <div className="bg-surface rounded-2xl border border-ink-200 px-5 py-10 text-center">
+          <div className="inline-flex items-center gap-2 text-sm text-ink-400">
             <svg
               className="animate-spin h-4 w-4"
               xmlns="http://www.w3.org/2000/svg"
@@ -733,12 +733,12 @@ function CustomerDetailView({
           </div>
         </div>
       ) : error ? (
-        <div className="bg-white rounded-2xl border border-cinnabar-200 px-5 py-10 text-center">
-          <p className="text-sm text-cinnabar-500">{error}</p>
+        <div className="bg-surface rounded-2xl border border-pepper-200 px-5 py-10 text-center">
+          <p className="text-sm text-pepper-500">{error}</p>
         </div>
       ) : orders.length === 0 ? (
-        <div className="bg-white rounded-2xl border border-black-200 px-5 py-10 text-center">
-          <p className="text-sm text-black-400">No orders found</p>
+        <div className="bg-surface rounded-2xl border border-ink-200 px-5 py-10 text-center">
+          <p className="text-sm text-ink-400">No orders found</p>
         </div>
       ) : (
         <div className="space-y-3" role="list" aria-label="Order history">
@@ -753,28 +753,28 @@ function CustomerDetailView({
               <div
                 key={order.id}
                 role="listitem"
-                className="bg-white rounded-xl border border-black-200 overflow-hidden transition-shadow hover:shadow-sm"
+                className="bg-surface rounded-xl border border-ink-200 overflow-hidden transition-shadow hover:shadow-sm"
               >
                 {/* Collapsed row */}
                 <button
                   onClick={() => toggleOrder(order.id)}
                   aria-expanded={isExpanded}
                   aria-controls={`order-details-${order.id}`}
-                  className="w-full flex items-center gap-3 px-4 py-3 text-left hover:bg-black-50/50 transition-colors"
+                  className="w-full flex items-center gap-3 px-4 py-3 text-left hover:bg-ink-50/50 transition-colors"
                 >
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="text-sm font-semibold text-black-900">
+                      <span className="text-sm font-semibold text-ink-900">
                         #{order.order_number}
                       </span>
                       <OrderStatusBadge status={order.status} />
-                      <span className="text-xs text-black-400">
+                      <span className="text-xs text-ink-400">
                         {FULFILLMENT_LABELS[order.fulfillment_type] ??
                           order.fulfillment_type}
                       </span>
                     </div>
                     <div className="flex items-center gap-2 mt-1 flex-wrap">
-                      <span className="text-xs text-black-400">
+                      <span className="text-xs text-ink-400">
                         {new Date(order.created_at).toLocaleDateString(
                           "en-NG",
                           {
@@ -787,13 +787,13 @@ function CustomerDetailView({
                         )}
                       </span>
                       {nameChanged && (
-                        <span className="text-xs text-dixie-600 bg-dixie-50 px-1.5 py-0.5 rounded">
+                        <span className="text-xs text-saffron-600 bg-saffron-50 px-1.5 py-0.5 rounded">
                           Ordered as: {order.customer_name}
                         </span>
                       )}
                     </div>
                   </div>
-                  <span className="text-sm font-bold text-black-900 whitespace-nowrap">
+                  <span className="text-sm font-bold text-ink-900 whitespace-nowrap">
                     {formatKobo(order.total_kobo)}
                   </span>
                   <svg
@@ -807,7 +807,7 @@ function CustomerDetailView({
                     strokeLinecap="round"
                     strokeLinejoin="round"
                     className={cn(
-                      "text-black-300 transition-transform flex-shrink-0",
+                      "text-ink-300 transition-transform flex-shrink-0",
                       isExpanded && "rotate-180"
                     )}
                     aria-hidden="true"
@@ -820,11 +820,11 @@ function CustomerDetailView({
                 {isExpanded && (
                   <div
                     id={`order-details-${order.id}`}
-                    className="border-t border-black-100"
+                    className="border-t border-ink-100"
                   >
                     {/* Order items */}
-                    <div className="px-4 py-3 bg-black-50/60">
-                      <p className="text-xs font-semibold text-black-500 uppercase tracking-wide mb-2">
+                    <div className="px-4 py-3 bg-ink-50/60">
+                      <p className="text-xs font-semibold text-ink-500 uppercase tracking-wide mb-2">
                         Items
                       </p>
                       <div className="space-y-2">
@@ -834,7 +834,7 @@ function CustomerDetailView({
                             className="flex items-start justify-between gap-3"
                           >
                             <div className="flex-1 min-w-0">
-                              <p className="text-sm text-black-800">
+                              <p className="text-sm text-ink-800">
                                 <span className="font-medium">
                                   {item.quantity}×
                                 </span>{" "}
@@ -843,7 +843,7 @@ function CustomerDetailView({
                               {item.selected_options &&
                                 Object.keys(item.selected_options).length >
                                   0 && (
-                                  <p className="text-xs text-black-400 mt-0.5">
+                                  <p className="text-xs text-ink-400 mt-0.5">
                                     {Object.entries(item.selected_options)
                                       .map(
                                         ([key, val]) => `${key}: ${val}`
@@ -853,11 +853,11 @@ function CustomerDetailView({
                                 )}
                             </div>
                             <div className="text-right flex-shrink-0">
-                              <p className="text-sm font-medium text-black-900">
+                              <p className="text-sm font-medium text-ink-900">
                                 {formatKobo(item.line_total_kobo)}
                               </p>
                               {item.quantity > 1 && (
-                                <p className="text-xs text-black-400">
+                                <p className="text-xs text-ink-400">
                                   {formatKobo(item.item_price_kobo)} each
                                 </p>
                               )}
@@ -868,31 +868,31 @@ function CustomerDetailView({
                     </div>
 
                     {/* Price breakdown */}
-                    <div className="px-4 py-3 border-t border-black-100">
+                    <div className="px-4 py-3 border-t border-ink-100">
                       <div className="space-y-1 text-xs">
-                        <div className="flex justify-between text-black-500">
+                        <div className="flex justify-between text-ink-500">
                           <span>Subtotal</span>
                           <span>{formatKobo(order.subtotal_kobo)}</span>
                         </div>
                         {order.vat_kobo > 0 && (
-                          <div className="flex justify-between text-black-500">
+                          <div className="flex justify-between text-ink-500">
                             <span>VAT</span>
                             <span>{formatKobo(order.vat_kobo)}</span>
                           </div>
                         )}
                         {order.service_fee_kobo > 0 && (
-                          <div className="flex justify-between text-black-500">
+                          <div className="flex justify-between text-ink-500">
                             <span>Service Fee</span>
                             <span>{formatKobo(order.service_fee_kobo)}</span>
                           </div>
                         )}
                         {order.delivery_fee_kobo > 0 && (
-                          <div className="flex justify-between text-black-500">
+                          <div className="flex justify-between text-ink-500">
                             <span>Delivery Fee</span>
                             <span>{formatKobo(order.delivery_fee_kobo)}</span>
                           </div>
                         )}
-                        <div className="flex justify-between font-semibold text-black-900 pt-1 border-t border-black-100">
+                        <div className="flex justify-between font-semibold text-ink-900 pt-1 border-t border-ink-100">
                           <span>Total</span>
                           <span>{formatKobo(order.total_kobo)}</span>
                         </div>
@@ -902,23 +902,23 @@ function CustomerDetailView({
                     {/* Extra info */}
                     {(order.delivery_address ||
                       order.special_instructions) && (
-                      <div className="px-4 py-3 border-t border-black-100 space-y-2">
+                      <div className="px-4 py-3 border-t border-ink-100 space-y-2">
                         {order.delivery_address && (
                           <div>
-                            <p className="text-xs font-medium text-black-400 uppercase tracking-wide">
+                            <p className="text-xs font-medium text-ink-400 uppercase tracking-wide">
                               Delivery Address
                             </p>
-                            <p className="text-sm text-black-700 mt-0.5">
+                            <p className="text-sm text-ink-700 mt-0.5">
                               {order.delivery_address}
                             </p>
                           </div>
                         )}
                         {order.special_instructions && (
                           <div>
-                            <p className="text-xs font-medium text-black-400 uppercase tracking-wide">
+                            <p className="text-xs font-medium text-ink-400 uppercase tracking-wide">
                               Special Instructions
                             </p>
-                            <p className="text-sm text-black-700 mt-0.5 italic">
+                            <p className="text-sm text-ink-700 mt-0.5 italic">
                               {order.special_instructions}
                             </p>
                           </div>
@@ -951,32 +951,32 @@ function FinancialsTab({
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
       {/* Wallet Transactions */}
       <section>
-        <h2 className="text-base font-bold text-black-900 mb-3">
+        <h2 className="text-base font-bold text-ink-900 mb-3">
           Recent Wallet Transactions
         </h2>
-        <div className="bg-white rounded-2xl border border-black-200 overflow-hidden">
+        <div className="bg-surface rounded-2xl border border-ink-200 overflow-hidden">
           {walletTransactions.length === 0 ? (
-            <p className="text-sm text-black-400 px-5 py-10 text-center">
+            <p className="text-sm text-ink-400 px-5 py-10 text-center">
               No transactions yet
             </p>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b border-black-100 bg-black-50">
-                    <th className="px-4 py-3 text-left text-xs font-semibold text-black-500 uppercase tracking-wide">
+                  <tr className="border-b border-ink-100 bg-ink-50">
+                    <th className="px-4 py-3 text-left text-xs font-semibold text-ink-500 uppercase tracking-wide">
                       Date
                     </th>
-                    <th className="px-4 py-3 text-left text-xs font-semibold text-black-500 uppercase tracking-wide">
+                    <th className="px-4 py-3 text-left text-xs font-semibold text-ink-500 uppercase tracking-wide">
                       Type
                     </th>
-                    <th className="px-4 py-3 text-left text-xs font-semibold text-black-500 uppercase tracking-wide">
+                    <th className="px-4 py-3 text-left text-xs font-semibold text-ink-500 uppercase tracking-wide">
                       Description
                     </th>
-                    <th className="px-4 py-3 text-right text-xs font-semibold text-black-500 uppercase tracking-wide">
+                    <th className="px-4 py-3 text-right text-xs font-semibold text-ink-500 uppercase tracking-wide">
                       Amount
                     </th>
-                    <th className="px-4 py-3 text-left text-xs font-semibold text-black-500 uppercase tracking-wide">
+                    <th className="px-4 py-3 text-left text-xs font-semibold text-ink-500 uppercase tracking-wide">
                       Dir
                     </th>
                   </tr>
@@ -985,9 +985,9 @@ function FinancialsTab({
                   {walletTransactions.map((t) => (
                     <tr
                       key={t.id}
-                      className="border-b border-black-100 last:border-0"
+                      className="border-b border-ink-100 last:border-0"
                     >
-                      <td className="px-4 py-3 text-xs text-black-400 whitespace-nowrap">
+                      <td className="px-4 py-3 text-xs text-ink-400 whitespace-nowrap">
                         {new Date(t.created_at).toLocaleDateString("en-NG", {
                           day: "numeric",
                           month: "short",
@@ -997,12 +997,12 @@ function FinancialsTab({
                         <WalletTypeBadge type={t.type} />
                       </td>
                       <td
-                        className="px-4 py-3 text-xs text-black-500 max-w-[160px] truncate"
+                        className="px-4 py-3 text-xs text-ink-500 max-w-[160px] truncate"
                         title={t.description ?? ""}
                       >
                         {t.description ?? "---"}
                       </td>
-                      <td className="px-4 py-3 text-right font-semibold text-black-900 whitespace-nowrap text-xs">
+                      <td className="px-4 py-3 text-right font-semibold text-ink-900 whitespace-nowrap text-xs">
                         {formatKobo(t.amount_kobo)}
                       </td>
                       <td className="px-4 py-3 whitespace-nowrap">
@@ -1010,8 +1010,8 @@ function FinancialsTab({
                           className={cn(
                             "text-sm font-bold",
                             t.direction === "credit"
-                              ? "text-viridian-600"
-                              : "text-cinnabar-500"
+                              ? "text-success-600"
+                              : "text-pepper-500"
                           )}
                         >
                           {t.direction === "credit" ? "+" : "-"}
@@ -1028,32 +1028,32 @@ function FinancialsTab({
 
       {/* Settlements */}
       <section>
-        <h2 className="text-base font-bold text-black-900 mb-3">
+        <h2 className="text-base font-bold text-ink-900 mb-3">
           Recent Settlements
         </h2>
-        <div className="bg-white rounded-2xl border border-black-200 overflow-hidden">
+        <div className="bg-surface rounded-2xl border border-ink-200 overflow-hidden">
           {recentSettlements.length === 0 ? (
-            <p className="text-sm text-black-400 px-5 py-10 text-center">
+            <p className="text-sm text-ink-400 px-5 py-10 text-center">
               No settlements yet
             </p>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b border-black-100 bg-black-50">
-                    <th className="px-4 py-3 text-left text-xs font-semibold text-black-500 uppercase tracking-wide">
+                  <tr className="border-b border-ink-100 bg-ink-50">
+                    <th className="px-4 py-3 text-left text-xs font-semibold text-ink-500 uppercase tracking-wide">
                       Date
                     </th>
-                    <th className="px-4 py-3 text-right text-xs font-semibold text-black-500 uppercase tracking-wide">
+                    <th className="px-4 py-3 text-right text-xs font-semibold text-ink-500 uppercase tracking-wide">
                       Amount
                     </th>
-                    <th className="px-4 py-3 text-left text-xs font-semibold text-black-500 uppercase tracking-wide">
+                    <th className="px-4 py-3 text-left text-xs font-semibold text-ink-500 uppercase tracking-wide">
                       Status
                     </th>
-                    <th className="px-4 py-3 text-left text-xs font-semibold text-black-500 uppercase tracking-wide">
+                    <th className="px-4 py-3 text-left text-xs font-semibold text-ink-500 uppercase tracking-wide">
                       Ref
                     </th>
-                    <th className="px-4 py-3 text-left text-xs font-semibold text-black-500 uppercase tracking-wide">
+                    <th className="px-4 py-3 text-left text-xs font-semibold text-ink-500 uppercase tracking-wide">
                       Paid At
                     </th>
                   </tr>
@@ -1062,28 +1062,28 @@ function FinancialsTab({
                   {recentSettlements.map((s) => (
                     <tr
                       key={s.id}
-                      className="border-b border-black-100 last:border-0"
+                      className="border-b border-ink-100 last:border-0"
                     >
-                      <td className="px-4 py-3 text-xs text-black-400 whitespace-nowrap">
+                      <td className="px-4 py-3 text-xs text-ink-400 whitespace-nowrap">
                         {new Date(s.created_at).toLocaleDateString("en-NG", {
                           day: "numeric",
                           month: "short",
                           year: "numeric",
                         })}
                       </td>
-                      <td className="px-4 py-3 text-right font-semibold text-black-900 text-xs whitespace-nowrap">
+                      <td className="px-4 py-3 text-right font-semibold text-ink-900 text-xs whitespace-nowrap">
                         {formatKobo(s.amount_kobo)}
                       </td>
                       <td className="px-4 py-3 whitespace-nowrap">
                         <SettlementStatusBadge status={s.status} />
                       </td>
                       <td
-                        className="px-4 py-3 text-xs font-mono text-black-500 max-w-[120px] truncate"
+                        className="px-4 py-3 text-xs font-mono text-ink-500 max-w-[120px] truncate"
                         title={s.monnify_disbursement_reference ?? s.paystack_transfer_ref ?? ""}
                       >
                         {s.monnify_disbursement_reference ?? s.paystack_transfer_ref ?? "---"}
                       </td>
-                      <td className="px-4 py-3 text-xs text-black-400 whitespace-nowrap">
+                      <td className="px-4 py-3 text-xs text-ink-400 whitespace-nowrap">
                         {s.paid_at
                           ? new Date(s.paid_at).toLocaleDateString("en-NG", {
                               day: "numeric",
@@ -1141,11 +1141,11 @@ function SlugEditForm({ restaurant }: { restaurant: Restaurant }) {
   if (editing) {
     return (
       <div>
-        <p className="text-xs text-black-400 font-medium uppercase tracking-wide mb-0.5">Slug</p>
+        <p className="text-xs text-ink-400 font-medium uppercase tracking-wide mb-0.5">Slug</p>
         <form onSubmit={handleSave} className="flex items-center gap-2">
-          <span className="text-sm text-black-400 font-mono">/</span>
+          <span className="text-sm text-ink-400 font-mono">/</span>
           <input
-            className="text-sm font-mono border border-black-200 rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-primary-500 w-40"
+            className="text-sm font-mono border border-ink-200 rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-primary-500 w-40"
             value={slug}
             onChange={(e) => setSlug(e.target.value)}
             autoFocus
@@ -1161,22 +1161,22 @@ function SlugEditForm({ restaurant }: { restaurant: Restaurant }) {
           <button
             type="button"
             onClick={() => { setEditing(false); setSlug(restaurant.slug); setError(""); }}
-            className="text-xs text-black-400 hover:text-black-700 px-2 py-1.5"
+            className="text-xs text-ink-400 hover:text-ink-700 px-2 py-1.5"
           >
             Cancel
           </button>
         </form>
-        {error && <p className="text-xs text-red-500 mt-1">{error}</p>}
+        {error && <p className="text-xs text-pepper-500 mt-1">{error}</p>}
       </div>
     );
   }
 
   return (
     <div>
-      <p className="text-xs text-black-400 font-medium uppercase tracking-wide mb-0.5">Slug</p>
+      <p className="text-xs text-ink-400 font-medium uppercase tracking-wide mb-0.5">Slug</p>
       <div className="flex items-center gap-2">
-        <p className="text-sm font-mono text-black-900">/{slug}</p>
-        {saved && <span className="text-xs text-green-600">Saved</span>}
+        <p className="text-sm font-mono text-ink-900">/{slug}</p>
+        {saved && <span className="text-xs text-success-600">Saved</span>}
         <button
           type="button"
           onClick={() => setEditing(true)}
@@ -1202,8 +1202,8 @@ function ActivityTab({
 }) {
   return (
     <section>
-      <h2 className="text-base font-bold text-black-900 mb-1">Activity</h2>
-      <p className="text-xs text-black-400 mb-4">
+      <h2 className="text-base font-bold text-ink-900 mb-1">Activity</h2>
+      <p className="text-xs text-ink-400 mb-4">
         Sign-ins and changes made by this merchant&rsquo;s staff — including
         writes made directly from the dashboard that never touch our servers.
       </p>
@@ -1216,8 +1216,8 @@ function SettingsTab({ restaurant }: { restaurant: Restaurant }) {
   return (
     <div className="space-y-6">
       <section>
-        <h2 className="text-base font-bold text-black-900 mb-3">Merchant Info</h2>
-        <div className="bg-white rounded-2xl border border-black-200 px-5 py-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <h2 className="text-base font-bold text-ink-900 mb-3">Merchant Info</h2>
+        <div className="bg-surface rounded-2xl border border-ink-200 px-5 py-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           <SlugEditForm restaurant={restaurant} />
           <InfoRow
             label="WhatsApp"
@@ -1320,10 +1320,10 @@ function MerchantLocationForm({ restaurant }: { restaurant: Restaurant }) {
 
   return (
     <section>
-      <h2 className="text-base font-bold text-black-900 mb-3">Store Address</h2>
-      <div className="bg-white rounded-2xl border border-black-200 overflow-hidden">
-        <div className="px-5 py-3 border-b border-black-100">
-          <p className="text-xs text-black-400">
+      <h2 className="text-base font-bold text-ink-900 mb-3">Store Address</h2>
+      <div className="bg-surface rounded-2xl border border-ink-200 overflow-hidden">
+        <div className="px-5 py-3 border-b border-ink-100">
+          <p className="text-xs text-ink-400">
             Sets the storefront address, the origin delivery fees are measured from, and the
             rider pickup point. Coordinates are derived from the picked place — they can&apos;t
             be typed, so the address and the pin can never disagree.
@@ -1339,11 +1339,11 @@ function MerchantLocationForm({ restaurant }: { restaurant: Restaurant }) {
             onSelect={setPicked}
             onInvalidate={() => setPicked(null)}
           />
-          {error && <p className="text-xs text-cinnabar-500">{error}</p>}
+          {error && <p className="text-xs text-pepper-500">{error}</p>}
           <button
             type="submit"
             disabled={saving || !picked}
-            className="bg-purple-500 hover:bg-purple-400 disabled:opacity-60 text-white text-sm font-semibold px-6 py-2.5 rounded-xl transition-colors"
+            className="bg-brand hover:bg-brand-hover disabled:opacity-60 text-white text-sm font-semibold px-6 py-2.5 rounded-xl transition-colors"
           >
             {saving ? "Saving…" : saved ? "Saved!" : "Save address"}
           </button>
@@ -1405,10 +1405,10 @@ function MerchantDeliveryPricingForm({ restaurant }: { restaurant: Restaurant })
 
   return (
     <section>
-      <h2 className="text-base font-bold text-black-900 mb-3">Delivery Pricing</h2>
-      <div className="bg-white rounded-2xl border border-black-200 overflow-hidden">
-        <div className="px-5 py-3 border-b border-black-100">
-          <p className="text-xs text-black-400">
+      <h2 className="text-base font-bold text-ink-900 mb-3">Delivery Pricing</h2>
+      <div className="bg-surface rounded-2xl border border-ink-200 overflow-hidden">
+        <div className="px-5 py-3 border-b border-ink-100">
+          <p className="text-xs text-ink-400">
             Override delivery pricing for this merchant. Leave blank to use the platform default.
             Formula: Base fee + (distance × per-km rate), capped at max fee.
           </p>
@@ -1416,7 +1416,7 @@ function MerchantDeliveryPricingForm({ restaurant }: { restaurant: Restaurant })
         <form onSubmit={handleSave} className="px-5 py-5 space-y-4">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <div>
-              <label className="block text-xs font-medium text-black-500 mb-1">Base fee (₦)</label>
+              <label className="block text-xs font-medium text-ink-500 mb-1">Base fee (₦)</label>
               <input
                 type="number"
                 step="1"
@@ -1424,11 +1424,11 @@ function MerchantDeliveryPricingForm({ restaurant }: { restaurant: Restaurant })
                 value={baseFeeNgn}
                 onChange={(e) => setBaseFeeNgn(e.target.value)}
                 placeholder="Platform default"
-                className="w-full px-3 py-2.5 rounded-xl border border-black-200 text-sm text-black-900 focus:outline-none focus:border-purple-500"
+                className="w-full px-3 py-2.5 rounded-xl border border-ink-200 text-sm text-ink-900 focus:outline-none focus:border-leaf-500"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-black-500 mb-1">Per km rate (₦/km)</label>
+              <label className="block text-xs font-medium text-ink-500 mb-1">Per km rate (₦/km)</label>
               <input
                 type="number"
                 step="1"
@@ -1436,11 +1436,11 @@ function MerchantDeliveryPricingForm({ restaurant }: { restaurant: Restaurant })
                 value={perKmNgn}
                 onChange={(e) => setPerKmNgn(e.target.value)}
                 placeholder="Platform default"
-                className="w-full px-3 py-2.5 rounded-xl border border-black-200 text-sm text-black-900 focus:outline-none focus:border-purple-500"
+                className="w-full px-3 py-2.5 rounded-xl border border-ink-200 text-sm text-ink-900 focus:outline-none focus:border-leaf-500"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-black-500 mb-1">Max fee cap (₦)</label>
+              <label className="block text-xs font-medium text-ink-500 mb-1">Max fee cap (₦)</label>
               <input
                 type="number"
                 step="1"
@@ -1448,11 +1448,11 @@ function MerchantDeliveryPricingForm({ restaurant }: { restaurant: Restaurant })
                 value={maxFeeNgn}
                 onChange={(e) => setMaxFeeNgn(e.target.value)}
                 placeholder="Platform default"
-                className="w-full px-3 py-2.5 rounded-xl border border-black-200 text-sm text-black-900 focus:outline-none focus:border-purple-500"
+                className="w-full px-3 py-2.5 rounded-xl border border-ink-200 text-sm text-ink-900 focus:outline-none focus:border-leaf-500"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-black-500 mb-1">Max radius (km)</label>
+              <label className="block text-xs font-medium text-ink-500 mb-1">Max radius (km)</label>
               <input
                 type="number"
                 step="1"
@@ -1461,25 +1461,25 @@ function MerchantDeliveryPricingForm({ restaurant }: { restaurant: Restaurant })
                 value={maxRadius}
                 onChange={(e) => setMaxRadius(e.target.value)}
                 placeholder="Platform default"
-                className="w-full px-3 py-2.5 rounded-xl border border-black-200 text-sm text-black-900 focus:outline-none focus:border-purple-500"
+                className="w-full px-3 py-2.5 rounded-xl border border-ink-200 text-sm text-ink-900 focus:outline-none focus:border-leaf-500"
               />
             </div>
           </div>
 
           {(baseFeeNgn || perKmNgn) && (
-            <div className="bg-black-50 rounded-xl px-4 py-3 text-xs text-black-500">
-              <span className="font-medium text-black-700">Preview: </span>
+            <div className="bg-ink-50 rounded-xl px-4 py-3 text-xs text-ink-500">
+              <span className="font-medium text-ink-700">Preview: </span>
               at 3km → {previewFee(3)} &nbsp;|&nbsp;
               at 7km → {previewFee(7)} &nbsp;|&nbsp;
               at 15km → {previewFee(15)}
             </div>
           )}
 
-          {error && <p className="text-xs text-cinnabar-500">{error}</p>}
+          {error && <p className="text-xs text-pepper-500">{error}</p>}
           <button
             type="submit"
             disabled={saving}
-            className="bg-purple-500 hover:bg-purple-400 disabled:opacity-60 text-white text-sm font-semibold px-6 py-2.5 rounded-xl transition-colors"
+            className="bg-brand hover:bg-brand-hover disabled:opacity-60 text-white text-sm font-semibold px-6 py-2.5 rounded-xl transition-colors"
           >
             {saving ? "Saving…" : saved ? "✓ Saved!" : "Save delivery pricing"}
           </button>
@@ -1505,34 +1505,34 @@ function KpiCard({
   growth?: number | null;
 }) {
   return (
-    <div className="bg-white rounded-2xl border border-black-200 px-4 py-4">
-      <p className="text-xs text-black-500 font-semibold uppercase tracking-wide">
+    <div className="bg-surface rounded-2xl border border-ink-200 px-4 py-4">
+      <p className="text-xs text-ink-500 font-semibold uppercase tracking-wide">
         {label}
       </p>
-      <p className="text-xl font-extrabold text-black-900 mt-1">{value}</p>
+      <p className="text-xl font-extrabold text-ink-900 mt-1">{value}</p>
       {growth != null ? (
         <p
           className={cn(
             "text-xs mt-0.5 font-medium",
-            growth >= 0 ? "text-viridian-600" : "text-cinnabar-500"
+            growth >= 0 ? "text-success-600" : "text-pepper-500"
           )}
         >
           {growth >= 0 ? "+" : ""}
           {growth.toFixed(1)}% vs last month
         </p>
       ) : sub ? (
-        <p className="text-xs text-black-400 mt-0.5">{sub}</p>
+        <p className="text-xs text-ink-400 mt-0.5">{sub}</p>
       ) : null}
     </div>
   );
 }
 
 const WALLET_TYPE_STYLES: Record<string, string> = {
-  order_credit: "bg-viridian-100 text-viridian-700",
-  service_charge: "bg-cinnabar-100 text-cinnabar-600",
-  logistics_fee: "bg-cinnabar-100 text-cinnabar-600",
-  settlement_debit: "bg-purple-100 text-purple-700",
-  manual_adjustment: "bg-black-100 text-black-600",
+  order_credit: "bg-success-100 text-success-700",
+  service_charge: "bg-pepper-100 text-pepper-600",
+  logistics_fee: "bg-pepper-100 text-pepper-600",
+  settlement_debit: "bg-leaf-100 text-leaf-700",
+  manual_adjustment: "bg-ink-100 text-ink-600",
 };
 
 const WALLET_TYPE_LABELS: Record<string, string> = {
@@ -1548,7 +1548,7 @@ function WalletTypeBadge({ type }: { type: string }) {
     <span
       className={cn(
         "inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium",
-        WALLET_TYPE_STYLES[type] ?? "bg-black-100 text-black-600"
+        WALLET_TYPE_STYLES[type] ?? "bg-ink-100 text-ink-600"
       )}
     >
       {WALLET_TYPE_LABELS[type] ?? type}
@@ -1557,10 +1557,10 @@ function WalletTypeBadge({ type }: { type: string }) {
 }
 
 const SETTLEMENT_STATUS_STYLES: Record<string, string> = {
-  pending: "bg-dixie-100 text-dixie-700",
-  processing: "bg-purple-100 text-purple-700",
-  paid: "bg-viridian-100 text-viridian-700",
-  failed: "bg-cinnabar-100 text-cinnabar-600",
+  pending: "bg-saffron-100 text-saffron-700",
+  processing: "bg-leaf-100 text-leaf-700",
+  paid: "bg-success-100 text-success-700",
+  failed: "bg-pepper-100 text-pepper-600",
 };
 
 function SettlementStatusBadge({ status }: { status: string }) {
@@ -1568,7 +1568,7 @@ function SettlementStatusBadge({ status }: { status: string }) {
     <span
       className={cn(
         "inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium",
-        SETTLEMENT_STATUS_STYLES[status] ?? "bg-black-100 text-black-600"
+        SETTLEMENT_STATUS_STYLES[status] ?? "bg-ink-100 text-ink-600"
       )}
     >
       {status.charAt(0).toUpperCase() + status.slice(1)}
@@ -1591,17 +1591,17 @@ function InfoRow({
 }) {
   return (
     <div>
-      <p className="text-xs text-black-400 font-medium uppercase tracking-wide mb-0.5">
+      <p className="text-xs text-ink-400 font-medium uppercase tracking-wide mb-0.5">
         {label}
       </p>
       <p
         className={cn(
           "text-sm",
           warn
-            ? "text-dixie-600 font-medium"
+            ? "text-saffron-600 font-medium"
             : muted
-              ? "text-black-400"
-              : "text-black-900",
+              ? "text-ink-400"
+              : "text-ink-900",
           mono && "font-mono"
         )}
       >
@@ -1617,13 +1617,13 @@ function InfoRow({
 /* ------------------------------------------------------------------ */
 
 const AGREEMENT_STATUS_META: Record<string, { label: string; className: string }> = {
-  draft: { label: "Draft", className: "bg-black-100 text-black-500" },
-  sent: { label: "Awaiting merchant", className: "bg-purple-100 text-purple-600" },
-  merchant_signed: { label: "Awaiting countersign", className: "bg-dixie-100 text-dixie-600" },
-  completed: { label: "Completed", className: "bg-viridian-100 text-viridian-600" },
-  declined: { label: "Declined", className: "bg-cinnabar-100 text-cinnabar-600" },
-  expired: { label: "Expired", className: "bg-black-100 text-black-400" },
-  voided: { label: "Voided", className: "bg-black-100 text-black-400" },
+  draft: { label: "Draft", className: "bg-ink-100 text-ink-500" },
+  sent: { label: "Awaiting merchant", className: "bg-leaf-100 text-leaf-600" },
+  merchant_signed: { label: "Awaiting countersign", className: "bg-saffron-100 text-saffron-600" },
+  completed: { label: "Completed", className: "bg-success-100 text-success-600" },
+  declined: { label: "Declined", className: "bg-pepper-100 text-pepper-600" },
+  expired: { label: "Expired", className: "bg-ink-100 text-ink-400" },
+  voided: { label: "Voided", className: "bg-ink-100 text-ink-400" },
 };
 
 const CAN_REGENERATE = new Set(["voided", "declined", "expired"]);
@@ -1711,13 +1711,13 @@ function AgreementTab({
 
   return (
     <div className="space-y-4">
-      <div className="bg-white rounded-2xl border border-black-200 px-5 py-4 space-y-4">
+      <div className="bg-surface rounded-2xl border border-ink-200 px-5 py-4 space-y-4">
         <div className="flex items-center justify-between flex-wrap gap-2">
           <div>
             <span className={cn("inline-flex px-2 py-0.5 rounded-full text-xs font-medium", meta.className)}>
               {meta.label}
             </span>
-            <p className="text-xs text-black-400 mt-1">
+            <p className="text-xs text-ink-400 mt-1">
               Template {agreement.template_version} &middot; created{" "}
               {new Date(agreement.created_at).toLocaleDateString("en-NG")}
             </p>
@@ -1725,7 +1725,7 @@ function AgreementTab({
           <button
             onClick={refresh}
             disabled={busy}
-            className="text-xs font-medium text-black-500 border border-black-200 rounded-lg px-3 py-1.5 hover:bg-black-50 disabled:opacity-40"
+            className="text-xs font-medium text-ink-500 border border-ink-200 rounded-lg px-3 py-1.5 hover:bg-ink-50 disabled:opacity-40"
           >
             {busy ? "Refreshing…" : "Refresh status"}
           </button>
@@ -1746,14 +1746,14 @@ function AgreementTab({
           />
         </div>
 
-        {error && <p className="text-xs text-cinnabar-500">{error}</p>}
+        {error && <p className="text-xs text-pepper-500">{error}</p>}
 
         <div className="flex flex-wrap gap-2 pt-1">
           {agreement.status === "merchant_signed" && (
             <button
               onClick={handleCountersign}
               disabled={busy}
-              className="text-sm font-semibold bg-purple-600 hover:bg-purple-500 text-white px-4 py-2 rounded-xl transition-colors disabled:opacity-40"
+              className="text-sm font-semibold bg-brand hover:bg-brand-hover text-white px-4 py-2 rounded-xl transition-colors disabled:opacity-40"
             >
               Countersign in DocuSeal
             </button>
@@ -1763,7 +1763,7 @@ function AgreementTab({
               href={`/api/admin/agreements/${agreement.id}/file`}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-sm font-semibold bg-viridian-600 hover:bg-viridian-500 text-white px-4 py-2 rounded-xl transition-colors"
+              className="text-sm font-semibold bg-brand hover:bg-brand-hover text-white px-4 py-2 rounded-xl transition-colors"
             >
               View signed PDF
             </a>
@@ -1772,7 +1772,7 @@ function AgreementTab({
             <button
               onClick={handleVoid}
               disabled={busy}
-              className="text-sm font-medium text-cinnabar-500 border border-cinnabar-200 hover:bg-cinnabar-50 px-4 py-2 rounded-xl transition-colors disabled:opacity-40"
+              className="text-sm font-medium text-pepper-500 border border-pepper-200 hover:bg-pepper-50 px-4 py-2 rounded-xl transition-colors disabled:opacity-40"
             >
               Void agreement
             </button>
@@ -1864,9 +1864,9 @@ function GenerateAgreementForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="bg-white rounded-2xl border border-black-200 px-5 py-5 space-y-4">
-      <h3 className="text-sm font-bold text-black-900">Generate agreement</h3>
-      <p className="text-xs text-black-400">
+    <form onSubmit={handleSubmit} className="bg-surface rounded-2xl border border-ink-200 px-5 py-5 space-y-4">
+      <h3 className="text-sm font-bold text-ink-900">Generate agreement</h3>
+      <p className="text-xs text-ink-400">
         Creates a DocuSeal submission from the sealed Merchant Agreement template and emails the merchant to sign.
       </p>
 
@@ -1964,12 +1964,12 @@ function GenerateAgreementForm({
         </AgreementField>
       </div>
 
-      {error && <p className="text-xs text-cinnabar-500">{error}</p>}
+      {error && <p className="text-xs text-pepper-500">{error}</p>}
 
       <button
         type="submit"
         disabled={saving}
-        className="text-sm font-semibold bg-purple-600 hover:bg-purple-500 text-white px-5 py-2.5 rounded-xl transition-colors disabled:opacity-40"
+        className="text-sm font-semibold bg-brand hover:bg-brand-hover text-white px-5 py-2.5 rounded-xl transition-colors disabled:opacity-40"
       >
         {saving ? "Sending…" : "Generate & send to merchant"}
       </button>
@@ -1978,7 +1978,7 @@ function GenerateAgreementForm({
 }
 
 const agreementInputCls =
-  "w-full text-sm border border-black-200 rounded-lg px-3 py-2 text-black-700 focus:outline-none focus:border-purple-400 bg-white";
+  "w-full text-sm border border-ink-200 rounded-lg px-3 py-2 text-ink-700 focus:outline-none focus:border-leaf-400 bg-surface";
 
 /** YYYY-MM-DD in local time — `toISOString()` would shift the day in WAT. */
 function toDateInput(d: Date): string {
@@ -1996,9 +1996,9 @@ function addMonths(d: Date, months: number): Date {
 function AgreementField({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
   return (
     <div>
-      <label className="block text-xs font-medium text-black-500 mb-1">
+      <label className="block text-xs font-medium text-ink-500 mb-1">
         {label}
-        {hint && <span className="text-black-300 font-normal"> &middot; {hint}</span>}
+        {hint && <span className="text-ink-300 font-normal"> &middot; {hint}</span>}
       </label>
       {children}
     </div>

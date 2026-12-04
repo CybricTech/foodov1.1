@@ -144,7 +144,7 @@ export default async function MenuPage({ params }: MenuPageProps) {
   const origin = storefrontOrigin(params.restaurant_slug);
 
   return (
-    <div className="pb-24 bg-white min-h-screen">
+    <div className="pb-24 bg-surface min-h-screen">
       {edgeColor && <StatusBarTint color={edgeColor} />}
       {/* Menu structured data — the category/item/price tree, plus the site
           hierarchy so results render "Spicesenz › Menu". Only the categories
@@ -205,9 +205,9 @@ export default async function MenuPage({ params }: MenuPageProps) {
 
       {/* Restaurant info card */}
       <div className="px-4 -mt-8 relative z-10">
-        <div className="bg-white rounded-2xl shadow-lg p-4 flex gap-3 items-start">
+        <div className="bg-surface rounded-2xl shadow-lg p-4 flex gap-3 items-start">
           {restaurant.logo_url && (
-            <div className="relative w-14 h-14 rounded-xl overflow-hidden flex-shrink-0 border border-black-100">
+            <div className="relative w-14 h-14 rounded-xl overflow-hidden flex-shrink-0 border border-ink-100">
               <Image
                 src={transformImage(restaurant.logo_url, { width: 56, height: 56 })}
                 alt={restaurant.name}
@@ -225,26 +225,26 @@ export default async function MenuPage({ params }: MenuPageProps) {
                 indexable URLs sharing one h1 gives Google no way to tell them
                 apart. The appended word is exposed to crawlers and screen
                 readers only. */}
-            <h1 className="text-base font-bold text-black-900 leading-tight">
+            <h1 className="text-base font-bold text-ink-900 leading-tight">
               {restaurant.name}
               <span className="sr-only"> menu</span>
             </h1>
             {restaurant.description && (
-              <p className="text-xs text-black-400 mt-0.5 line-clamp-2 leading-relaxed">
+              <p className="text-xs text-ink-400 mt-0.5 line-clamp-2 leading-relaxed">
                 {restaurant.description}
               </p>
             )}
             {(restaurant.estimated_delivery_minutes || restaurant.min_order_amount) && (
               <div className="flex items-center gap-3 mt-2 flex-wrap">
                 {restaurant.estimated_delivery_minutes && (
-                  <span className="flex items-center gap-1 text-xs text-black-500 font-medium">
-                    <Clock size={11} className="text-black-400" />
+                  <span className="flex items-center gap-1 text-xs text-ink-500 font-medium">
+                    <Clock size={11} className="text-ink-400" />
                     {restaurant.estimated_delivery_minutes} min
                   </span>
                 )}
                 {restaurant.min_order_amount && (
-                  <span className="flex items-center gap-1 text-xs text-black-500 font-medium">
-                    <ShoppingBag size={11} className="text-black-400" />
+                  <span className="flex items-center gap-1 text-xs text-ink-500 font-medium">
+                    <ShoppingBag size={11} className="text-ink-400" />
                     Min ₦{(restaurant.min_order_amount / 100).toLocaleString()}
                   </span>
                 )}
@@ -256,7 +256,7 @@ export default async function MenuPage({ params }: MenuPageProps) {
 
       {/* Closed banner */}
       {!restaurant.accepts_orders && (
-        <div className="mx-4 mt-4 bg-cinnabar-50 border border-cinnabar-200 text-cinnabar-600 text-sm font-medium px-4 py-3 rounded-xl text-center">
+        <div className="mx-4 mt-4 bg-pepper-50 border border-pepper-200 text-pepper-600 text-sm font-medium px-4 py-3 rounded-xl text-center">
           We&apos;re currently closed — check back soon!
         </div>
       )}

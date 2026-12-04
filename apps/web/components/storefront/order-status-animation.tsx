@@ -185,7 +185,7 @@ function PendingAnimation({ size, brandColor }: { size: number; brandColor: stri
 }
 
 /* ── Public component ─────────────────────────────────────────────── */
-export function OrderStatusAnimation({ status, size = 80, brandColor = "#2D6A4F", className }: OrderStatusAnimationProps) {
+export function OrderStatusAnimation({ status, size = 80, brandColor = "#0D5C45", className }: OrderStatusAnimationProps) {
   const normalized = status.toLowerCase().trim();
 
   const render = () => {

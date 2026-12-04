@@ -69,14 +69,14 @@ export function ClosedNotice() {
 
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 backdrop-blur-sm">
-      <div className="bg-white rounded-t-3xl sm:rounded-2xl w-full max-w-sm shadow-2xl">
+      <div className="bg-surface rounded-t-3xl sm:rounded-2xl w-full max-w-sm shadow-2xl">
         <div className="px-6 pt-6 pb-6">
           {/* Close button — only shown for schedule-based closures */}
           {canDismiss && (
             <div className="flex justify-end mb-3">
               <button
                 onClick={() => setDismissed(true)}
-                className="w-8 h-8 flex items-center justify-center rounded-full bg-black-100 text-black-500 hover:bg-black-200 transition-colors cursor-pointer"
+                className="w-8 h-8 flex items-center justify-center rounded-full bg-ink-100 text-ink-500 hover:bg-ink-200 transition-colors cursor-pointer"
                 aria-label="Dismiss"
               >
                 <X size={15} />
@@ -86,18 +86,18 @@ export function ClosedNotice() {
 
           {/* Icon */}
           <div className={`flex justify-center mb-5 ${canDismiss ? "" : "mt-3"}`}>
-            <div className="w-20 h-20 bg-black-50 rounded-full flex items-center justify-center">
-              <Clock size={36} className="text-black-400" />
+            <div className="w-20 h-20 bg-ink-50 rounded-full flex items-center justify-center">
+              <Clock size={36} className="text-ink-400" />
             </div>
           </div>
 
           {/* Title */}
-          <h2 className="text-xl font-bold text-black-900 text-center mb-2">
+          <h2 className="text-xl font-bold text-ink-900 text-center mb-2">
             We&apos;re closed right now
           </h2>
 
           {/* Subtitle */}
-          <p className="text-sm text-black-500 text-center mb-1 leading-relaxed">
+          <p className="text-sm text-ink-500 text-center mb-1 leading-relaxed">
             {hardClosed && closureMessage
               ? closureMessage
               : canDismiss && canOrderAhead
@@ -107,7 +107,7 @@ export function ClosedNotice() {
 
           {/* Next open time */}
           {nextOpen ? (
-            <p className="text-sm font-semibold text-black-900 text-center mb-6">
+            <p className="text-sm font-semibold text-ink-900 text-center mb-6">
               {nextOpen}
             </p>
           ) : (
@@ -121,14 +121,14 @@ export function ClosedNotice() {
             <div className="space-y-2">
               <button
                 onClick={() => setDismissed(true)}
-                className="w-full bg-black-900 hover:bg-black-800 text-white font-semibold py-3.5 rounded-2xl transition-colors text-sm cursor-pointer flex items-center justify-center gap-2"
+                className="w-full bg-inverse hover:bg-inverse-hover text-on-inverse font-semibold py-3.5 rounded-2xl transition-colors text-sm cursor-pointer flex items-center justify-center gap-2"
               >
                 <CalendarClock size={16} />
                 Order ahead
               </button>
               <button
                 onClick={() => setDismissed(true)}
-                className="w-full text-black-500 hover:text-black-700 font-medium py-2 text-sm cursor-pointer transition-colors"
+                className="w-full text-ink-500 hover:text-ink-700 font-medium py-2 text-sm cursor-pointer transition-colors"
               >
                 Just browse the menu
               </button>
@@ -136,7 +136,7 @@ export function ClosedNotice() {
           ) : canDismiss ? (
             <button
               onClick={() => setDismissed(true)}
-              className="w-full bg-black-900 hover:bg-black-800 text-white font-semibold py-3.5 rounded-2xl transition-colors text-sm cursor-pointer"
+              className="w-full bg-inverse hover:bg-inverse-hover text-on-inverse font-semibold py-3.5 rounded-2xl transition-colors text-sm cursor-pointer"
             >
               Browse menu anyway
             </button>

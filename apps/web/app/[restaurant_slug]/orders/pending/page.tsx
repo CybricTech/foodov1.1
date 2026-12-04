@@ -93,16 +93,16 @@ function PendingOrderContent() {
 
   if (paymentFailed) {
     return (
-      <div className="min-h-screen bg-black-50 flex flex-col items-center justify-center px-4">
-        <div className="bg-white rounded-2xl border border-black-100 p-8 max-w-sm w-full space-y-6 shadow-sm">
+      <div className="min-h-screen bg-canvas flex flex-col items-center justify-center px-4">
+        <div className="bg-surface rounded-2xl border border-ink-100 p-8 max-w-sm w-full space-y-6 shadow-sm">
           <div className="flex justify-center">
-            <div className="w-20 h-20 rounded-full bg-red-50 flex items-center justify-center">
-              <XCircle size={40} className="text-red-500" strokeWidth={1.5} />
+            <div className="w-20 h-20 rounded-full bg-pepper-50 flex items-center justify-center">
+              <XCircle size={40} className="text-pepper-500" strokeWidth={1.5} />
             </div>
           </div>
           <div className="space-y-2 text-center">
-            <h1 className="text-xl font-bold text-black-900">Payment unsuccessful</h1>
-            <p className="text-sm text-black-500 leading-relaxed">
+            <h1 className="text-xl font-bold text-ink-900">Payment unsuccessful</h1>
+            <p className="text-sm text-ink-500 leading-relaxed">
               Your payment could not be completed. You have not been charged. Please try again.
             </p>
           </div>
@@ -118,8 +118,8 @@ function PendingOrderContent() {
   }
 
   return (
-    <div className="min-h-screen bg-black-50 flex flex-col items-center justify-center px-4">
-      <div className="bg-white rounded-2xl border border-black-100 p-8 max-w-sm w-full space-y-6 shadow-sm">
+    <div className="min-h-screen bg-canvas flex flex-col items-center justify-center px-4">
+      <div className="bg-surface rounded-2xl border border-ink-100 p-8 max-w-sm w-full space-y-6 shadow-sm">
 
         {/* Success icon */}
         <div className="flex justify-center">
@@ -129,25 +129,25 @@ function PendingOrderContent() {
         </div>
 
         <div className="space-y-2 text-center">
-          <h1 className="text-xl font-bold text-black-900">Payment successful!</h1>
-          <p className="text-sm text-black-500 leading-relaxed">
+          <h1 className="text-xl font-bold text-ink-900">Payment successful!</h1>
+          <p className="text-sm text-ink-500 leading-relaxed">
             Your order has been received. We&apos;ll notify you as soon as the restaurant accepts it.
           </p>
         </div>
 
         {/* Polling status */}
-        <div className="bg-black-50 rounded-xl px-4 py-3.5 flex items-center gap-3">
+        <div className="bg-ink-50 rounded-xl px-4 py-3.5 flex items-center gap-3">
           {timedOut ? (
             <>
-              <Clock size={16} className="text-dixie-500 flex-shrink-0" />
-              <p className="text-xs text-black-500 text-left leading-relaxed">
+              <Clock size={16} className="text-saffron-500 flex-shrink-0" />
+              <p className="text-xs text-ink-500 text-left leading-relaxed">
                 Taking a little longer than usual — you&apos;ll get an SMS confirmation shortly.
               </p>
             </>
           ) : (
             <>
               <Loader2 size={16} className="animate-spin text-primary flex-shrink-0" />
-              <p className="text-xs text-black-500 text-left">
+              <p className="text-xs text-ink-500 text-left">
                 Confirming your order with the restaurant…
               </p>
             </>
@@ -156,7 +156,7 @@ function PendingOrderContent() {
 
         <button
           onClick={() => router.replace(`/${restaurant.slug}`)}
-          className="w-full py-3 rounded-xl border border-black-200 text-sm font-medium text-black-600 hover:bg-black-50 transition-colors flex items-center justify-center gap-2 cursor-pointer"
+          className="w-full py-3 rounded-xl border border-ink-200 text-sm font-medium text-ink-600 hover:bg-ink-50 transition-colors flex items-center justify-center gap-2 cursor-pointer"
         >
           <ArrowLeft size={14} />
           Back to menu

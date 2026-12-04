@@ -87,7 +87,7 @@ export function SmsLogsClient({ initialLogs }: { initialLogs: SmsLog[] }) {
   return (
     <div className="p-6">
       <div className="flex items-center justify-between mb-6 flex-wrap gap-4">
-        <h1 className="text-2xl font-bold text-black-900">SMS Logs</h1>
+        <h1 className="text-2xl font-bold text-ink-900">SMS Logs</h1>
         <div className="flex gap-2">
           {(["all", "sent", "failed", "queued"] as const).map((f) => (
             <button
@@ -96,14 +96,14 @@ export function SmsLogsClient({ initialLogs }: { initialLogs: SmsLog[] }) {
               className={cn(
                 "text-sm px-4 py-2 rounded-xl capitalize transition-colors",
                 filter === f
-                  ? "bg-purple-500 text-white"
-                  : "bg-white text-black-500 border border-black-200 hover:text-black-900"
+                  ? "bg-brand text-white"
+                  : "bg-surface text-ink-500 border border-ink-200 hover:text-ink-900"
               )}
             >
               {f}
               <span className={cn(
                 "ml-1.5 text-xs font-medium",
-                filter === f ? "opacity-75" : "text-black-400"
+                filter === f ? "opacity-75" : "text-ink-400"
               )}>
                 {counts[f]}
               </span>
@@ -112,35 +112,35 @@ export function SmsLogsClient({ initialLogs }: { initialLogs: SmsLog[] }) {
         </div>
       </div>
 
-      <div className="bg-white rounded-2xl border border-black-200 overflow-hidden">
+      <div className="bg-surface rounded-2xl border border-ink-200 overflow-hidden">
         {logs.length === 0 && (
-          <div className="py-12 text-center text-black-400">
+          <div className="py-12 text-center text-ink-400">
             <p className="text-sm">No logs found</p>
           </div>
         )}
         {logs.map((log) => (
-          <div key={log.id} className="border-b border-black-200 last:border-0">
+          <div key={log.id} className="border-b border-ink-200 last:border-0">
             <div
-              className="flex items-center gap-4 px-4 py-3 cursor-pointer hover:bg-black-50 transition-colors"
+              className="flex items-center gap-4 px-4 py-3 cursor-pointer hover:bg-ink-50 transition-colors"
               onClick={() => setExpanded(expanded === log.id ? null : log.id)}
             >
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <p className="text-sm text-black-900 font-medium">{log.recipient_phone}</p>
-                  <span className="text-xs text-black-400">
+                  <p className="text-sm text-ink-900 font-medium">{log.recipient_phone}</p>
+                  <span className="text-xs text-ink-400">
                     {log.restaurants?.name ?? "—"}
                   </span>
                 </div>
-                <p className="text-xs text-black-500 mt-0.5">
+                <p className="text-xs text-ink-500 mt-0.5">
                   {EVENT_LABELS[log.event_type] ?? log.event_type}
                   {" · "}
                   {log.provider}
                   {log.channel ? ` (${log.channel})` : ""}
                 </p>
-                <p className="text-xs text-black-400">
+                <p className="text-xs text-ink-400">
                   {new Date(log.created_at).toLocaleString("en-NG")}
                   {log.sent_at && (
-                    <span className="ml-2 text-black-300">
+                    <span className="ml-2 text-ink-300">
                       · sent {new Date(log.sent_at).toLocaleString("en-NG")}
                     </span>
                   )}
@@ -152,9 +152,9 @@ export function SmsLogsClient({ initialLogs }: { initialLogs: SmsLog[] }) {
                   className={cn(
                     "text-xs px-2 py-0.5 rounded-full font-medium",
                     log.status === "sent" || log.status === "delivered"
-                      ? "bg-green-100 text-green-700"
+                      ? "bg-success-100 text-success-700"
                       : log.status === "failed"
-                      ? "bg-cinnabar-100 text-cinnabar-500"
+                      ? "bg-pepper-100 text-pepper-500"
                       : "bg-jasmine-100 text-jasmine-600"
                   )}
                 >
@@ -164,7 +164,7 @@ export function SmsLogsClient({ initialLogs }: { initialLogs: SmsLog[] }) {
                   <button
                     onClick={(e) => { e.stopPropagation(); retryLog(log); }}
                     disabled={retrying === log.id}
-                    className="text-xs text-purple-500 border border-purple-500/40 px-2 py-1 rounded-lg hover:bg-purple-500/10 disabled:opacity-50 transition-colors"
+                    className="text-xs text-leaf-500 border border-leaf-500/40 px-2 py-1 rounded-lg hover:bg-leaf-500/10 disabled:opacity-50 transition-colors"
                   >
                     {retrying === log.id ? "…" : "Retry"}
                   </button>
@@ -174,16 +174,16 @@ export function SmsLogsClient({ initialLogs }: { initialLogs: SmsLog[] }) {
 
             {/* Expanded detail row */}
             {expanded === log.id && (
-              <div className="px-4 pb-4 bg-black-50 text-xs space-y-2">
-                <p className="text-black-700 bg-white border border-black-100 rounded-lg p-3 leading-relaxed">
+              <div className="px-4 pb-4 bg-ink-50 text-xs space-y-2">
+                <p className="text-ink-700 bg-surface border border-ink-100 rounded-lg p-3 leading-relaxed">
                   {log.message_body}
                 </p>
-                <div className="flex flex-wrap gap-x-6 gap-y-1 text-black-500">
+                <div className="flex flex-wrap gap-x-6 gap-y-1 text-ink-500">
                   {log.provider_ref && (
-                    <span>Message ID: <span className="font-mono text-black-700">{log.provider_ref}</span></span>
+                    <span>Message ID: <span className="font-mono text-ink-700">{log.provider_ref}</span></span>
                   )}
                   {log.order_id && (
-                    <span>Order ID: <span className="font-mono text-black-700">{log.order_id}</span></span>
+                    <span>Order ID: <span className="font-mono text-ink-700">{log.order_id}</span></span>
                   )}
                 </div>
                 <div className="flex items-center gap-3">
@@ -191,13 +191,13 @@ export function SmsLogsClient({ initialLogs }: { initialLogs: SmsLog[] }) {
                     <button
                       onClick={() => checkStatus(log)}
                       disabled={checking === log.id}
-                      className="text-xs text-purple-500 border border-purple-500/40 px-2 py-1 rounded-lg hover:bg-purple-500/10 disabled:opacity-50 transition-colors"
+                      className="text-xs text-leaf-500 border border-leaf-500/40 px-2 py-1 rounded-lg hover:bg-leaf-500/10 disabled:opacity-50 transition-colors"
                     >
                       {checking === log.id ? "Checking…" : "Check delivery"}
                     </button>
                   )}
                   {statusResults[log.id] && (
-                    <span className="text-xs text-black-600">{statusResults[log.id]}</span>
+                    <span className="text-xs text-ink-600">{statusResults[log.id]}</span>
                   )}
                 </div>
               </div>

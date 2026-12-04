@@ -154,15 +154,15 @@ export function NewOrderNotifier({ newOrderSignal }: NewOrderNotifierProps) {
         aria-pressed={alertsOn}
         aria-label={alertsOn ? "New order alerts on" : "Alert me on new orders"}
         title={alertsOn ? "New order alerts on" : "Alert me on new orders"}
-        className="relative h-10 w-10 rounded-full border border-black-200 bg-white flex items-center justify-center hover:bg-black-50 transition-colors"
+        className="relative h-10 w-10 rounded-full border border-ink-200 bg-surface flex items-center justify-center hover:bg-ink-50 transition-colors"
       >
         {alertsOn ? (
-          <BellRing className="h-4 w-4 text-purple-600" />
+          <BellRing className="h-4 w-4 text-leaf-600" />
         ) : (
-          <Bell className="h-4 w-4 text-black-500" />
+          <Bell className="h-4 w-4 text-ink-500" />
         )}
         {alertsOn && (
-          <span className="absolute -top-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-purple-500 ring-2 ring-white" />
+          <span className="absolute -top-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-brand ring-2 ring-white" />
         )}
       </button>
       {/* Visually hidden status announcements for screen readers */}

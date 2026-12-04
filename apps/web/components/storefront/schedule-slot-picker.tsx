@@ -77,9 +77,9 @@ export function ScheduleSlotPicker({
 
   if (days.length === 0) {
     return (
-      <div className="flex items-start gap-2.5 bg-black-50 rounded-xl px-3 py-3">
-        <CalendarClock size={15} className="text-black-400 mt-0.5 flex-shrink-0" />
-        <p className="text-xs text-black-500 leading-relaxed">
+      <div className="flex items-start gap-2.5 bg-ink-50 rounded-xl px-3 py-3">
+        <CalendarClock size={15} className="text-ink-400 mt-0.5 flex-shrink-0" />
+        <p className="text-xs text-ink-500 leading-relaxed">
           No bookable times right now — please check back later.
         </p>
       </div>
@@ -103,7 +103,7 @@ export function ScheduleSlotPicker({
                 "flex-shrink-0 px-3.5 py-2 rounded-xl text-sm font-semibold border transition-colors cursor-pointer",
                 isActive
                   ? "text-white border-transparent"
-                  : "bg-white text-black-600 border-black-200 hover:border-black-300"
+                  : "bg-surface text-ink-600 border-ink-200 hover:border-ink-300"
               )}
               style={isActive ? { backgroundColor: accent } : undefined}
             >
@@ -127,7 +127,7 @@ export function ScheduleSlotPicker({
                 "py-2.5 rounded-xl text-sm font-semibold border transition-colors cursor-pointer tabular-nums",
                 isSelected
                   ? "text-white border-transparent"
-                  : "bg-white text-black-700 border-black-200 hover:border-black-300"
+                  : "bg-surface text-ink-700 border-ink-200 hover:border-ink-300"
               )}
               style={isSelected ? { backgroundColor: accent } : undefined}
             >

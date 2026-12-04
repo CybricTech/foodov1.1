@@ -114,25 +114,25 @@ const STATUS_LABELS: Record<string, string> = {
 };
 
 const STATUS_BADGE: Record<string, string> = {
-  pending: "bg-gold-100 text-gold-600",
-  confirmed: "bg-purple-50 text-purple-700",
-  preparing: "bg-dixie-100 text-orange-700",
-  ready_for_pickup: "bg-orange-100 text-orange-700",
-  assigned_to_rider: "bg-purple-100 text-purple-700",
-  in_transit: "bg-purple-100 text-purple-800",
-  delivered: "bg-viridian-100 text-emerald-700",
-  cancelled: "bg-cinnabar-100 text-cinnabar-500",
+  pending: "bg-saffron-100 text-saffron-600",
+  confirmed: "bg-leaf-50 text-leaf-700",
+  preparing: "bg-saffron-100 text-saffron-700",
+  ready_for_pickup: "bg-saffron-100 text-saffron-700",
+  assigned_to_rider: "bg-leaf-100 text-leaf-700",
+  in_transit: "bg-leaf-100 text-leaf-800",
+  delivered: "bg-success-100 text-success-700",
+  cancelled: "bg-pepper-100 text-pepper-500",
 };
 
 const STATUS_DOT: Record<string, string> = {
   pending: "bg-gold",
-  confirmed: "bg-purple-400",
-  preparing: "bg-dixie-500",
-  ready_for_pickup: "bg-orange-500",
-  assigned_to_rider: "bg-purple-500",
-  in_transit: "bg-purple-600",
-  delivered: "bg-viridian-500",
-  cancelled: "bg-cinnabar-500",
+  confirmed: "bg-leaf-400",
+  preparing: "bg-saffron-500",
+  ready_for_pickup: "bg-saffron-500",
+  assigned_to_rider: "bg-brand",
+  in_transit: "bg-brand",
+  delivered: "bg-success-500",
+  cancelled: "bg-danger",
 };
 
 const DAY_KEYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
@@ -801,7 +801,7 @@ export function LiveOpsClient({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <div className="flex items-center gap-3">
-            <h1 className="text-2xl font-extrabold text-black-900">
+            <h1 className="text-2xl font-extrabold text-ink-900">
               Live Operations
             </h1>
             <span
@@ -810,18 +810,18 @@ export function LiveOpsClient({
               className={cn(
                 "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider",
                 live
-                  ? "bg-viridian-100 text-emerald-700"
-                  : "bg-cinnabar-100 text-cinnabar-500"
+                  ? "bg-success-100 text-success-700"
+                  : "bg-pepper-100 text-pepper-500"
               )}
             >
               <span className="relative flex h-2 w-2">
                 {live && (
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-60" />
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-success-500 opacity-60" />
                 )}
                 <span
                   className={cn(
                     "relative inline-flex h-2 w-2 rounded-full",
-                    live ? "bg-emerald-500" : "bg-cinnabar-500 animate-pulse"
+                    live ? "bg-success-500" : "bg-danger animate-pulse"
                   )}
                 />
               </span>
@@ -837,18 +837,18 @@ export function LiveOpsClient({
               <button
                 type="button"
                 onClick={retryNow}
-                className="rounded-full border border-black-200 px-2.5 py-1 text-[11px] font-bold text-black-500 hover:bg-black-50 min-h-10 md:min-h-0"
+                className="rounded-full border border-ink-200 px-2.5 py-1 text-[11px] font-bold text-ink-500 hover:bg-ink-50 min-h-10 md:min-h-0"
               >
                 Retry now
               </button>
             )}
           </div>
-          <p className="text-black-500 text-sm mt-1">
+          <p className="text-ink-500 text-sm mt-1">
             Every merchant and every order on Foodo, right now
             {/* Declutter (§10.1): the sync stamp's only job is explaining
                 staleness — hidden while the stream is healthy. */}
             {!live && (
-              <span className="text-cinnabar-500 font-semibold">
+              <span className="text-pepper-500 font-semibold">
                 {" "}
                 · not live — last synced{" "}
                 {formatAge(new Date(lastSync).toISOString(), now)} ago
@@ -860,12 +860,12 @@ export function LiveOpsClient({
         <div className="flex items-center gap-2">
           <NewOrderNotifier newOrderSignal={newOrderSignal} />
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-black-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-ink-400" />
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search merchants…"
-              className="w-56 rounded-xl border border-black-200 bg-white pl-9 pr-3 py-2 text-sm text-black-900 placeholder:text-black-400 focus:outline-none focus:ring-2 focus:ring-purple-400"
+              className="w-56 rounded-xl border border-ink-200 bg-surface pl-9 pr-3 py-2 text-sm text-ink-900 placeholder:text-ink-400 focus:outline-none focus:ring-2 focus:ring-leaf-400"
             />
           </div>
         </div>
@@ -908,15 +908,15 @@ export function LiveOpsClient({
       />
 
       {/* Pipeline */}
-      <div className="bg-white rounded-2xl border border-black-200 p-4">
+      <div className="bg-surface rounded-2xl border border-ink-200 p-4">
         <div className="flex items-center justify-between mb-3">
-          <p className="text-xs font-semibold text-black-500 uppercase tracking-widest">
+          <p className="text-xs font-semibold text-ink-500 uppercase tracking-widest">
             Order Pipeline
           </p>
           {statusFilter && (
             <button
               onClick={() => setStatusFilter(null)}
-              className="text-xs font-semibold text-purple-600 hover:text-purple-700"
+              className="text-xs font-semibold text-leaf-600 hover:text-leaf-700"
             >
               Clear filter ×
             </button>
@@ -925,7 +925,7 @@ export function LiveOpsClient({
         <div className="flex flex-wrap items-center gap-2">
           {ACTIVE_STATUSES.map((s, i) => (
             <span key={s} className="flex items-center gap-2">
-              {i > 0 && <span className="text-black-200">→</span>}
+              {i > 0 && <span className="text-ink-200">→</span>}
               <button
                 onClick={() =>
                   setStatusFilter((cur) => (cur === s ? null : s))
@@ -933,34 +933,34 @@ export function LiveOpsClient({
                 className={cn(
                   "flex items-center gap-2 rounded-xl border px-3 py-2 transition-colors",
                   statusFilter === s
-                    ? "border-purple-500 bg-purple-50"
-                    : "border-black-200 bg-white hover:bg-black-50"
+                    ? "border-leaf-500 bg-leaf-50"
+                    : "border-ink-200 bg-surface hover:bg-ink-50"
                 )}
               >
                 <span
                   className={cn("h-2 w-2 rounded-full", STATUS_DOT[s])}
                 />
-                <span className="text-sm font-bold text-black-900">
+                <span className="text-sm font-bold text-ink-900">
                   {derived.statusCounts[s] ?? 0}
                 </span>
-                <span className="text-xs text-black-500">
+                <span className="text-xs text-ink-500">
                   {STATUS_LABELS[s]}
                 </span>
               </button>
             </span>
           ))}
-          <span className="mx-1 hidden md:block h-6 w-px bg-black-200" />
-          <span className="flex items-center gap-1.5 rounded-xl px-3 py-2 bg-viridian-100">
-            <span className="text-sm font-bold text-emerald-700">
+          <span className="mx-1 hidden md:block h-6 w-px bg-ink-200" />
+          <span className="flex items-center gap-1.5 rounded-xl px-3 py-2 bg-success-100">
+            <span className="text-sm font-bold text-success-700">
               {derived.deliveredToday}
             </span>
-            <span className="text-xs text-emerald-700">delivered today</span>
+            <span className="text-xs text-success-700">delivered today</span>
           </span>
-          <span className="flex items-center gap-1.5 rounded-xl px-3 py-2 bg-cinnabar-100">
-            <span className="text-sm font-bold text-cinnabar-500">
+          <span className="flex items-center gap-1.5 rounded-xl px-3 py-2 bg-pepper-100">
+            <span className="text-sm font-bold text-pepper-500">
               {derived.cancelledToday}
             </span>
-            <span className="text-xs text-cinnabar-500">cancelled today</span>
+            <span className="text-xs text-pepper-500">cancelled today</span>
           </span>
         </div>
       </div>
@@ -969,12 +969,12 @@ export function LiveOpsClient({
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-6 items-start">
         {/* Merchant board */}
         <div className="xl:col-span-2 space-y-4">
-          <p className="text-xs font-semibold text-black-500 uppercase tracking-widest">
+          <p className="text-xs font-semibold text-ink-500 uppercase tracking-widest">
             Open Merchants ({openCount})
           </p>
 
           {merchantBoard.open.length === 0 && (
-            <div className="bg-white rounded-2xl border border-black-200 p-8 text-center text-sm text-black-500">
+            <div className="bg-surface rounded-2xl border border-ink-200 p-8 text-center text-sm text-ink-500">
               No merchants are open right now.
             </div>
           )}
@@ -1004,7 +1004,7 @@ export function LiveOpsClient({
           {/* Closed / paused merchants — capped at 12, then a single link */}
           {merchantBoard.closed.length > 0 && (
             <div className="pt-2">
-              <p className="text-xs font-semibold text-black-500 uppercase tracking-widest">
+              <p className="text-xs font-semibold text-ink-500 uppercase tracking-widest">
                 Closed or Paused ({merchantBoard.closed.length})
               </p>
 
@@ -1035,7 +1035,7 @@ export function LiveOpsClient({
               {merchantBoard.closed.length > 12 && (
                 <Link
                   href="/admin/merchants"
-                  className="block px-4 py-2.5 text-xs font-semibold text-purple-600 hover:bg-purple-50"
+                  className="block px-4 py-2.5 text-xs font-semibold text-leaf-600 hover:bg-leaf-50"
                 >
                   +{merchantBoard.closed.length - 12} more closed or paused
                   merchant
@@ -1049,7 +1049,7 @@ export function LiveOpsClient({
         {/* Live feed */}
         <div className="space-y-3 xl:sticky xl:top-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="text-xs font-semibold text-black-500 uppercase tracking-widest">
+            <p className="text-xs font-semibold text-ink-500 uppercase tracking-widest">
               Live Activity
             </p>
             <button
@@ -1059,7 +1059,7 @@ export function LiveOpsClient({
               aria-label={
                 feedOpen ? "Collapse live activity" : "Expand live activity"
               }
-              className="h-10 w-10 rounded-full flex items-center justify-center text-black-500 hover:bg-black-50 transition-colors"
+              className="h-10 w-10 rounded-full flex items-center justify-center text-ink-500 hover:bg-ink-50 transition-colors"
             >
               <ChevronDown
                 className={cn(
@@ -1074,7 +1074,7 @@ export function LiveOpsClient({
             <>
               {/* Segmented filter */}
               <div
-                className="flex flex-wrap items-center gap-1 rounded-xl border border-black-200 bg-white p-1"
+                className="flex flex-wrap items-center gap-1 rounded-xl border border-ink-200 bg-surface p-1"
                 role="group"
                 aria-label="Filter live activity"
               >
@@ -1087,8 +1087,8 @@ export function LiveOpsClient({
                     className={cn(
                       "rounded-lg min-h-10 px-3 text-xs font-semibold transition-colors",
                       feedFilter === f.key
-                        ? "bg-purple-50 text-purple-700"
-                        : "text-black-500 hover:bg-black-50"
+                        ? "bg-leaf-50 text-leaf-700"
+                        : "text-ink-500 hover:bg-ink-50"
                     )}
                   >
                     {f.label}
@@ -1096,9 +1096,9 @@ export function LiveOpsClient({
                 ))}
               </div>
 
-              <div className="bg-white rounded-2xl border border-black-200 divide-y divide-black-100 max-h-[70vh] overflow-y-auto">
+              <div className="bg-surface rounded-2xl border border-ink-200 divide-y divide-ink-100 max-h-[70vh] overflow-y-auto">
                 {visibleFeed.length === 0 && (
-                  <p className="p-6 text-center text-sm text-black-500">
+                  <p className="p-6 text-center text-sm text-ink-500">
                     Waiting for activity…
                   </p>
                 )}
@@ -1113,21 +1113,21 @@ export function LiveOpsClient({
                         status: ev.status,
                       })
                     }
-                    className="w-full text-left cursor-pointer hover:bg-black-50 transition-colors px-4 py-3 flex items-start gap-3"
+                    className="w-full text-left cursor-pointer hover:bg-ink-50 transition-colors px-4 py-3 flex items-start gap-3"
                   >
                     <span
                       className={cn(
                         "mt-1.5 h-2 w-2 shrink-0 rounded-full",
-                        STATUS_DOT[ev.status] ?? "bg-black-400"
+                        STATUS_DOT[ev.status] ?? "bg-ink-400"
                       )}
                     />
                     <div className="min-w-0 flex-1">
-                      <p className="text-sm text-black-900 truncate">
+                      <p className="text-sm text-ink-900 truncate">
                         <span className="font-bold">#{ev.orderNumber}</span>
                         {ev.isNew ? (
                           <>
                             {" "}
-                            <span className="font-semibold text-purple-600">
+                            <span className="font-semibold text-leaf-600">
                               new order
                             </span>{" "}
                             · {formatKobo(ev.totalKobo)}
@@ -1140,10 +1140,10 @@ export function LiveOpsClient({
                               className={cn(
                                 "font-semibold",
                                 ev.status === "cancelled"
-                                  ? "text-cinnabar-500"
+                                  ? "text-pepper-500"
                                   : ev.status === "delivered"
-                                    ? "text-emerald-700"
-                                    : "text-black-900"
+                                    ? "text-success-700"
+                                    : "text-ink-900"
                               )}
                             >
                               {STATUS_LABELS[ev.status] ?? ev.status}
@@ -1151,10 +1151,10 @@ export function LiveOpsClient({
                           </>
                         )}
                       </p>
-                      <p className="text-xs text-black-500 truncate">
+                      <p className="text-xs text-ink-500 truncate">
                         {ev.merchantName}
                         {mounted && (
-                          <span className="text-black-400">
+                          <span className="text-ink-400">
                             {" "}
                             · {formatAge(new Date(ev.at).toISOString(), now)} ago
                           </span>
@@ -1208,12 +1208,12 @@ function MerchantCard({
   return (
     <div
       className={cn(
-        "bg-white rounded-2xl border flex flex-col",
+        "bg-surface rounded-2xl border flex flex-col",
         late > 0
-          ? "border-cinnabar-200"
+          ? "border-pepper-200"
           : state === "open"
-            ? "border-black-200"
-            : "border-black-100 opacity-80"
+            ? "border-ink-200"
+            : "border-ink-100 opacity-80"
       )}
     >
       {/* Card header */}
@@ -1223,10 +1223,10 @@ function MerchantCard({
           <img
             src={merchant.logo_url}
             alt={merchant.name}
-            className="h-10 w-10 rounded-xl object-cover border border-black-100"
+            className="h-10 w-10 rounded-xl object-cover border border-ink-100"
           />
         ) : (
-          <div className="h-10 w-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center font-extrabold">
+          <div className="h-10 w-10 rounded-xl bg-leaf-50 text-leaf-600 flex items-center justify-center font-extrabold">
             {merchant.name.charAt(0).toUpperCase()}
           </div>
         )}
@@ -1235,28 +1235,28 @@ function MerchantCard({
           <div className="flex items-center gap-2">
             <Link
               href={`/admin/merchants/${merchant.id}`}
-              className="font-bold text-black-900 truncate hover:text-purple-600"
+              className="font-bold text-ink-900 truncate hover:text-leaf-600"
             >
               {merchant.name}
             </Link>
             {state === "open" && (
               <span className="relative flex h-2 w-2 shrink-0">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-60" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-success-500 opacity-60" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-success-500" />
               </span>
             )}
             {state === "paused" && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-gold-100 px-2 py-0.5 text-[10px] font-bold uppercase text-gold-600 shrink-0">
+              <span className="inline-flex items-center gap-1 rounded-full bg-saffron-100 px-2 py-0.5 text-[10px] font-bold uppercase text-saffron-600 shrink-0">
                 <PauseCircle className="h-3 w-3" /> Paused
               </span>
             )}
             {state === "closed" && (
-              <span className="rounded-full bg-black-100 px-2 py-0.5 text-[10px] font-bold uppercase text-black-500 shrink-0">
+              <span className="rounded-full bg-ink-100 px-2 py-0.5 text-[10px] font-bold uppercase text-ink-500 shrink-0">
                 Closed
               </span>
             )}
           </div>
-          <p className="text-xs text-black-500 truncate">
+          <p className="text-xs text-ink-500 truncate">
             {today.count} order{today.count === 1 ? "" : "s"} today ·{" "}
             {formatKobo(today.gmvKobo)}
             {merchant.city ? ` · ${merchant.city}` : ""}
@@ -1267,26 +1267,26 @@ function MerchantCard({
           <p
             className={cn(
               "text-lg font-extrabold leading-none",
-              active.length > 0 ? "text-purple-600" : "text-black-400"
+              active.length > 0 ? "text-leaf-600" : "text-ink-400"
             )}
           >
             {active.length}
           </p>
-          <p className="text-[10px] text-black-400 uppercase tracking-wide">
+          <p className="text-[10px] text-ink-400 uppercase tracking-wide">
             active
           </p>
         </div>
       </div>
 
       {state === "paused" && merchant.closure_message && (
-        <p className="px-4 pb-2 text-xs text-gold-600 italic truncate">
+        <p className="px-4 pb-2 text-xs text-saffron-600 italic truncate">
           “{merchant.closure_message}”
         </p>
       )}
 
       {/* Orders */}
       {visible.length > 0 ? (
-        <div className="border-t border-black-100 divide-y divide-black-100">
+        <div className="border-t border-ink-100 divide-y divide-ink-100">
           {visible.slice(0, MAX_VISIBLE_ORDERS).map((o) => (
             <OrderRow
               key={o.id}
@@ -1298,7 +1298,7 @@ function MerchantCard({
           {visible.length > MAX_VISIBLE_ORDERS && (
             <Link
               href={`/admin/merchants/${merchant.id}`}
-              className="block px-4 py-2.5 text-xs font-semibold text-purple-600 hover:bg-purple-50"
+              className="block px-4 py-2.5 text-xs font-semibold text-leaf-600 hover:bg-leaf-50"
             >
               +{visible.length - MAX_VISIBLE_ORDERS} more active order
               {visible.length - MAX_VISIBLE_ORDERS === 1 ? "" : "s"} →
@@ -1306,8 +1306,8 @@ function MerchantCard({
           )}
         </div>
       ) : (
-        <div className="border-t border-black-100 px-4 py-3">
-          <p className="text-xs text-black-400">
+        <div className="border-t border-ink-100 px-4 py-3">
+          <p className="text-xs text-ink-400">
             {statusFilter
               ? `No ${STATUS_LABELS[statusFilter]?.toLowerCase()} orders`
               : state === "open"
@@ -1339,50 +1339,50 @@ function OrderRow({
       type="button"
       onClick={onClick}
       className={cn(
-        "flex items-center gap-3 px-4 py-2.5 w-full text-left cursor-pointer hover:bg-black-50 transition-colors",
-        late > 0 && "bg-cinnabar-100/40"
+        "flex items-center gap-3 px-4 py-2.5 w-full text-left cursor-pointer hover:bg-ink-50 transition-colors",
+        late > 0 && "bg-pepper-100/40"
       )}
     >
       <span
         className={cn(
           "h-2 w-2 shrink-0 rounded-full",
-          STATUS_DOT[order.status] ?? "bg-black-400"
+          STATUS_DOT[order.status] ?? "bg-ink-400"
         )}
       />
 
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2">
-          <p className="text-sm font-bold text-black-900">
+          <p className="text-sm font-bold text-ink-900">
             #{order.order_number}
           </p>
           <span
             className={cn(
               "rounded-full px-2 py-0.5 text-[10px] font-bold",
-              STATUS_BADGE[order.status] ?? "bg-black-100 text-black-500"
+              STATUS_BADGE[order.status] ?? "bg-ink-100 text-ink-500"
             )}
           >
             {STATUS_LABELS[order.status] ?? order.status}
           </span>
           {late > 0 && (
-            <span className="text-[10px] font-bold text-cinnabar-500">
+            <span className="text-[10px] font-bold text-pepper-500">
               +{late}m LATE
             </span>
           )}
           {stalePending && late === 0 && (
-            <span className="text-[10px] font-bold text-gold-600">
+            <span className="text-[10px] font-bold text-saffron-600">
               UNCONFIRMED
             </span>
           )}
         </div>
-        <p className="text-xs text-black-500 truncate">
+        <p className="text-xs text-ink-500 truncate">
           {firstName(order.customer_name)} · {formatKobo(order.total_kobo)}
           {order.payment_status !== "paid" && (
-            <span className="text-gold-600 font-semibold"> · unpaid</span>
+            <span className="text-saffron-600 font-semibold"> · unpaid</span>
           )}
         </p>
       </div>
 
-      <div className="flex items-center gap-2 shrink-0 text-black-400">
+      <div className="flex items-center gap-2 shrink-0 text-ink-400">
         {order.fulfillment_type === "delivery" ? (
           <Bike className="h-3.5 w-3.5" />
         ) : (

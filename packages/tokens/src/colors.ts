@@ -1,71 +1,42 @@
 /**
- * Foodo brand color tokens — platform-agnostic.
+ * Legacy colour names, kept only so older imports still compile.
  *
- * These are the canonical brand colors ported from the web platform
- * (`apps/web/tailwind.config.ts`). They are consumed by:
- *   - the web Tailwind config (web), and
- *   - the mobile NativeWind config / theme (`apps/mobile`).
- *
- * Keep this the single source of truth so web and mobile stay brand-identical.
+ * New code uses `light` / `dark` from `./themes` (or the Tailwind classes from
+ * `./tailwind`). These aliases point at the LIGHT theme and do not follow dark
+ * mode. Remove once nothing imports them.
  */
+import { brand } from "./palette";
+import { light } from "./themes";
 
-/** Primary Foodo Leaf scale. */
-export const primary = {
-  50: "#EFF7F2",
-  100: "#DCEFE6",
-  200: "#A9DAC4",
-  400: "#57AB89",
-  500: "#1F8A66",
-  600: "#147457",
-  700: "#0D5C45",
-  800: "#0A4836",
-  900: "#0A3D2E",
-} as const;
+/** @deprecated Use `light.leaf` / `bg-brand`, `text-leaf-*`. */
+export const primary = light.leaf;
 
-/** Error / destructive — cinnabar. */
-export const cinnabar = {
-  100: "#FDEAEA",
-  500: "#B93219",
-} as const;
+/** @deprecated Use `light.pepper` / `text-pepper-*`, `bg-danger`. */
+export const cinnabar = light.pepper;
 
-/** Warning — dixie. */
-export const dixie = {
-  100: "#FFF3E0",
-  500: "#F4A261",
-} as const;
+/** @deprecated Use `light.saffron` / `bg-saffron-100 text-saffron-700`. */
+export const dixie = light.saffron;
 
-/** Success — viridian. */
-export const viridian = {
-  100: "#E8F5EE",
-  500: "#2D6A4F",
-} as const;
+/** @deprecated Use `light.leaf` (success = Leaf) / `text-success-*`. */
+export const viridian = light.leaf;
 
-/** Accent gold. */
-export const gold = "#F5B52E" as const;
+/** @deprecated Use `brand.saffron` / `bg-accent`. */
+export const gold = brand.saffron;
 
-/** Neutral black scale. */
-export const black = {
-  50: "#F9F9F9",
-  100: "#F2F2F2",
-  200: "#E0E0E0",
-  400: "#9E9E9E",
-  500: "#757575",
-  900: "#212121",
-  950: "#121212",
-} as const;
+/** @deprecated Use `light.ink` / `text-ink-*`, `border-ink-*`. */
+export const black = light.ink;
 
+/** @deprecated Use `light.surface` / `bg-surface`. */
 export const white = "#FFFFFF" as const;
 
-/**
- * Semantic state aliases mapped onto the raw palettes above. These are what
- * UI code should reference for status colors so the meaning is explicit.
- */
+/** @deprecated */
 export const semantic = {
   error: cinnabar,
   warning: dixie,
   success: viridian,
 } as const;
 
+/** @deprecated */
 export const colors = {
   primary,
   cinnabar,

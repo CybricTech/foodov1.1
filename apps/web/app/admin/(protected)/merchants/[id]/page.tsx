@@ -201,31 +201,31 @@ export default async function MerchantDetailPage({
         <div>
           <Link
             href="/admin/merchants"
-            className="inline-flex items-center gap-1 text-sm text-black-500 hover:text-black-900 transition-colors mb-3"
+            className="inline-flex items-center gap-1 text-sm text-ink-500 hover:text-ink-900 transition-colors mb-3"
           >
             &larr; Back to Merchants
           </Link>
-          <h1 className="text-2xl font-extrabold text-black-900">{restaurant.name}</h1>
+          <h1 className="text-2xl font-extrabold text-ink-900">{restaurant.name}</h1>
           <div className="flex items-center gap-2 mt-1 flex-wrap">
             <span
               className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${
                 restaurant.is_active
-                  ? "bg-viridian-100 text-viridian-600"
-                  : "bg-cinnabar-100 text-cinnabar-500"
+                  ? "bg-success-100 text-success-600"
+                  : "bg-pepper-100 text-pepper-500"
               }`}
             >
               {restaurant.is_active ? "Active" : "Inactive"}
             </span>
             {restaurant.city && (
-              <span className="text-sm text-black-500">{restaurant.city}</span>
+              <span className="text-sm text-ink-500">{restaurant.city}</span>
             )}
-            <span className="text-sm text-black-400">&middot; Since {sinceDate}</span>
+            <span className="text-sm text-ink-400">&middot; Since {sinceDate}</span>
           </div>
         </div>
         <div className="flex items-center gap-2 flex-wrap">
           <Link
             href={`/admin/merchants/${restaurant.id}/qr-flyer`}
-            className="text-sm text-purple-500 hover:text-purple-400 border border-purple-200 hover:border-purple-400 px-3 py-1.5 rounded-xl transition-colors"
+            className="text-sm text-leaf-500 hover:text-leaf-400 border border-leaf-200 hover:border-leaf-400 px-3 py-1.5 rounded-xl transition-colors"
           >
             QR flyer
           </Link>
@@ -235,7 +235,7 @@ export default async function MerchantDetailPage({
             href={storefrontUrl(restaurant.slug)}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-sm text-purple-500 hover:text-purple-400 border border-purple-200 hover:border-purple-400 px-3 py-1.5 rounded-xl transition-colors"
+            className="text-sm text-leaf-500 hover:text-leaf-400 border border-leaf-200 hover:border-leaf-400 px-3 py-1.5 rounded-xl transition-colors"
           >
             View storefront &rarr;
           </a>

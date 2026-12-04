@@ -60,14 +60,14 @@ export function LandingBlogListClient({ initialPosts }: Props) {
     <div className="p-6 max-w-5xl">
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-3">
-          <FileText size={20} className="text-purple-500" />
-          <h1 className="text-2xl font-bold text-black-900">
+          <FileText size={20} className="text-leaf-500" />
+          <h1 className="text-2xl font-bold text-ink-900">
             Blog ({posts.length})
           </h1>
         </div>
         <Link
           href="/admin/landing/blog/new"
-          className="bg-purple-500 hover:bg-purple-400 text-white text-sm font-semibold px-4 py-2 rounded-xl transition-colors flex items-center gap-2"
+          className="bg-brand hover:bg-brand-hover text-white text-sm font-semibold px-4 py-2 rounded-xl transition-colors flex items-center gap-2"
         >
           <Plus size={16} />
           New post
@@ -75,53 +75,53 @@ export function LandingBlogListClient({ initialPosts }: Props) {
       </div>
 
       {posts.length === 0 ? (
-        <div className="bg-white rounded-2xl border border-black-200 p-12 text-center">
-          <FileText size={32} className="text-black-300 mx-auto mb-3" />
-          <p className="text-black-500 text-sm mb-4">No posts yet.</p>
+        <div className="bg-surface rounded-2xl border border-ink-200 p-12 text-center">
+          <FileText size={32} className="text-ink-300 mx-auto mb-3" />
+          <p className="text-ink-500 text-sm mb-4">No posts yet.</p>
           <Link
             href="/admin/landing/blog/new"
-            className="inline-flex items-center gap-2 bg-purple-500 hover:bg-purple-400 text-white text-sm font-semibold px-4 py-2 rounded-xl transition-colors"
+            className="inline-flex items-center gap-2 bg-brand hover:bg-brand-hover text-white text-sm font-semibold px-4 py-2 rounded-xl transition-colors"
           >
             <Plus size={16} />
             Create your first post
           </Link>
         </div>
       ) : (
-        <div className="bg-white rounded-2xl border border-black-200 overflow-hidden">
+        <div className="bg-surface rounded-2xl border border-ink-200 overflow-hidden">
           {posts.map((post) => (
             <div
               key={post.id}
-              className="flex items-center gap-4 px-4 py-4 border-b border-black-200 last:border-0"
+              className="flex items-center gap-4 px-4 py-4 border-b border-ink-200 last:border-0"
             >
               {post.cover_image_url ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
                   src={post.cover_image_url}
                   alt=""
-                  className="w-16 h-16 rounded-xl object-cover bg-black-100 flex-shrink-0"
+                  className="w-16 h-16 rounded-xl object-cover bg-ink-100 flex-shrink-0"
                 />
               ) : (
-                <div className="w-16 h-16 rounded-xl bg-black-100 flex items-center justify-center flex-shrink-0">
-                  <FileText size={18} className="text-black-300" />
+                <div className="w-16 h-16 rounded-xl bg-ink-100 flex items-center justify-center flex-shrink-0">
+                  <FileText size={18} className="text-ink-300" />
                 </div>
               )}
 
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 mb-1">
-                  <p className="font-semibold text-black-900 truncate">
+                  <p className="font-semibold text-ink-900 truncate">
                     {post.title}
                   </p>
                   <span
                     className={
                       post.is_published
-                        ? "text-xs px-2 py-0.5 rounded-full bg-viridian-100 text-viridian-700 font-medium"
-                        : "text-xs px-2 py-0.5 rounded-full bg-black-100 text-black-500 font-medium"
+                        ? "text-xs px-2 py-0.5 rounded-full bg-success-100 text-success-700 font-medium"
+                        : "text-xs px-2 py-0.5 rounded-full bg-ink-100 text-ink-500 font-medium"
                     }
                   >
                     {post.is_published ? "Published" : "Draft"}
                   </span>
                 </div>
-                <p className="text-xs text-black-500 truncate">/{post.slug}</p>
+                <p className="text-xs text-ink-500 truncate">/{post.slug}</p>
               </div>
 
               <div className="flex items-center gap-1">
@@ -129,14 +129,14 @@ export function LandingBlogListClient({ initialPosts }: Props) {
                   type="button"
                   onClick={() => togglePublish(post)}
                   disabled={busyId === post.id}
-                  className="p-2 text-black-500 hover:text-black-900 hover:bg-black-100 rounded-lg transition-colors disabled:opacity-50"
+                  className="p-2 text-ink-500 hover:text-ink-900 hover:bg-ink-100 rounded-lg transition-colors disabled:opacity-50"
                   title={post.is_published ? "Unpublish" : "Publish"}
                 >
                   {post.is_published ? <EyeOff size={16} /> : <Eye size={16} />}
                 </button>
                 <Link
                   href={`/admin/landing/blog/${post.id}`}
-                  className="p-2 text-black-500 hover:text-black-900 hover:bg-black-100 rounded-lg transition-colors"
+                  className="p-2 text-ink-500 hover:text-ink-900 hover:bg-ink-100 rounded-lg transition-colors"
                   title="Edit"
                 >
                   <Pencil size={16} />
@@ -144,7 +144,7 @@ export function LandingBlogListClient({ initialPosts }: Props) {
                 <button
                   type="button"
                   onClick={() => setConfirmDelete(post)}
-                  className="p-2 text-black-500 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                  className="p-2 text-ink-500 hover:text-pepper-600 hover:bg-pepper-50 rounded-lg transition-colors"
                   title="Delete"
                 >
                   <Trash2 size={16} />
@@ -157,23 +157,23 @@ export function LandingBlogListClient({ initialPosts }: Props) {
 
       {confirmDelete && (
         <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl p-6 max-w-md w-full">
-            <h2 className="font-bold text-black-900 mb-2">Delete post?</h2>
-            <p className="text-sm text-black-500 mb-6">
+          <div className="bg-surface rounded-2xl p-6 max-w-md w-full">
+            <h2 className="font-bold text-ink-900 mb-2">Delete post?</h2>
+            <p className="text-sm text-ink-500 mb-6">
               &ldquo;{confirmDelete.title}&rdquo; will be permanently removed. This
               cannot be undone.
             </p>
             <div className="flex justify-end gap-2">
               <button
                 onClick={() => setConfirmDelete(null)}
-                className="px-4 py-2 text-sm font-medium text-black-500 hover:bg-black-100 rounded-xl transition-colors"
+                className="px-4 py-2 text-sm font-medium text-ink-500 hover:bg-ink-100 rounded-xl transition-colors"
               >
                 Cancel
               </button>
               <button
                 onClick={handleDelete}
                 disabled={busyId === confirmDelete.id}
-                className="px-4 py-2 text-sm font-semibold bg-red-600 hover:bg-red-700 text-white rounded-xl transition-colors disabled:opacity-50"
+                className="px-4 py-2 text-sm font-semibold bg-danger hover:bg-danger-hover text-white rounded-xl transition-colors disabled:opacity-50"
               >
                 {busyId === confirmDelete.id ? "Deleting…" : "Delete"}
               </button>

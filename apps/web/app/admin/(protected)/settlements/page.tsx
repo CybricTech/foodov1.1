@@ -234,8 +234,8 @@ export default async function AdminSettlementsPage() {
   return (
     <div className="p-6 pb-24">
       <div className="mb-6">
-        <h1 className="text-2xl font-extrabold text-black-900">Settlements</h1>
-        <p className="text-black-500 text-sm mt-1">
+        <h1 className="text-2xl font-extrabold text-ink-900">Settlements</h1>
+        <p className="text-ink-500 text-sm mt-1">
           Revenue breakdown &amp; restaurant payouts · {count ?? 0} settlement records
         </p>
       </div>

@@ -36,8 +36,8 @@ export default async function AdminAgreementsPage() {
   return (
     <div className="p-6 pb-24 space-y-6 max-w-7xl mx-auto">
       <div>
-        <h1 className="text-2xl font-extrabold text-black-900">Merchant Agreements</h1>
-        <p className="text-black-500 text-sm mt-1">
+        <h1 className="text-2xl font-extrabold text-ink-900">Merchant Agreements</h1>
+        <p className="text-ink-500 text-sm mt-1">
           View, generate, and countersign per-merchant agreements via DocuSeal.
         </p>
       </div>

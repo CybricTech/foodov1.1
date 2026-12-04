@@ -95,8 +95,8 @@ export function FinanceOverviewClient({
 
   if (!summary) {
     return (
-      <div className="bg-white rounded-2xl border border-black-200 px-5 py-10 text-center">
-        <p className="text-sm text-black-400">
+      <div className="bg-surface rounded-2xl border border-ink-200 px-5 py-10 text-center">
+        <p className="text-sm text-ink-400">
           No finance data for this range. If this persists, check that the finance
           RPCs are deployed (migration 098).
         </p>
@@ -139,40 +139,40 @@ export function FinanceOverviewClient({
       </div>
 
       {/* Passthrough / merchant-funded context */}
-      <div className="flex flex-wrap gap-x-6 gap-y-1 text-xs text-black-400">
+      <div className="flex flex-wrap gap-x-6 gap-y-1 text-xs text-ink-400">
         <span>
           VAT collected (passthrough):{" "}
-          <span className="font-semibold text-black-600">{formatKobo(summary.vat_collected_kobo)}</span>
+          <span className="font-semibold text-ink-600">{formatKobo(summary.vat_collected_kobo)}</span>
         </span>
         <span>
           Merchant-funded discounts:{" "}
-          <span className="font-semibold text-black-600">{formatKobo(summary.discounts_kobo)}</span>
+          <span className="font-semibold text-ink-600">{formatKobo(summary.discounts_kobo)}</span>
         </span>
         <span>
           Pending platform deliveries:{" "}
-          <span className="font-semibold text-black-600">{summary.pending_platform_deliveries}</span>
+          <span className="font-semibold text-ink-600">{summary.pending_platform_deliveries}</span>
         </span>
       </div>
 
       {/* Daily revenue trend */}
       <section>
-        <h2 className="text-base font-bold text-black-900 mb-3">Daily revenue trend</h2>
-        <div className="bg-white rounded-2xl border border-black-200 p-5">
+        <h2 className="text-base font-bold text-ink-900 mb-3">Daily revenue trend</h2>
+        <div className="bg-surface rounded-2xl border border-ink-200 p-5">
           {chartData.length === 0 ? (
-            <p className="text-black-400 text-sm py-10 text-center">No data in this range</p>
+            <p className="text-ink-400 text-sm py-10 text-center">No data in this range</p>
           ) : (
             <div className="h-72">
               <ResponsiveContainer width="100%" height="100%">
                 <ComposedChart data={chartData}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#F2F2F2" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="rgb(var(--c-ink-100))" />
                   <XAxis
                     dataKey="day"
-                    tick={{ fontSize: 11, fill: "#9E9E9E" }}
-                    axisLine={{ stroke: "#E0E0E0" }}
+                    tick={{ fontSize: 11, fill: "rgb(var(--c-ink-400))" }}
+                    axisLine={{ stroke: "rgb(var(--c-ink-200))" }}
                     tickLine={false}
                   />
                   <YAxis
-                    tick={{ fontSize: 11, fill: "#9E9E9E" }}
+                    tick={{ fontSize: 11, fill: "rgb(var(--c-ink-400))" }}
                     axisLine={false}
                     tickLine={false}
                     tickFormatter={(v: number) => formatChartKobo(v)}
@@ -184,47 +184,47 @@ export function FinanceOverviewClient({
                       String(name),
                     ]}
                   />
-                  <Line type="monotone" dataKey="gmv" name="GMV" stroke="#9E9E9E" strokeWidth={2} dot={false} />
-                  <Line type="monotone" dataKey="netRevenue" name="Net revenue" stroke="#1F8A66" strokeWidth={2} dot={false} />
-                  <Line type="monotone" dataKey="kitchynNet" name="Foodo net" stroke="#0E9F6E" strokeWidth={2} dot={false} />
+                  <Line type="monotone" dataKey="gmv" name="GMV" stroke="rgb(var(--c-ink-400))" strokeWidth={2} dot={false} />
+                  <Line type="monotone" dataKey="netRevenue" name="Net revenue" stroke="rgb(var(--c-leaf-500))" strokeWidth={2} dot={false} />
+                  <Line type="monotone" dataKey="kitchynNet" name="Foodo net" stroke="rgb(var(--c-leaf-500))" strokeWidth={2} dot={false} />
                 </ComposedChart>
               </ResponsiveContainer>
             </div>
           )}
-          <div className="flex items-center gap-4 mt-3 text-xs text-black-400">
-            <span className="flex items-center gap-1.5"><span className="w-3 h-0.5 bg-[#9E9E9E]" /> GMV</span>
-            <span className="flex items-center gap-1.5"><span className="w-3 h-0.5 bg-[#1F8A66]" /> Net revenue</span>
-            <span className="flex items-center gap-1.5"><span className="w-3 h-0.5 bg-[#0E9F6E]" /> Foodo net</span>
+          <div className="flex items-center gap-4 mt-3 text-xs text-ink-400">
+            <span className="flex items-center gap-1.5"><span className="w-3 h-0.5 bg-ink-400" /> GMV</span>
+            <span className="flex items-center gap-1.5"><span className="w-3 h-0.5 bg-leaf-500" /> Net revenue</span>
+            <span className="flex items-center gap-1.5"><span className="w-3 h-0.5 bg-leaf-500" /> Foodo net</span>
           </div>
         </div>
       </section>
 
       {/* Daily order volume */}
       <section>
-        <h2 className="text-base font-bold text-black-900 mb-3">Daily orders</h2>
-        <div className="bg-white rounded-2xl border border-black-200 p-5">
+        <h2 className="text-base font-bold text-ink-900 mb-3">Daily orders</h2>
+        <div className="bg-surface rounded-2xl border border-ink-200 p-5">
           {chartData.length === 0 ? (
-            <p className="text-black-400 text-sm py-10 text-center">No data in this range</p>
+            <p className="text-ink-400 text-sm py-10 text-center">No data in this range</p>
           ) : (
             <div className="h-48">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={chartData}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#F2F2F2" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="rgb(var(--c-ink-100))" />
                   <XAxis
                     dataKey="day"
-                    tick={{ fontSize: 11, fill: "#9E9E9E" }}
-                    axisLine={{ stroke: "#E0E0E0" }}
+                    tick={{ fontSize: 11, fill: "rgb(var(--c-ink-400))" }}
+                    axisLine={{ stroke: "rgb(var(--c-ink-200))" }}
                     tickLine={false}
                   />
                   <YAxis
-                    tick={{ fontSize: 11, fill: "#9E9E9E" }}
+                    tick={{ fontSize: 11, fill: "rgb(var(--c-ink-400))" }}
                     axisLine={false}
                     tickLine={false}
                     allowDecimals={false}
                     width={40}
                   />
                   <Tooltip formatter={(value) => [String(value), "Orders"]} />
-                  <Bar dataKey="orders" name="Orders" fill="#1F8A66" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="orders" name="Orders" fill="rgb(var(--c-leaf-500))" radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -234,45 +234,45 @@ export function FinanceOverviewClient({
 
       {/* Top merchants by platform revenue */}
       <section>
-        <h2 className="text-base font-bold text-black-900 mb-3">
+        <h2 className="text-base font-bold text-ink-900 mb-3">
           Top merchants by platform revenue
         </h2>
-        <div className="bg-white rounded-2xl border border-black-200 overflow-hidden">
+        <div className="bg-surface rounded-2xl border border-ink-200 overflow-hidden">
           {topMerchants.length === 0 ? (
-            <p className="text-black-400 text-sm px-5 py-10 text-center">No revenue data in this range</p>
+            <p className="text-ink-400 text-sm px-5 py-10 text-center">No revenue data in this range</p>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b border-black-100 bg-black-50">
-                    <th className="px-5 py-3 text-left text-xs font-semibold text-black-500 uppercase tracking-wide">Merchant</th>
-                    <th className="px-5 py-3 text-right text-xs font-semibold text-black-500 uppercase tracking-wide">Orders</th>
-                    <th className="px-5 py-3 text-right text-xs font-semibold text-black-500 uppercase tracking-wide">GMV</th>
-                    <th className="px-5 py-3 text-right text-xs font-semibold text-black-500 uppercase tracking-wide">Net revenue</th>
-                    <th className="px-5 py-3 text-right text-xs font-semibold text-black-500 uppercase tracking-wide">Foodo net</th>
+                  <tr className="border-b border-ink-100 bg-ink-50">
+                    <th className="px-5 py-3 text-left text-xs font-semibold text-ink-500 uppercase tracking-wide">Merchant</th>
+                    <th className="px-5 py-3 text-right text-xs font-semibold text-ink-500 uppercase tracking-wide">Orders</th>
+                    <th className="px-5 py-3 text-right text-xs font-semibold text-ink-500 uppercase tracking-wide">GMV</th>
+                    <th className="px-5 py-3 text-right text-xs font-semibold text-ink-500 uppercase tracking-wide">Net revenue</th>
+                    <th className="px-5 py-3 text-right text-xs font-semibold text-ink-500 uppercase tracking-wide">Foodo net</th>
                   </tr>
                 </thead>
                 <tbody>
                   {topMerchants.map((m) => (
-                    <tr key={m.restaurant_id} className="border-b border-black-100 last:border-0 hover:bg-black-50 transition-colors">
+                    <tr key={m.restaurant_id} className="border-b border-ink-100 last:border-0 hover:bg-ink-50 transition-colors">
                       <td className="px-5 py-3">
                         <Link
                           href={`/admin/merchants/${m.restaurant_id}`}
-                          className="font-semibold text-black-900 hover:text-purple-500 transition-colors"
+                          className="font-semibold text-ink-900 hover:text-leaf-500 transition-colors"
                         >
                           {m.restaurant_name}
                         </Link>
                       </td>
-                      <td className="px-5 py-3 text-right text-black-700 whitespace-nowrap">
+                      <td className="px-5 py-3 text-right text-ink-700 whitespace-nowrap">
                         {m.order_count.toLocaleString()}
                       </td>
-                      <td className="px-5 py-3 text-right text-black-700 whitespace-nowrap">
+                      <td className="px-5 py-3 text-right text-ink-700 whitespace-nowrap">
                         {formatKobo(m.gmv_kobo)}
                       </td>
-                      <td className="px-5 py-3 text-right font-semibold text-black-900 whitespace-nowrap">
+                      <td className="px-5 py-3 text-right font-semibold text-ink-900 whitespace-nowrap">
                         {formatKobo(m.net_revenue_kobo)}
                       </td>
-                      <td className="px-5 py-3 text-right text-black-700 whitespace-nowrap">
+                      <td className="px-5 py-3 text-right text-ink-700 whitespace-nowrap">
                         {formatKobo(m.foodo_net_kobo)}
                       </td>
                     </tr>
@@ -284,7 +284,7 @@ export function FinanceOverviewClient({
         </div>
       </section>
 
-      <p className="text-xs text-black-400">
+      <p className="text-xs text-ink-400">
         Figures cover Paystack-integrated merchants only — the same scope as the
         Settlements “Foodo P&amp;L” tab — and reconcile with it. Range: {rangeLabel}.
       </p>
@@ -294,10 +294,10 @@ export function FinanceOverviewClient({
 
 function Metric({ label, value, sub }: { label: string; value: string; sub?: string }) {
   return (
-    <div className="bg-white rounded-2xl border border-black-200 px-4 py-4">
-      <p className="text-xs text-black-500 font-semibold uppercase tracking-wide">{label}</p>
-      <p className="text-xl font-extrabold text-black-900 mt-1">{value}</p>
-      {sub && <p className="text-xs text-black-400 mt-0.5">{sub}</p>}
+    <div className="bg-surface rounded-2xl border border-ink-200 px-4 py-4">
+      <p className="text-xs text-ink-500 font-semibold uppercase tracking-wide">{label}</p>
+      <p className="text-xl font-extrabold text-ink-900 mt-1">{value}</p>
+      {sub && <p className="text-xs text-ink-400 mt-0.5">{sub}</p>}
     </div>
   );
 }

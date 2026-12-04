@@ -113,15 +113,15 @@ export function FrontlineMenuClient({
   const unavailableCount = filteredItems.length - availableCount;
 
   return (
-    <div className="min-h-screen bg-black-50">
+    <div className="min-h-screen bg-canvas">
       {/* Header */}
-      <div className="bg-white border-b border-black-100 px-4 md:px-6 py-4">
+      <div className="bg-surface border-b border-ink-100 px-4 md:px-6 py-4">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-xl font-bold text-black-900 tracking-tight">
+            <h1 className="text-xl font-bold text-ink-900 tracking-tight">
               Menu
             </h1>
-            <p className="text-xs text-black-400 mt-0.5">
+            <p className="text-xs text-ink-400 mt-0.5">
               {availableCount} available &middot; {unavailableCount} unavailable
             </p>
           </div>
@@ -131,19 +131,19 @@ export function FrontlineMenuClient({
         <div className="relative mt-3">
           <Search
             size={15}
-            className="absolute left-3.5 top-1/2 -translate-y-1/2 text-black-300"
+            className="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-300"
           />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search menu items…"
-            className="w-full pl-10 pr-9 py-2.5 rounded-xl border border-black-200 bg-black-50 text-sm focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-100 transition-colors placeholder:text-black-300"
+            className="w-full pl-10 pr-9 py-2.5 rounded-xl border border-ink-200 bg-ink-50 text-sm focus:outline-none focus:border-leaf-500 focus:ring-2 focus:ring-leaf-100 transition-colors placeholder:text-ink-300"
           />
           {search && (
             <button
               onClick={() => setSearch("")}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-black-300 hover:text-black-500 cursor-pointer"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-300 hover:text-ink-500 cursor-pointer"
               aria-label="Clear search"
             >
               <X size={14} />
@@ -159,8 +159,8 @@ export function FrontlineMenuClient({
               className={cn(
                 "flex-shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors duration-150 cursor-pointer whitespace-nowrap",
                 !activeCategory
-                  ? "bg-purple-500 text-white"
-                  : "bg-black-100 text-black-500 hover:bg-black-200"
+                  ? "bg-brand text-white"
+                  : "bg-ink-100 text-ink-500 hover:bg-ink-200"
               )}
             >
               All items
@@ -174,8 +174,8 @@ export function FrontlineMenuClient({
                   className={cn(
                     "flex-shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors duration-150 cursor-pointer whitespace-nowrap",
                     isActive
-                      ? "bg-purple-500 text-white"
-                      : "bg-black-100 text-black-500 hover:bg-black-200"
+                      ? "bg-brand text-white"
+                      : "bg-ink-100 text-ink-500 hover:bg-ink-200"
                   )}
                 >
                   {cat.name}
@@ -188,26 +188,26 @@ export function FrontlineMenuClient({
 
       {/* Items list */}
       <div className="p-4 md:p-6">
-        <div className="bg-white rounded-2xl border border-black-100 overflow-hidden">
+        <div className="bg-surface rounded-2xl border border-ink-100 overflow-hidden">
           {filteredItems.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-16 text-center px-4">
-              <div className="w-12 h-12 rounded-full bg-black-100 flex items-center justify-center mb-3">
-                <UtensilsCrossed size={22} className="text-black-300" />
+              <div className="w-12 h-12 rounded-full bg-ink-100 flex items-center justify-center mb-3">
+                <UtensilsCrossed size={22} className="text-ink-300" />
               </div>
-              <p className="text-sm font-semibold text-black-500">
+              <p className="text-sm font-semibold text-ink-500">
                 {search ? "No items match your search" : "No menu items yet"}
               </p>
               {search && (
                 <button
                   onClick={() => setSearch("")}
-                  className="mt-2 text-xs font-medium text-purple-500 hover:text-purple-400 cursor-pointer"
+                  className="mt-2 text-xs font-medium text-leaf-500 hover:text-leaf-400 cursor-pointer"
                 >
                   Clear search
                 </button>
               )}
             </div>
           ) : (
-            <div className="divide-y divide-black-50">
+            <div className="divide-y divide-ink-50">
               {filteredItems.map((item) => {
                 const categoryName =
                   initialCategories.find((c) => c.id === item.category_id)
@@ -218,7 +218,7 @@ export function FrontlineMenuClient({
                     key={item.id}
                     className={cn(
                       "flex items-center gap-3 px-4 py-3.5 transition-colors duration-150",
-                      !item.is_available && "bg-black-50/40"
+                      !item.is_available && "bg-ink-50/40"
                     )}
                   >
                     {/* Thumbnail */}
@@ -233,10 +233,10 @@ export function FrontlineMenuClient({
                         )}
                       />
                     ) : (
-                      <div className="w-12 h-12 rounded-xl bg-black-100 flex items-center justify-center flex-shrink-0">
+                      <div className="w-12 h-12 rounded-xl bg-ink-100 flex items-center justify-center flex-shrink-0">
                         <UtensilsCrossed
                           size={18}
-                          className="text-black-300"
+                          className="text-ink-300"
                         />
                       </div>
                     )}
@@ -248,8 +248,8 @@ export function FrontlineMenuClient({
                           className={cn(
                             "text-sm font-semibold leading-tight truncate",
                             item.is_available
-                              ? "text-black-900"
-                              : "text-black-400"
+                              ? "text-ink-900"
+                              : "text-ink-400"
                           )}
                         >
                           {item.name}
@@ -257,27 +257,27 @@ export function FrontlineMenuClient({
                         {item.is_featured && (
                           <Star
                             size={11}
-                            className="text-amber-400 fill-amber-400 flex-shrink-0"
+                            className="text-saffron-400 fill-saffron-400 flex-shrink-0"
                           />
                         )}
                         {!item.is_available && (
-                          <span className="flex-shrink-0 text-[10px] font-semibold text-cinnabar-500 bg-cinnabar-50 px-1.5 py-0.5 rounded-full">
+                          <span className="flex-shrink-0 text-[10px] font-semibold text-pepper-500 bg-pepper-50 px-1.5 py-0.5 rounded-full">
                             Unavailable
                           </span>
                         )}
                       </div>
                       <div className="flex items-center gap-2 mt-0.5">
-                        <p className="text-xs text-black-500 font-medium">
+                        <p className="text-xs text-ink-500 font-medium">
                           {item.price_kobo === 0
                             ? "Multiple sizes"
                             : formatKobo(item.price_kobo)}
                         </p>
                         {categoryName && (
                           <>
-                            <span className="text-black-200 text-xs">
+                            <span className="text-ink-200 text-xs">
                               &middot;
                             </span>
-                            <span className="text-[11px] text-black-400">
+                            <span className="text-[11px] text-ink-400">
                               {categoryName}
                             </span>
                           </>
@@ -285,13 +285,13 @@ export function FrontlineMenuClient({
                         {/* Stock control for inventory-tracked items (091) */}
                         {item.track_inventory && (
                           <span className="flex items-center gap-1">
-                            <span className="text-black-200 text-xs">
+                            <span className="text-ink-200 text-xs">
                               &middot;
                             </span>
                             <button
                               onClick={() => adjustStock(item.id, -1)}
                               disabled={(item.stock_quantity ?? 0) <= 0}
-                              className="w-6 h-6 flex items-center justify-center rounded-md bg-black-100 text-black-500 hover:bg-black-200 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                              className="w-6 h-6 flex items-center justify-center rounded-md bg-ink-100 text-ink-500 hover:bg-ink-200 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
                               title="Decrease stock"
                               aria-label={`Decrease stock for ${item.name}`}
                             >
@@ -301,8 +301,8 @@ export function FrontlineMenuClient({
                               className={cn(
                                 "text-[11px] font-semibold px-1.5 py-0.5 rounded-full",
                                 (item.stock_quantity ?? 0) === 0
-                                  ? "text-cinnabar-600 bg-cinnabar-50"
-                                  : "text-black-500 bg-black-100"
+                                  ? "text-pepper-600 bg-pepper-50"
+                                  : "text-ink-500 bg-ink-100"
                               )}
                             >
                               {(item.stock_quantity ?? 0) === 0
@@ -311,7 +311,7 @@ export function FrontlineMenuClient({
                             </span>
                             <button
                               onClick={() => adjustStock(item.id, 1)}
-                              className="w-6 h-6 flex items-center justify-center rounded-md bg-black-100 text-black-500 hover:bg-black-200 transition-colors cursor-pointer"
+                              className="w-6 h-6 flex items-center justify-center rounded-md bg-ink-100 text-ink-500 hover:bg-ink-200 transition-colors cursor-pointer"
                               title="Increase stock"
                               aria-label={`Increase stock for ${item.name}`}
                             >
@@ -330,7 +330,7 @@ export function FrontlineMenuClient({
                       disabled={toggling === item.id}
                       className={cn(
                         "relative w-11 h-6 rounded-full transition-colors duration-200 cursor-pointer flex-shrink-0 disabled:opacity-50",
-                        item.is_available ? "bg-viridian-500" : "bg-black-200"
+                        item.is_available ? "bg-success-500" : "bg-ink-200"
                       )}
                       title={
                         item.is_available

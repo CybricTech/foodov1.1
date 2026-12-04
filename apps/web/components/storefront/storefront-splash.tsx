@@ -44,7 +44,7 @@ export function StorefrontSplash({ logoUrl, brandColor, restaurantName }: Storef
       {/* The white fill lives on an absolute child, not the fixed container:
           Safari 26 tints the iOS status bar from a fixed element's own
           background-color at load, which would override StatusBarTint. */}
-      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-white" />
+      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-surface" />
       {/* Ring + logo */}
       <div className="relative flex items-center justify-center">
         {/* Spinning SVG ring */}

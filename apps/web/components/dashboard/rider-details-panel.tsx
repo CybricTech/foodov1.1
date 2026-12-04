@@ -80,8 +80,8 @@ export function RiderDetailsPanel({
 
   if (!details) {
     return (
-      <div className={cn("rounded-xl border border-purple-100 bg-purple-50/60 px-3 py-2.5", compact && "py-2")}>
-        <p className="text-[11px] text-purple-600">
+      <div className={cn("rounded-xl border border-leaf-100 bg-leaf-50/60 px-3 py-2.5", compact && "py-2")}>
+        <p className="text-[11px] text-leaf-600">
           {failed ? "Couldn't load rider details. Retrying…" : "Loading rider details…"}
         </p>
       </div>
@@ -95,20 +95,20 @@ export function RiderDetailsPanel({
     details.leg === "to_customer" ? "to the customer" : details.leg === "to_store" ? "to your store" : null;
 
   return (
-    <div className="rounded-xl border border-purple-100 bg-purple-50/60 px-3 py-2.5 space-y-2">
+    <div className="rounded-xl border border-leaf-100 bg-leaf-50/60 px-3 py-2.5 space-y-2">
       {/* Status + ETA */}
       <div className="flex items-start justify-between gap-2">
         <div className="flex items-center gap-1.5 min-w-0">
-          <Bike size={14} className="text-purple-600 flex-shrink-0" />
-          <p className="text-xs font-bold text-purple-700 leading-tight">{RIDER_LEG_LABELS[details.leg]}</p>
+          <Bike size={14} className="text-leaf-600 flex-shrink-0" />
+          <p className="text-xs font-bold text-leaf-700 leading-tight">{RIDER_LEG_LABELS[details.leg]}</p>
         </div>
         {details.leg === "at_store" ? (
-          <span className="flex-shrink-0 text-[11px] font-semibold text-viridian-700 bg-viridian-50 border border-viridian-100 rounded-full px-2 py-0.5">
+          <span className="flex-shrink-0 text-[11px] font-semibold text-success-700 bg-success-50 border border-success-100 rounded-full px-2 py-0.5">
             Here now
           </span>
         ) : eta ? (
           <span
-            className="flex-shrink-0 inline-flex items-center gap-1 text-[11px] font-semibold text-purple-700 bg-white border border-purple-200 rounded-full px-2 py-0.5 tabular-nums"
+            className="flex-shrink-0 inline-flex items-center gap-1 text-[11px] font-semibold text-leaf-700 bg-surface border border-leaf-200 rounded-full px-2 py-0.5 tabular-nums"
             title={etaTarget ? `Estimated time ${etaTarget}` : undefined}
           >
             <Clock size={11} />
@@ -120,18 +120,18 @@ export function RiderDetailsPanel({
       {/* Rider identity + call */}
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-1.5 min-w-0">
-          <User size={12} className="text-black-400 flex-shrink-0" />
-          <span className="text-xs font-semibold text-black-900 truncate">
+          <User size={12} className="text-ink-400 flex-shrink-0" />
+          <span className="text-xs font-semibold text-ink-900 truncate">
             {details.riderName ?? "Rider name not shared yet"}
           </span>
           {details.vehicleCategory && details.vehicleCategory !== "other" && (
-            <span className="text-[10px] text-black-400 capitalize">· {details.vehicleCategory}</span>
+            <span className="text-[10px] text-ink-400 capitalize">· {details.vehicleCategory}</span>
           )}
         </div>
         {details.riderPhone && (
           <a
             href={`tel:${details.riderPhone}`}
-            className="flex-shrink-0 inline-flex items-center gap-1 text-[11px] font-semibold text-white bg-purple-600 hover:bg-purple-500 rounded-lg px-2.5 py-1 transition-colors"
+            className="flex-shrink-0 inline-flex items-center gap-1 text-[11px] font-semibold text-white bg-brand hover:bg-brand-hover rounded-lg px-2.5 py-1 transition-colors"
           >
             <Phone size={11} />
             {details.riderPhone}
@@ -143,25 +143,25 @@ export function RiderDetailsPanel({
       {!compact && (details.pickupAddress || details.dropoffAddress) && (
         <div className="space-y-1">
           {details.pickupAddress && (
-            <div className="flex items-start gap-1.5 text-[11px] text-black-500">
+            <div className="flex items-start gap-1.5 text-[11px] text-ink-500">
               <Store size={11} className="flex-shrink-0 mt-0.5" />
               <span className="leading-snug">
-                <span className="text-black-400">Pickup:</span> {details.pickupAddress}
+                <span className="text-ink-400">Pickup:</span> {details.pickupAddress}
               </span>
             </div>
           )}
           {details.dropoffAddress && (
-            <div className="flex items-start gap-1.5 text-[11px] text-black-500">
+            <div className="flex items-start gap-1.5 text-[11px] text-ink-500">
               <MapPin size={11} className="flex-shrink-0 mt-0.5" />
               <span className="leading-snug">
-                <span className="text-black-400">Drop-off:</span> {details.dropoffAddress}
+                <span className="text-ink-400">Drop-off:</span> {details.dropoffAddress}
               </span>
             </div>
           )}
         </div>
       )}
 
-      <div className="flex items-center justify-between gap-2 text-[10px] text-black-400">
+      <div className="flex items-center justify-between gap-2 text-[10px] text-ink-400">
         <span>
           {details.pickedUpAt
             ? `Picked up ${formatClock(details.pickedUpAt)}`
@@ -174,7 +174,7 @@ export function RiderDetailsPanel({
             href={details.trackingUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-0.5 font-semibold text-purple-600 hover:text-purple-500"
+            className="inline-flex items-center gap-0.5 font-semibold text-leaf-600 hover:text-leaf-500"
           >
             Track live <ExternalLink size={10} />
           </a>

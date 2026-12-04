@@ -22,10 +22,10 @@ export function MerchantPickupPointCard({
   hasPickupPoint: boolean;
 }) {
   return (
-    <div className="border border-black-100 rounded-2xl p-5 space-y-4">
+    <div className="border border-ink-100 rounded-2xl p-5 space-y-4">
       <div>
-        <h2 className="text-sm font-bold text-black-900">Rider pickup point</h2>
-        <p className="text-xs text-black-400 mt-0.5">
+        <h2 className="text-sm font-bold text-ink-900">Rider pickup point</h2>
+        <p className="text-xs text-ink-400 mt-0.5">
           Bolt tells riders a street name, never the business name — so a pin nearer the road
           behind the shop sends them to the wrong side. Move the pickup onto the street the
           entrance is on.
@@ -40,7 +40,7 @@ export function MerchantPickupPointCard({
           initialIsStorefront={!hasPickupPoint}
         />
       ) : (
-        <p className="text-xs text-black-500 bg-black-50 rounded-xl px-3 py-2.5">
+        <p className="text-xs text-ink-500 bg-ink-50 rounded-xl px-3 py-2.5">
           This store&apos;s address isn&apos;t confirmed, so there is no trustworthy point to
           measure from — and Bolt booking is skipped for it anyway. Confirm the address first.
         </p>

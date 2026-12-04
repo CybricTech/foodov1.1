@@ -155,6 +155,7 @@ const RESERVED_SLUGS = new Set([
   "logout",
   "offline",
   "restaurants",
+  "design",
   // Public legal / account pages — linked from the Foodo Merchant app and the
   // app-store listings at these exact paths.
   "privacy",

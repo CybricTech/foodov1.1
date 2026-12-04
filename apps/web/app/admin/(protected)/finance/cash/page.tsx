@@ -60,16 +60,16 @@ export default async function AdminFinanceCashPage() {
   return (
     <div className="p-6 pb-24 space-y-8">
       <div>
-        <h1 className="text-2xl font-extrabold text-black-900">Finance</h1>
-        <p className="text-black-500 text-sm mt-1">Cash position &amp; payout float</p>
+        <h1 className="text-2xl font-extrabold text-ink-900">Finance</h1>
+        <p className="text-ink-500 text-sm mt-1">Cash position &amp; payout float</p>
       </div>
 
       <FinanceTabs />
 
       {shortfall && (
-        <div className="rounded-2xl bg-cinnabar-100 border border-cinnabar-200 px-5 py-4">
-          <p className="text-sm font-bold text-cinnabar-600">Payout float shortfall</p>
-          <p className="text-xs text-cinnabar-500 mt-1">
+        <div className="rounded-2xl bg-pepper-100 border border-pepper-200 px-5 py-4">
+          <p className="text-sm font-bold text-pepper-600">Payout float shortfall</p>
+          <p className="text-xs text-pepper-500 mt-1">
             Paystack balance ({formatKobo(paystackBalanceKobo ?? 0)}) is below the outstanding
             settlement liability ({formatKobo(pendingLiability)}). Top up the Paystack
             balance or upcoming payouts will be skipped.
@@ -108,14 +108,14 @@ export default async function AdminFinanceCashPage() {
         />
       </div>
 
-      <div className="bg-white rounded-2xl border border-black-200 px-5 py-4">
-        <p className="text-xs text-black-500 font-semibold uppercase tracking-wide">
+      <div className="bg-surface rounded-2xl border border-ink-200 px-5 py-4">
+        <p className="text-xs text-ink-500 font-semibold uppercase tracking-wide">
           Net cash-in estimate · last 30 days
         </p>
-        <p className="text-xl font-extrabold text-black-900 mt-1">
+        <p className="text-xl font-extrabold text-ink-900 mt-1">
           {netCashIn30d != null ? formatKobo(netCashIn30d) : "—"}
         </p>
-        <p className="text-xs text-black-400 mt-0.5">
+        <p className="text-xs text-ink-400 mt-0.5">
           Foodo net (contribution) over the last 30 days — service fees + merchant
           charge + delivery margin − gateway fees. Paystack-integrated merchants only.
         </p>
@@ -126,10 +126,10 @@ export default async function AdminFinanceCashPage() {
 
 function Metric({ label, value, sub }: { label: string; value: string; sub?: string }) {
   return (
-    <div className="bg-white rounded-2xl border border-black-200 px-4 py-4">
-      <p className="text-xs text-black-500 font-semibold uppercase tracking-wide">{label}</p>
-      <p className="text-xl font-extrabold text-black-900 mt-1">{value}</p>
-      {sub && <p className="text-xs text-black-400 mt-0.5">{sub}</p>}
+    <div className="bg-surface rounded-2xl border border-ink-200 px-4 py-4">
+      <p className="text-xs text-ink-500 font-semibold uppercase tracking-wide">{label}</p>
+      <p className="text-xl font-extrabold text-ink-900 mt-1">{value}</p>
+      {sub && <p className="text-xs text-ink-400 mt-0.5">{sub}</p>}
     </div>
   );
 }

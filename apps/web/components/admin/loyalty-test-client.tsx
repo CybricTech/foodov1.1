@@ -144,24 +144,24 @@ export function LoyaltyTestClient({ restaurants }: { restaurants: Restaurant[] }
   return (
     <div className="p-6 max-w-3xl">
       <div className="flex items-center gap-3 mb-1">
-        <Stamp size={20} className="text-purple-500" />
-        <h1 className="text-2xl font-bold text-black-900">Loyalty test</h1>
+        <Stamp size={20} className="text-leaf-500" />
+        <h1 className="text-2xl font-bold text-ink-900">Loyalty test</h1>
       </div>
-      <p className="text-black-500 text-sm mb-6">
+      <p className="text-ink-500 text-sm mb-6">
         Inspect or reset a customer&rsquo;s stamp balance for a restaurant&rsquo;s program. Test
         merchants are listed first.
       </p>
 
-      <div className="bg-white border border-black-100 rounded-2xl p-5 space-y-4">
+      <div className="bg-surface border border-ink-100 rounded-2xl p-5 space-y-4">
         <div className="grid sm:grid-cols-2 gap-3">
           <div>
-            <label className="block text-xs font-bold text-black-500 uppercase tracking-wide mb-1.5">
+            <label className="block text-xs font-bold text-ink-500 uppercase tracking-wide mb-1.5">
               Restaurant
             </label>
             <select
               value={restaurantId}
               onChange={(e) => setRestaurantId(e.target.value)}
-              className="w-full px-4 py-2.5 rounded-xl border border-black-200 text-sm bg-white focus:outline-none focus:border-purple-500"
+              className="w-full px-4 py-2.5 rounded-xl border border-ink-200 text-sm bg-surface focus:outline-none focus:border-leaf-500"
             >
               {restaurants.map((r) => (
                 <option key={r.id} value={r.id}>
@@ -173,14 +173,14 @@ export function LoyaltyTestClient({ restaurants }: { restaurants: Restaurant[] }
             </select>
           </div>
           <div>
-            <label className="block text-xs font-bold text-black-500 uppercase tracking-wide mb-1.5">
+            <label className="block text-xs font-bold text-ink-500 uppercase tracking-wide mb-1.5">
               Customer phone
             </label>
             <input
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               placeholder="+2348012345678"
-              className="w-full px-4 py-2.5 rounded-xl border border-black-200 text-sm focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-100"
+              className="w-full px-4 py-2.5 rounded-xl border border-ink-200 text-sm focus:outline-none focus:border-leaf-500 focus:ring-2 focus:ring-leaf-100"
             />
           </div>
         </div>
@@ -189,47 +189,47 @@ export function LoyaltyTestClient({ restaurants }: { restaurants: Restaurant[] }
           <button
             onClick={() => call("lookup")}
             disabled={loading}
-            className="flex items-center gap-1.5 bg-purple-600 hover:bg-purple-500 disabled:opacity-60 text-white text-sm font-semibold px-5 py-2.5 rounded-xl transition-colors cursor-pointer"
+            className="flex items-center gap-1.5 bg-brand hover:bg-brand-hover disabled:opacity-60 text-white text-sm font-semibold px-5 py-2.5 rounded-xl transition-colors cursor-pointer"
           >
             <Search size={15} /> Look up
           </button>
           <button
             onClick={() => call("reset")}
             disabled={loading}
-            className="flex items-center gap-1.5 border border-cinnabar-200 text-cinnabar-600 hover:bg-cinnabar-50 disabled:opacity-60 text-sm font-semibold px-5 py-2.5 rounded-xl transition-colors cursor-pointer"
+            className="flex items-center gap-1.5 border border-pepper-200 text-pepper-600 hover:bg-pepper-50 disabled:opacity-60 text-sm font-semibold px-5 py-2.5 rounded-xl transition-colors cursor-pointer"
           >
             <RotateCcw size={15} /> Reset stamps
           </button>
           <button
             onClick={loadParticipants}
             disabled={loading}
-            className="flex items-center gap-1.5 border border-purple-200 text-purple-600 hover:bg-purple-50 disabled:opacity-60 text-sm font-semibold px-5 py-2.5 rounded-xl transition-colors cursor-pointer sm:ml-auto"
+            className="flex items-center gap-1.5 border border-leaf-200 text-leaf-600 hover:bg-leaf-50 disabled:opacity-60 text-sm font-semibold px-5 py-2.5 rounded-xl transition-colors cursor-pointer sm:ml-auto"
           >
             <Users size={15} /> View all participants
           </button>
         </div>
 
-        {error && <p className="text-sm text-cinnabar-600">{error}</p>}
+        {error && <p className="text-sm text-pepper-600">{error}</p>}
       </div>
 
       {roster && (
-        <div className="mt-5 bg-white border border-black-100 rounded-2xl p-5">
+        <div className="mt-5 bg-surface border border-ink-100 rounded-2xl p-5">
           <div className="flex items-center justify-between flex-wrap gap-3 mb-3">
             <div>
-              <p className="text-xs text-black-400 uppercase tracking-wide font-semibold">
+              <p className="text-xs text-ink-400 uppercase tracking-wide font-semibold">
                 Participants
               </p>
-              <p className="text-2xl font-extrabold text-black-900">
+              <p className="text-2xl font-extrabold text-ink-900">
                 {roster.participantCount}
-                <span className="text-sm text-black-400 font-bold"> in program</span>
+                <span className="text-sm text-ink-400 font-bold"> in program</span>
               </p>
             </div>
             <div className="text-right">
-              <p className="text-sm font-semibold text-black-900">{roster.rewardLabel}</p>
-              <p className="text-xs mt-0.5 text-black-500">
+              <p className="text-sm font-semibold text-ink-900">{roster.rewardLabel}</p>
+              <p className="text-xs mt-0.5 text-ink-500">
                 {roster.required} stamps to unlock
                 {!roster.programActive && (
-                  <span className="text-cinnabar-500"> · program inactive</span>
+                  <span className="text-pepper-500"> · program inactive</span>
                 )}
               </p>
             </div>
@@ -240,25 +240,25 @@ export function LoyaltyTestClient({ restaurants }: { restaurants: Restaurant[] }
               value={rosterFilter}
               onChange={(e) => setRosterFilter(e.target.value)}
               placeholder="Filter by phone…"
-              className="w-full px-4 py-2 mb-3 rounded-xl border border-black-200 text-sm focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-100"
+              className="w-full px-4 py-2 mb-3 rounded-xl border border-ink-200 text-sm focus:outline-none focus:border-leaf-500 focus:ring-2 focus:ring-leaf-100"
             />
           )}
 
           {roster.participantCount === 0 ? (
-            <p className="text-sm text-black-400">No one has earned a stamp yet.</p>
+            <p className="text-sm text-ink-400">No one has earned a stamp yet.</p>
           ) : filteredParticipants.length === 0 ? (
-            <p className="text-sm text-black-400">No phone matches &ldquo;{rosterFilter}&rdquo;.</p>
+            <p className="text-sm text-ink-400">No phone matches &ldquo;{rosterFilter}&rdquo;.</p>
           ) : (
-            <div className="divide-y divide-black-50">
+            <div className="divide-y divide-ink-50">
               {filteredParticipants.map((p) => (
                 <button
                   key={p.phone}
                   onClick={() => inspectPhone(p.phone)}
-                  className="w-full flex items-center justify-between gap-3 py-2.5 text-left hover:bg-black-50 -mx-2 px-2 rounded-lg transition-colors cursor-pointer"
+                  className="w-full flex items-center justify-between gap-3 py-2.5 text-left hover:bg-ink-50 -mx-2 px-2 rounded-lg transition-colors cursor-pointer"
                 >
                   <div className="min-w-0">
-                    <p className="font-medium text-black-900 truncate">{p.phone}</p>
-                    <p className="text-xs text-black-400">
+                    <p className="font-medium text-ink-900 truncate">{p.phone}</p>
+                    <p className="text-xs text-ink-400">
                       {p.totalEarned} earned · last{" "}
                       {new Date(p.lastActivity).toLocaleDateString("en-NG", {
                         day: "numeric",
@@ -268,13 +268,13 @@ export function LoyaltyTestClient({ restaurants }: { restaurants: Restaurant[] }
                   </div>
                   <div className="flex items-center gap-3 shrink-0">
                     {p.redeemable && (
-                      <span className="text-[11px] font-semibold text-viridian-500 bg-viridian-100 px-2 py-0.5 rounded-full">
+                      <span className="text-[11px] font-semibold text-success-500 bg-success-100 px-2 py-0.5 rounded-full">
                         reward ready
                       </span>
                     )}
-                    <span className="font-bold tabular-nums text-black-900">
+                    <span className="font-bold tabular-nums text-ink-900">
                       {p.balance}
-                      <span className="text-black-400 font-bold"> / {roster.required}</span>
+                      <span className="text-ink-400 font-bold"> / {roster.required}</span>
                     </span>
                   </div>
                 </button>
@@ -285,40 +285,40 @@ export function LoyaltyTestClient({ restaurants }: { restaurants: Restaurant[] }
       )}
 
       {result && (
-        <div className="mt-5 bg-white border border-black-100 rounded-2xl p-5">
+        <div className="mt-5 bg-surface border border-ink-100 rounded-2xl p-5">
           <div className="flex items-center justify-between flex-wrap gap-3">
             <div>
-              <p className="text-xs text-black-400 uppercase tracking-wide font-semibold">Balance</p>
-              <p className="text-3xl font-extrabold text-black-900">
+              <p className="text-xs text-ink-400 uppercase tracking-wide font-semibold">Balance</p>
+              <p className="text-3xl font-extrabold text-ink-900">
                 {result.balance}
-                <span className="text-lg text-black-400 font-bold"> / {result.required}</span>
+                <span className="text-lg text-ink-400 font-bold"> / {result.required}</span>
               </p>
             </div>
             <div className="text-right">
-              <p className="text-sm font-semibold text-black-900">{result.rewardLabel}</p>
+              <p className="text-sm font-semibold text-ink-900">{result.rewardLabel}</p>
               <p className="text-xs mt-0.5">
                 {result.redeemable ? (
-                  <span className="text-viridian-600 font-semibold">Reward ready to redeem</span>
+                  <span className="text-success-600 font-semibold">Reward ready to redeem</span>
                 ) : (
-                  <span className="text-black-500">{result.remaining} more to unlock</span>
+                  <span className="text-ink-500">{result.remaining} more to unlock</span>
                 )}
-                {!result.programActive && <span className="text-cinnabar-500"> · program inactive</span>}
+                {!result.programActive && <span className="text-pepper-500"> · program inactive</span>}
               </p>
             </div>
           </div>
 
-          <p className="text-[11px] font-bold text-black-400 uppercase tracking-wide mt-5 mb-2">
+          <p className="text-[11px] font-bold text-ink-400 uppercase tracking-wide mt-5 mb-2">
             Ledger ({result.ledger.length})
           </p>
           {result.ledger.length === 0 ? (
-            <p className="text-sm text-black-400">No stamp activity yet.</p>
+            <p className="text-sm text-ink-400">No stamp activity yet.</p>
           ) : (
-            <div className="divide-y divide-black-50">
+            <div className="divide-y divide-ink-50">
               {result.ledger.map((row) => (
                 <div key={row.id} className="flex items-center justify-between py-2 text-sm">
                   <div className="min-w-0">
-                    <span className="font-medium text-black-700 capitalize">{row.reason}</span>
-                    <span className="text-black-400">
+                    <span className="font-medium text-ink-700 capitalize">{row.reason}</span>
+                    <span className="text-ink-400">
                       {" · "}
                       {new Date(row.created_at).toLocaleString("en-NG", {
                         day: "numeric",
@@ -330,7 +330,7 @@ export function LoyaltyTestClient({ restaurants }: { restaurants: Restaurant[] }
                   </div>
                   <span
                     className={`font-bold tabular-nums ${
-                      row.delta >= 0 ? "text-viridian-600" : "text-cinnabar-500"
+                      row.delta >= 0 ? "text-success-600" : "text-pepper-500"
                     }`}
                   >
                     {row.delta >= 0 ? `+${row.delta}` : row.delta}

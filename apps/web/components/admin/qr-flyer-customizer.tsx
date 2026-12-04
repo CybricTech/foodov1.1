@@ -108,16 +108,16 @@ export function QrFlyerCustomizer({
         <div>
           <Link
             href={`/admin/merchants/${merchantId}`}
-            className="inline-flex items-center gap-1 text-sm text-black-500 hover:text-black-900 transition-colors"
+            className="inline-flex items-center gap-1 text-sm text-ink-500 hover:text-ink-900 transition-colors"
           >
             <ArrowLeft className="w-4 h-4" /> Back to {merchantName}
           </Link>
-          <h1 className="mt-1 text-xl font-extrabold text-black-900">QR flyer</h1>
+          <h1 className="mt-1 text-xl font-extrabold text-ink-900">QR flyer</h1>
         </div>
         <button
           type="button"
           onClick={() => window.print()}
-          className="inline-flex items-center gap-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-sm font-semibold px-4 py-2.5 transition-colors"
+          className="inline-flex items-center gap-2 rounded-xl bg-brand hover:bg-brand-hover text-white text-sm font-semibold px-4 py-2.5 transition-colors"
         >
           <Printer className="w-4 h-4" /> Print / Save as PDF
         </button>
@@ -125,7 +125,7 @@ export function QrFlyerCustomizer({
 
       <div className="flex gap-6 items-start flex-wrap-reverse">
         {/* Controls */}
-        <div className="qf-controls w-80 shrink-0 space-y-5 rounded-2xl border border-black-200 bg-white p-5">
+        <div className="qf-controls w-80 shrink-0 space-y-5 rounded-2xl border border-ink-200 bg-surface p-5">
           {/* Brand colour */}
           <Field label="Brand colour">
             <div className="flex items-center gap-2">
@@ -133,7 +133,7 @@ export function QrFlyerCustomizer({
                 type="color"
                 value={sanitizeBrandColor(settings.brandColor)}
                 onChange={(e) => set("brandColor", e.target.value)}
-                className="h-9 w-12 rounded-lg border border-black-200 bg-white p-0.5 cursor-pointer"
+                className="h-9 w-12 rounded-lg border border-ink-200 bg-surface p-0.5 cursor-pointer"
                 aria-label="Brand colour"
               />
               <input
@@ -141,11 +141,11 @@ export function QrFlyerCustomizer({
                 value={settings.brandColor}
                 onChange={(e) => set("brandColor", e.target.value)}
                 spellCheck={false}
-                className="flex-1 rounded-lg border border-black-200 px-3 py-1.5 text-sm font-mono uppercase"
+                className="flex-1 rounded-lg border border-ink-200 px-3 py-1.5 text-sm font-mono uppercase"
               />
             </div>
             {brandInk.toLowerCase() !== sanitizeBrandColor(settings.brandColor).toLowerCase() && (
-              <p className="mt-1 text-xs text-black-400">
+              <p className="mt-1 text-xs text-ink-400">
                 Darkened to{" "}
                 <span className="font-mono" style={{ color: brandInk }}>
                   {brandInk}
@@ -161,7 +161,7 @@ export function QrFlyerCustomizer({
               <button
                 type="button"
                 onClick={() => fileRef.current?.click()}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-black-200 hover:border-purple-400 hover:text-purple-600 px-3 py-1.5 text-sm font-medium transition-colors"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-ink-200 hover:border-leaf-400 hover:text-leaf-600 px-3 py-1.5 text-sm font-medium transition-colors"
               >
                 <Upload className="w-3.5 h-3.5" /> Upload
               </button>
@@ -171,7 +171,7 @@ export function QrFlyerCustomizer({
                   setCustomLogo(null);
                   set("logoMode", "default");
                 }}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-black-200 hover:border-purple-400 hover:text-purple-600 px-3 py-1.5 text-sm font-medium transition-colors disabled:opacity-40"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-ink-200 hover:border-leaf-400 hover:text-leaf-600 px-3 py-1.5 text-sm font-medium transition-colors disabled:opacity-40"
                 disabled={!customLogo && settings.logoMode === "default"}
                 title="Use the merchant's saved logo"
               >
@@ -183,7 +183,7 @@ export function QrFlyerCustomizer({
                   setCustomLogo(null);
                   set("logoMode", "none");
                 }}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-black-200 hover:border-cinnabar-400 hover:text-cinnabar-500 px-2.5 py-1.5 text-sm font-medium transition-colors"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-ink-200 hover:border-pepper-400 hover:text-pepper-500 px-2.5 py-1.5 text-sm font-medium transition-colors"
                 title="Remove the logo"
               >
                 <Trash2 className="w-3.5 h-3.5" />
@@ -227,9 +227,9 @@ export function QrFlyerCustomizer({
               onChange={(e) => set("tagline", e.target.value)}
               rows={3}
               spellCheck={false}
-              className="w-full rounded-lg border border-black-200 px-3 py-2 text-sm resize-none leading-snug"
+              className="w-full rounded-lg border border-ink-200 px-3 py-2 text-sm resize-none leading-snug"
             />
-            <p className="mt-1 text-xs text-black-400">
+            <p className="mt-1 text-xs text-ink-400">
               New line = line break. Wrap text in **stars** to bold it.
             </p>
             <div className="mt-2">
@@ -248,7 +248,7 @@ export function QrFlyerCustomizer({
           <button
             type="button"
             onClick={resetAll}
-            className="inline-flex items-center gap-1.5 text-sm text-black-500 hover:text-black-900 transition-colors"
+            className="inline-flex items-center gap-1.5 text-sm text-ink-500 hover:text-ink-900 transition-colors"
           >
             <RotateCcw className="w-3.5 h-3.5" /> Reset to template
           </button>
@@ -278,7 +278,7 @@ export function QrFlyerCustomizer({
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div>
-      <label className="block text-sm font-semibold text-black-700 mb-1.5">{label}</label>
+      <label className="block text-sm font-semibold text-ink-700 mb-1.5">{label}</label>
       {children}
     </div>
   );
@@ -305,7 +305,7 @@ function Slider({
 }) {
   return (
     <div className={disabled ? "opacity-40" : ""}>
-      <div className="flex items-center justify-between text-xs text-black-500 mb-1">
+      <div className="flex items-center justify-between text-xs text-ink-500 mb-1">
         <span>{label}</span>
         <span className="font-mono">{format(value)}</span>
       </div>
@@ -317,7 +317,7 @@ function Slider({
         value={value}
         disabled={disabled}
         onChange={(e) => onChange(parseFloat(e.target.value))}
-        className="w-full accent-purple-600 cursor-pointer disabled:cursor-not-allowed"
+        className="w-full accent-leaf-600 cursor-pointer disabled:cursor-not-allowed"
       />
     </div>
   );

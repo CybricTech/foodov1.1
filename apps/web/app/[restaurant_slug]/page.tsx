@@ -167,7 +167,7 @@ export default async function StorefrontPage({ params }: StorefrontPageProps) {
       />
       <ActiveOrderBanner />
       {edgeColor && <StatusBarTint color={edgeColor} />}
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-surface">
       {/* ── Hero ── */}
       <section
         className="relative w-full h-[72vh] min-h-[480px] max-h-[720px]"
@@ -228,7 +228,7 @@ export default async function StorefrontPage({ params }: StorefrontPageProps) {
         {/* Top bar — logo + track order */}
         <div className="absolute top-0 inset-x-0 z-20 px-5 pt-5 flex items-center justify-between">
           {restaurant.logo_url ? (
-            <div className="relative w-14 h-14 rounded-2xl overflow-hidden border-2 border-white/30 shadow-xl bg-white flex-shrink-0">
+            <div className="relative w-14 h-14 rounded-2xl overflow-hidden border-2 border-white/30 shadow-xl bg-surface flex-shrink-0">
               <Image
                 src={transformImage(restaurant.logo_url, { width: 56, height: 56 })}
                 alt={`${restaurant.name} logo`}
@@ -246,7 +246,7 @@ export default async function StorefrontPage({ params }: StorefrontPageProps) {
           )}
           <Link
             href={`/${params.restaurant_slug}/orders/track`}
-            className="bg-white text-gray-900 text-xs font-semibold px-3 py-2 rounded-full border border-white/30 shadow-xl hover:bg-gray-100 transition-colors"
+            className="bg-surface text-ink-900 text-xs font-semibold px-3 py-2 rounded-full border border-white/30 shadow-xl hover:bg-ink-100 transition-colors"
           >
             Track order
           </Link>
@@ -256,7 +256,7 @@ export default async function StorefrontPage({ params }: StorefrontPageProps) {
         <div className="absolute bottom-0 left-0 right-0 px-5 pb-8 space-y-4">
           {/* Closed badge */}
           {!restaurant.accepts_orders && (
-            <div className="inline-flex items-center gap-1.5 bg-cinnabar-500 text-white text-xs font-bold px-3 py-1.5 rounded-full shadow-md">
+            <div className="inline-flex items-center gap-1.5 bg-danger text-white text-xs font-bold px-3 py-1.5 rounded-full shadow-md">
               <span className="w-1.5 h-1.5 rounded-full bg-white/80" />
               Currently closed
             </div>

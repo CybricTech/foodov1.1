@@ -35,7 +35,7 @@ export function FrontlineShell({
         restaurantName={restaurantName}
         logoUrl={logoUrl}
       />
-      <div className="min-h-screen bg-black-50">
+      <div className="min-h-screen bg-canvas">
         <ConnectionBanner />
         <FrontlineNav
           restaurantId={restaurantId}

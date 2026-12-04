@@ -52,12 +52,12 @@ function Switch({
       className={cn(
         "relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors",
         disabled && "opacity-40 cursor-not-allowed",
-        on ? (tone === "cinnabar" ? "bg-cinnabar-500" : "bg-purple-500") : "bg-black-200"
+        on ? (tone === "cinnabar" ? "bg-danger" : "bg-brand") : "bg-ink-200"
       )}
     >
       <span
         className={cn(
-          "inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform",
+          "inline-block h-4 w-4 transform rounded-full bg-surface shadow transition-transform",
           on ? "translate-x-4" : "translate-x-0.5"
         )}
       />
@@ -128,24 +128,24 @@ export function PayoutControls({
   }
 
   return (
-    <div className="bg-white rounded-2xl border border-black-200 p-5">
+    <div className="bg-surface rounded-2xl border border-ink-200 p-5">
       <div className="flex items-start justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">
-            <h3 className="text-sm font-bold text-black-900">Automated Payouts</h3>
+            <h3 className="text-sm font-bold text-ink-900">Automated Payouts</h3>
             <span
               className={cn(
                 "text-[10px] font-bold px-2 py-0.5 rounded-full",
-                state === "LIVE" && "bg-cinnabar-50 text-cinnabar-600",
-                state === "SHADOW" && "bg-purple-50 text-purple-600",
-                state === "OFF" && "bg-black-100 text-black-500"
+                state === "LIVE" && "bg-pepper-50 text-pepper-600",
+                state === "SHADOW" && "bg-leaf-50 text-leaf-600",
+                state === "OFF" && "bg-ink-100 text-ink-500"
               )}
             >
               {state}
             </span>
-            {busy && <Loader2 className="h-3.5 w-3.5 animate-spin text-black-400" />}
+            {busy && <Loader2 className="h-3.5 w-3.5 animate-spin text-ink-400" />}
           </div>
-          <p className="text-xs text-black-400 mt-1">
+          <p className="text-xs text-ink-400 mt-1">
             Runs nightly at 02:00 UTC (03:00 WAT). Only enrolled merchants with a saved bank
             account and ≥24h-old orders are paid.
           </p>
@@ -156,8 +156,8 @@ export function PayoutControls({
         {/* Master switch */}
         <div className="flex items-center justify-between">
           <div>
-            <p className="text-sm font-medium text-black-800">Engine</p>
-            <p className="text-xs text-black-400">Master switch for the nightly run</p>
+            <p className="text-sm font-medium text-ink-800">Engine</p>
+            <p className="text-xs text-ink-400">Master switch for the nightly run</p>
           </div>
           <Switch on={enabled} onClick={toggleEngine} disabled={busy} />
         </div>
@@ -165,10 +165,10 @@ export function PayoutControls({
         {/* Mode (only relevant when the engine is on) */}
         <div className={cn("flex items-center justify-between", !enabled && "opacity-50")}>
           <div>
-            <p className="text-sm font-medium text-black-800">
+            <p className="text-sm font-medium text-ink-800">
               {live ? "Live transfers" : "Shadow mode"}
             </p>
-            <p className="text-xs text-black-400">
+            <p className="text-xs text-ink-400">
               {live
                 ? "Sending real money to enrolled merchants"
                 : "Logs “would pay” only — no money moves"}
@@ -181,12 +181,12 @@ export function PayoutControls({
 
       {/* Float gauge — transfers draw from this balance; the account auto-settles
           to the bank daily, so it must be kept topped up. */}
-      <div className="mt-4 flex items-center justify-between rounded-lg border border-black-100 bg-black-50 px-3 py-2.5">
+      <div className="mt-4 flex items-center justify-between rounded-lg border border-ink-100 bg-ink-50 px-3 py-2.5">
         <div className="flex items-center gap-2">
-          <Wallet className="h-4 w-4 text-black-400" />
+          <Wallet className="h-4 w-4 text-ink-400" />
           <div>
-            <p className="text-xs font-medium text-black-900">Paystack balance (payout float)</p>
-            <p className="text-[11px] text-black-400">
+            <p className="text-xs font-medium text-ink-900">Paystack balance (payout float)</p>
+            <p className="text-[11px] text-ink-400">
               Owed to enrolled merchants: {formatKobo(enrolledOwedKobo)}
             </p>
           </div>
@@ -194,7 +194,7 @@ export function PayoutControls({
         <span
           className={cn(
             "text-sm font-bold tabular-nums",
-            !balanceKnown ? "text-black-400" : shortfall ? "text-cinnabar-500" : "text-viridian-500"
+            !balanceKnown ? "text-ink-400" : shortfall ? "text-pepper-500" : "text-success-500"
           )}
         >
           {balanceKnown ? formatKobo(balanceKobo) : "—"}
@@ -202,7 +202,7 @@ export function PayoutControls({
       </div>
 
       {shortfall && (
-        <div className="mt-2 flex items-start gap-2 rounded-lg bg-cinnabar-100 px-3 py-2 text-xs text-cinnabar-500">
+        <div className="mt-2 flex items-start gap-2 rounded-lg bg-pepper-100 px-3 py-2 text-xs text-pepper-500">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
           <span>
             Balance is below what enrolled merchants are owed ({formatKobo(enrolledOwedKobo)}). Top
@@ -212,14 +212,14 @@ export function PayoutControls({
       )}
 
       {live && (
-        <div className="mt-3 flex items-start gap-2 rounded-lg bg-cinnabar-50 px-3 py-2 text-xs text-cinnabar-600">
+        <div className="mt-3 flex items-start gap-2 rounded-lg bg-pepper-50 px-3 py-2 text-xs text-pepper-600">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
           <span>Live — the next run sends real Paystack transfers. Make sure Transfers is enabled & funded on your Paystack account.</span>
         </div>
       )}
 
       {error && (
-        <div className="mt-3 flex items-start gap-2 rounded-lg bg-cinnabar-50 px-3 py-2 text-xs text-cinnabar-600">
+        <div className="mt-3 flex items-start gap-2 rounded-lg bg-pepper-50 px-3 py-2 text-xs text-pepper-600">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
           <span>{error}</span>
         </div>
@@ -349,7 +349,7 @@ export function MerchantCommissionEditor({
         <span
           className={cn(
             "text-xs tabular-nums font-semibold",
-            overridePct == null ? "text-black-400" : "text-purple-600"
+            overridePct == null ? "text-ink-400" : "text-leaf-600"
           )}
           title={
             overridePct == null
@@ -367,7 +367,7 @@ export function MerchantCommissionEditor({
             setError(null);
             setEditing(true);
           }}
-          className="text-black-300 hover:text-purple-500 transition-colors"
+          className="text-ink-300 hover:text-leaf-500 transition-colors"
           title="Edit in-house delivery commission"
         >
           <Pencil className="h-3 w-3" />
@@ -392,14 +392,14 @@ export function MerchantCommissionEditor({
           }}
           disabled={busy}
           autoFocus
-          className="w-16 px-1.5 py-1 text-xs text-right tabular-nums rounded-md border border-purple-300 text-black-900 focus:outline-none focus:border-purple-500"
+          className="w-16 px-1.5 py-1 text-xs text-right tabular-nums rounded-md border border-leaf-300 text-ink-900 focus:outline-none focus:border-leaf-500"
         />
-        <span className="text-xs text-black-400">%</span>
+        <span className="text-xs text-ink-400">%</span>
         <button
           type="button"
           onClick={submitDraft}
           disabled={busy}
-          className="text-[10px] font-semibold text-white bg-purple-500 hover:bg-purple-400 rounded-md px-2 py-1 disabled:opacity-50"
+          className="text-[10px] font-semibold text-white bg-brand hover:bg-brand-hover rounded-md px-2 py-1 disabled:opacity-50"
         >
           {busy ? <Loader2 className="h-3 w-3 animate-spin" /> : "Save"}
         </button>
@@ -407,7 +407,7 @@ export function MerchantCommissionEditor({
           type="button"
           onClick={() => setEditing(false)}
           disabled={busy}
-          className="text-[10px] font-medium text-black-500 hover:text-black-700 px-1"
+          className="text-[10px] font-medium text-ink-500 hover:text-ink-700 px-1"
         >
           Cancel
         </button>
@@ -417,12 +417,12 @@ export function MerchantCommissionEditor({
           type="button"
           onClick={() => save(null)}
           disabled={busy}
-          className="text-[10px] text-black-400 hover:text-purple-500 underline underline-offset-2"
+          className="text-[10px] text-ink-400 hover:text-leaf-500 underline underline-offset-2"
         >
           Reset to default ({fmt(platformDefaultPct)})
         </button>
       )}
-      {error && <span className="text-[10px] text-cinnabar-500 max-w-[140px]">{error}</span>}
+      {error && <span className="text-[10px] text-pepper-500 max-w-[140px]">{error}</span>}
     </span>
   );
 }

@@ -66,10 +66,10 @@ function paystackTotal(o: OrderRow): number {
 }
 
 const STATUS_STYLES: Record<string, string> = {
-  pending: "bg-dixie-100 text-dixie-600",
-  processing: "bg-purple-100 text-purple-600",
-  paid: "bg-viridian-100 text-viridian-600",
-  failed: "bg-cinnabar-100 text-cinnabar-500",
+  pending: "bg-saffron-100 text-saffron-600",
+  processing: "bg-leaf-100 text-leaf-600",
+  paid: "bg-success-100 text-success-600",
+  failed: "bg-pepper-100 text-pepper-500",
 };
 
 /* ── Component ─────────────────────────────────────────────────────────────── */
@@ -151,19 +151,19 @@ export function SettlementDayDetailClient({
       <div className="flex items-start gap-4">
         <Link
           href={`/admin/settlements/${restaurant.id}`}
-          className="mt-1 p-2 rounded-xl hover:bg-black-100 transition-colors"
+          className="mt-1 p-2 rounded-xl hover:bg-ink-100 transition-colors"
         >
-          <ArrowLeft size={18} className="text-black-500" />
+          <ArrowLeft size={18} className="text-ink-500" />
         </Link>
         <div className="flex-1">
-          <h1 className="text-2xl font-extrabold text-black-900">{restaurant.name}</h1>
-          <p className="text-black-500 text-sm mt-0.5">
+          <h1 className="text-2xl font-extrabold text-ink-900">{restaurant.name}</h1>
+          <p className="text-ink-500 text-sm mt-0.5">
             Settlement block · {dateLabel} · {orders.length} order{orders.length === 1 ? "" : "s"}
           </p>
         </div>
         <span
           className={`mt-1 inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-full ${
-            allSettled ? "bg-viridian-100 text-viridian-600" : "bg-dixie-100 text-dixie-600"
+            allSettled ? "bg-success-100 text-success-600" : "bg-saffron-100 text-saffron-600"
           }`}
         >
           {allSettled ? <CheckCircle2 size={14} /> : null}
@@ -191,8 +191,8 @@ export function SettlementDayDetailClient({
       </div>
 
       {/* ── Money trail ────────────────────────────────────────────────────── */}
-      <div className="bg-white rounded-2xl border border-black-200 px-4 py-3">
-        <h2 className="font-bold text-black-900 text-sm mb-2">Money Trail</h2>
+      <div className="bg-surface rounded-2xl border border-ink-200 px-4 py-3">
+        <h2 className="font-bold text-ink-900 text-sm mb-2">Money Trail</h2>
         <div className="flex flex-wrap gap-x-8 gap-y-2 text-sm">
           <Trail label="Collected from customers" value={formatKobo(totals.collected)} />
           <Trail label="− Customer service fees" value={formatKobo(totals.serviceFee)} tone="purple" />
@@ -202,7 +202,7 @@ export function SettlementDayDetailClient({
           <Trail label="= Net payout to merchant" value={formatKobo(totals.net)} bold />
         </div>
         {totals.discount > 0 && (
-          <p className="text-[11px] text-cinnabar-500 mt-2">
+          <p className="text-[11px] text-pepper-500 mt-2">
             Includes {formatKobo(totals.discount)} in merchant-funded discounts — already deducted from the
             amount collected, so the merchant bears the cost.
           </p>
@@ -211,16 +211,16 @@ export function SettlementDayDetailClient({
 
       {/* ── Recorded payout(s) for this day ────────────────────────────────── */}
       {settlements.length > 0 && (
-        <div className="bg-white rounded-2xl border border-black-200 overflow-hidden">
-          <div className="px-4 py-3 border-b border-black-200">
-            <h2 className="font-bold text-black-900 text-sm">Recorded Payout</h2>
+        <div className="bg-surface rounded-2xl border border-ink-200 overflow-hidden">
+          <div className="px-4 py-3 border-b border-ink-200">
+            <h2 className="font-bold text-ink-900 text-sm">Recorded Payout</h2>
           </div>
-          <div className="divide-y divide-black-100">
+          <div className="divide-y divide-ink-100">
             {settlements.map((s) => (
               <div key={s.id} className="flex items-center gap-4 px-4 py-3">
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-semibold text-black-900">{formatKobo(s.amount_kobo)}</p>
-                  <p className="text-xs text-black-400 mt-0.5">
+                  <p className="text-sm font-semibold text-ink-900">{formatKobo(s.amount_kobo)}</p>
+                  <p className="text-xs text-ink-400 mt-0.5">
                     {s.order_count > 0 ? `${s.order_count} orders · ` : ""}
                     {new Date(s.created_at).toLocaleDateString("en-NG", {
                       day: "numeric",
@@ -235,7 +235,7 @@ export function SettlementDayDetailClient({
                       : ""}
                   </p>
                   {s.canonical_net_kobo != null && s.canonical_net_kobo !== s.amount_kobo && (
-                    <p className="text-xs text-cinnabar-500 mt-0.5">
+                    <p className="text-xs text-pepper-500 mt-0.5">
                       Canonical net: {formatKobo(s.canonical_net_kobo)} (Δ{" "}
                       {formatKobo(s.amount_kobo - s.canonical_net_kobo)})
                     </p>
@@ -243,7 +243,7 @@ export function SettlementDayDetailClient({
                 </div>
                 <span
                   className={`inline-block text-xs font-medium px-2.5 py-1 rounded-full capitalize ${
-                    STATUS_STYLES[s.status] ?? "bg-black-100 text-black-500"
+                    STATUS_STYLES[s.status] ?? "bg-ink-100 text-ink-500"
                   }`}
                 >
                   {s.status}
@@ -257,13 +257,13 @@ export function SettlementDayDetailClient({
       {/* ── Per-Order Fee Breakdown ────────────────────────────────────────── */}
       <div className="space-y-3">
         <div>
-          <h2 className="font-bold text-black-900">Per-Order Fee Breakdown</h2>
-          <p className="text-sm text-black-400">The exact fee components applied to every order in this block</p>
+          <h2 className="font-bold text-ink-900">Per-Order Fee Breakdown</h2>
+          <p className="text-sm text-ink-400">The exact fee components applied to every order in this block</p>
         </div>
-        <div className="bg-white rounded-2xl border border-black-200 overflow-hidden">
-          <div className="px-4 py-3 border-b border-black-200">
+        <div className="bg-surface rounded-2xl border border-ink-200 overflow-hidden">
+          <div className="px-4 py-3 border-b border-ink-200">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-              <p className="text-xs text-black-400">
+              <p className="text-xs text-ink-400">
                 {filteredOrders.length} of {orders.length} orders
               </p>
               <div className="flex gap-2 flex-wrap items-center">
@@ -272,7 +272,7 @@ export function SettlementDayDetailClient({
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Search order, customer or code…"
-                  className="px-3 py-1.5 text-xs rounded-lg border border-black-200 text-black-900 focus:outline-none focus:border-purple-500 w-56"
+                  className="px-3 py-1.5 text-xs rounded-lg border border-ink-200 text-ink-900 focus:outline-none focus:border-leaf-500 w-56"
                 />
                 {(["all", "settled", "unsettled"] as const).map((f) => (
                   <button
@@ -280,8 +280,8 @@ export function SettlementDayDetailClient({
                     onClick={() => setOrderFilter(f)}
                     className={`px-3 py-1 text-xs rounded-lg font-medium border capitalize transition-colors ${
                       orderFilter === f
-                        ? "bg-purple-500 text-white border-purple-500"
-                        : "bg-white text-black-500 border-black-200 hover:bg-black-50"
+                        ? "bg-brand text-white border-leaf-500"
+                        : "bg-surface text-ink-500 border-ink-200 hover:bg-ink-50"
                     }`}
                   >
                     {f}
@@ -294,30 +294,30 @@ export function SettlementDayDetailClient({
           <div className="overflow-x-auto">
             <table className="w-full text-xs">
               <thead>
-                <tr className="border-b border-black-100 bg-black-50">
-                  <th className="text-left px-3 py-2.5 font-semibold text-black-500 whitespace-nowrap">Order #</th>
-                  <th className="text-left px-3 py-2.5 font-semibold text-black-500 whitespace-nowrap">Customer</th>
-                  <th className="text-left px-3 py-2.5 font-semibold text-black-500 whitespace-nowrap">Time</th>
-                  <th className="text-right px-3 py-2.5 font-semibold text-black-500 whitespace-nowrap">Subtotal</th>
-                  <th className="text-right px-3 py-2.5 font-semibold text-black-500 whitespace-nowrap">Discount</th>
-                  <th className="text-right px-3 py-2.5 font-semibold text-black-500 whitespace-nowrap">VAT</th>
-                  <th className="text-right px-3 py-2.5 font-semibold text-black-500 whitespace-nowrap">Del. Fee</th>
-                  <th className="text-right px-3 py-2.5 font-semibold text-black-500 whitespace-nowrap">Cust. Svc Fee</th>
-                  <th className="text-right px-3 py-2.5 font-semibold text-black-900 whitespace-nowrap">Total Paid</th>
-                  <th className="text-right px-3 py-2.5 font-semibold text-purple-600 whitespace-nowrap">
+                <tr className="border-b border-ink-100 bg-ink-50">
+                  <th className="text-left px-3 py-2.5 font-semibold text-ink-500 whitespace-nowrap">Order #</th>
+                  <th className="text-left px-3 py-2.5 font-semibold text-ink-500 whitespace-nowrap">Customer</th>
+                  <th className="text-left px-3 py-2.5 font-semibold text-ink-500 whitespace-nowrap">Time</th>
+                  <th className="text-right px-3 py-2.5 font-semibold text-ink-500 whitespace-nowrap">Subtotal</th>
+                  <th className="text-right px-3 py-2.5 font-semibold text-ink-500 whitespace-nowrap">Discount</th>
+                  <th className="text-right px-3 py-2.5 font-semibold text-ink-500 whitespace-nowrap">VAT</th>
+                  <th className="text-right px-3 py-2.5 font-semibold text-ink-500 whitespace-nowrap">Del. Fee</th>
+                  <th className="text-right px-3 py-2.5 font-semibold text-ink-500 whitespace-nowrap">Cust. Svc Fee</th>
+                  <th className="text-right px-3 py-2.5 font-semibold text-ink-900 whitespace-nowrap">Total Paid</th>
+                  <th className="text-right px-3 py-2.5 font-semibold text-leaf-600 whitespace-nowrap">
                     Merch. Charge ({(merchantChargePct * 100).toFixed(0)}%)
                   </th>
-                  <th className="text-left px-3 py-2.5 font-semibold text-black-500 whitespace-nowrap">Dispatch</th>
-                  <th className="text-right px-3 py-2.5 font-semibold text-purple-600 whitespace-nowrap">Del. Commission</th>
-                  <th className="text-right px-3 py-2.5 font-semibold text-viridian-600 whitespace-nowrap">Foodo Revenue</th>
-                  <th className="text-right px-3 py-2.5 font-semibold text-black-900 whitespace-nowrap">Merchant Net</th>
-                  <th className="text-center px-3 py-2.5 font-semibold text-black-500 whitespace-nowrap">Settled</th>
+                  <th className="text-left px-3 py-2.5 font-semibold text-ink-500 whitespace-nowrap">Dispatch</th>
+                  <th className="text-right px-3 py-2.5 font-semibold text-leaf-600 whitespace-nowrap">Del. Commission</th>
+                  <th className="text-right px-3 py-2.5 font-semibold text-success-600 whitespace-nowrap">Foodo Revenue</th>
+                  <th className="text-right px-3 py-2.5 font-semibold text-ink-900 whitespace-nowrap">Merchant Net</th>
+                  <th className="text-center px-3 py-2.5 font-semibold text-ink-500 whitespace-nowrap">Settled</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-black-50">
+              <tbody className="divide-y divide-ink-50">
                 {filteredOrders.length === 0 ? (
                   <tr>
-                    <td colSpan={15} className="text-center py-8 text-black-400">
+                    <td colSpan={15} className="text-center py-8 text-ink-400">
                       No orders found
                     </td>
                   </tr>
@@ -331,49 +331,49 @@ export function SettlementDayDetailClient({
                       o.fulfillment_type !== "delivery"
                         ? null
                         : o.dispatch_type === "platform_rider"
-                        ? { text: "Platform", pct: "100%", style: "bg-purple-100 text-purple-700" }
+                        ? { text: "Platform", pct: "100%", style: "bg-leaf-100 text-leaf-700" }
                         : o.dispatch_type === "own_rider"
-                        ? { text: "In-House", pct: `${(deliveryCommissionPct * 100).toFixed(0)}%`, style: "bg-black-100 text-black-700" }
+                        ? { text: "In-House", pct: `${(deliveryCommissionPct * 100).toFixed(0)}%`, style: "bg-ink-100 text-ink-700" }
                         : o.dispatch_type === "third_party"
-                        ? { text: "3rd Party", pct: `${(deliveryCommissionPct * 100).toFixed(0)}%`, style: "bg-blue-100 text-blue-700" }
-                        : { text: "Pending", pct: "", style: "bg-dixie-100 text-dixie-700" };
+                        ? { text: "3rd Party", pct: `${(deliveryCommissionPct * 100).toFixed(0)}%`, style: "bg-info-100 text-info-700" }
+                        : { text: "Pending", pct: "", style: "bg-saffron-100 text-saffron-700" };
                     const timeLabel = new Date(o.created_at).toLocaleTimeString("en-NG", {
                       hour: "2-digit",
                       minute: "2-digit",
                     });
 
                     return (
-                      <tr key={o.id} className="hover:bg-black-25 transition-colors">
-                        <td className="px-3 py-2.5 font-mono text-black-700 whitespace-nowrap">
+                      <tr key={o.id} className="hover:bg-ink-25 transition-colors">
+                        <td className="px-3 py-2.5 font-mono text-ink-700 whitespace-nowrap">
                           {o.order_number ?? "—"}
                         </td>
-                        <td className="px-3 py-2.5 text-black-700 max-w-[140px] truncate">
+                        <td className="px-3 py-2.5 text-ink-700 max-w-[140px] truncate">
                           {o.customer_name ?? "—"}
                         </td>
-                        <td className="px-3 py-2.5 text-black-500 whitespace-nowrap">{timeLabel}</td>
-                        <td className="px-3 py-2.5 text-right tabular-nums text-black-700">
+                        <td className="px-3 py-2.5 text-ink-500 whitespace-nowrap">{timeLabel}</td>
+                        <td className="px-3 py-2.5 text-right tabular-nums text-ink-700">
                           {formatKobo(o.subtotal_kobo)}
                         </td>
-                        <td className="px-3 py-2.5 text-right tabular-nums text-cinnabar-500 whitespace-nowrap">
+                        <td className="px-3 py-2.5 text-right tabular-nums text-pepper-500 whitespace-nowrap">
                           {o.discount_kobo > 0 ? (
                             <span title={o.discount_code ?? undefined}>−{formatKobo(o.discount_kobo)}</span>
                           ) : (
-                            <span className="text-black-300">—</span>
+                            <span className="text-ink-300">—</span>
                           )}
                         </td>
-                        <td className="px-3 py-2.5 text-right tabular-nums text-black-500">
+                        <td className="px-3 py-2.5 text-right tabular-nums text-ink-500">
                           {formatKobo(o.vat_kobo)}
                         </td>
-                        <td className="px-3 py-2.5 text-right tabular-nums text-black-700">
+                        <td className="px-3 py-2.5 text-right tabular-nums text-ink-700">
                           {formatKobo(o.delivery_fee_kobo)}
                         </td>
-                        <td className="px-3 py-2.5 text-right tabular-nums text-black-500">
+                        <td className="px-3 py-2.5 text-right tabular-nums text-ink-500">
                           {formatKobo(o.service_fee_kobo)}
                         </td>
-                        <td className="px-3 py-2.5 text-right tabular-nums font-semibold text-black-900">
+                        <td className="px-3 py-2.5 text-right tabular-nums font-semibold text-ink-900">
                           {formatKobo(pTotal)}
                         </td>
-                        <td className="px-3 py-2.5 text-right tabular-nums text-purple-600">
+                        <td className="px-3 py-2.5 text-right tabular-nums text-leaf-600">
                           {formatKobo(merchantCharge)}
                         </td>
                         <td className="px-3 py-2.5 whitespace-nowrap">
@@ -383,24 +383,24 @@ export function SettlementDayDetailClient({
                               {dispatchLabel.pct && <span className="opacity-70">· {dispatchLabel.pct}</span>}
                             </span>
                           ) : (
-                            <span className="text-[10px] text-black-300">Pickup</span>
+                            <span className="text-[10px] text-ink-300">Pickup</span>
                           )}
                         </td>
-                        <td className="px-3 py-2.5 text-right tabular-nums text-purple-600">
+                        <td className="px-3 py-2.5 text-right tabular-nums text-leaf-600">
                           {formatKobo(delCommission)}
                         </td>
-                        <td className="px-3 py-2.5 text-right tabular-nums font-semibold text-viridian-600">
+                        <td className="px-3 py-2.5 text-right tabular-nums font-semibold text-success-600">
                           {formatKobo(foodoRevenue)}
                         </td>
-                        <td className="px-3 py-2.5 text-right tabular-nums font-semibold text-black-900">
+                        <td className="px-3 py-2.5 text-right tabular-nums font-semibold text-ink-900">
                           {formatKobo(merchantNet)}
                         </td>
                         <td className="px-3 py-2.5 text-center">
                           <span
                             className={`inline-block text-[10px] font-semibold px-1.5 py-0.5 rounded-full ${
                               o.settlement_id
-                                ? "bg-viridian-100 text-viridian-600"
-                                : "bg-dixie-100 text-dixie-600"
+                                ? "bg-success-100 text-success-600"
+                                : "bg-saffron-100 text-saffron-600"
                             }`}
                           >
                             {o.settlement_id ? "Yes" : "No"}
@@ -434,26 +434,26 @@ function Card({
 }) {
   const bg =
     highlight === "green"
-      ? "border-viridian-200 bg-viridian-50"
+      ? "border-success-200 bg-success-50"
       : highlight === "amber"
-      ? "border-dixie-200 bg-dixie-50"
+      ? "border-saffron-200 bg-saffron-50"
       : highlight === "red"
-      ? "border-cinnabar-200 bg-cinnabar-100"
-      : "bg-white border-black-200";
+      ? "border-pepper-200 bg-pepper-100"
+      : "bg-surface border-ink-200";
   const text =
     highlight === "green"
-      ? "text-viridian-600"
+      ? "text-success-600"
       : highlight === "amber"
-      ? "text-dixie-600"
+      ? "text-saffron-600"
       : highlight === "red"
-      ? "text-cinnabar-500"
-      : "text-black-900";
+      ? "text-pepper-500"
+      : "text-ink-900";
 
   return (
     <div className={`rounded-2xl border px-4 py-4 ${bg}`}>
-      <p className="text-xs text-black-500 font-medium">{label}</p>
+      <p className="text-xs text-ink-500 font-medium">{label}</p>
       <p className={`text-lg font-bold mt-1 ${text}`}>{value}</p>
-      <p className="text-[10px] text-black-400 mt-0.5">{sublabel}</p>
+      <p className="text-[10px] text-ink-400 mt-0.5">{sublabel}</p>
     </div>
   );
 }
@@ -470,11 +470,11 @@ function Trail({
   bold?: boolean;
 }) {
   const color =
-    tone === "purple" ? "text-purple-600" : tone === "green" ? "text-viridian-600" : "text-black-700";
+    tone === "purple" ? "text-leaf-600" : tone === "green" ? "text-success-600" : "text-ink-700";
   return (
     <div>
-      <p className="text-[11px] text-black-400">{label}</p>
-      <p className={`tabular-nums ${bold ? "font-bold text-black-900" : `font-medium ${color}`}`}>{value}</p>
+      <p className="text-[11px] text-ink-400">{label}</p>
+      <p className={`tabular-nums ${bold ? "font-bold text-ink-900" : `font-medium ${color}`}`}>{value}</p>
     </div>
   );
 }

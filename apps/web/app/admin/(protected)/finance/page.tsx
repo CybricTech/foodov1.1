@@ -37,8 +37,8 @@ export default async function AdminFinancePage({
   return (
     <div className="p-6 pb-24 space-y-8">
       <div>
-        <h1 className="text-2xl font-extrabold text-black-900">Finance</h1>
-        <p className="text-black-500 text-sm mt-1">
+        <h1 className="text-2xl font-extrabold text-ink-900">Finance</h1>
+        <p className="text-ink-500 text-sm mt-1">
           Platform P&amp;L · {range.label}
         </p>
       </div>

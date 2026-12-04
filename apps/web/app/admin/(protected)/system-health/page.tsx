@@ -38,30 +38,30 @@ const STATUS_CONFIG: Record<
     label: "Healthy",
     Icon: CheckCircle2,
     rowBg: "",
-    badgeBg: "bg-viridian-50",
-    badgeText: "text-viridian-700",
-    dot: "bg-viridian-500",
-    headerBg: "bg-viridian-500",
+    badgeBg: "bg-success-50",
+    badgeText: "text-success-700",
+    dot: "bg-success-500",
+    headerBg: "bg-success-500",
     headerText: "text-white",
   },
   degraded: {
     label: "Degraded",
     Icon: AlertTriangle,
-    rowBg: "bg-dixie-50",
-    badgeBg: "bg-dixie-50",
-    badgeText: "text-dixie-700",
-    dot: "bg-dixie-400",
-    headerBg: "bg-dixie-400",
+    rowBg: "bg-saffron-50",
+    badgeBg: "bg-saffron-50",
+    badgeText: "text-saffron-700",
+    dot: "bg-saffron-400",
+    headerBg: "bg-saffron-400",
     headerText: "text-white",
   },
   down: {
     label: "Down",
     Icon: XCircle,
-    rowBg: "bg-cinnabar-50",
-    badgeBg: "bg-cinnabar-50",
-    badgeText: "text-cinnabar-700",
-    dot: "bg-cinnabar-500",
-    headerBg: "bg-cinnabar-500",
+    rowBg: "bg-pepper-50",
+    badgeBg: "bg-pepper-50",
+    badgeText: "text-pepper-700",
+    dot: "bg-danger",
+    headerBg: "bg-danger",
     headerText: "text-white",
   },
 };
@@ -83,13 +83,13 @@ function LatencyBar({ ms }: { ms: number }) {
   const max = 5000;
   const pct = Math.min(100, (ms / max) * 100);
   const color =
-    ms < 2000 ? "bg-viridian-500" : ms < 5000 ? "bg-dixie-400" : "bg-cinnabar-500";
+    ms < 2000 ? "bg-success-500" : ms < 5000 ? "bg-saffron-400" : "bg-danger";
   return (
     <div className="flex items-center gap-2">
-      <div className="w-20 h-1.5 bg-black-100 rounded-full overflow-hidden">
+      <div className="w-20 h-1.5 bg-ink-100 rounded-full overflow-hidden">
         <div className={`h-full rounded-full ${color}`} style={{ width: `${pct}%` }} />
       </div>
-      <span className="text-xs text-black-500 w-14">{ms}ms</span>
+      <span className="text-xs text-ink-500 w-14">{ms}ms</span>
     </div>
   );
 }
@@ -125,11 +125,11 @@ function OverallBanner({ overall }: { overall: ServiceStatus }) {
 function ServiceRow({ service }: { service: ServiceResult }) {
   const cfg = STATUS_CONFIG[service.status];
   return (
-    <tr className={`border-b border-black-100 last:border-0 ${cfg.rowBg}`}>
+    <tr className={`border-b border-ink-100 last:border-0 ${cfg.rowBg}`}>
       <td className="px-5 py-3.5">
         <div className="flex items-center gap-2">
           <span className={`h-2 w-2 rounded-full flex-shrink-0 ${cfg.dot}`} />
-          <span className="text-sm font-medium text-black-900">{service.name}</span>
+          <span className="text-sm font-medium text-ink-900">{service.name}</span>
         </div>
       </td>
       <td className="px-5 py-3.5">
@@ -138,7 +138,7 @@ function ServiceRow({ service }: { service: ServiceResult }) {
       <td className="px-5 py-3.5">
         <LatencyBar ms={service.latencyMs} />
       </td>
-      <td className="px-5 py-3.5 text-xs text-black-500 max-w-xs truncate">
+      <td className="px-5 py-3.5 text-xs text-ink-500 max-w-xs truncate">
         {service.detail ?? "—"}
       </td>
     </tr>
@@ -157,19 +157,19 @@ function ServiceTable({
   footer?: React.ReactNode;
 }) {
   return (
-    <div className="bg-white rounded-2xl border border-black-200 overflow-hidden">
-      <div className="px-5 py-4 border-b border-black-100">
-        <h2 className="font-bold text-black-900 text-sm">{title}</h2>
-        {subtitle && <p className="text-xs text-black-400 mt-0.5">{subtitle}</p>}
+    <div className="bg-surface rounded-2xl border border-ink-200 overflow-hidden">
+      <div className="px-5 py-4 border-b border-ink-100">
+        <h2 className="font-bold text-ink-900 text-sm">{title}</h2>
+        {subtitle && <p className="text-xs text-ink-400 mt-0.5">{subtitle}</p>}
       </div>
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b border-black-100 bg-black-50">
-              <th className="px-5 py-3 text-left text-xs font-semibold text-black-500 uppercase tracking-wide">Service</th>
-              <th className="px-5 py-3 text-left text-xs font-semibold text-black-500 uppercase tracking-wide">Status</th>
-              <th className="px-5 py-3 text-left text-xs font-semibold text-black-500 uppercase tracking-wide">Latency</th>
-              <th className="px-5 py-3 text-left text-xs font-semibold text-black-500 uppercase tracking-wide">Detail</th>
+            <tr className="border-b border-ink-100 bg-ink-50">
+              <th className="px-5 py-3 text-left text-xs font-semibold text-ink-500 uppercase tracking-wide">Service</th>
+              <th className="px-5 py-3 text-left text-xs font-semibold text-ink-500 uppercase tracking-wide">Status</th>
+              <th className="px-5 py-3 text-left text-xs font-semibold text-ink-500 uppercase tracking-wide">Latency</th>
+              <th className="px-5 py-3 text-left text-xs font-semibold text-ink-500 uppercase tracking-wide">Detail</th>
             </tr>
           </thead>
           <tbody>
@@ -180,7 +180,7 @@ function ServiceTable({
         </table>
       </div>
       {footer && (
-        <div className="px-5 py-3 border-t border-black-100 bg-black-50">{footer}</div>
+        <div className="px-5 py-3 border-t border-ink-100 bg-ink-50">{footer}</div>
       )}
     </div>
   );
@@ -194,13 +194,13 @@ function HistoryRow({ record, index }: { record: CheckRecord; index: number }) {
     second: "2-digit",
   });
   return (
-    <div className="flex items-center gap-3 px-4 py-2 border-b border-black-100 last:border-0 hover:bg-black-50 transition-colors">
-      <span className="text-xs text-black-400 w-6 text-right flex-shrink-0">
+    <div className="flex items-center gap-3 px-4 py-2 border-b border-ink-100 last:border-0 hover:bg-ink-50 transition-colors">
+      <span className="text-xs text-ink-400 w-6 text-right flex-shrink-0">
         {index + 1}
       </span>
-      <span className="text-xs text-black-500 font-mono w-20 flex-shrink-0">{time}</span>
+      <span className="text-xs text-ink-500 font-mono w-20 flex-shrink-0">{time}</span>
       <span className={`h-1.5 w-1.5 rounded-full flex-shrink-0 ${cfg.dot}`} />
-      <span className="text-xs font-medium text-black-700">{cfg.label}</span>
+      <span className="text-xs font-medium text-ink-700">{cfg.label}</span>
       <div className="flex items-center gap-2 ml-auto">
         {record.services.map((s) => {
           const sCfg = STATUS_CONFIG[s.status];
@@ -247,18 +247,18 @@ function MapsTestCard() {
   const Icon = statusCfg?.Icon;
 
   return (
-    <div className="bg-white rounded-2xl border border-black-200 overflow-hidden">
-      <div className="px-5 py-4 border-b border-black-100 flex items-center justify-between">
+    <div className="bg-surface rounded-2xl border border-ink-200 overflow-hidden">
+      <div className="px-5 py-4 border-b border-ink-100 flex items-center justify-between">
         <div>
-          <h2 className="font-bold text-black-900 text-sm">Google Maps API</h2>
-          <p className="text-xs text-black-400 mt-0.5">
+          <h2 className="font-bold text-ink-900 text-sm">Google Maps API</h2>
+          <p className="text-xs text-ink-400 mt-0.5">
             Manual test only — each run makes one billable geocode call (~$0.005)
           </p>
         </div>
         <button
           onClick={runTest}
           disabled={testing}
-          className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-black-50 border border-black-200 text-xs font-medium text-black-700 hover:bg-black-100 transition-colors disabled:opacity-50"
+          className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-ink-50 border border-ink-200 text-xs font-medium text-ink-700 hover:bg-ink-100 transition-colors disabled:opacity-50"
         >
           <RefreshCw size={12} className={testing ? "animate-spin" : ""} />
           {testing ? "Testing…" : "Test now"}
@@ -267,13 +267,13 @@ function MapsTestCard() {
 
       <div className="px-5 py-4">
         {!result && !testing ? (
-          <p className="text-sm text-black-400">
+          <p className="text-sm text-ink-400">
             Not tested yet. Click &quot;Test now&quot; to validate your API key and connectivity.
           </p>
         ) : testing ? (
           <div className="flex items-center gap-2">
-            <RefreshCw size={14} className="animate-spin text-black-400" />
-            <span className="text-sm text-black-500">Running geocode test…</span>
+            <RefreshCw size={14} className="animate-spin text-ink-400" />
+            <span className="text-sm text-ink-500">Running geocode test…</span>
           </div>
         ) : result && statusCfg && Icon ? (
           <div className="flex items-center justify-between">
@@ -282,16 +282,16 @@ function MapsTestCard() {
               <div>
                 <div className={`flex items-center gap-1.5`}>
                   <span className={`text-sm font-semibold ${
-                    result.status === "healthy" ? "text-viridian-700"
-                      : result.status === "degraded" ? "text-dixie-700"
-                        : "text-cinnabar-700"
+                    result.status === "healthy" ? "text-success-700"
+                      : result.status === "degraded" ? "text-saffron-700"
+                        : "text-pepper-700"
                   }`}>{statusCfg.label}</span>
-                  <span className="text-xs text-black-400">· {result.latencyMs}ms</span>
+                  <span className="text-xs text-ink-400">· {result.latencyMs}ms</span>
                 </div>
-                <p className="text-xs text-black-500 mt-0.5">{result.detail}</p>
+                <p className="text-xs text-ink-500 mt-0.5">{result.detail}</p>
               </div>
             </div>
-            <p className="text-xs text-black-400 text-right">
+            <p className="text-xs text-ink-400 text-right">
               Last tested<br />
               {new Date(result.timestamp).toLocaleTimeString([], {
                 hour: "2-digit",
@@ -364,8 +364,8 @@ export default function SystemHealthPage() {
     <div className="p-6 pb-24 space-y-6 max-w-4xl">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-extrabold text-black-900">System Health</h1>
-          <p className="text-black-500 text-sm mt-1">
+          <h1 className="text-2xl font-extrabold text-ink-900">System Health</h1>
+          <p className="text-ink-500 text-sm mt-1">
             Real-time API and service monitoring
           </p>
         </div>
@@ -375,25 +375,25 @@ export default function SystemHealthPage() {
             {streamState === "live" ? (
               <>
                 <span className="relative flex h-2 w-2">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-viridian-400 opacity-75" />
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-viridian-500" />
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-success-400 opacity-75" />
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-success-500" />
                 </span>
-                <span className="text-xs font-medium text-viridian-600">Live</span>
+                <span className="text-xs font-medium text-success-600">Live</span>
               </>
             ) : streamState === "reconnecting" ? (
               <>
-                <RefreshCw size={12} className="animate-spin text-dixie-500" />
-                <span className="text-xs font-medium text-dixie-600">Reconnecting…</span>
+                <RefreshCw size={12} className="animate-spin text-saffron-500" />
+                <span className="text-xs font-medium text-saffron-600">Reconnecting…</span>
               </>
             ) : (
               <>
-                <Radio size={12} className="text-black-400 animate-pulse" />
-                <span className="text-xs font-medium text-black-400">Connecting…</span>
+                <Radio size={12} className="text-ink-400 animate-pulse" />
+                <span className="text-xs font-medium text-ink-400">Connecting…</span>
               </>
             )}
           </div>
           {lastUpdated && (
-            <span className="text-xs text-black-400">
+            <span className="text-xs text-ink-400">
               Updated {lastUpdated.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}
             </span>
           )}
@@ -401,9 +401,9 @@ export default function SystemHealthPage() {
       </div>
 
       {isConnecting && !current ? (
-        <div className="bg-white rounded-2xl border border-black-200 px-6 py-12 flex items-center justify-center gap-3">
-          <RefreshCw size={18} className="animate-spin text-black-400" />
-          <span className="text-black-500 text-sm">Connecting to live feed…</span>
+        <div className="bg-surface rounded-2xl border border-ink-200 px-6 py-12 flex items-center justify-center gap-3">
+          <RefreshCw size={18} className="animate-spin text-ink-400" />
+          <span className="text-ink-500 text-sm">Connecting to live feed…</span>
         </div>
       ) : current ? (
         <>
@@ -415,7 +415,7 @@ export default function SystemHealthPage() {
             subtitle="Supabase database, auth, and platform data — updates every 10s"
             services={current.services.filter((s) => s.group === "internal")}
             footer={
-              <p className="text-xs text-black-400">
+              <p className="text-xs text-ink-400">
                 Last checked:{" "}
                 {new Date(current.timestamp).toLocaleString([], {
                   dateStyle: "medium",
@@ -437,10 +437,10 @@ export default function SystemHealthPage() {
 
           {/* Check history */}
           {history.length > 1 && (
-            <div className="bg-white rounded-2xl border border-black-200 overflow-hidden">
-              <div className="px-5 py-4 border-b border-black-100">
-                <h2 className="font-bold text-black-900 text-sm">Check History</h2>
-                <p className="text-xs text-black-400 mt-0.5">
+            <div className="bg-surface rounded-2xl border border-ink-200 overflow-hidden">
+              <div className="px-5 py-4 border-b border-ink-100">
+                <h2 className="font-bold text-ink-900 text-sm">Check History</h2>
+                <p className="text-xs text-ink-400 mt-0.5">
                   Last {history.length} checks this session
                 </p>
               </div>
@@ -453,8 +453,8 @@ export default function SystemHealthPage() {
           )}
 
           {/* Legend */}
-          <div className="bg-white rounded-2xl border border-black-200 px-5 py-4">
-            <h3 className="text-xs font-semibold text-black-500 uppercase tracking-wide mb-3">
+          <div className="bg-surface rounded-2xl border border-ink-200 px-5 py-4">
+            <h3 className="text-xs font-semibold text-ink-500 uppercase tracking-wide mb-3">
               Status Guide
             </h3>
             <div className="grid grid-cols-3 gap-4">
@@ -463,16 +463,16 @@ export default function SystemHealthPage() {
                 const Icon = cfg.Icon;
                 const iconColor =
                   s === "healthy"
-                    ? "text-viridian-600"
+                    ? "text-success-600"
                     : s === "degraded"
-                      ? "text-dixie-600"
-                      : "text-cinnabar-600";
+                      ? "text-saffron-600"
+                      : "text-pepper-600";
                 return (
                   <div key={s} className="flex items-start gap-2">
                     <Icon size={14} className={`mt-0.5 flex-shrink-0 ${iconColor}`} />
                     <div>
-                      <p className="text-xs font-semibold text-black-900">{cfg.label}</p>
-                      <p className="text-xs text-black-400">
+                      <p className="text-xs font-semibold text-ink-900">{cfg.label}</p>
+                      <p className="text-xs text-ink-400">
                         {s === "healthy"
                           ? "Response < 2s"
                           : s === "degraded"
@@ -487,9 +487,9 @@ export default function SystemHealthPage() {
           </div>
         </>
       ) : (
-        <div className="bg-white rounded-2xl border border-black-200 px-6 py-12 text-center">
-          <Activity size={24} className="mx-auto text-black-300 mb-2" />
-          <p className="text-black-500 text-sm">Could not connect to health stream</p>
+        <div className="bg-surface rounded-2xl border border-ink-200 px-6 py-12 text-center">
+          <Activity size={24} className="mx-auto text-ink-300 mb-2" />
+          <p className="text-ink-500 text-sm">Could not connect to health stream</p>
         </div>
       )}
     </div>

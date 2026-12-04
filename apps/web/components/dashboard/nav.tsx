@@ -1,11 +1,11 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { createBrowserClient } from "@/lib/supabase/client";
 import { useRouter } from "next/navigation";
-import { cn } from "@foodo/ui";
+import { cn, Logo } from "@foodo/ui";
+import { ThemeToggle } from "@/components/theme/theme-toggle";
 import {
   Home,
   ClipboardList,
@@ -59,17 +59,11 @@ export function DashboardNav({ restaurantId: _restaurantId, userName, role: _rol
   return (
     <>
       {/* ── Desktop sidebar ─────────────────────────────────────────────── */}
-      <nav className="hidden md:flex flex-col fixed left-0 top-0 bottom-0 w-60 bg-white border-r border-black-100 z-30">
+      <nav className="hidden md:flex flex-col fixed left-0 top-0 bottom-0 w-60 bg-surface border-r border-ink-100 z-30">
 
         {/* Brand header */}
-        <div className="px-5 py-5 border-b border-black-100">
-          <Image
-            src="/logo.png"
-            alt="Foodo"
-            width={100}
-            height={34}
-            className="h-7 w-auto object-contain"
-          />
+        <div className="px-5 py-5 border-b border-ink-100">
+          <Logo className="h-6" />
         </div>
 
         {/* Nav links */}
@@ -86,8 +80,8 @@ export function DashboardNav({ restaurantId: _restaurantId, userName, role: _rol
                 className={cn(
                   "group flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors duration-150 cursor-pointer",
                   isActive
-                    ? "bg-purple-50 text-purple-600"
-                    : "text-black-500 hover:bg-black-50 hover:text-black-900"
+                    ? "bg-leaf-50 text-leaf-600"
+                    : "text-ink-500 hover:bg-ink-50 hover:text-ink-900"
                 )}
               >
                 <Icon
@@ -97,7 +91,7 @@ export function DashboardNav({ restaurantId: _restaurantId, userName, role: _rol
                 />
                 <span className="flex-1">{item.label}</span>
                 {isActive && (
-                  <span className="w-1.5 h-1.5 rounded-full bg-purple-500 flex-shrink-0" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-brand flex-shrink-0" />
                 )}
               </Link>
             );
@@ -105,20 +99,21 @@ export function DashboardNav({ restaurantId: _restaurantId, userName, role: _rol
         </div>
 
         {/* User profile + sign out */}
-        <div className="px-3 pt-3 pb-4 border-t border-black-100 space-y-0.5">
+        <div className="px-3 pt-3 pb-4 border-t border-ink-100 space-y-0.5">
+          <ThemeToggle compact className="mx-1 mb-2" />
           {/* User row */}
           <div className="flex items-center gap-3 px-3 py-2.5">
-            <div className="w-7 h-7 rounded-full bg-purple-100 flex items-center justify-center flex-shrink-0">
-              <span className="text-[11px] font-bold text-purple-600 leading-none">
+            <div className="w-7 h-7 rounded-full bg-leaf-100 flex items-center justify-center flex-shrink-0">
+              <span className="text-[11px] font-bold text-leaf-600 leading-none">
                 {getInitials(userName)}
               </span>
             </div>
-            <p className="text-sm font-medium text-black-700 truncate flex-1">{userName}</p>
+            <p className="text-sm font-medium text-ink-700 truncate flex-1">{userName}</p>
           </div>
           {/* Sign out */}
           <button
             onClick={handleSignOut}
-            className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-black-400 hover:bg-cinnabar-100 hover:text-cinnabar-500 transition-colors duration-150 cursor-pointer"
+            className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-ink-400 hover:bg-pepper-100 hover:text-pepper-500 transition-colors duration-150 cursor-pointer"
           >
             <LogOut size={17} strokeWidth={2} className="flex-shrink-0" />
             Sign out
@@ -127,7 +122,7 @@ export function DashboardNav({ restaurantId: _restaurantId, userName, role: _rol
       </nav>
 
       {/* ── Mobile bottom nav — all items except Settings ───────────────── */}
-      <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-black-100 z-30 flex">
+      <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-surface border-t border-ink-100 z-30 flex">
         {NAV_ITEMS.filter((item) => item.href !== "/dashboard/settings").map((item) => {
           const isActive = item.exact
             ? pathname === item.href
@@ -139,11 +134,11 @@ export function DashboardNav({ restaurantId: _restaurantId, userName, role: _rol
               href={item.href}
               className={cn(
                 "flex-1 flex flex-col items-center justify-center py-3 gap-0.5 cursor-pointer transition-colors duration-150 relative",
-                isActive ? "text-purple-600" : "text-black-400"
+                isActive ? "text-leaf-600" : "text-ink-400"
               )}
             >
               {isActive && (
-                <span className="absolute top-0 left-1/2 -translate-x-1/2 w-5 h-0.5 rounded-full bg-purple-500" />
+                <span className="absolute top-0 left-1/2 -translate-x-1/2 w-5 h-0.5 rounded-full bg-brand" />
               )}
               <Icon size={19} strokeWidth={isActive ? 2.5 : 1.75} />
               <span className="text-[9px] font-semibold">{item.label}</span>
@@ -156,10 +151,10 @@ export function DashboardNav({ restaurantId: _restaurantId, userName, role: _rol
       {pathname === "/dashboard" && (
         <Link
           href="/dashboard/settings"
-          className="md:hidden fixed bottom-[72px] right-4 z-40 w-11 h-11 bg-white rounded-full shadow-lg border border-black-100 flex items-center justify-center transition-transform active:scale-90"
+          className="md:hidden fixed bottom-[72px] right-4 z-40 w-11 h-11 bg-surface rounded-full shadow-lg border border-ink-100 flex items-center justify-center transition-transform active:scale-90"
           aria-label="Settings"
         >
-          <Settings size={20} strokeWidth={1.75} className="text-black-500" />
+          <Settings size={20} strokeWidth={1.75} className="text-ink-500" />
         </Link>
       )}
     </>

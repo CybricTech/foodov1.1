@@ -83,17 +83,17 @@ export function SystemHealthStrip({ hourlyYesterday }: SystemHealthStripProps) {
     : "—";
 
   return (
-    <div className="bg-white rounded-2xl border border-black-200 px-4 py-3 flex flex-wrap items-center gap-x-5 gap-y-1.5">
+    <div className="bg-surface rounded-2xl border border-ink-200 px-4 py-3 flex flex-wrap items-center gap-x-5 gap-y-1.5">
       {items.map((item) => (
         <HealthItem key={item.label} label={item.label} state={item.state} />
       ))}
       <span className="flex items-center gap-1.5">
-        <Clock className="h-3 w-3 text-black-400" />
-        <span className="text-xs text-black-500">Next peak</span>
+        <Clock className="h-3 w-3 text-ink-400" />
+        <span className="text-xs text-ink-500">Next peak</span>
         <span
           className={cn(
             "text-xs font-semibold",
-            peak ? "text-black-900" : "text-black-400"
+            peak ? "text-ink-900" : "text-ink-400"
           )}
         >
           {peakLabel}
@@ -112,19 +112,19 @@ function HealthItem({
 }) {
   const dotClass =
     state === "healthy"
-      ? "bg-viridian-500"
+      ? "bg-success-500"
       : state === "degraded"
-        ? "bg-dixie-500"
+        ? "bg-saffron-500"
         : state === "down"
-          ? "bg-cinnabar-500"
-          : "bg-black-200";
+          ? "bg-danger"
+          : "bg-ink-200";
   const suffix =
     state === "healthy" ? null : state === "degraded" ? (
-      <span className="text-xs font-semibold text-dixie-500">degraded</span>
+      <span className="text-xs font-semibold text-saffron-500">degraded</span>
     ) : state === "down" ? (
-      <span className="text-xs font-semibold text-cinnabar-500">down</span>
+      <span className="text-xs font-semibold text-pepper-500">down</span>
     ) : (
-      <span className="text-xs font-semibold text-black-400">unavailable</span>
+      <span className="text-xs font-semibold text-ink-400">unavailable</span>
     );
   return (
     <span
@@ -132,7 +132,7 @@ function HealthItem({
       title={`${label}: ${state ?? "unavailable"}`}
     >
       <span className={cn("h-1.5 w-1.5 rounded-full", dotClass)} />
-      <span className="text-xs text-black-500">{label}</span>
+      <span className="text-xs text-ink-500">{label}</span>
       {suffix}
     </span>
   );

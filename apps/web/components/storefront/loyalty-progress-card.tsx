@@ -205,10 +205,10 @@ export function LoyaltyProgressCard({
             <Gift size={24} />
           </span>
           <div className="min-w-0 flex-1">
-            <p className="text-base font-black leading-tight text-black-900">
+            <p className="text-base font-black leading-tight text-ink-900">
               You&rsquo;ve earned {status.rewardLabel}!
             </p>
-            <p className="mt-1 text-sm leading-snug text-black-600">
+            <p className="mt-1 text-sm leading-snug text-ink-600">
               Add <span className="font-bold">{itemList}</span> and it&rsquo;s on the house.
             </p>
             {addable && (
@@ -239,7 +239,7 @@ export function LoyaltyProgressCard({
             Reward saved
           </span>
         </div>
-        <p className="text-sm leading-snug text-black-800">
+        <p className="text-sm leading-snug text-ink-800">
           You&rsquo;ve earned <span className="font-bold">{status.rewardLabel}</span> — it&rsquo;ll
           apply on an order where you don&rsquo;t use a promo code.
         </p>
@@ -250,7 +250,7 @@ export function LoyaltyProgressCard({
   // ── Progress toward the reward: the stamp card ───────────────────────────
   return (
     <div
-      className="overflow-hidden rounded-3xl border-2 border-dashed bg-white"
+      className="overflow-hidden rounded-3xl border-2 border-dashed bg-surface"
       style={dashed("55")}
     >
       <div
@@ -270,7 +270,7 @@ export function LoyaltyProgressCard({
       </div>
 
       <div className="px-5 py-4">
-        <p className="text-sm font-semibold leading-snug text-black-900">
+        <p className="text-sm font-semibold leading-snug text-ink-900">
           {status.remaining === 1 ? (
             <span>
               Just <span style={{ color: brand }}>1 more order</span> until {status.rewardLabel}
@@ -344,7 +344,7 @@ export function StampGrid({
                   : dark
                   ? "border-white/40 text-white/60"
                   : !themed
-                  ? "border-purple-200 text-purple-300"
+                  ? "border-leaf-200 text-leaf-300"
                   : ""
               }`}
               style={
@@ -366,14 +366,14 @@ export function StampGrid({
             className={`flex aspect-square items-center justify-center rounded-xl transition-colors ${
               isFilled
                 ? dark
-                  ? "bg-white text-purple-700"
+                  ? "bg-surface text-leaf-700"
                   : !themed
-                  ? "bg-purple-500 text-white shadow-sm"
+                  ? "bg-brand text-white shadow-sm"
                   : "text-white shadow-sm"
                 : dark
                 ? "border border-white/25 bg-white/5 text-transparent"
                 : !themed
-                ? "border border-purple-100 bg-purple-50 text-transparent"
+                ? "border border-leaf-100 bg-leaf-50 text-transparent"
                 : "text-transparent"
             }`}
             style={
@@ -389,7 +389,7 @@ export function StampGrid({
             ) : (
               <span
                 className={`h-1.5 w-1.5 rounded-full ${
-                  dark ? "bg-white/30" : !themed ? "bg-purple-200" : ""
+                  dark ? "bg-white/30" : !themed ? "bg-leaf-200" : ""
                 }`}
                 style={themed && !dark ? { background: tint(brand, "55") } : undefined}
               />

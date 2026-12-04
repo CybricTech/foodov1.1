@@ -70,19 +70,19 @@ export function ResetPasswordForm() {
   }
 
   if (session === "checking") {
-    return <p className="text-center text-sm text-black-400" role="status">Checking your reset link…</p>;
+    return <p className="text-center text-sm text-ink-400" role="status">Checking your reset link…</p>;
   }
 
   if (done) {
     return (
       <div className="space-y-4 text-center" role="status">
-        <p className="text-sm font-semibold text-black-900">Your password has been updated.</p>
-        <p className="text-sm text-black-500">
+        <p className="text-sm font-semibold text-ink-900">Your password has been updated.</p>
+        <p className="text-sm text-ink-500">
           You can now sign in on the Foodo Merchant app or the web dashboard.
         </p>
         <Link
           href="/dashboard/login"
-          className="block w-full bg-purple-500 hover:bg-purple-400 text-white font-semibold py-3 rounded-xl transition-colors"
+          className="block w-full bg-brand hover:bg-brand-hover text-white font-semibold py-3 rounded-xl transition-colors"
         >
           Go to sign in
         </Link>
@@ -93,12 +93,12 @@ export function ResetPasswordForm() {
   if (session === "missing") {
     return (
       <div className="space-y-4 text-center">
-        <p className="text-sm text-cinnabar-500 bg-cinnabar-100 px-4 py-3 rounded-xl" role="alert">
+        <p className="text-sm text-pepper-500 bg-pepper-100 px-4 py-3 rounded-xl" role="alert">
           This reset link has expired or has already been used.
         </p>
         <Link
           href="/forgot-password"
-          className="block w-full bg-purple-500 hover:bg-purple-400 text-white font-semibold py-3 rounded-xl transition-colors"
+          className="block w-full bg-brand hover:bg-brand-hover text-white font-semibold py-3 rounded-xl transition-colors"
         >
           Request a new link
         </Link>
@@ -109,7 +109,7 @@ export function ResetPasswordForm() {
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <div>
-        <label htmlFor="new-password" className="block text-sm font-medium text-black-500 mb-1">
+        <label htmlFor="new-password" className="block text-sm font-medium text-ink-500 mb-1">
           New password
         </label>
         <input
@@ -121,12 +121,12 @@ export function ResetPasswordForm() {
           required
           minLength={MIN_PASSWORD_LENGTH}
           autoFocus
-          className="w-full px-4 py-3 rounded-xl border border-black-200 text-base sm:text-sm text-black-900 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500"
+          className="w-full px-4 py-3 rounded-xl border border-ink-200 text-base sm:text-sm text-ink-900 focus:outline-none focus:ring-2 focus:ring-leaf-500/20 focus:border-leaf-500"
         />
       </div>
 
       <div>
-        <label htmlFor="confirm-password" className="block text-sm font-medium text-black-500 mb-1">
+        <label htmlFor="confirm-password" className="block text-sm font-medium text-ink-500 mb-1">
           Confirm new password
         </label>
         <input
@@ -137,12 +137,12 @@ export function ResetPasswordForm() {
           onChange={(e) => setConfirm(e.target.value)}
           required
           minLength={MIN_PASSWORD_LENGTH}
-          className="w-full px-4 py-3 rounded-xl border border-black-200 text-base sm:text-sm text-black-900 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500"
+          className="w-full px-4 py-3 rounded-xl border border-ink-200 text-base sm:text-sm text-ink-900 focus:outline-none focus:ring-2 focus:ring-leaf-500/20 focus:border-leaf-500"
         />
       </div>
 
       {error && (
-        <p className="text-sm text-cinnabar-500 bg-cinnabar-100 px-4 py-2 rounded-xl" role="alert">
+        <p className="text-sm text-pepper-500 bg-pepper-100 px-4 py-2 rounded-xl" role="alert">
           {error}
         </p>
       )}
@@ -150,7 +150,7 @@ export function ResetPasswordForm() {
       <button
         type="submit"
         disabled={loading}
-        className="w-full bg-purple-500 hover:bg-purple-400 disabled:opacity-60 text-white font-semibold py-3 rounded-xl transition-colors"
+        className="w-full bg-brand hover:bg-brand-hover disabled:opacity-60 text-white font-semibold py-3 rounded-xl transition-colors"
       >
         {loading ? "Saving…" : "Update password"}
       </button>

@@ -9,21 +9,17 @@ html {
 }
 
 /*
-  Global CSS variables.
+  Global CSS variables. Colours come from @foodo/tokens (injected by the
+  Tailwind preset as --c-*), so these only alias them.
   --brand-color is overridden per-restaurant in [restaurant_slug]/layout.tsx
-  by injecting the restaurant's primary_color as an inline style.
+  by injecting the restaurant's primary_color as an inline style. On Foodo's
+  own surfaces it follows the theme.
 */
 :root {
-  --brand-color: #0D5C45;   /* Primary Leaf — Foodo brand */
+  --brand-color: rgb(var(--c-brand));
   --brand-secondary: #F5B52E;
   --brand-tertiary: #F5B52E;
   --brand-neutral: #12271F;
-
-  /* Semantic colors */
-  --color-success: #2D6A4F;
-  --color-danger: #B93219;
-  --color-warning: #F4A261;
-  --color-info: #1F5FA8;
 
   /* Spacing scale */
   --page-padding: 1rem;
@@ -46,7 +42,8 @@ body {
   font-display: swap;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  color: #12271F;
+  color: rgb(var(--c-ink-900));
+  background-color: rgb(var(--c-surface));
 }
 
 /* Headline font utility */
@@ -64,6 +61,86 @@ img {
 :focus-visible {
   outline: 2px solid var(--brand-color);
   outline-offset: 2px;
+}
+
+::selection {
+  background: rgb(var(--c-leaf-200));
+  color: rgb(var(--c-ink-900));
+}
+
+/* Money and counts line up: tabular figures wherever a number is a value. */
+.tabular,
+.font-mono-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Dark mode: Foodo after service ─────────────────────────────────────
+   Colours flip through the tokens; this layer is the finish. Kept small on
+   purpose: one glow at the top of the page, a lit edge on primary actions,
+   and Saffron as the only warm light. Nothing here runs in light mode.     */
+
+/* Theme swap: no 200 hover transitions firing at once. */
+.theme-switching,
+.theme-switching * {
+  transition: none !important;
+}
+
+[data-theme="dark"] body {
+  background-color: rgb(var(--c-canvas));
+}
+
+/* Page ground: a faint Leaf glow from the top left, a breath of Saffron top
+   right. Scrolls away with the page; no fixed layers to repaint. */
+[data-theme="dark"] .bg-canvas {
+  background-image:
+    radial-gradient(1100px 520px at 8% -14%, rgb(31 138 102 / 0.13), transparent 64%),
+    radial-gradient(760px 420px at 104% -8%, rgb(245 181 46 / 0.045), transparent 62%);
+  background-repeat: no-repeat;
+}
+
+/* Primary actions are lit from inside: top-edge highlight + Leaf glow. */
+[data-theme="dark"] .bg-brand {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.14),
+    0 0 0 1px rgb(92 199 156 / 0.16),
+    0 8px 24px -10px rgb(31 138 102 / 0.7);
+}
+[data-theme="dark"] .bg-danger {
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12), 0 8px 24px -12px rgb(198 59 32 / 0.6);
+}
+
+/* The ping: Saffron is the one warm light in the room. */
+[data-theme="dark"] .bg-accent,
+[data-theme="dark"] .bg-saffron-500 {
+  box-shadow: 0 0 0 1px rgb(245 181 46 / 0.25), 0 0 20px -4px rgb(245 181 46 / 0.55);
+}
+
+/* Raised panels get a lit top edge instead of a shadow you can't see. */
+[data-theme="dark"] .bg-elevated,
+[data-theme="dark"] .shadow-lg,
+[data-theme="dark"] .shadow-xl,
+[data-theme="dark"] .shadow-2xl {
+  box-shadow: var(--shadow-overlay);
+}
+[data-theme="dark"] .bg-surface.rounded-2xl,
+[data-theme="dark"] .bg-surface.rounded-xl.border {
+  box-shadow: inset 0 1px 0 rgb(248 243 232 / 0.035);
+}
+
+/* Images sit in the dark instead of glaring out of it. */
+[data-theme="dark"] img:not([src$=".svg"]) {
+  filter: brightness(0.94) saturate(1.02);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 /* Scrollbar hide utility for category tab bar */

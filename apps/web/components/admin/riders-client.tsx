@@ -159,12 +159,12 @@ function stateLabel(state: string): string {
 }
 
 function stateClasses(state: string): string {
-  if (FAILED_STATES.has(state)) return "bg-cinnabar-50 text-cinnabar-700";
-  if (state === "COMPLETED") return "bg-viridian-50 text-viridian-700";
-  if (state === "DRIVING_WITH_CLIENT") return "bg-viridian-50 text-viridian-700";
-  if (state === "SEARCHING" || state === "PENDING_CREATE") return "bg-dixie-50 text-dixie-700";
-  if (state === "SHADOW") return "bg-black-100 text-black-600";
-  return "bg-purple-50 text-purple-700";
+  if (FAILED_STATES.has(state)) return "bg-pepper-50 text-pepper-700";
+  if (state === "COMPLETED") return "bg-success-50 text-success-700";
+  if (state === "DRIVING_WITH_CLIENT") return "bg-success-50 text-success-700";
+  if (state === "SEARCHING" || state === "PENDING_CREATE") return "bg-saffron-50 text-saffron-700";
+  if (state === "SHADOW") return "bg-ink-100 text-ink-600";
+  return "bg-leaf-50 text-leaf-700";
 }
 
 /** Rides that can still be cancelled — Bolt refuses once the food is aboard. */
@@ -445,20 +445,20 @@ export function RidersClient({
     return (
       <div
         className={cn(
-          "bg-white rounded-2xl border p-4 flex flex-col gap-3",
-          flagged ? "border-cinnabar-200" : "border-black-200"
+          "bg-surface rounded-2xl border p-4 flex flex-col gap-3",
+          flagged ? "border-pepper-200" : "border-ink-200"
         )}
       >
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
-            <p className="font-bold text-black-900 text-sm">#{d.order_number}</p>
-            <p className="text-xs text-black-500 mt-0.5 truncate">
+            <p className="font-bold text-ink-900 text-sm">#{d.order_number}</p>
+            <p className="text-xs text-ink-500 mt-0.5 truncate">
               {d.restaurants?.name ?? "Unknown restaurant"}
             </p>
           </div>
           <div className="text-right flex-shrink-0">
-            <p className="text-sm font-bold text-black-900">{formatKobo(d.total_kobo)}</p>
-            <p className="text-[11px] text-black-400 mt-0.5 flex items-center gap-1 justify-end">
+            <p className="text-sm font-bold text-ink-900">{formatKobo(d.total_kobo)}</p>
+            <p className="text-[11px] text-ink-400 mt-0.5 flex items-center gap-1 justify-end">
               <Clock size={10} />
               {formatTimeAgo(d.created_at)}
             </p>
@@ -469,17 +469,17 @@ export function RidersClient({
             "Preparing · Rider heading to pickup" is the normal, healthy shape
             of a platform order, not a contradiction. */}
         <div className="flex items-center gap-2 flex-wrap">
-          <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-black-100 text-black-600">
+          <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-ink-100 text-ink-600">
             {FOOD_STATUS_LABELS[d.status] ?? d.status}
           </span>
           {!ride && d.dispatch_state && DISPATCH_STATE_LABELS[d.dispatch_state] && (
-            <span className="text-[11px] text-black-400">
+            <span className="text-[11px] text-ink-400">
               {DISPATCH_STATE_LABELS[d.dispatch_state]}
             </span>
           )}
           {d.rider_request_source === "cron:due" && (
             <span
-              className="text-[11px] text-black-400"
+              className="text-[11px] text-ink-400"
               title="Requested automatically before the food was ready"
             >
               auto
@@ -499,27 +499,27 @@ export function RidersClient({
               {stateLabel(ride.state)}
             </span>
             {attempts.length > 1 && (
-              <span className="text-[11px] text-black-400">
+              <span className="text-[11px] text-ink-400">
                 attempt {ride.attempt} of {attempts.length}
               </span>
             )}
             {eta && !FAILED_STATES.has(ride.state) && (
-              <span className="text-[11px] text-black-400">ETA {eta}</span>
+              <span className="text-[11px] text-ink-400">ETA {eta}</span>
             )}
             {d.bolt_autobook_stopped_at && (
-              <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-black-100 text-black-600">
+              <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-ink-100 text-ink-600">
                 Auto re-book off
               </span>
             )}
           </div>
         ) : (
-          <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-black-100 text-black-600 self-start">
+          <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-ink-100 text-ink-600 self-start">
             {boltStatus.enabled ? "Not booked" : "Manual dispatch"}
           </span>
         )}
 
         {flagged && (
-          <div className="flex items-start gap-1.5 text-xs text-cinnabar-700 bg-cinnabar-50 rounded-xl px-3 py-2">
+          <div className="flex items-start gap-1.5 text-xs text-pepper-700 bg-pepper-50 rounded-xl px-3 py-2">
             <TriangleAlert size={12} className="flex-shrink-0 mt-0.5" />
             <span className="leading-relaxed">{flagged}</span>
           </div>
@@ -527,15 +527,15 @@ export function RidersClient({
 
         {/* Driver */}
         {ride?.driver_name && (
-          <div className="bg-black-50 rounded-xl px-3 py-2 space-y-1">
-            <p className="text-xs font-medium text-black-700">
+          <div className="bg-ink-50 rounded-xl px-3 py-2 space-y-1">
+            <p className="text-xs font-medium text-ink-700">
               {ride.driver_name}
               {ride.vehicle_category ? ` · ${ride.vehicle_category}` : ""}
             </p>
             {ride.driver_phone && (
               <a
                 href={`tel:${ride.driver_phone}`}
-                className="flex items-center gap-1.5 text-xs text-purple-600 hover:text-purple-700"
+                className="flex items-center gap-1.5 text-xs text-leaf-600 hover:text-leaf-700"
               >
                 <Phone size={11} />
                 {ride.driver_phone}
@@ -547,19 +547,19 @@ export function RidersClient({
         {/* Customer */}
         <div className="space-y-1.5">
           {d.customer_name && (
-            <p className="text-xs text-black-700 font-medium">{d.customer_name}</p>
+            <p className="text-xs text-ink-700 font-medium">{d.customer_name}</p>
           )}
           {d.customer_phone && (
             <a
               href={`tel:${d.customer_phone}`}
-              className="flex items-center gap-1.5 text-xs text-purple-600 hover:text-purple-700"
+              className="flex items-center gap-1.5 text-xs text-leaf-600 hover:text-leaf-700"
             >
               <Phone size={11} />
               {d.customer_phone}
             </a>
           )}
           {d.delivery_address && (
-            <div className="flex items-start gap-1.5 text-xs text-black-500">
+            <div className="flex items-start gap-1.5 text-xs text-ink-500">
               <MapPin size={11} className="flex-shrink-0 mt-0.5" />
               <span className="leading-relaxed">{d.delivery_address}</span>
             </div>
@@ -571,7 +571,7 @@ export function RidersClient({
           <div>
             <button
               onClick={() => setExpanded(isOpen ? null : d.id)}
-              className="flex items-center gap-1 text-[11px] text-black-500 hover:text-black-900 cursor-pointer"
+              className="flex items-center gap-1 text-[11px] text-ink-500 hover:text-ink-900 cursor-pointer"
             >
               <ChevronDown size={12} className={cn("transition-transform", isOpen && "rotate-180")} />
               {isOpen ? "Hide" : "Show"} ride history ({attempts.length})
@@ -579,8 +579,8 @@ export function RidersClient({
             {isOpen && (
               <div className="mt-2 space-y-2">
                 {attempts.map((a) => (
-                  <div key={a.id} className="text-[11px] text-black-500 border-l-2 border-black-100 pl-2">
-                    <p className="font-medium text-black-700">
+                  <div key={a.id} className="text-[11px] text-ink-500 border-l-2 border-ink-100 pl-2">
+                    <p className="font-medium text-ink-700">
                       Attempt {a.attempt} · {stateLabel(a.state)}
                       {a.bolt_ride_id ? ` · ride ${a.bolt_ride_id}` : ""}
                     </p>
@@ -593,13 +593,13 @@ export function RidersClient({
                     {a.estimate_kobo != null && a.fare_kobo == null && (
                       <p>Estimated {formatKobo(a.estimate_kobo)}</p>
                     )}
-                    {a.last_error && <p className="text-cinnabar-600">{a.last_error}</p>}
+                    {a.last_error && <p className="text-pepper-600">{a.last_error}</p>}
                     {a.invoice_url && (
                       <a
                         href={a.invoice_url}
                         target="_blank"
                         rel="noreferrer"
-                        className="text-purple-600 hover:text-purple-700 inline-flex items-center gap-1"
+                        className="text-leaf-600 hover:text-leaf-700 inline-flex items-center gap-1"
                       >
                         Bolt receipt <ExternalLink size={9} />
                       </a>
@@ -617,13 +617,13 @@ export function RidersClient({
             href={`https://www.google.com/maps?q=${loc.lat},${loc.lng}`}
             target="_blank"
             rel="noreferrer"
-            className="text-[11px] text-purple-600 hover:text-purple-700 inline-flex items-center gap-1"
+            className="text-[11px] text-leaf-600 hover:text-leaf-700 inline-flex items-center gap-1"
           >
             Open driver location in Maps <ExternalLink size={9} />
           </a>
         )}
         {ride && loc === "error" && (
-          <p className="text-[11px] text-black-400">
+          <p className="text-[11px] text-ink-400">
             Location unavailable — only active rides report a position.
           </p>
         )}
@@ -634,7 +634,7 @@ export function RidersClient({
             <button
               onClick={() => bookRide(d.id)}
               disabled={busy}
-              className="flex-1 min-w-[7rem] bg-purple-500 hover:bg-purple-400 disabled:opacity-60 text-white text-xs font-bold py-2.5 rounded-xl transition-colors cursor-pointer"
+              className="flex-1 min-w-[7rem] bg-brand hover:bg-brand-hover disabled:opacity-60 text-white text-xs font-bold py-2.5 rounded-xl transition-colors cursor-pointer"
             >
               {busy ? "Working…" : ride ? "Re-book ride" : "Book ride"}
             </button>
@@ -644,7 +644,7 @@ export function RidersClient({
             <button
               onClick={() => cancelRide(ride.id, d.id)}
               disabled={busy}
-              className="flex-1 min-w-[7rem] border border-cinnabar-200 text-cinnabar-600 hover:bg-cinnabar-50 disabled:opacity-60 text-xs font-bold py-2.5 rounded-xl transition-colors cursor-pointer"
+              className="flex-1 min-w-[7rem] border border-pepper-200 text-pepper-600 hover:bg-pepper-50 disabled:opacity-60 text-xs font-bold py-2.5 rounded-xl transition-colors cursor-pointer"
             >
               Cancel ride
             </button>
@@ -653,7 +653,7 @@ export function RidersClient({
           {ride && !FAILED_STATES.has(ride.state) && ride.bolt_ride_id && (
             <button
               onClick={() => locateDriver(ride.id)}
-              className="flex items-center justify-center gap-1.5 min-w-[7rem] flex-1 border border-black-200 text-black-600 hover:border-black-400 text-xs font-bold py-2.5 rounded-xl transition-colors cursor-pointer"
+              className="flex items-center justify-center gap-1.5 min-w-[7rem] flex-1 border border-ink-200 text-ink-600 hover:border-ink-400 text-xs font-bold py-2.5 rounded-xl transition-colors cursor-pointer"
             >
               <Navigation size={12} />
               Locate driver
@@ -668,7 +668,7 @@ export function RidersClient({
               href={ride.tracking_url}
               target="_blank"
               rel="noreferrer"
-              className="flex items-center justify-center gap-1.5 min-w-[7rem] flex-1 border border-black-200 text-black-600 hover:border-black-400 text-xs font-bold py-2.5 rounded-xl transition-colors cursor-pointer"
+              className="flex items-center justify-center gap-1.5 min-w-[7rem] flex-1 border border-ink-200 text-ink-600 hover:border-ink-400 text-xs font-bold py-2.5 rounded-xl transition-colors cursor-pointer"
             >
               <ExternalLink size={12} />
               Track live
@@ -679,7 +679,7 @@ export function RidersClient({
             <button
               onClick={() => setAutobook(d.id, !d.bolt_autobook_stopped_at)}
               disabled={busy}
-              className="flex items-center justify-center gap-1.5 min-w-[7rem] flex-1 border border-black-200 text-black-600 hover:border-black-400 disabled:opacity-60 text-xs font-bold py-2.5 rounded-xl transition-colors cursor-pointer"
+              className="flex items-center justify-center gap-1.5 min-w-[7rem] flex-1 border border-ink-200 text-ink-600 hover:border-ink-400 disabled:opacity-60 text-xs font-bold py-2.5 rounded-xl transition-colors cursor-pointer"
             >
               {d.bolt_autobook_stopped_at ? (
                 <>
@@ -696,7 +696,7 @@ export function RidersClient({
           <button
             onClick={() => openMarkDelivered(d)}
             disabled={delivering === d.id}
-            className="flex-1 min-w-[7rem] bg-viridian-500 hover:bg-viridian-400 disabled:opacity-60 text-white text-xs font-bold py-2.5 rounded-xl transition-colors cursor-pointer"
+            className="flex-1 min-w-[7rem] bg-brand hover:bg-success-400 disabled:opacity-60 text-white text-xs font-bold py-2.5 rounded-xl transition-colors cursor-pointer"
           >
             {delivering === d.id ? "Updating…" : "Mark delivered"}
           </button>
@@ -709,8 +709,8 @@ export function RidersClient({
     <div className="p-6 pb-24 space-y-8">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-extrabold text-black-900">Riders</h1>
-          <p className="text-sm text-black-500 mt-1">
+          <h1 className="text-2xl font-extrabold text-ink-900">Riders</h1>
+          <p className="text-sm text-ink-500 mt-1">
             Platform delivery operations &middot; {deliveries.length} active{" "}
             {deliveries.length === 1 ? "delivery" : "deliveries"}
           </p>
@@ -718,7 +718,7 @@ export function RidersClient({
         <button
           onClick={() => startRefresh(() => router.refresh())}
           disabled={isRefreshing}
-          className="flex items-center gap-2 text-xs text-black-600 hover:text-black-900 px-3 py-2 rounded-xl border border-black-200 hover:border-black-400 transition-colors disabled:opacity-60 cursor-pointer"
+          className="flex items-center gap-2 text-xs text-ink-600 hover:text-ink-900 px-3 py-2 rounded-xl border border-ink-200 hover:border-ink-400 transition-colors disabled:opacity-60 cursor-pointer"
         >
           <RefreshCw size={14} className={cn(isRefreshing && "animate-spin")} />
           {isRefreshing ? "Refreshing…" : "Refresh"}
@@ -727,7 +727,7 @@ export function RidersClient({
 
       {/* Booking mode — so nobody wonders why rides aren't appearing */}
       {(!boltStatus.enabled || boltStatus.shadow || boltStatus.environment === "sandbox") && (
-        <div className="bg-dixie-50 border border-dixie-200 text-dixie-800 text-xs px-4 py-2.5 rounded-xl flex items-start gap-2">
+        <div className="bg-saffron-50 border border-saffron-200 text-saffron-800 text-xs px-4 py-2.5 rounded-xl flex items-start gap-2">
           <TriangleAlert size={13} className="flex-shrink-0 mt-0.5" />
           <span>
             {!boltStatus.enabled
@@ -740,11 +740,11 @@ export function RidersClient({
       )}
 
       {deliverError && (
-        <div className="bg-cinnabar-50 border border-cinnabar-200 text-cinnabar-600 text-sm px-4 py-2.5 rounded-xl flex items-center justify-between">
+        <div className="bg-pepper-50 border border-pepper-200 text-pepper-600 text-sm px-4 py-2.5 rounded-xl flex items-center justify-between">
           <span>{deliverError}</span>
           <button
             onClick={() => setDeliverError(null)}
-            className="text-cinnabar-400 hover:text-cinnabar-600 ml-3 text-xs cursor-pointer"
+            className="text-pepper-400 hover:text-pepper-600 ml-3 text-xs cursor-pointer"
           >
             Dismiss
           </button>
@@ -755,8 +755,8 @@ export function RidersClient({
       {attention.length > 0 && (
         <section>
           <div className="flex items-center gap-2 mb-3">
-            <h2 className="text-base font-bold text-black-900">Needs attention</h2>
-            <span className="bg-cinnabar-500 text-white text-[11px] font-bold px-2 py-0.5 rounded-full">
+            <h2 className="text-base font-bold text-ink-900">Needs attention</h2>
+            <span className="bg-danger text-white text-[11px] font-bold px-2 py-0.5 rounded-full">
               {attention.length}
             </span>
           </div>
@@ -771,16 +771,16 @@ export function RidersClient({
       {/* ── Live rides ────────────────────────────────────────────────────── */}
       <section>
         <div className="flex items-center gap-2 mb-3">
-          <h2 className="text-base font-bold text-black-900">Live rides</h2>
+          <h2 className="text-base font-bold text-ink-900">Live rides</h2>
           {live.length > 0 && (
-            <span className="bg-purple-500 text-white text-[11px] font-bold px-2 py-0.5 rounded-full">
+            <span className="bg-brand text-white text-[11px] font-bold px-2 py-0.5 rounded-full">
               {live.length}
             </span>
           )}
         </div>
 
         {live.length === 0 ? (
-          <div className="bg-white rounded-2xl border border-black-200 py-10 text-center text-black-400">
+          <div className="bg-surface rounded-2xl border border-ink-200 py-10 text-center text-ink-400">
             <Bike size={24} strokeWidth={1.5} className="mx-auto mb-2" />
             <p className="text-sm">No active platform deliveries</p>
           </div>
@@ -797,27 +797,27 @@ export function RidersClient({
       <section>
         <div className="flex items-center justify-between mb-3 gap-3 flex-wrap">
           <div className="flex items-center gap-2">
-            <h2 className="text-base font-bold text-black-900">Rider History</h2>
-            <span className="bg-black-100 text-black-600 text-[11px] font-bold px-2 py-0.5 rounded-full">
+            <h2 className="text-base font-bold text-ink-900">Rider History</h2>
+            <span className="bg-ink-100 text-ink-600 text-[11px] font-bold px-2 py-0.5 rounded-full">
               {history.length}
             </span>
           </div>
           {history.length > 0 && (
             <div className="flex items-center gap-4 text-xs">
               <div>
-                <span className="text-black-400">Customer paid: </span>
-                <span className="font-bold text-black-900">{formatKobo(totals.fee)}</span>
+                <span className="text-ink-400">Customer paid: </span>
+                <span className="font-bold text-ink-900">{formatKobo(totals.fee)}</span>
               </div>
               <div>
-                <span className="text-black-400">Rider cost: </span>
-                <span className="font-bold text-black-900">{formatKobo(totals.cost)}</span>
+                <span className="text-ink-400">Rider cost: </span>
+                <span className="font-bold text-ink-900">{formatKobo(totals.cost)}</span>
               </div>
               <div>
-                <span className="text-black-400">Net: </span>
+                <span className="text-ink-400">Net: </span>
                 <span
                   className={cn(
                     "font-bold",
-                    totals.pl >= 0 ? "text-viridian-500" : "text-cinnabar-500"
+                    totals.pl >= 0 ? "text-success-500" : "text-pepper-500"
                   )}
                 >
                   {totals.pl >= 0 ? "+" : "−"}
@@ -828,16 +828,16 @@ export function RidersClient({
           )}
         </div>
 
-        <div className="bg-white rounded-2xl border border-black-200 overflow-hidden">
+        <div className="bg-surface rounded-2xl border border-ink-200 overflow-hidden">
           {history.length === 0 ? (
-            <div className="py-12 text-center text-black-400">
+            <div className="py-12 text-center text-ink-400">
               <History size={28} strokeWidth={1.5} className="mx-auto mb-2" />
               <p className="text-sm">No completed rides yet</p>
             </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-xs">
-                <thead className="bg-black-50 text-black-500 text-[11px] uppercase tracking-wide">
+                <thead className="bg-ink-50 text-ink-500 text-[11px] uppercase tracking-wide">
                   <tr>
                     <th className="text-left px-4 py-3 font-semibold">Order</th>
                     <th className="text-left px-4 py-3 font-semibold">Restaurant</th>
@@ -892,32 +892,32 @@ export function RidersClient({
                         .find((r) => r.picked_up_at)?.picked_up_at ?? null;
 
                       return (
-                        <tr key={h.id} className="border-t border-black-100 hover:bg-black-50/50">
-                          <td className="px-4 py-3 font-bold text-black-900">
+                        <tr key={h.id} className="border-t border-ink-100 hover:bg-ink-50/50">
+                          <td className="px-4 py-3 font-bold text-ink-900">
                             #{h.order_number}
                             {orderRides.length > 1 && (
-                              <span className="ml-1.5 text-[10px] font-medium text-dixie-600">
+                              <span className="ml-1.5 text-[10px] font-medium text-saffron-600">
                                 {orderRides.length} rides
                               </span>
                             )}
                           </td>
-                          <td className="px-4 py-3 text-black-700">
+                          <td className="px-4 py-3 text-ink-700">
                             {h.restaurants?.name ?? "—"}
                           </td>
-                          <td className="px-4 py-3 text-black-700">
+                          <td className="px-4 py-3 text-ink-700">
                             <div className="flex flex-col">
                               <span>{h.customer_name ?? "—"}</span>
                               {h.customer_phone && (
                                 <a
                                   href={`tel:${h.customer_phone}`}
-                                  className="text-[11px] text-purple-600 hover:text-purple-700"
+                                  className="text-[11px] text-leaf-600 hover:text-leaf-700"
                                 >
                                   {h.customer_phone}
                                 </a>
                               )}
                             </div>
                           </td>
-                          <td className="px-4 py-3 text-black-700">
+                          <td className="px-4 py-3 text-ink-700">
                             <div className="flex flex-col">
                               <span>{driver?.driver_name ?? "—"}</span>
                               {paid?.invoice_url && (
@@ -925,40 +925,40 @@ export function RidersClient({
                                   href={paid.invoice_url}
                                   target="_blank"
                                   rel="noreferrer"
-                                  className="text-[11px] text-purple-600 hover:text-purple-700 inline-flex items-center gap-1"
+                                  className="text-[11px] text-leaf-600 hover:text-leaf-700 inline-flex items-center gap-1"
                                 >
                                   Receipt <ExternalLink size={9} />
                                 </a>
                               )}
                             </div>
                           </td>
-                          <td className="px-4 py-3 text-black-700 whitespace-nowrap">
+                          <td className="px-4 py-3 text-ink-700 whitespace-nowrap">
                             {formatDateTime(assignedAt)}
                           </td>
-                          <td className="px-4 py-3 text-black-700 whitespace-nowrap">
+                          <td className="px-4 py-3 text-ink-700 whitespace-nowrap">
                             {formatDateTime(driverAssignedAt)}
                           </td>
-                          <td className="px-4 py-3 text-black-700 whitespace-nowrap">
+                          <td className="px-4 py-3 text-ink-700 whitespace-nowrap">
                             {formatDateTime(pickedUpAt)}
                           </td>
-                          <td className="px-4 py-3 text-black-700 whitespace-nowrap">
+                          <td className="px-4 py-3 text-ink-700 whitespace-nowrap">
                             {deliveredAt ? formatDateTime(deliveredAt) : "—"}
                           </td>
-                          <td className="px-4 py-3 text-black-700 whitespace-nowrap">
+                          <td className="px-4 py-3 text-ink-700 whitespace-nowrap">
                             {formatDuration(durationMs)}
                           </td>
-                          <td className="px-4 py-3 text-right text-black-900 font-medium">
+                          <td className="px-4 py-3 text-right text-ink-900 font-medium">
                             {fee > 0 ? formatKobo(fee) : "—"}
                           </td>
-                          <td className="px-4 py-3 text-right text-black-900 font-medium whitespace-nowrap">
+                          <td className="px-4 py-3 text-right text-ink-900 font-medium whitespace-nowrap">
                             {cost > 0 ? formatKobo(cost) : "—"}
                             {cost > 0 && (
                               <span
                                 className={cn(
                                   "ml-1.5 text-[10px] font-medium",
                                   h.delivery_cost_source === "bolt"
-                                    ? "text-viridian-600"
-                                    : "text-black-400"
+                                    ? "text-success-600"
+                                    : "text-ink-400"
                                 )}
                                 title={
                                   h.delivery_cost_source === "bolt"
@@ -974,10 +974,10 @@ export function RidersClient({
                             className={cn(
                               "px-4 py-3 text-right font-bold whitespace-nowrap",
                               pl > 0
-                                ? "text-viridian-500"
+                                ? "text-success-500"
                                 : pl < 0
-                                  ? "text-cinnabar-500"
-                                  : "text-black-400"
+                                  ? "text-pepper-500"
+                                  : "text-ink-400"
                             )}
                           >
                             {pl === 0 ? "—" : `${pl > 0 ? "+" : "−"}${formatKobo(Math.abs(pl))}`}
@@ -995,19 +995,19 @@ export function RidersClient({
       {/* ── Mark Delivered Modal ─────────────────────────────────────────── */}
       {markingOrder && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black-900/40 px-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-scrim/40 px-4"
           onClick={closeMarkDelivered}
         >
           <div
-            className="bg-white rounded-2xl border border-black-200 w-full max-w-sm"
+            className="bg-surface rounded-2xl border border-ink-200 w-full max-w-sm"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="px-5 py-5 space-y-4">
               <div>
-                <h2 className="font-bold text-black-900">Mark order as delivered</h2>
-                <p className="text-sm text-black-500 mt-1">
+                <h2 className="font-bold text-ink-900">Mark order as delivered</h2>
+                <p className="text-sm text-ink-500 mt-1">
                   Order{" "}
-                  <span className="text-black-900 font-medium">#{markingOrder.order_number}</span>
+                  <span className="text-ink-900 font-medium">#{markingOrder.order_number}</span>
                   {markingOrder.restaurants?.name ? (
                     <> &middot; {markingOrder.restaurants.name}</>
                   ) : null}
@@ -1015,11 +1015,11 @@ export function RidersClient({
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-black-600 mb-1.5">
-                  Delivery cost <span className="text-black-400 font-normal">(paid to rider)</span>
+                <label className="block text-xs font-medium text-ink-600 mb-1.5">
+                  Delivery cost <span className="text-ink-400 font-normal">(paid to rider)</span>
                 </label>
                 <div className="relative">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-black-400 text-sm">
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-400 text-sm">
                     ₦
                   </span>
                   <input
@@ -1032,28 +1032,28 @@ export function RidersClient({
                       if (e.key === "Enter" && !delivering) confirmMarkDelivered();
                     }}
                     placeholder="0.00"
-                    className="w-full pl-7 pr-3 py-2.5 rounded-xl border border-black-200 text-sm text-black-900 bg-white focus:outline-none focus:ring-2 focus:ring-viridian-200 focus:border-viridian-400 placeholder:text-black-300"
+                    className="w-full pl-7 pr-3 py-2.5 rounded-xl border border-ink-200 text-sm text-ink-900 bg-surface focus:outline-none focus:ring-2 focus:ring-success-200 focus:border-success-400 placeholder:text-ink-300"
                   />
                 </div>
-                <p className="text-xs text-black-400 mt-1.5">
+                <p className="text-xs text-ink-400 mt-1.5">
                   Customer paid {formatKobo(markingOrder.total_kobo)} for this order
                 </p>
               </div>
 
-              {deliverError && <p className="text-sm text-cinnabar-500">{deliverError}</p>}
+              {deliverError && <p className="text-sm text-pepper-500">{deliverError}</p>}
 
               <div className="flex gap-3 pt-1">
                 <button
                   onClick={closeMarkDelivered}
                   disabled={!!delivering}
-                  className="flex-1 py-2.5 rounded-xl border border-black-200 text-sm text-black-500 hover:text-black-900 hover:border-black-400 transition-colors disabled:opacity-50 cursor-pointer"
+                  className="flex-1 py-2.5 rounded-xl border border-ink-200 text-sm text-ink-500 hover:text-ink-900 hover:border-ink-400 transition-colors disabled:opacity-50 cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   onClick={confirmMarkDelivered}
                   disabled={!!delivering || parseCostKobo(costInput) === null}
-                  className="flex-1 py-2.5 rounded-xl bg-viridian-500 hover:bg-viridian-400 disabled:opacity-60 text-white text-sm font-semibold transition-colors cursor-pointer"
+                  className="flex-1 py-2.5 rounded-xl bg-brand hover:bg-success-400 disabled:opacity-60 text-white text-sm font-semibold transition-colors cursor-pointer"
                 >
                   {delivering ? "Updating…" : "Mark Delivered"}
                 </button>

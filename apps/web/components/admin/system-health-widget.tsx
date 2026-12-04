@@ -13,20 +13,20 @@ const STATUS_CONFIG: Record<
 > = {
   healthy: {
     Icon: CheckCircle2,
-    color: "text-viridian-600",
-    dot: "bg-viridian-500",
+    color: "text-success-600",
+    dot: "bg-success-500",
     label: "All systems operational",
   },
   degraded: {
     Icon: AlertTriangle,
-    color: "text-dixie-600",
-    dot: "bg-dixie-400",
+    color: "text-saffron-600",
+    dot: "bg-saffron-400",
     label: "Degraded performance",
   },
   down: {
     Icon: XCircle,
-    color: "text-cinnabar-600",
-    dot: "bg-cinnabar-500",
+    color: "text-pepper-600",
+    dot: "bg-danger",
     label: "Service disruption",
   },
 };
@@ -36,7 +36,7 @@ function ServiceDot({ service }: { service: ServiceResult }) {
   return (
     <div className="flex items-center gap-1.5" title={`${service.name}: ${service.status} (${service.latencyMs}ms)`}>
       <span className={`h-1.5 w-1.5 rounded-full flex-shrink-0 ${cfg.dot}`} />
-      <span className="text-xs text-black-500">{service.name}</span>
+      <span className="text-xs text-ink-500">{service.name}</span>
     </div>
   );
 }
@@ -72,23 +72,23 @@ export function SystemHealthWidget() {
   const Icon = cfg.Icon;
 
   return (
-    <div className="bg-white rounded-2xl border border-black-200 px-5 py-4">
+    <div className="bg-surface rounded-2xl border border-ink-200 px-5 py-4">
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-2">
-          <Activity size={15} className="text-black-400" />
-          <p className="text-xs font-semibold text-black-500 uppercase tracking-wide">
+          <Activity size={15} className="text-ink-400" />
+          <p className="text-xs font-semibold text-ink-500 uppercase tracking-wide">
             System Health
           </p>
         </div>
         <div className="flex items-center gap-3">
           {lastFetched && (
-            <span className="text-xs text-black-400">
+            <span className="text-xs text-ink-400">
               Updated {lastFetched.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
             </span>
           )}
           <Link
             href="/admin/system-health"
-            className="text-xs font-medium text-purple-500 hover:text-purple-700 transition-colors"
+            className="text-xs font-medium text-leaf-500 hover:text-leaf-700 transition-colors"
           >
             View details →
           </Link>
@@ -97,8 +97,8 @@ export function SystemHealthWidget() {
 
       {loading ? (
         <div className="flex items-center gap-2">
-          <div className="h-2 w-2 rounded-full bg-black-200 animate-pulse" />
-          <span className="text-sm text-black-400">Checking services…</span>
+          <div className="h-2 w-2 rounded-full bg-ink-200 animate-pulse" />
+          <span className="text-sm text-ink-400">Checking services…</span>
         </div>
       ) : (
         <div className="flex flex-col sm:flex-row sm:items-center gap-3">

@@ -61,8 +61,8 @@ export default async function DeliveryCardPage({ params }: DeliveryCardProps) {
       <div className="min-h-screen flex items-center justify-center px-4 text-center">
         <div>
           <p className="text-2xl mb-2">⏰</p>
-          <p className="font-semibold text-black-900">This delivery link has expired</p>
-          <p className="text-sm text-black-400 mt-1">Ask the merchant for a new link</p>
+          <p className="font-semibold text-ink-900">This delivery link has expired</p>
+          <p className="text-sm text-ink-400 mt-1">Ask the merchant for a new link</p>
         </div>
       </div>
     );
@@ -73,9 +73,9 @@ export default async function DeliveryCardPage({ params }: DeliveryCardProps) {
   const items = (order?.order_items as Array<{ id: string; item_name: string; quantity: number }>) ?? [];
 
   return (
-    <div className="min-h-screen bg-black-50 p-4">
+    <div className="min-h-screen bg-canvas p-4">
       <div className="max-w-sm mx-auto space-y-4">
-        <div className="bg-white rounded-2xl border border-black-100 overflow-hidden">
+        <div className="bg-surface rounded-2xl border border-ink-100 overflow-hidden">
           <div className="bg-primary px-4 py-3">
             <h1 className="text-white font-bold">
               Delivery #{order?.order_number as string}
@@ -88,14 +88,14 @@ export default async function DeliveryCardPage({ params }: DeliveryCardProps) {
           <div className="p-4 space-y-4">
             {/* Pickup */}
             <div>
-              <p className="text-xs font-semibold text-black-400 uppercase tracking-wide mb-1">
+              <p className="text-xs font-semibold text-ink-400 uppercase tracking-wide mb-1">
                 📍 Pickup from
               </p>
-              <p className="text-sm font-medium text-black-900">
+              <p className="text-sm font-medium text-ink-900">
                 {restaurant?.name as string}
               </p>
               {!!restaurant?.address && (
-                <p className="text-sm text-black-500">{String(restaurant.address)}</p>
+                <p className="text-sm text-ink-500">{String(restaurant.address)}</p>
               )}
               {!!restaurant?.phone && (
                 <a
@@ -107,21 +107,21 @@ export default async function DeliveryCardPage({ params }: DeliveryCardProps) {
               )}
             </div>
 
-            <div className="border-t border-black-100" />
+            <div className="border-t border-ink-100" />
 
             {/* Dropoff */}
             <div>
-              <p className="text-xs font-semibold text-black-400 uppercase tracking-wide mb-1">
+              <p className="text-xs font-semibold text-ink-400 uppercase tracking-wide mb-1">
                 🏠 Deliver to
               </p>
-              <p className="text-sm font-medium text-black-900">
+              <p className="text-sm font-medium text-ink-900">
                 {order?.customer_name as string}
               </p>
-              <p className="text-sm text-black-500">
+              <p className="text-sm text-ink-500">
                 {order?.delivery_address as string}
               </p>
               {order?.delivery_distance_km != null && (
-                <p className="text-xs text-black-400 mt-1">
+                <p className="text-xs text-ink-400 mt-1">
                   📍 {Number(order.delivery_distance_km).toFixed(1)}km away
                 </p>
               )}
@@ -135,38 +135,38 @@ export default async function DeliveryCardPage({ params }: DeliveryCardProps) {
 
             {!!order?.special_instructions && (
               <>
-                <div className="border-t border-black-100" />
+                <div className="border-t border-ink-100" />
                 <div>
-                  <p className="text-xs font-semibold text-black-400 uppercase tracking-wide mb-1">
+                  <p className="text-xs font-semibold text-ink-400 uppercase tracking-wide mb-1">
                     📝 Instructions
                   </p>
-                  <p className="text-sm text-black-900">
+                  <p className="text-sm text-ink-900">
                     {String(order.special_instructions)}
                   </p>
                 </div>
               </>
             )}
 
-            <div className="border-t border-black-100" />
+            <div className="border-t border-ink-100" />
 
             {/* Items */}
             <div>
-              <p className="text-xs font-semibold text-black-400 uppercase tracking-wide mb-2">
+              <p className="text-xs font-semibold text-ink-400 uppercase tracking-wide mb-2">
                 🛍 Items
               </p>
               {items.map((item) => (
-                <p key={item.id} className="text-sm text-black-900">
+                <p key={item.id} className="text-sm text-ink-900">
                   {item.quantity}× {item.item_name}
                 </p>
               ))}
-              <p className="text-sm font-bold text-black-900 mt-2">
+              <p className="text-sm font-bold text-ink-900 mt-2">
                 Total: {formatKobo(order?.total_kobo as number)}
               </p>
             </div>
           </div>
         </div>
 
-        <p className="text-center text-xs text-black-300">
+        <p className="text-center text-xs text-ink-300">
           This link expires {expiresAt.toLocaleTimeString()}
         </p>
       </div>

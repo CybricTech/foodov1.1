@@ -7,17 +7,17 @@ import { useConnection, type ConnectionStatus } from "@/lib/connection-context";
 
 const STATUS_CONFIG = {
   offline: {
-    bg: "bg-cinnabar-500",
+    bg: "bg-danger",
     text: "No internet connection",
     sub: "Trying to reconnect…",
   },
   reconnecting: {
-    bg: "bg-dixie-500",
+    bg: "bg-saffron-500",
     text: "Reconnecting to server",
     sub: "Updates may be delayed",
   },
   online: {
-    bg: "bg-viridian-500",
+    bg: "bg-success-500",
     text: "Back online",
     sub: "All updates synced",
   },

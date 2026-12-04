@@ -58,8 +58,8 @@ export function FinanceFilters() {
           onClick={() => handlePeriodChange(p.value)}
           className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors ${
             period === p.value
-              ? "bg-black-900 text-white"
-              : "text-black-500 hover:bg-black-100"
+              ? "bg-inverse text-on-inverse"
+              : "text-ink-500 hover:bg-ink-100"
           }`}
         >
           {p.label}
@@ -72,19 +72,19 @@ export function FinanceFilters() {
             type="date"
             value={customFrom}
             onChange={(e) => setCustomFrom(e.target.value)}
-            className="text-sm border border-black-200 rounded-lg px-3 py-1.5 text-black-700 focus:outline-none focus:border-black-400"
+            className="text-sm border border-ink-200 rounded-lg px-3 py-1.5 text-ink-700 focus:outline-none focus:border-ink-400"
           />
-          <span className="text-xs text-black-400">to</span>
+          <span className="text-xs text-ink-400">to</span>
           <input
             type="date"
             value={customTo}
             onChange={(e) => setCustomTo(e.target.value)}
-            className="text-sm border border-black-200 rounded-lg px-3 py-1.5 text-black-700 focus:outline-none focus:border-black-400"
+            className="text-sm border border-ink-200 rounded-lg px-3 py-1.5 text-ink-700 focus:outline-none focus:border-ink-400"
           />
           <button
             onClick={applyCustomRange}
             disabled={!customFrom && !customTo}
-            className="text-sm font-semibold bg-black-900 text-white px-4 py-1.5 rounded-lg hover:bg-black-700 disabled:opacity-40 transition-colors"
+            className="text-sm font-semibold bg-inverse text-on-inverse px-4 py-1.5 rounded-lg hover:bg-inverse-hover disabled:opacity-40 transition-colors"
           >
             Apply
           </button>
