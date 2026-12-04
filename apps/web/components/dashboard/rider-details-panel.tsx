@@ -28,13 +28,17 @@ export function RiderDetailsPanel({
   orderId,
   dispatchState,
   compact = false,
+  preview,
 }: {
   orderId: string;
   dispatchState: string | null | undefined;
   compact?: boolean;
+  /** Render these details without fetching (the /design reference page). */
+  preview?: RiderDetails;
 }) {
-  const enabled = dispatchStateShowsRider(dispatchState);
-  const [details, setDetails] = useState<RiderDetails | null>(null);
+  const enabled = !preview && dispatchStateShowsRider(dispatchState);
+  const [fetched, setDetails] = useState<RiderDetails | null>(null);
+  const details = preview ?? fetched;
   const [failed, setFailed] = useState(false);
   const [, setTick] = useState(0);
 
@@ -76,7 +80,7 @@ export function RiderDetailsPanel({
     // re-fetches straight away and the ETA switches to the customer leg.
   }, [enabled, orderId, dispatchState]);
 
-  if (!enabled) return null;
+  if (!enabled && !preview) return null;
 
   if (!details) {
     return (
@@ -98,7 +102,12 @@ export function RiderDetailsPanel({
     <div className="rounded-xl border border-leaf-100 bg-leaf-50/60 px-3 py-2.5 space-y-2">
       {/* Status + ETA */}
       <div className="flex items-start justify-between gap-2">
-        <div className="flex items-center gap-1.5 min-w-0">
+        <div className="flex items-center gap-2 min-w-0">
+          {/* Live: the stage and ETA refresh by themselves while this is open. */}
+          <span className="relative flex size-2 flex-shrink-0" aria-hidden>
+            <span className="absolute inline-flex size-full rounded-full bg-leaf-500 opacity-60 animate-ping" />
+            <span className="relative inline-flex size-2 rounded-full bg-leaf-500" />
+          </span>
           <Bike size={14} className="text-leaf-600 flex-shrink-0" />
           <p className="text-xs font-bold text-leaf-700 leading-tight">{RIDER_LEG_LABELS[details.leg]}</p>
         </div>
@@ -161,25 +170,26 @@ export function RiderDetailsPanel({
         </div>
       )}
 
-      <div className="flex items-center justify-between gap-2 text-[10px] text-ink-400">
-        <span>
+      {details.trackingUrl && (
+        <a
+          href={details.trackingUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex h-9 w-full items-center justify-center gap-1.5 rounded-lg bg-surface text-xs font-semibold text-leaf-700 ring-1 ring-inset ring-leaf-200 transition-colors hover:bg-leaf-50"
+        >
+          <MapPin size={13} />
+          Watch live on Bolt
+          <ExternalLink size={11} className="opacity-70" />
+        </a>
+      )}
+
+      {(details.pickedUpAt || details.driverAssignedAt) && (
+        <p className="text-[10px] text-ink-400">
           {details.pickedUpAt
             ? `Picked up ${formatClock(details.pickedUpAt)}`
-            : details.driverAssignedAt
-            ? `Accepted ${formatClock(details.driverAssignedAt)}`
-            : null}
-        </span>
-        {details.trackingUrl && (
-          <a
-            href={details.trackingUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-0.5 font-semibold text-leaf-600 hover:text-leaf-500"
-          >
-            Track live <ExternalLink size={10} />
-          </a>
-        )}
-      </div>
+            : `Accepted ${formatClock(details.driverAssignedAt as string)}`}
+        </p>
+      )}
     </div>
   );
 }

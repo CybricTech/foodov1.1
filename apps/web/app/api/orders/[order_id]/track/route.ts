@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createServiceClient } from "@/lib/supabase/server";
 import { getClientIp, isRateLimited } from "@/lib/api/rate-limit";
+import { isRiderActiveState, riderLegForState, type CustomerRider } from "@/lib/delivery/rider-details";
+import { loadLatestRide, refreshRideSnapshot } from "@/lib/delivery/ride-snapshot";
 
 /**
  * Customer-facing read of a single order, for the storefront tracking page and
@@ -17,7 +19,13 @@ import { getClientIp, isRateLimited } from "@/lib/api/rate-limit";
  * Side effect of the move: `order_items` used to come back empty on the
  * tracking page, because the nested select ran as anon and order_items has no
  * public policy. Reading server-side fixes that — items now render.
+ *
+ * `rider`: once a Bolt driver has accepted a delivery, the customer gets the
+ * ride's stage, ETA and Bolt's live tracking link, and nothing else (no phone,
+ * fare or Bolt ids). Null otherwise, including own-rider deliveries.
  */
+/** Order states where a delivery can have a rider on the road. */
+const RIDER_ORDER_STATES = new Set(["confirmed", "preparing", "ready_for_pickup", "assigned_to_rider", "in_transit"]);
 const ORDER_FIELDS = [
   "id",
   "order_number",
@@ -72,7 +80,18 @@ export async function GET(
     return NextResponse.json({ error: "Order not found" }, { status: 404 });
   }
 
-  return NextResponse.json(data, {
-    headers: { "Cache-Control": "no-store" },
-  });
+  const order = data as unknown as { status: string; fulfillment_type: string | null };
+  let rider: CustomerRider | null = null;
+  if (order.fulfillment_type === "delivery" && RIDER_ORDER_STATES.has(order.status)) {
+    const ride = await loadLatestRide(supabase, orderId);
+    if (ride && isRiderActiveState(ride.state)) {
+      const snap = await refreshRideSnapshot(supabase, ride, "api/orders/track");
+      rider = { leg: riderLegForState(ride.state), etaSeconds: snap.etaSeconds, trackingUrl: snap.trackingUrl };
+    }
+  }
+
+  return NextResponse.json(
+    { ...(data as object), rider },
+    { headers: { "Cache-Control": "no-store" } },
+  );
 }

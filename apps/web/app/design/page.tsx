@@ -17,6 +17,26 @@ import {
 import { Button, Logo, LogoSymbol, StatusPill, cn, type PillStatus } from "@foodo/ui";
 import { light } from "@foodo/tokens";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
+import { RiderDetailsPanel } from "@/components/dashboard/rider-details-panel";
+import type { RiderDetails } from "@/lib/delivery/rider-details";
+
+const RIDER_PREVIEW: RiderDetails = {
+  orderId: "preview",
+  hasRider: true,
+  rideState: "DRIVING_WITH_CLIENT",
+  leg: "to_customer",
+  riderName: "Emeka O.",
+  riderPhone: "0803 555 0142",
+  vehicleCategory: "motorbike",
+  etaSeconds: 420,
+  etaAsOf: null,
+  pickupAddress: "Mama Nkechi's Kitchen, 3 Aminu Kano Cres, Wuse 2",
+  dropoffAddress: "14 Ademola Adetokunbo Cres, Wuse 2",
+  driverAssignedAt: null,
+  pickedUpAt: null,
+  trackingUrl: "https://bolt.eu",
+  attempt: 1,
+};
 
 /**
  * Internal design reference: every token and core component, in whichever
@@ -473,6 +493,14 @@ function Components() {
             <Link2 size={14} /> Copy link
           </Button>
         </div>
+      </div>
+
+      <div className="rounded-2xl border border-ink-100 bg-surface p-5">
+        <p className="mb-4 text-sm font-semibold text-ink-900">Rider on the order card (Bolt)</p>
+        <RiderDetailsPanel orderId="preview" dispatchState="picked_up" preview={RIDER_PREVIEW} />
+        <p className="mt-3 text-xs text-ink-500">
+          Live: refreshes every minute while open; the ETA counts down between refreshes.
+        </p>
       </div>
 
       <div className="flex items-center gap-6 rounded-2xl border border-ink-100 bg-surface p-5 lg:col-span-2">

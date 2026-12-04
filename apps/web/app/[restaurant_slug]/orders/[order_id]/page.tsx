@@ -6,8 +6,13 @@ import Image from "next/image";
 import {
   Check, Bike, Package,
   AlertCircle, MapPin, ArrowLeft,
-  Store, CalendarClock, Loader2,
+  Store, CalendarClock, Loader2, ExternalLink,
 } from "lucide-react";
+import {
+  CUSTOMER_RIDER_LABELS,
+  formatEtaMinutes,
+  type CustomerRider,
+} from "@/lib/delivery/rider-details";
 import { transformImage } from "@/lib/images";
 import { useRestaurant } from "@/components/storefront/restaurant-context";
 import { OrderEtaCountdown } from "@/components/storefront/order-eta-countdown";
@@ -24,6 +29,8 @@ import { cn } from "@foodo/ui";
 import type { Order } from "@foodo/database";
 
 interface OrderWithItems extends Order {
+  /** Set once a Bolt rider has accepted the delivery. */
+  rider?: CustomerRider | null;
   order_items: Array<{
     id: string;
     item_name: string;
@@ -224,6 +231,11 @@ export default function OrderTrackingPage() {
             estimatedDeliveryAt={(order as unknown as { estimated_delivery_at?: string | null }).estimated_delivery_at ?? null}
             status={order.status}
           />
+        )}
+
+        {/* ── Live rider (Bolt) ───────────────────────────────────── */}
+        {!isCancelled && order.rider && (
+          <RiderTrackingCard rider={order.rider} brandColor={brandColor} />
         )}
 
         {/* ── Progress Stepper ─────────────────────────────────────── */}
@@ -593,4 +605,67 @@ function statusLabel(status: string, fulfillmentType?: "delivery" | "pickup"): s
     cancelled: "Order cancelled",
   };
   return labels[status] ?? status;
+}
+
+/**
+ * The customer's view of their Bolt rider: which leg they're on, how far out,
+ * and a button to Bolt's live map. Refreshed by the page's 12-second poll.
+ */
+function RiderTrackingCard({ rider, brandColor }: { rider: CustomerRider; brandColor: string }) {
+  const eta = rider.leg === "at_store" ? null : formatEtaMinutes(rider.etaSeconds);
+  const etaLine =
+    eta === null
+      ? null
+      : rider.leg === "to_customer"
+        ? eta === "under a minute" ? "Arriving any moment" : `About ${eta} away`
+        : `At the restaurant in about ${eta}`;
+
+  return (
+    <section
+      aria-live="polite"
+      className="bg-surface rounded-2xl border border-ink-100 shadow-sm px-4 py-4 space-y-3.5"
+    >
+      <div className="flex items-center gap-3">
+        <div
+          className="relative w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0"
+          style={{ backgroundColor: `${brandColor}14` }}
+        >
+          <Bike size={20} style={{ color: brandColor }} />
+          <span className="absolute -top-0.5 -right-0.5 flex h-3 w-3">
+            <span
+              className="absolute inline-flex h-full w-full rounded-full opacity-60 animate-ping"
+              style={{ backgroundColor: brandColor }}
+            />
+            <span
+              className="relative inline-flex h-3 w-3 rounded-full ring-2 ring-surface"
+              style={{ backgroundColor: brandColor }}
+            />
+          </span>
+        </div>
+        <div className="min-w-0">
+          <p className="text-[15px] font-bold text-ink-900 leading-snug">
+            {CUSTOMER_RIDER_LABELS[rider.leg]}
+          </p>
+          {etaLine && <p className="text-sm text-ink-500 mt-0.5 tabular-nums">{etaLine}</p>}
+        </div>
+      </div>
+
+      {rider.trackingUrl ? (
+        <a
+          href={rider.trackingUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold text-white transition-opacity hover:opacity-90 active:opacity-80"
+          style={{ backgroundColor: brandColor }}
+        >
+          Track your rider live
+          <ExternalLink size={15} />
+        </a>
+      ) : (
+        <p className="rounded-xl bg-ink-50 px-3 py-2.5 text-[13px] text-ink-500">
+          The live map link will appear here in a moment.
+        </p>
+      )}
+    </section>
+  );
 }

@@ -92,6 +92,28 @@ export function latestTimestamp(
   return ta >= tb ? (a as string) : (b as string);
 }
 
+/**
+ * What the customer's tracking page gets about a Bolt rider (the `rider` field
+ * of GET /api/orders/[order_id]/track): stage, ETA and Bolt's live map link,
+ * never the rider's phone, fare or Bolt ids.
+ */
+export interface CustomerRider {
+  leg: RiderLeg;
+  /** Seconds left on the current leg, as of the response. */
+  etaSeconds: number | null;
+  /** Bolt-hosted live map. Null until Bolt has issued one. */
+  trackingUrl: string | null;
+}
+
+/** Customer-facing wording for each leg, from the diner's side. */
+export const CUSTOMER_RIDER_LABELS: Record<RiderLeg, string> = {
+  to_store: "Your rider is heading to the restaurant",
+  at_store: "Your rider is collecting your order",
+  to_customer: "Your rider is on the way to you",
+  done: "Delivered",
+  unknown: "A rider has your order",
+};
+
 /** Response body of GET /api/dashboard/orders/rider. */
 export interface RiderDetails {
   orderId: string;
