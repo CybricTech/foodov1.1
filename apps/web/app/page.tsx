@@ -9,11 +9,13 @@ import {
 import { KitchenStory } from "./_components/kitchen-story";
 import { PlatformPreview } from "./_components/platform-preview";
 import { DemoModal } from "./_components/demo-modal";
+import { FlightTour } from "./_components/flight-tour";
 import "./foodo.css";
 
 export default function LandingPage() {
   return (
     <main className="foodo-home" id="top">
+      <FlightTour />
       <header className="foodo-nav">
         <a className="brand-link" href="#top" aria-label="Foodo home">
           <img src="/foodo/logo.svg" width="110" height="30" alt="Foodo" />
