@@ -26,7 +26,7 @@ export function FinanceExportButton({ type, fromDate, toDate }: FinanceExportBut
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `kitchyn-finance-${type}-${fromDate}-${toDate}.csv`;
+      a.download = `foodo-finance-${type}-${fromDate}-${toDate}.csv`;
       document.body.appendChild(a);
       a.click();
       a.remove();

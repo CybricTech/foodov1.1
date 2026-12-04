@@ -39,10 +39,16 @@ const nextConfig = {
     serverActions: {
       allowedOrigins: [
         "localhost:3000",
+        "foodo.ng",
+        "dashboard.foodo.ng",
+        "admin.foodo.ng",
+        "staging.foodo.ng",
+        "*.foodo.ng",
+        // Legacy (Kitchyn). Pages redirect to foodo.ng, but keep accepting
+        // actions from tabs opened before the switch.
         "kitchyn.app",
         "dashboard.kitchyn.app",
         "admin.kitchyn.app",
-        "staging.kitchyn.app",
         "*.kitchyn.app",
       ],
     },

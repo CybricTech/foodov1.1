@@ -11,7 +11,7 @@ import { apexOrigin, classifyHost, storefrontOrigin } from "@/lib/site";
  * dynamic, which is fine: it's three lines of text with no DB access.
  *
  * Requires the middleware exclusion in lib/site.ts (isHostRootPath). Without it
- * the storefront rewrite turns `spicesenz.kitchyn.app/robots.txt` into
+ * the storefront rewrite turns `spicesenz.foodo.ng/robots.txt` into
  * `/spicesenz/robots.txt`, which 404s — and a 404 robots.txt means crawlers fall
  * back to "crawl everything", including checkout.
  */
@@ -63,7 +63,7 @@ export default function robots(): MetadataRoute.Robots {
     };
   }
 
-  // staging.kitchyn.app, *.vercel.app previews, anything unrecognised: a
+  // staging.foodo.ng, *.vercel.app previews, anything unrecognised: a
   // byte-identical copy of production. Indexing these splits ranking signals
   // between hosts and can surface staging to real customers.
   return { rules: [{ userAgent: "*", disallow: "/" }] };

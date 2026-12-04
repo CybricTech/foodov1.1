@@ -153,7 +153,7 @@ export async function GET(request: NextRequest) {
     status: 200,
     headers: {
       "Content-Type": "text/csv",
-      "Content-Disposition": `attachment; filename="kitchyn-finance-${type}-${from}-${to}.csv"`,
+      "Content-Disposition": `attachment; filename="foodo-finance-${type}-${from}-${to}.csv"`,
     },
   });
 }

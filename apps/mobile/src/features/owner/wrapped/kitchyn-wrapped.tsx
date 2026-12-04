@@ -97,7 +97,7 @@ export function KitchynWrapped({
           setOpen(true);
           if (hasUnread) void markSeen(edition.period_key);
         }}
-        accessibilityLabel="Your Kitchyn Wrapped"
+        accessibilityLabel="Your Foodo Wrapped"
         style={{ borderRadius: 12, overflow: "visible" }}
       >
         <LinearGradient

@@ -200,6 +200,6 @@ describe("cancellation and sharing", () => {
   });
   it("keeps preview links local and production links on the restaurant domain", () => {
     expect(paymentLinkUrl(request(), "test-kitchen", token)).toBe(`http://localhost:3000/test-kitchen/pay/${token}`);
-    expect(paymentLinkUrl(new NextRequest("https://dashboard.kitchyn.app/api/dashboard/payment-links"), "test-kitchen", token)).toBe(`https://test-kitchen.kitchyn.app/pay/${token}`);
+    expect(paymentLinkUrl(new NextRequest("https://dashboard.foodo.ng/api/dashboard/payment-links"), "test-kitchen", token)).toBe(`https://test-kitchen.foodo.ng/pay/${token}`);
   });
 });

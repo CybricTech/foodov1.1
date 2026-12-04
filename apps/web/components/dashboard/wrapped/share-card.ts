@@ -134,7 +134,7 @@ export async function renderShareCard(s: Summary): Promise<Blob | null> {
   // Footer
   ctx.fillStyle = "#FFC629";
   ctx.font = "800 40px Poppins, system-ui, sans-serif";
-  ctx.fillText("#KitchynWrapped", pad, H - 140);
+  ctx.fillText("#FoodoWrapped", pad, H - 140);
 
   return new Promise((resolve) => canvas.toBlob((b) => resolve(b), "image/png"));
 }
@@ -142,13 +142,13 @@ export async function renderShareCard(s: Summary): Promise<Blob | null> {
 export async function shareSummaryCard(s: Summary): Promise<"shared" | "downloaded" | "failed"> {
   const blob = await renderShareCard(s);
   if (!blob) return "failed";
-  const fileName = `kitchyn-wrapped-${s.restaurantName.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.png`;
+  const fileName = `foodo-wrapped-${s.restaurantName.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.png`;
   const file = new File([blob], fileName, { type: "image/png" });
 
   const nav = navigator as Navigator & { canShare?: (d: ShareData) => boolean };
   if (nav.share && nav.canShare?.({ files: [file] })) {
     try {
-      await nav.share({ files: [file], title: "My Kitchyn Wrapped" });
+      await nav.share({ files: [file], title: "My Foodo Wrapped" });
       return "shared";
     } catch (e) {
       // User cancelled the share sheet — that's fine, don't also download.

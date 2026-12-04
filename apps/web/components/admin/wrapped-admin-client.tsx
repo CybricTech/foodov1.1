@@ -21,7 +21,7 @@ export function WrappedAdminClient({ rows, live }: { rows: AdminWrappedRow[]; li
     <div className="p-4 md:p-8 max-w-4xl">
       <div className="flex items-center gap-2">
         <Gift size={20} className="text-leaf-600" />
-        <h1 className="text-xl font-extrabold text-ink-900">Kitchyn Wrapped</h1>
+        <h1 className="text-xl font-extrabold text-ink-900">Foodo Wrapped</h1>
       </div>
       <p className="mt-1 text-sm text-ink-500">
         Published on the last day of every month (09:00 Lagos). A merchant&rsquo;s first edition covers everything since

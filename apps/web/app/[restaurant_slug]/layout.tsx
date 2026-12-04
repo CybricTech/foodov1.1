@@ -14,9 +14,9 @@ import { storefrontOrigin } from "@/lib/site";
  * This is where duplicate-content consolidation actually happens. The same page
  * is reachable at three hosts/paths (see lib/site.ts), and Next resolves each
  * route's `alternates.canonical` against the nearest `metadataBase`. Declaring
- * the merchant's origin here means a request served at `kitchyn.app/spicesenz`
- * or `spicesenz.kitchyn.app/spicesenz/menu` still emits
- * `<link rel="canonical" href="https://spicesenz.kitchyn.app/…">`, pointing all
+ * the merchant's origin here means a request served at `foodo.ng/spicesenz`
+ * or `spicesenz.foodo.ng/spicesenz/menu` still emits
+ * `<link rel="canonical" href="https://spicesenz.foodo.ng/…">`, pointing all
  * three at one URL without redirecting anything.
  *
  * Derived from `params`, NOT from the Host header — deliberately. Reading

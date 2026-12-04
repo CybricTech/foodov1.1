@@ -64,7 +64,7 @@ export default function TermsPage() {
         <>
           <p>
             These Terms of Service (&ldquo;Terms&rdquo;) govern your use of the Foodo platform: the
-            kitchyn.app website, restaurant storefronts hosted by Foodo, the merchant web dashboard,
+            foodo.ng website, restaurant storefronts hosted by Foodo, the merchant web dashboard,
             the <strong>Foodo Merchant</strong> mobile app, and related services (together, the
             &ldquo;Platform&rdquo;). The Platform is operated by {KITCHYN_COMPANY.legalName}{" "}
             (&ldquo;Foodo&rdquo;, &ldquo;we&rdquo;, &ldquo;us&rdquo;).

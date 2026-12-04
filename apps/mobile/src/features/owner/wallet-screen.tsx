@@ -409,7 +409,7 @@ export function WalletScreen({ restaurantId }: WalletScreenProps) {
             {processedOrderCount.toLocaleString()} orders processed
           </Text>
           <Text style={{ fontSize: 11, fontWeight: "600", color: "rgba(255,255,255,0.25)" }}>
-            KITCHYN
+            Foodo
           </Text>
         </View>
       </View>

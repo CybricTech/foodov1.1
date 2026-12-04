@@ -82,8 +82,8 @@ export async function generateMetadata({
       title,
       description,
       // Relative to the merchant's own root, resolved against the metadataBase
-      // in ../layout.tsx — so this is <slug>.kitchyn.app/menu even when the
-      // request arrived at kitchyn.app/<slug>/menu.
+      // in ../layout.tsx — so this is <slug>.foodo.ng/menu even when the
+      // request arrived at foodo.ng/<slug>/menu.
       path: "/menu",
     }),
   };

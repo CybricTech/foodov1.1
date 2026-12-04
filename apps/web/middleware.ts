@@ -18,11 +18,25 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import type { Database } from "@foodo/database";
 import type { CookieOptions } from "@supabase/ssr";
-import { classifyHost, isHostRootPath } from "@/lib/site";
+import { classifyHost, isHostRootPath, legacyRedirectHost } from "@/lib/site";
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const hostname = request.headers.get("host") ?? "";
+
+  // ─── Legacy domain (kitchyn.app) → foodo.ng ──────────────────────────────
+  // Same subdomain, same path, permanent. Printed QR flyers and old links keep
+  // working. /api is exempt so Paystack / Bolt webhooks and the merchant app
+  // keep landing until their URLs are switched (a 301 would turn a webhook
+  // POST into a GET); /ingest is the analytics proxy.
+  const legacyHost = legacyRedirectHost(hostname);
+  if (legacyHost && !pathname.startsWith("/api/") && !pathname.startsWith("/ingest")) {
+    const target = request.nextUrl.clone();
+    target.protocol = "https:";
+    target.host = legacyHost;
+    target.port = "";
+    return NextResponse.redirect(target, 301);
+  }
 
   // ─── Subdomain routing classification (no Supabase needed) ──────────────────
   // classifyHost() is shared with robots.ts/sitemap.ts so the reserved-subdomain
@@ -171,17 +185,17 @@ export async function middleware(request: NextRequest) {
   }
 
   // ─── Subdomain routing ─────────────────────────────────────────────────────
-  // dashboard.kitchyn.app/ → redirect to /dashboard (all /dashboard/* paths work as-is)
+  // dashboard.foodo.ng/ → redirect to /dashboard (all /dashboard/* paths work as-is)
   if (isDashboardSub && pathname === "/") {
     return withSessionCookies(NextResponse.redirect(new URL("/dashboard", request.url)));
   }
 
-  // admin.kitchyn.app/ → redirect to /admin
+  // admin.foodo.ng/ → redirect to /admin
   if (isAdminSub && pathname === "/") {
     return withSessionCookies(NextResponse.redirect(new URL("/admin", request.url)));
   }
 
-  // slug.kitchyn.app/* → rewrite to /{slug}/*. See storefrontRewritePath() above
+  // slug.foodo.ng/* → rewrite to /{slug}/*. See storefrontRewritePath() above
   // for the exclusion list.
   if (isStorefrontSub) {
     const rewritePath = storefrontRewritePath();
@@ -218,7 +232,7 @@ export async function middleware(request: NextRequest) {
   }
 
   // Clear poisoned cookies on all routes (including storefront) so a stale
-  // Supabase session on *.kitchyn.app doesn't keep sending large cookie headers
+  // Supabase session on *.foodo.ng doesn't keep sending large cookie headers
   // that trigger Vercel's WAF — the root cause of the recurring storefront 403.
   clearPoisonedAuthCookies(supabaseResponse);
   return supabaseResponse;

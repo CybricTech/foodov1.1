@@ -168,7 +168,7 @@ export function buildWrappedSlides(stats: WrappedStats): WrappedSlide[] {
     eyebrow: allTime ? "Your story so far" : `Your ${monthName}`,
     title: "Wrapped",
     subtitle: allTime
-      ? "Every order. Every customer. Every win since you joined Kitchyn."
+      ? "Every order. Every customer. Every win since you joined Foodo."
       : `${monthName} was a month. Let's run it back.`,
   });
 

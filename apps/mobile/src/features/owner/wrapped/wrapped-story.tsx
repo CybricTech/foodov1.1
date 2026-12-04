@@ -213,7 +213,7 @@ function Origin({ s, w, paused }: SlideProps<"origin">) {
     <View style={{ flex: 1, backgroundColor: C.gold }}>
       <View style={[PAD, { justifyContent: "flex-start", paddingTop: 140 }]}>
         <T style={h(34, C.ink)} d={200}>On {s.joinedLabel},</T>
-        <T style={h(34, C.ink)} d={400}>you joined Kitchyn.</T>
+        <T style={h(34, C.ink)} d={400}>you joined Foodo.</T>
         <T style={[b(17, C.ink), { marginTop: 22 }]} d={1300}>That was</T>
         <T style={h(fit(String(s.daysWithKitchyn), w * 0.3, w), C.ink)} d={1500} from="zoom">
           <Count value={s.daysWithKitchyn} delay={1500} paused={paused} />
@@ -289,7 +289,7 @@ function Revenue({ s, w, paused }: SlideProps<"revenue">) {
           {s.aovKobo !== null ? <Chip bg="rgba(255,255,255,0.14)" fg="#fff" d={2800}>{wrappedNaira(s.aovKobo)} average order</Chip> : null}
           <Delta pct={s.deltaPct} label={s.deltaLabel} d={3000} />
         </View>
-        <T style={[b(13, "#fff", 0.6), { marginTop: 28 }]} d={3400} from="fade">Sales through Kitchyn, before payout fees.</T>
+        <T style={[b(13, "#fff", 0.6), { marginTop: 28 }]} d={3400} from="fade">Sales through Foodo, before payout fees.</T>
       </View>
     </View>
   );
@@ -525,7 +525,7 @@ function Rank({ s, w }: SlideProps<"rank">) {
         <T style={h(34)} d={200}>You&rsquo;re in the</T>
         <T style={h(w * 0.3, C.gold)} d={700} from="zoom">top {s.topPercent}%</T>
         <T style={h(34)} d={1400}>of kitchens on</T>
-        <T style={h(34)} d={1600}>Kitchyn.</T>
+        <T style={h(34)} d={1600}>Foodo.</T>
         <T style={[b(16, "#fff", 0.8), { marginTop: 20, textAlign: "center" }]} d={2500}>By orders served. Elite company — keep cooking.</T>
       </View>
     </View>
@@ -555,7 +555,7 @@ function Summary({ s, w, onReplay }: SlideProps<"summary"> & { onReplay: () => v
     const lines = s.stats.map((st) => `${st.label}: ${st.value}`).join(" · ");
     const extra = s.topDish ? `\nTop dish: ${s.topDish}` : "";
     try {
-      await Share.share({ message: `My Kitchyn ${s.periodLabel} for ${s.restaurantName} 🎉\n${lines}${extra}\n#KitchynWrapped` });
+      await Share.share({ message: `My Foodo ${s.periodLabel} for ${s.restaurantName} 🎉\n${lines}${extra}\n#FoodoWrapped` });
       capture("wrapped_shared", { platform: "mobile" });
     } catch {
       // cancelled

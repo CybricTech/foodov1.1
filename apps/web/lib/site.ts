@@ -9,9 +9,9 @@
  * ── Why the canonical storefront URL is the subdomain ──────────────────────
  * Every storefront is reachable at three URLs that all return identical HTML:
  *
- *   1. https://<slug>.kitchyn.app/           ← CANONICAL
- *   2. https://kitchyn.app/<slug>            middleware serves the apex path form
- *   3. https://<slug>.kitchyn.app/<slug>     middleware skips its own rewrite when
+ *   1. https://<slug>.foodo.ng/           ← CANONICAL
+ *   2. https://foodo.ng/<slug>            middleware serves the apex path form
+ *   3. https://<slug>.foodo.ng/<slug>     middleware skips its own rewrite when
  *                                            the path already starts with the slug,
  *                                            and every internal <Link> is written
  *                                            `/${slug}/menu`, so ordinary in-site
@@ -30,11 +30,37 @@
  */
 
 /**
- * Public storefront domain. Storefronts live at `{slug}.kitchyn.app` (handled by
+ * Public storefront domain. Storefronts live at `{slug}.foodo.ng` (handled by
  * middleware). Overridable for staging/preview via NEXT_PUBLIC_STOREFRONT_DOMAIN.
  */
 export const STOREFRONT_DOMAIN =
-  process.env.NEXT_PUBLIC_STOREFRONT_DOMAIN?.trim() || "kitchyn.app";
+  process.env.NEXT_PUBLIC_STOREFRONT_DOMAIN?.trim() || "foodo.ng";
+
+/**
+ * Domains Foodo used to serve from (Kitchyn). Every request to one is 301'd to
+ * the same subdomain and path on STOREFRONT_DOMAIN, so QR flyers printed with
+ * `<slug>.foodo.ng`, old welcome emails and bookmarks keep working.
+ *
+ * Keep this permanently: flyers stay on restaurant counters for years. Needs
+ * DNS for the legacy domain (apex + wildcard) to keep pointing at this app.
+ */
+export const LEGACY_DOMAINS: readonly string[] = (process.env.LEGACY_DOMAINS ?? "kitchyn.app")
+  .split(",")
+  .map((d) => d.trim().toLowerCase())
+  .filter((d) => d && d !== STOREFRONT_DOMAIN);
+
+/**
+ * For a host under a legacy domain, the same host on the current domain
+ * (`spicesenz.kitchyn.app` → `spicesenz.foodo.ng`). Null for every other host.
+ */
+export function legacyRedirectHost(hostHeader: string | null | undefined): string | null {
+  const host = (hostHeader ?? "").split(":")[0].trim().toLowerCase();
+  for (const legacy of LEGACY_DOMAINS) {
+    if (host === legacy) return STOREFRONT_DOMAIN;
+    if (host.endsWith(`.${legacy}`)) return `${host.slice(0, -legacy.length)}${STOREFRONT_DOMAIN}`;
+  }
+  return null;
+}
 
 /**
  * Subdomains that are NOT restaurant storefronts.
@@ -51,13 +77,13 @@ const RESERVED_SUBDOMAINS = {
 } as const;
 
 export type HostRole =
-  /** A merchant storefront, e.g. `spicesenz.kitchyn.app`. */
+  /** A merchant storefront, e.g. `spicesenz.foodo.ng`. */
   | { role: "storefront"; slug: string }
-  /** The bare apex, e.g. `kitchyn.app`. Serves the landing page + path-form storefronts. */
+  /** The bare apex, e.g. `foodo.ng`. Serves the landing page + path-form storefronts. */
   | { role: "apex" }
-  /** `www.kitchyn.app` — behaves like the apex. */
+  /** `www.foodo.ng` — behaves like the apex. */
   | { role: "www" }
-  /** `staging.kitchyn.app` — behaves like the apex, but must never be indexed. */
+  /** `staging.foodo.ng` — behaves like the apex, but must never be indexed. */
   | { role: "staging" }
   | { role: "dashboard" }
   | { role: "admin" }
@@ -69,13 +95,13 @@ export type HostRole =
  *
  * Mirrors the logic middleware.ts used to inline, with identical results for
  * every production host. The one difference is that the port is stripped before
- * comparison, so a local `spicesenz.kitchyn.app:3000` now classifies as a
+ * comparison, so a local `spicesenz.foodo.ng:3000` now classifies as a
  * storefront instead of falling through to path routing — production hosts
  * never carry a port, so prod behaviour is unchanged.
  *
  * Note the slug is the WHOLE label prefix, so a nested host like
- * `a.b.kitchyn.app` yields slug "a.b" and 404s at the storefront layout, exactly
- * as it did before. (A `*.kitchyn.app` wildcard cert only matches one label, so
+ * `a.b.foodo.ng` yields slug "a.b" and 404s at the storefront layout, exactly
+ * as it did before. (A `*.foodo.ng` wildcard cert only matches one label, so
  * such a host cannot reach the app in the first place.)
  */
 export function classifyHost(hostHeader: string | null | undefined): HostRole {
@@ -110,7 +136,7 @@ export function classifyHost(hostHeader: string | null | undefined): HostRole {
  *
  * `robots.txt` is only honoured at the root of the host it governs, and a
  * sitemap may only list URLs at or below its own directory — so on
- * `spicesenz.kitchyn.app` both have to resolve at `/`, not `/spicesenz/`.
+ * `spicesenz.foodo.ng` both have to resolve at `/`, not `/spicesenz/`.
  * Before this list existed the storefront rewrite turned all three into
  * `/spicesenz/robots.txt` and friends, which 404'd (that is also why the PWA
  * manifest never loaded on a storefront subdomain).
@@ -131,18 +157,18 @@ export function isHostRootPath(pathname: string): boolean {
  * /privacy, /terms and /delete-account, which the Foodo Merchant app and the
  * App Store / Google Play listings link to.
  */
-export const SUPPORT_EMAIL = "admin@kitchyn.app";
+export const SUPPORT_EMAIL = "support@foodo.ng";
 
 /**
  * Slugs a merchant may not take.
  *
- * The apex serves storefronts under a path prefix (kitchyn.app/<slug>), so any
+ * The apex serves storefronts under a path prefix (foodo.ng/<slug>), so any
  * real route at the top level shadows a merchant with that slug — Next resolves
  * a static segment before the [restaurant_slug] dynamic one. A merchant slugged
  * "restaurants" would silently lose their apex URL to the partners page while
  * their subdomain kept working, which is a confusing half-broken state to debug.
  *
- * Also covers the reserved subdomains, since <slug>.kitchyn.app has to be
+ * Also covers the reserved subdomains, since <slug>.foodo.ng has to be
  * addressable too.
  */
 const RESERVED_SLUGS = new Set([
@@ -183,17 +209,17 @@ export function isReservedSlug(slug: string): boolean {
 
 // ─── Canonical URL builders ─────────────────────────────────────────────────
 
-/** Origin of the marketing/apex site, e.g. `https://kitchyn.app`. */
+/** Origin of the marketing/apex site, e.g. `https://foodo.ng`. */
 export function apexOrigin(): string {
   return `https://${STOREFRONT_DOMAIN}`;
 }
 
-/** Storefront host for a merchant, e.g. `spicesenz.kitchyn.app`. */
+/** Storefront host for a merchant, e.g. `spicesenz.foodo.ng`. */
 export function storefrontHost(slug: string): string {
   return `${slug}.${STOREFRONT_DOMAIN}`;
 }
 
-/** Canonical origin for a merchant's storefront, e.g. `https://spicesenz.kitchyn.app`. */
+/** Canonical origin for a merchant's storefront, e.g. `https://spicesenz.foodo.ng`. */
 export function storefrontOrigin(slug: string): string {
   return `https://${storefrontHost(slug)}`;
 }

@@ -11,7 +11,7 @@ import { createBrowserClient } from "@/lib/supabase/client";
  * asked for it. Absolute and on the apex, because the request may come from a
  * storefront host or localhost while the email is opened elsewhere.
  */
-// Built from the serving origin: this app runs on dashboard.kitchyn.app, while
+// Built from the serving origin: this app runs on dashboard.foodo.ng, while
 // the apex (apexOrigin) is the separate marketing site and would 404.
 const RESET_CONFIRM_PATH = "/auth/confirm?next=/reset-password";
 

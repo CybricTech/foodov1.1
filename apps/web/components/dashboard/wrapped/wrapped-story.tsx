@@ -209,7 +209,7 @@ export function WrappedStory({ edition, onClose }: { edition: WrappedEdition; on
 
   return (
     <WrappedPausedContext.Provider value={paused}>
-      <div className={`kw-root ${closing ? "kw-closing" : ""}`} role="dialog" aria-modal="true" aria-label={`Kitchyn ${label}`}>
+      <div className={`kw-root ${closing ? "kw-closing" : ""}`} role="dialog" aria-modal="true" aria-label={`Foodo ${label}`}>
         <button type="button" className="kw-nav" onClick={prev} disabled={index === 0} aria-label="Previous card">
           <ChevronLeft size={22} />
         </button>
@@ -249,7 +249,7 @@ export function WrappedStory({ edition, onClose }: { edition: WrappedEdition; on
             </div>
             <div className="kw-head">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/logo.png" alt="Kitchyn" className="kw-logo" />
+              <img src="/logo.png" alt="Foodo" className="kw-logo" />
               <span className="kw-head-label">{label}</span>
               <span style={{ flex: 1 }} />
               {!isLast && (

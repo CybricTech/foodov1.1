@@ -181,7 +181,7 @@ export default function LoginScreen() {
             accessibilityRole="link"
             style={{ color: theme.colors.leaf[700], fontWeight: "600" }}
           >
-            Learn more at kitchyn.app
+            Learn more at foodo.ng
           </Text>
         </Text>
 

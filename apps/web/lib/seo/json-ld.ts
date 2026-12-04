@@ -4,7 +4,7 @@
  * This is the single highest-leverage thing we can hand Google for a restaurant:
  * it's what makes a result eligible for the rich treatment (star rating, price
  * range, opening hours, menu links) instead of a plain blue link, and it tells
- * Google that `spicesenz.kitchyn.app` IS the restaurant rather than a page that
+ * Google that `spicesenz.foodo.ng` IS the restaurant rather than a page that
  * merely mentions it.
  *
  * Everything below is built from data the storefront ALREADY fetches and
@@ -113,7 +113,7 @@ function priceRange(items: MenuItemWithOptions[]): string | undefined {
 
 export interface RestaurantJsonLdInput {
   restaurant: Restaurant;
-  /** Canonical storefront origin, e.g. `https://spicesenz.kitchyn.app`. */
+  /** Canonical storefront origin, e.g. `https://spicesenz.foodo.ng`. */
   origin: string;
   /** Available menu items — used for priceRange only. */
   items: MenuItemWithOptions[];

@@ -89,7 +89,7 @@ export function KitchynWrapped({
         <button
           onClick={openStory}
           onMouseEnter={() => void import("./wrapped-story")}
-          aria-label="Your Kitchyn Wrapped"
+          aria-label="Your Foodo Wrapped"
           className="relative isolate flex items-center gap-1.5 text-sm font-bold px-3 py-2 rounded-xl text-white min-h-[36px] cursor-pointer shadow-sm hover:shadow-md transition-shadow"
         >
           <span aria-hidden className="kw-pill absolute inset-0 -z-10 rounded-xl" />

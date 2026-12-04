@@ -59,7 +59,7 @@ export default function PrivacyPage() {
             This Privacy Policy explains how {KITCHYN_COMPANY.legalName} (&ldquo;Foodo&rdquo;,
             &ldquo;we&rdquo;, &ldquo;us&rdquo;) collects, uses, shares and protects personal data
             when you use the Foodo platform: restaurant storefronts (for example{" "}
-            <em>restaurant-name</em>.kitchyn.app), the kitchyn.app website, the merchant web
+            <em>restaurant-name</em>.foodo.ng), the foodo.ng website, the merchant web
             dashboard, and the <strong>Foodo Merchant</strong> mobile app for iOS and Android
             (together, the &ldquo;Platform&rdquo;).
           </p>

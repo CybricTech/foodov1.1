@@ -152,7 +152,7 @@ function Delta({ pct, label, light = false, d = 2 }: { pct: number | null; label
 function Intro({ s }: { s: Extract<WrappedSlide, { kind: "intro" }> }) {
   const letters = s.title.split("");
   const allTime = s.eyebrow.toLowerCase().includes("so far");
-  const tape = `${s.restaurantName} ✦ Kitchyn Wrapped ✦ `;
+  const tape = `${s.restaurantName} ✦ Foodo Wrapped ✦ `;
   return (
     <div className="kw-slide-inner" style={{ position: "absolute", inset: 0, background: "var(--kw-ink)" }}>
       <div className="kw-blob" style={{ width: "80cqw", height: "80cqw", left: "-25cqw", top: "-10cqh", background: "#7B2CBF" }} />
@@ -225,7 +225,7 @@ function Origin({ s }: { s: Extract<WrappedSlide, { kind: "origin" }> }) {
       <div className="kw-pad" style={{ justifyContent: "flex-start" }}>
         <p className="kw-h2">
           <Line d={0.2}>On {s.joinedLabel},</Line>
-          <Line d={0.45}>you joined Kitchyn.</Line>
+          <Line d={0.45}>you joined Foodo.</Line>
         </p>
         <p className="kw-body kw-rise" style={css({ "--d": "1.4s", marginTop: "6cqw" })}>That was</p>
         <p className="kw-num kw-zoom" style={css({ "--d": "1.6s", fontSize: fitSize(s.daysWithKitchyn.toLocaleString(), 30) })}>
@@ -318,7 +318,7 @@ function Revenue({ s }: { s: Extract<WrappedSlide, { kind: "revenue" }> }) {
           <Delta pct={s.deltaPct} label={s.deltaLabel} d={3.2} />
         </div>
         <p className="kw-body kw-rise" style={css({ "--d": "3.6s", marginTop: "auto", opacity: 0.7, fontSize: "3.6cqw" })}>
-          Sales through Kitchyn, before payout fees.
+          Sales through Foodo, before payout fees.
         </p>
       </div>
       <Confetti count={40} delay={3.3} seed={11} />
@@ -578,7 +578,7 @@ function Rank({ s }: { s: Extract<WrappedSlide, { kind: "rank" }> }) {
         </p>
         <p className="kw-h2" style={{ fontSize: "9cqw", marginTop: "3cqw" }}>
           <Line d={1.4}>of kitchens on</Line>
-          <Line d={1.6}>Kitchyn.</Line>
+          <Line d={1.6}>Foodo.</Line>
         </p>
         <p className="kw-body kw-rise" style={css({ "--d": "2.6s", marginTop: "6cqw", opacity: 0.8 })}>
           By orders served. Elite company — keep cooking.
@@ -660,7 +660,7 @@ function Summary({
               </div>
             )}
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/logo.png" alt="Kitchyn" style={{ height: "5cqw", marginTop: "7cqw", filter: "brightness(0) invert(1)", opacity: 0.9 }} />
+            <img src="/logo.png" alt="Foodo" style={{ height: "5cqw", marginTop: "7cqw", filter: "brightness(0) invert(1)", opacity: 0.9 }} />
           </div>
         </div>
 

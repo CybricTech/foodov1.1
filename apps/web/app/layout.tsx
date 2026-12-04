@@ -22,8 +22,8 @@ export function generateMetadata(): Metadata {
      * This is the APEX base. Storefront routes override it per merchant in
      * app/[restaurant_slug]/layout.tsx so their canonical URLs land on the
      * merchant's own subdomain. That override is the whole mechanism by which
-     * kitchyn.app/<slug> and <slug>.kitchyn.app/<slug> consolidate onto
-     * <slug>.kitchyn.app — see lib/site.ts.
+     * foodo.ng/<slug> and <slug>.foodo.ng/<slug> consolidate onto
+     * <slug>.foodo.ng — see lib/site.ts.
      */
     metadataBase: new URL(apexOrigin()),
     title: {
