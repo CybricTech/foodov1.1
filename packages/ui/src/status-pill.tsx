@@ -8,22 +8,22 @@ import { cn } from "./cn";
  */
 export type PillStatus = "new" | "preparing" | "out_for_delivery" | "delivered" | "cancelled";
 
+// Brand book p.11: New is Saffron 100 with Ink, Preparing is Info, Out for
+// delivery is Leaf 100, Delivered is solid Leaf, Cancelled is Pepper. Flat
+// fills, no outlines.
 const META: Record<PillStatus, { label: string; tone: string; dot: string }> = {
-  new: { label: "New", tone: "bg-saffron-100 text-saffron-700 ring-saffron-200", dot: "bg-saffron-500" },
-  preparing: { label: "Preparing", tone: "bg-leaf-50 text-leaf-700 ring-leaf-200", dot: "bg-leaf-500" },
-  out_for_delivery: {
-    label: "Out for delivery",
-    tone: "bg-info-50 text-info-700 ring-info-200",
-    dot: "bg-info-500",
-  },
-  delivered: { label: "Delivered", tone: "bg-ink-50 text-ink-600 ring-ink-200", dot: "bg-ink-400" },
-  cancelled: { label: "Cancelled", tone: "bg-pepper-50 text-pepper-600 ring-pepper-200", dot: "bg-pepper-500" },
+  new: { label: "New", tone: "bg-saffron-100 text-ink-900", dot: "bg-ink-900" },
+  preparing: { label: "Preparing", tone: "bg-info-100 text-info-600", dot: "bg-info-600" },
+  out_for_delivery: { label: "Out for delivery", tone: "bg-leaf-100 text-ink-900", dot: "bg-ink-900" },
+  delivered: { label: "Delivered", tone: "bg-brand text-on-brand", dot: "bg-on-brand" },
+  cancelled: { label: "Cancelled", tone: "bg-pepper-100 text-pepper-600", dot: "bg-pepper-600" },
 };
 
 /** Every value of ORDER_STATUSES in @foodo/utils. */
 const FROM_DB: Record<string, PillStatus> = {
   pending: "new",
-  confirmed: "preparing",
+  // Paid and waiting for the kitchen to start: still New to the merchant.
+  confirmed: "new",
   preparing: "preparing",
   ready_for_pickup: "preparing",
   assigned_to_rider: "out_for_delivery",
@@ -51,14 +51,15 @@ export function StatusPill({
   return (
     <span
       className={cn(
-        "inline-flex h-6 items-center gap-1.5 rounded-full px-2.5 text-xs font-semibold ring-1 ring-inset",
+        "inline-flex h-6 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 text-xs font-semibold",
         m.tone,
         className,
       )}
     >
       <span className="relative flex size-1.5">
         {status === "new" && (
-          <span className={cn("absolute inline-flex size-full animate-ping rounded-full opacity-70", m.dot)} />
+          // The ping: a new order is the one thing on screen that's waiting.
+          <span className="absolute inline-flex size-full animate-ping rounded-full bg-saffron-500 opacity-80" />
         )}
         <span className={cn("relative inline-flex size-1.5 rounded-full", m.dot)} />
       </span>

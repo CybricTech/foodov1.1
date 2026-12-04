@@ -15,7 +15,16 @@ const OPTIONS: { value: ThemePreference; label: string; icon: LucideIcon }[] = [
  * Three-way appearance switch. `compact` is icon-only (sidebar footer);
  * the default shows labels (settings page).
  */
-export function ThemeToggle({ compact = false, className }: { compact?: boolean; className?: string }) {
+export function ThemeToggle({
+  compact = false,
+  onChrome = false,
+  className,
+}: {
+  compact?: boolean;
+  /** Sitting on the Leaf sidebar: white-on-Leaf instead of Ink-on-Cream. */
+  onChrome?: boolean;
+  className?: string;
+}) {
   const { preference, setPreference } = useTheme();
 
   return (
@@ -23,7 +32,8 @@ export function ThemeToggle({ compact = false, className }: { compact?: boolean;
       role="radiogroup"
       aria-label="Appearance"
       className={cn(
-        "relative grid grid-cols-3 gap-0.5 rounded-xl bg-ink-50 p-0.5 ring-1 ring-inset ring-ink-100",
+        "relative grid grid-cols-3 gap-0.5 rounded-xl p-0.5",
+        onChrome ? "bg-black/15 ring-1 ring-inset ring-white/10" : "bg-ink-50 ring-1 ring-inset ring-ink-100",
         className,
       )}
     >
@@ -41,9 +51,13 @@ export function ThemeToggle({ compact = false, className }: { compact?: boolean;
             className={cn(
               "flex items-center justify-center gap-1.5 rounded-[10px] text-xs font-medium transition-all duration-200 ease-out",
               compact ? "h-8" : "h-9 px-3",
-              active
-                ? "bg-surface text-ink-900 shadow-card"
-                : "text-ink-500 hover:text-ink-900",
+              onChrome
+                ? active
+                  ? "bg-white/15 text-white"
+                  : "text-white/60 hover:text-white"
+                : active
+                  ? "bg-surface text-ink-900 shadow-card ring-1 ring-ink-100"
+                  : "text-ink-500 hover:text-ink-900",
             )}
           >
             <Icon size={14} strokeWidth={2} aria-hidden />

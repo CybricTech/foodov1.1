@@ -33,15 +33,17 @@ export function formatKobo(kobo: number): string {
 }
 
 /**
- * Format an NGN amount as a human-readable string.
- * e.g., 2500 → "₦2,500.00"
+ * Format an NGN amount the way the brand book writes it: ₦13,000 for whole
+ * naira, ₦9,567.50 only when there are kobo.
+ * e.g., 2500 → "₦2,500", 2500.5 → "₦2,500.50"
  */
 export function formatNGN(ngn: number): string {
+  const whole = Math.round(ngn * 100) % 100 === 0;
   return new Intl.NumberFormat("en-NG", {
     style: "currency",
     currency: "NGN",
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
+    minimumFractionDigits: whole ? 0 : 2,
+    maximumFractionDigits: whole ? 0 : 2,
   }).format(ngn);
 }
 

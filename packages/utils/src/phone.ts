@@ -62,12 +62,13 @@ export function isValidNigerianPhone(phone: string): boolean {
 }
 
 /**
- * Format a phone number for display (e.g., +234 801 234 5678).
+ * Format a Nigerian number the way the brand book writes it: 0803 555 0142.
+ * Anything that isn't a +234 mobile number is returned as given.
  */
 export function formatPhoneDisplay(e164: string): string {
   if (!e164.startsWith("+234") || e164.length !== 14) return e164;
-  const local = e164.slice(4); // 10 digits
-  return `+234 ${local.slice(0, 3)} ${local.slice(3, 6)} ${local.slice(6)}`;
+  const local = `0${e164.slice(4)}`; // 11 digits
+  return `${local.slice(0, 4)} ${local.slice(4, 7)} ${local.slice(7)}`;
 }
 
 /**

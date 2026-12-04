@@ -60,6 +60,10 @@ export interface ThemeColors {
   /** Focus ring. */
   focus: string;
 
+  /** App chrome: the Leaf sidebar. Text on it is white / Cream. */
+  chrome: string;
+  chromeRaised: string;
+
   ink: Scale<InkStep>;
   leaf: Scale<HueStep>;
   pepper: Scale<HueStep>;
@@ -91,6 +95,9 @@ export const light: ThemeColors = {
   onInverse: brand.cream,
 
   focus: brand.leaf500,
+
+  chrome: brand.leaf700,
+  chromeRaised: "#0F6A50",
 
   ink: {
     25: "#FCFAF6",
@@ -180,6 +187,9 @@ export const dark: ThemeColors = {
   onInverse: "#0E1A15",
 
   focus: "#5CC79C",
+
+  chrome: "#0B1E17",
+  chromeRaised: "#112A21",
 
   ink: {
     25: "#111D18",

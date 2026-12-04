@@ -7,9 +7,11 @@ export type ButtonSize = "sm" | "md" | "lg";
 const VARIANTS: Record<ButtonVariant, string> = {
   /** Leaf. The one main action on a screen. */
   primary: "bg-brand text-on-brand hover:bg-brand-hover active:bg-brand-active",
+  /** Leaf outline (brand book: "View details", "Decline"). */
   secondary:
-    "bg-surface text-ink-900 ring-1 ring-inset ring-ink-200 hover:bg-ink-50 hover:ring-ink-300 active:bg-ink-100",
-  ghost: "text-ink-700 hover:bg-ink-50 hover:text-ink-900 active:bg-ink-100",
+    "bg-surface text-leaf-700 ring-1 ring-inset ring-leaf-700/80 hover:bg-leaf-50 active:bg-leaf-100",
+  /** Leaf text only (brand book: "Skip"). */
+  ghost: "text-leaf-700 hover:bg-leaf-50 active:bg-leaf-100",
   /** Pepper. Cancelling, deleting, refunding. */
   destructive: "bg-danger text-on-danger hover:bg-danger-hover",
   /** Saffron with Ink text. Marketing calls to action only. */
@@ -39,7 +41,8 @@ export function buttonClasses({
     "relative inline-flex select-none items-center justify-center whitespace-nowrap font-semibold",
     "transition-[background-color,box-shadow,color,transform] duration-150 ease-out active:scale-[0.98]",
     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-surface",
-    "disabled:pointer-events-none disabled:opacity-50 aria-busy:opacity-100",
+    // Disabled reads as Line, not as a faded version of itself (brand book).
+    "disabled:pointer-events-none disabled:bg-ink-100 disabled:text-ink-400 disabled:ring-transparent disabled:shadow-none",
     VARIANTS[variant],
     SIZES[size],
     className,
@@ -54,9 +57,10 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(function 
     <button
       ref={ref}
       type={type}
-      disabled={disabled || loading}
+      disabled={disabled}
+      aria-disabled={loading || undefined}
       aria-busy={loading || undefined}
-      className={buttonClasses({ variant, size, className })}
+      className={buttonClasses({ variant, size, className: cn(loading && "pointer-events-none", className) })}
       {...rest}
     >
       {loading && (

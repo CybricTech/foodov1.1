@@ -155,16 +155,16 @@ const COLUMN_CONFIG: Record<
   }
 > = {
   new: {
-    label: "New Orders",
+    label: "New",
     accentBg: "bg-saffron-50",
     accentText: "text-saffron-600",
     accentBorder: "border-saffron-200",
-    badgeBg: "bg-saffron-500",
-    badgeText: "text-white",
+    badgeBg: "bg-accent",
+    badgeText: "text-on-accent",
     dotColor: "bg-saffron-500",
   },
   in_progress: {
-    label: "In Progress",
+    label: "In progress",
     accentBg: "bg-leaf-50",
     accentText: "text-leaf-600",
     accentBorder: "border-leaf-200",
@@ -173,7 +173,7 @@ const COLUMN_CONFIG: Record<
     dotColor: "bg-brand",
   },
   in_transit: {
-    label: "In Transit",
+    label: "Out for delivery",
     accentBg: "bg-info-50",
     accentText: "text-info-600",
     accentBorder: "border-info-200",
@@ -182,7 +182,7 @@ const COLUMN_CONFIG: Record<
     dotColor: "bg-info-500",
   },
   completed: {
-    label: "Completed",
+    label: "Done",
     accentBg: "bg-success-50",
     accentText: "text-success-600",
     accentBorder: "border-success-200",
@@ -1275,7 +1275,7 @@ function FrontlineOrderCard({
                     const v = parseInt(e.target.value, 10);
                     setConfirmMinutes(Number.isFinite(v) ? Math.min(240, Math.max(1, v)) : 1);
                   }}
-                  className="w-14 text-center text-xl font-extrabold text-ink-900 border-b-2 border-ink-200 focus:outline-none focus:border-saffron-500 tabular-nums"
+                  className="w-14 text-center text-xl font-extrabold text-ink-900 border-b-2 border-ink-200 focus:outline-none focus:border-leaf-500 tabular-nums"
                 />
                 <span className="text-xs text-ink-500">min</span>
               </div>
@@ -1296,9 +1296,9 @@ function FrontlineOrderCard({
                   setShowConfirm(false);
                 }}
                 disabled={loading}
-                className="flex-1 bg-saffron-500 hover:bg-saffron-400 disabled:opacity-60 text-white text-xs font-semibold py-2 px-3 rounded-lg transition-colors duration-150 cursor-pointer"
+                className="flex-1 bg-brand hover:bg-brand-hover active:bg-brand-active disabled:bg-ink-100 disabled:text-ink-400 text-on-brand text-xs font-semibold py-2 px-3 rounded-lg transition-colors duration-150 cursor-pointer"
               >
-                {loading ? "Accepting…" : "Accept Order"}
+                {loading ? "Accepting…" : "Accept order"}
               </button>
               <button
                 onClick={() => setShowConfirm(false)}
@@ -1320,7 +1320,7 @@ function FrontlineOrderCard({
                 setShowConfirm(true);
               }}
               disabled={loading}
-              className="flex-1 bg-saffron-500 hover:bg-saffron-400 disabled:opacity-60 text-white text-xs font-semibold py-2 px-3 rounded-lg transition-colors duration-150 cursor-pointer"
+              className="flex-1 bg-brand hover:bg-brand-hover active:bg-brand-active disabled:bg-ink-100 disabled:text-ink-400 text-on-brand text-xs font-semibold py-2 px-3 rounded-lg transition-colors duration-150 cursor-pointer"
             >
               {loading ? "Updating…" : "Accept"}
             </button>

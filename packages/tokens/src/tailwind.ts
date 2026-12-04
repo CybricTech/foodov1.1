@@ -40,6 +40,8 @@ const SOLIDS = {
   "inverse-hover": "inverseHover",
   "on-inverse": "onInverse",
   focus: "focus",
+  chrome: "chrome",
+  "chrome-raised": "chromeRaised",
 } as const satisfies Record<string, keyof ThemeColors>;
 
 /** "#0D5C45" → "13 92 69" (space-separated channels for `rgb(var() / a)`). */
@@ -67,7 +69,9 @@ export function cssVariables(theme: ThemeColors): Record<string, string> {
 /** Elevation tokens: shadows read as tone in light, as a hairline in dark. */
 const shadows = {
   light: {
-    "--shadow-card": "0 1px 2px rgb(18 39 31 / 0.05), 0 1px 3px rgb(18 39 31 / 0.06)",
+    // Brand book: elevation by tone first. Cards sit on Cream with a Line
+    // border and no shadow; the one soft shadow is for overlays.
+    "--shadow-card": "0 0 #0000",
     "--shadow-overlay":
       "0 2px 6px rgb(18 39 31 / 0.06), 0 16px 40px -12px rgb(18 39 31 / 0.22)",
   },
@@ -98,6 +102,7 @@ export const foodoColors = {
   inverse: { DEFAULT: v("inverse"), hover: v("inverse-hover") },
   "on-inverse": v("on-inverse"),
   focus: v("focus"),
+  chrome: { DEFAULT: v("chrome"), raised: v("chrome-raised") },
   ink: scaleColors("ink"),
   leaf: scaleColors("leaf"),
   /** Success is Leaf (approved 3 Dec 2026): same variables, clearer intent. */

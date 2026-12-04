@@ -8,6 +8,22 @@ html {
   scroll-behavior: smooth;
 }
 
+/* Form fields take the theme's surface, not the browser's own grey, wherever
+   a component doesn't set a background. In the base layer so any bg-* class
+   still wins. */
+@layer base {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
+  textarea,
+  select {
+    background-color: rgb(var(--c-surface));
+    color: rgb(var(--c-ink-900));
+  }
+  input::placeholder,
+  textarea::placeholder {
+    color: rgb(var(--c-ink-400));
+  }
+}
+
 /*
   Global CSS variables. Colours come from @foodo/tokens (injected by the
   Tailwind preset as --c-*), so these only alias them.

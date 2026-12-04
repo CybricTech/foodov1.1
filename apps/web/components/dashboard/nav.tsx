@@ -46,6 +46,19 @@ function getInitials(name: string): string {
     .slice(0, 2);
 }
 
+/**
+ * The Saffron ping (brand book, logo): the mark of "this one". Here it marks
+ * the page you're on, the same dot that follows the wordmark.
+ */
+function Ping({ className }: { className?: string }) {
+  return <span aria-hidden className={cn("size-1.5 rounded-full bg-accent", className)} />;
+}
+
+/**
+ * Merchant navigation. Desktop: a Leaf sidebar with the reversed wordmark, the
+ * brand's own ground (Leaf carries the brand; Cream is the page). Mobile: a
+ * light tab bar, the active tab marked by the ping.
+ */
 export function DashboardNav({ restaurantId: _restaurantId, userName, role: _role }: DashboardNavProps) {
   const pathname = usePathname();
   const router = useRouter();
@@ -56,105 +69,109 @@ export function DashboardNav({ restaurantId: _restaurantId, userName, role: _rol
     router.replace("/dashboard/login");
   }
 
+  const isActive = (item: (typeof NAV_ITEMS)[number]) =>
+    item.exact ? pathname === item.href : pathname.startsWith(item.href);
+
   return (
     <>
       {/* ── Desktop sidebar ─────────────────────────────────────────────── */}
-      <nav className="hidden md:flex flex-col fixed left-0 top-0 bottom-0 w-60 bg-surface border-r border-ink-100 z-30">
+      <nav
+        aria-label="Main"
+        className="hidden md:flex flex-col fixed left-0 top-0 bottom-0 w-60 z-30 bg-chrome text-white dark:border-r dark:border-white/[0.06]"
+      >
+        {/* A soft light from the top, so the Leaf reads as a surface, not a flat fill. */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-x-0 top-0 h-64 bg-[radial-gradient(120%_100%_at_0%_0%,rgb(255_255_255/0.09),transparent_70%)]"
+        />
 
-        {/* Brand header */}
-        <div className="px-5 py-5 border-b border-ink-100">
-          <Logo className="h-6" />
+        <div className="relative px-6 pt-7 pb-6">
+          <Link href="/dashboard" aria-label="Foodo home" className="inline-flex rounded-md focus-visible:outline-white">
+            <Logo tone="reversed" className="h-[26px]" />
+          </Link>
         </div>
 
-        {/* Nav links */}
-        <div className="flex-1 overflow-y-auto py-3 px-3 space-y-0.5">
-          {NAV_ITEMS.map((item) => {
-            const isActive = item.exact
-              ? pathname === item.href
-              : pathname.startsWith(item.href);
-            const Icon = item.icon;
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={cn(
-                  "group flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors duration-150 cursor-pointer",
-                  isActive
-                    ? "bg-leaf-50 text-leaf-600"
-                    : "text-ink-500 hover:bg-ink-50 hover:text-ink-900"
-                )}
-              >
-                <Icon
-                  size={17}
-                  strokeWidth={isActive ? 2.5 : 2}
-                  className="flex-shrink-0"
-                />
-                <span className="flex-1">{item.label}</span>
-                {isActive && (
-                  <span className="w-1.5 h-1.5 rounded-full bg-brand flex-shrink-0" />
-                )}
-              </Link>
-            );
-          })}
+        <div className="relative flex-1 overflow-y-auto px-3 pb-3">
+          <ul className="space-y-0.5">
+            {NAV_ITEMS.map((item) => {
+              const active = isActive(item);
+              const Icon = item.icon;
+              return (
+                <li key={item.href}>
+                  <Link
+                    href={item.href}
+                    aria-current={active ? "page" : undefined}
+                    className={cn(
+                      "group flex h-10 items-center gap-3 rounded-xl px-3 text-[15px] transition-colors duration-150 ease-out",
+                      active
+                        ? "bg-white/[0.12] font-semibold text-white"
+                        : "font-medium text-white/70 hover:bg-white/[0.06] hover:text-white",
+                    )}
+                  >
+                    <Icon size={18} strokeWidth={active ? 2.25 : 2} className="flex-shrink-0" />
+                    <span className="flex-1">{item.label}</span>
+                    {active && <Ping />}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
         </div>
 
-        {/* User profile + sign out */}
-        <div className="px-3 pt-3 pb-4 border-t border-ink-100 space-y-0.5">
-          <ThemeToggle compact className="mx-1 mb-2" />
-          {/* User row */}
-          <div className="flex items-center gap-3 px-3 py-2.5">
-            <div className="w-7 h-7 rounded-full bg-leaf-100 flex items-center justify-center flex-shrink-0">
-              <span className="text-[11px] font-bold text-leaf-600 leading-none">
-                {getInitials(userName)}
-              </span>
-            </div>
-            <p className="text-sm font-medium text-ink-700 truncate flex-1">{userName}</p>
+        {/* Account */}
+        <div className="relative space-y-3 border-t border-white/10 px-3 pt-4 pb-5">
+          <ThemeToggle compact onChrome className="mx-1" />
+          <div className="flex items-center gap-3 px-2">
+            <span className="flex size-8 flex-shrink-0 items-center justify-center rounded-full bg-accent font-display text-[13px] font-extrabold text-on-accent">
+              {getInitials(userName)}
+            </span>
+            <p className="min-w-0 flex-1 truncate text-sm font-medium text-white/90">{userName}</p>
+            <button
+              onClick={handleSignOut}
+              aria-label="Sign out"
+              title="Sign out"
+              className="flex size-8 flex-shrink-0 items-center justify-center rounded-lg text-white/60 transition-colors duration-150 hover:bg-white/10 hover:text-white cursor-pointer"
+            >
+              <LogOut size={16} strokeWidth={2} />
+            </button>
           </div>
-          {/* Sign out */}
-          <button
-            onClick={handleSignOut}
-            className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-ink-400 hover:bg-pepper-100 hover:text-pepper-500 transition-colors duration-150 cursor-pointer"
-          >
-            <LogOut size={17} strokeWidth={2} className="flex-shrink-0" />
-            Sign out
-          </button>
         </div>
       </nav>
 
-      {/* ── Mobile bottom nav — all items except Settings ───────────────── */}
-      <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-surface border-t border-ink-100 z-30 flex">
+      {/* ── Mobile tab bar — everything except Settings ─────────────────── */}
+      <nav
+        aria-label="Main"
+        className="md:hidden fixed bottom-0 left-0 right-0 z-30 flex border-t border-ink-100 bg-surface/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl"
+      >
         {NAV_ITEMS.filter((item) => item.href !== "/dashboard/settings").map((item) => {
-          const isActive = item.exact
-            ? pathname === item.href
-            : pathname.startsWith(item.href);
+          const active = isActive(item);
           const Icon = item.icon;
           return (
             <Link
               key={item.href}
               href={item.href}
+              aria-current={active ? "page" : undefined}
               className={cn(
-                "flex-1 flex flex-col items-center justify-center py-3 gap-0.5 cursor-pointer transition-colors duration-150 relative",
-                isActive ? "text-leaf-600" : "text-ink-400"
+                "relative flex flex-1 flex-col items-center justify-center gap-1 pt-2.5 pb-2 transition-colors duration-150",
+                active ? "text-leaf-700" : "text-ink-400",
               )}
             >
-              {isActive && (
-                <span className="absolute top-0 left-1/2 -translate-x-1/2 w-5 h-0.5 rounded-full bg-brand" />
-              )}
-              <Icon size={19} strokeWidth={isActive ? 2.5 : 1.75} />
-              <span className="text-[9px] font-semibold">{item.label}</span>
+              <Icon size={20} strokeWidth={active ? 2.25 : 1.75} />
+              <span className="text-[10px] font-semibold">{item.label}</span>
+              {active && <Ping className="absolute top-1" />}
             </Link>
           );
         })}
       </nav>
 
-      {/* ── Floating settings gear — home page only, mobile only ─────────── */}
+      {/* ── Settings — home page only, mobile only ──────────────────────── */}
       {pathname === "/dashboard" && (
         <Link
           href="/dashboard/settings"
-          className="md:hidden fixed bottom-[72px] right-4 z-40 w-11 h-11 bg-surface rounded-full shadow-lg border border-ink-100 flex items-center justify-center transition-transform active:scale-90"
+          className="md:hidden fixed bottom-[76px] right-4 z-40 flex size-11 items-center justify-center rounded-full border border-ink-100 bg-surface shadow-overlay transition-transform active:scale-95"
           aria-label="Settings"
         >
-          <Settings size={20} strokeWidth={1.75} className="text-ink-500" />
+          <Settings size={20} strokeWidth={1.75} className="text-ink-600" />
         </Link>
       )}
     </>
