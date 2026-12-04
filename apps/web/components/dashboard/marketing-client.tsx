@@ -2,1273 +2,1167 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createBrowserClient } from "@/lib/supabase/client";
-import { formatKobo } from "@foodo/utils";
-import {
-  DISCOUNT_TYPE_LABELS,
-  type DiscountType,
-  type DiscountTrigger,
-  type DeliveryZone,
-} from "@foodo/utils";
+import { formatKobo, type DeliveryZone } from "@foodo/utils";
 import { cn } from "@foodo/ui";
 import {
-  Megaphone,
-  Plus,
-  Tag,
-  Clock,
+  Bike,
+  Check,
+  ChevronDown,
+  Copy,
+  Loader2,
+  MapPin,
+  MessageCircle,
+  Pause,
   Pencil,
-  Trash2,
-  Power,
+  Percent,
+  Play,
+  Plus,
+  RotateCcw,
+  Search,
   Sparkles,
   X,
-  Ticket,
-  Percent,
-  BadgePercent,
-  Truck,
-  MessageSquare,
-  AlertTriangle,
-  CheckCircle2,
-  Send,
-  MapPin,
-  Loader2,
-  Search,
-  Stamp,
 } from "lucide-react";
 import type { Discount, Json, LoyaltyProgram } from "@foodo/database";
-import { LoyaltyConfig, type LoyaltyMenuItem } from "@/components/dashboard/loyalty-config";
+import {
+  LoyaltyConfig,
+  type LoyaltyMenuItem,
+  type LoyaltyStanding,
+} from "@/components/dashboard/loyalty-config";
+import {
+  STATUS_LABEL,
+  offerGroup,
+  offerHeadline,
+  offerRowLine,
+  offerSentences,
+  offerShareText,
+  offerStatus,
+  offerTemplates,
+  type OfferFacts,
+  type OfferResult,
+  type OfferStatus,
+} from "@/lib/marketing/offer-insights";
 
 interface MarketingClientProps {
   restaurantId: string;
+  restaurantName: string;
+  storeUrl: string | null;
   initialDiscounts: Discount[];
-  senderStatus: "pending" | "approved" | "rejected" | null;
-  senderName: string | null;
-  customerCounts: {
-    all: number;
-    inactive30: number;
-    vip: number;
-  };
+  results: Record<string, OfferResult>;
+  month: { orders: number; salesKobo: number };
   loyaltyProgram: LoyaltyProgram | null;
+  standing: LoyaltyStanding | null;
   menuItems: LoyaltyMenuItem[];
+  now: number;
 }
 
-const INPUT_CLS =
-  "w-full px-3.5 py-2.5 rounded-xl border border-ink-200 text-sm focus:outline-none focus:border-leaf-500 bg-surface";
-
-/* ------------------------------------------------------------------ */
-/*  Status derivation                                                   */
-/* ------------------------------------------------------------------ */
-
-type DiscountStatus = "active" | "paused" | "scheduled" | "expired" | "used_up" | "archived";
-
-function deriveStatus(d: Discount, now = new Date()): DiscountStatus {
-  if (d.archived_at) return "archived";
-  if (!d.is_active) return "paused";
-  if (d.ends_at && now > new Date(d.ends_at)) return "expired";
-  if (d.starts_at && now < new Date(d.starts_at)) return "scheduled";
-  if (d.usage_limit_total !== null && d.times_redeemed >= d.usage_limit_total) {
-    return "used_up";
-  }
-  return "active";
-}
-
-const STATUS_STYLES: Record<DiscountStatus, string> = {
-  active: "bg-success-100 text-success-700",
-  paused: "bg-ink-100 text-ink-500",
-  scheduled: "bg-leaf-50 text-leaf-700",
-  expired: "bg-pepper-100 text-pepper-600",
-  used_up: "bg-saffron-100 text-saffron-700",
-  archived: "bg-ink-100 text-ink-400",
-};
-
-const STATUS_LABELS: Record<DiscountStatus, string> = {
-  active: "Active",
-  paused: "Paused",
-  scheduled: "Scheduled",
-  expired: "Expired",
-  used_up: "Used up",
-  archived: "Archived",
-};
-
-const TYPE_ICONS: Record<DiscountType, typeof Percent> = {
-  percentage: Percent,
-  fixed: BadgePercent,
-  free_delivery: Truck,
-};
-
-/* ------------------------------------------------------------------ */
-/*  Helpers                                                             */
-/* ------------------------------------------------------------------ */
-
-function describeValue(d: Discount): string {
-  switch (d.type as DiscountType) {
-    case "percentage":
-      return `${d.value ?? 0}% off${
-        d.max_discount_kobo ? ` (max ${formatKobo(d.max_discount_kobo)})` : ""
-      }`;
-    case "fixed":
-      return `${formatKobo(d.value ?? 0)} off`;
-    case "free_delivery":
-      return "Free delivery";
-    default:
-      return "";
-  }
-}
-
-function toDatetimeLocal(iso: string | null): string {
-  if (!iso) return "";
-  const d = new Date(iso);
-  const off = d.getTimezoneOffset();
-  return new Date(d.getTime() - off * 60_000).toISOString().slice(0, 16);
-}
+const naira = (kobo: number) => formatKobo(Math.round(kobo / 100) * 100);
+const plural = (n: number, one: string, many = `${one}s`) => `${n.toLocaleString()} ${n === 1 ? one : many}`;
 
 function generateCode(): string {
   const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   let out = "";
-  for (let i = 0; i < 8; i++) {
-    out += chars[Math.floor(Math.random() * chars.length)];
-  }
+  for (let i = 0; i < 8; i++) out += chars[Math.floor(Math.random() * chars.length)];
   return out;
 }
 
+/** The form opens in one of three ways. */
+type FormIntent =
+  | { kind: "new"; seed?: Partial<OfferFacts> }
+  | { kind: "edit"; discount: Discount }
+  | { kind: "again"; seed: Partial<OfferFacts> };
+
 /* ------------------------------------------------------------------ */
-/*  Main component                                                      */
+/*  Page                                                                */
 /* ------------------------------------------------------------------ */
 
 export function MarketingClient({
   restaurantId,
+  restaurantName,
+  storeUrl,
   initialDiscounts,
-  senderStatus,
-  senderName,
-  customerCounts,
+  results,
+  month,
   loyaltyProgram,
+  standing,
   menuItems,
+  now,
 }: MarketingClientProps) {
   const supabase = useMemo(() => createBrowserClient(), []);
   const [discounts, setDiscounts] = useState<Discount[]>(initialDiscounts);
-  const [editing, setEditing] = useState<Discount | null>(null);
-  const [creating, setCreating] = useState(false);
-  const [busyId, setBusyId] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<"offers" | "loyalty" | "sms">("offers");
+  const [tab, setTab] = useState<"offers" | "stamps">("offers");
+  const [openId, setOpenId] = useState<string | null>(null);
+  const [form, setForm] = useState<FormIntent | null>(null);
+  const [showEnded, setShowEnded] = useState(false);
+  const [busy, setBusy] = useState(false);
 
-  // ── Realtime: keep the list in sync across staff/devices ──────────
+  // Keep the list in sync across staff and devices.
   useEffect(() => {
     const channel = supabase
       .channel(`discounts-${restaurantId}`)
       .on(
         "postgres_changes",
-        {
-          event: "*",
-          schema: "public",
-          table: "discounts",
-          filter: `restaurant_id=eq.${restaurantId}`,
-        },
+        { event: "*", schema: "public", table: "discounts", filter: `restaurant_id=eq.${restaurantId}` },
         (payload) => {
           if (payload.eventType === "INSERT") {
-            setDiscounts((prev) => {
-              const row = payload.new as Discount;
-              if (prev.some((d) => d.id === row.id)) return prev;
-              return [row, ...prev];
-            });
+            const row = payload.new as Discount;
+            setDiscounts((prev) => (prev.some((d) => d.id === row.id) ? prev : [row, ...prev]));
           } else if (payload.eventType === "UPDATE") {
-            setDiscounts((prev) =>
-              prev.map((d) =>
-                d.id === (payload.new as Discount).id
-                  ? (payload.new as Discount)
-                  : d
-              )
-            );
+            const row = payload.new as Discount;
+            setDiscounts((prev) => prev.map((d) => (d.id === row.id ? row : d)));
           } else if (payload.eventType === "DELETE") {
-            setDiscounts((prev) =>
-              prev.filter((d) => d.id !== (payload.old as Discount).id)
-            );
+            const id = (payload.old as Discount).id;
+            setDiscounts((prev) => prev.filter((d) => d.id !== id));
           }
-        }
+        },
       )
       .subscribe();
-
     return () => {
       channel.unsubscribe();
     };
   }, [restaurantId, supabase]);
 
-  async function toggleActive(d: Discount) {
-    setBusyId(d.id);
-    setDiscounts((prev) =>
-      prev.map((x) => (x.id === d.id ? { ...x, is_active: !x.is_active } : x))
-    );
-    const { error } = await supabase
-      .from("discounts")
-      .update({ is_active: !d.is_active })
-      .eq("id", d.id);
-    if (error) {
-      setDiscounts((prev) =>
-        prev.map((x) => (x.id === d.id ? { ...x, is_active: d.is_active } : x))
-      );
-    }
-    setBusyId(null);
+  const grouped = useMemo(() => {
+    const g = { live: [] as Discount[], upcoming: [] as Discount[], ended: [] as Discount[] };
+    for (const d of discounts) g[offerGroup(offerStatus(d, now))].push(d);
+    return g;
+  }, [discounts, now]);
+
+  async function update(d: Discount, patch: Partial<Discount>) {
+    setBusy(true);
+    setDiscounts((prev) => prev.map((x) => (x.id === d.id ? { ...x, ...patch } : x)));
+    const { error } = await supabase.from("discounts").update(patch).eq("id", d.id);
+    if (error) setDiscounts((prev) => prev.map((x) => (x.id === d.id ? d : x)));
+    setBusy(false);
+    return !error;
   }
 
-  // Archive (soft-delete) rather than hard-delete: the promo can no longer be
-  // used, but it stays — along with its redemptions and the orders that used it —
-  // so the history is never lost.
-  async function archive(d: Discount) {
-    if (
-      !window.confirm(
-        `Archive "${d.name}"? Customers can no longer use it, but its history and the orders that used it stay on record.`
-      )
-    ) {
-      return;
-    }
-    setBusyId(d.id);
-    const archivedAt = new Date().toISOString();
-    setDiscounts((prev) =>
-      prev.map((x) => (x.id === d.id ? { ...x, archived_at: archivedAt, is_active: false } : x))
-    );
-    const { error } = await supabase
-      .from("discounts")
-      .update({ archived_at: archivedAt, is_active: false })
-      .eq("id", d.id);
-    if (error) {
-      setDiscounts((prev) =>
-        prev.map((x) => (x.id === d.id ? { ...x, archived_at: null, is_active: d.is_active } : x))
-      );
-    }
-    setBusyId(null);
-  }
+  const open = discounts.find((d) => d.id === openId) ?? null;
+  const liveCount = grouped.live.length;
 
-  const activeCount = discounts.filter(
-    (d) => deriveStatus(d) === "active"
-  ).length;
+  const subtitle =
+    discounts.length === 0
+      ? "Deals that bring customers back."
+      : [
+          liveCount === 0 ? "No offers live right now" : `${plural(liveCount, "offer")} live`,
+          month.orders > 0 ? `${plural(month.orders, "order")} used one this month, worth ${naira(month.salesKobo)}` : null,
+        ]
+          .filter(Boolean)
+          .join(" · ");
 
   return (
-    <div className="md:p-6 pb-24">
-      {/* Header */}
-      <div className="bg-surface md:rounded-2xl border-b md:border border-ink-100">
-        <div className="px-4 py-4 flex flex-wrap gap-3 items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <span className="w-9 h-9 rounded-xl bg-leaf-50 flex items-center justify-center">
-              <Megaphone size={18} className="text-leaf-600" />
-            </span>
-            <div>
-              <h1 className="font-bold text-ink-900 text-lg leading-tight">
-                Marketing
-              </h1>
-              {activeTab === "offers" && (
-                <p className="text-xs text-ink-400">
-                  {discounts.length} offer{discounts.length === 1 ? "" : "s"} ·{" "}
-                  {activeCount} active
-                </p>
-              )}
-              {activeTab === "sms" && (
-                <p className="text-xs text-ink-400">
-                  {customerCounts.all} customer{customerCounts.all === 1 ? "" : "s"} reachable
-                </p>
-              )}
-            </div>
+    <div className="min-h-screen bg-canvas pb-28 md:pb-12">
+      <div className="mx-auto max-w-3xl px-4 md:px-8">
+        <header className="flex items-end justify-between gap-3 pt-5 pb-4 md:pt-8">
+          <div className="min-w-0">
+            <h1 className="font-display text-[28px] font-extrabold leading-[34px] tracking-[-0.02em] text-ink-900 md:text-[34px] md:leading-10">
+              Marketing
+            </h1>
+            <p className="mt-0.5 text-[14px] text-ink-500">
+              {tab === "offers" ? subtitle : "Reward the customers who keep coming back."}
+            </p>
           </div>
-          {activeTab === "offers" && (
+          {tab === "offers" && (
             <button
-              onClick={() => setCreating(true)}
-              className="text-sm text-white bg-brand px-4 py-2.5 rounded-xl hover:bg-brand-hover transition-colors font-medium flex items-center gap-1.5"
+              onClick={() => setForm({ kind: "new" })}
+              className="flex h-10 flex-shrink-0 items-center gap-1.5 rounded-full bg-brand px-4 text-[14px] font-semibold text-on-brand transition-colors hover:bg-brand-hover cursor-pointer"
             >
-              <Plus size={16} /> New offer
+              <Plus size={17} /> New offer
             </button>
           )}
-        </div>
+        </header>
 
-        {/* Tabs */}
-        <div className="flex border-t border-ink-100 px-4">
-          <button
-            onClick={() => setActiveTab("offers")}
-            className={cn(
-              "py-2.5 px-1 mr-5 text-sm font-medium border-b-2 transition-colors",
-              activeTab === "offers"
-                ? "border-leaf-600 text-leaf-700"
-                : "border-transparent text-ink-400 hover:text-ink-700"
-            )}
-          >
-            Offers
-          </button>
-          <button
-            onClick={() => setActiveTab("loyalty")}
-            className={cn(
-              "py-2.5 px-1 mr-5 text-sm font-medium border-b-2 transition-colors flex items-center gap-1.5",
-              activeTab === "loyalty"
-                ? "border-leaf-600 text-leaf-700"
-                : "border-transparent text-ink-400 hover:text-ink-700"
-            )}
-          >
-            <Stamp size={14} />
-            Loyalty
-          </button>
-          <button
-            onClick={() => setActiveTab("sms")}
-            className={cn(
-              "py-2.5 px-1 text-sm font-medium border-b-2 transition-colors flex items-center gap-1.5",
-              activeTab === "sms"
-                ? "border-leaf-600 text-leaf-700"
-                : "border-transparent text-ink-400 hover:text-ink-700"
-            )}
-          >
-            <MessageSquare size={14} />
-            SMS Campaigns
-          </button>
-        </div>
-      </div>
-
-      {/* Offers tab */}
-      {activeTab === "offers" && (
-        <>
-          {discounts.length === 0 ? (
-            <div className="mt-10 flex flex-col items-center text-center px-6">
-              <span className="w-14 h-14 rounded-2xl bg-leaf-50 flex items-center justify-center mb-4">
-                <Sparkles size={24} className="text-leaf-600" />
-              </span>
-              <h2 className="font-bold text-ink-900">No offers yet</h2>
-              <p className="text-sm text-ink-400 mt-1 max-w-xs">
-                Create a promo code or a time-based discount to bring customers back
-                and grow orders.
-              </p>
-              <button
-                onClick={() => setCreating(true)}
-                className="mt-5 text-sm text-white bg-brand px-5 py-2.5 rounded-xl hover:bg-brand-hover transition-colors font-medium flex items-center gap-1.5"
-              >
-                <Plus size={16} /> Create your first offer
-              </button>
-            </div>
-          ) : (
-            <div className="px-4 md:px-0 mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-              {discounts.map((d) => {
-                const status = deriveStatus(d);
-                const TypeIcon = TYPE_ICONS[d.type as DiscountType] ?? Tag;
-                return (
-                  <div
-                    key={d.id}
-                    className="bg-surface rounded-2xl border border-ink-100 p-4 flex flex-col gap-3"
-                  >
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        <span className="w-9 h-9 rounded-xl bg-ink-50 flex items-center justify-center flex-shrink-0">
-                          <TypeIcon size={17} className="text-ink-600" />
-                        </span>
-                        <div className="min-w-0">
-                          <p className="font-semibold text-ink-900 text-sm truncate">
-                            {d.name}
-                          </p>
-                          <p className="text-xs text-ink-400">
-                            {describeValue(d)}
-                          </p>
-                        </div>
-                      </div>
-                      <span
-                        className={cn(
-                          "text-[11px] font-semibold px-2 py-0.5 rounded-full flex-shrink-0",
-                          STATUS_STYLES[status]
-                        )}
-                      >
-                        {STATUS_LABELS[status]}
-                      </span>
-                    </div>
-
-                    {/* Meta row */}
-                    <div className="flex flex-wrap gap-1.5">
-                      {d.trigger === "code" && d.code ? (
-                        <span className="inline-flex items-center gap-1 text-[11px] font-medium text-leaf-700 bg-leaf-50 px-2 py-0.5 rounded-md font-mono">
-                          <Ticket size={12} /> {d.code}
-                        </span>
-                      ) : (
-                        <span className="inline-flex items-center gap-1 text-[11px] font-medium text-ink-500 bg-ink-50 px-2 py-0.5 rounded-md">
-                          <Clock size={12} /> Automatic
-                        </span>
-                      )}
-                      {d.min_order_kobo > 0 && (
-                        <span className="text-[11px] font-medium text-ink-500 bg-ink-50 px-2 py-0.5 rounded-md">
-                          Min {formatKobo(d.min_order_kobo)}
-                        </span>
-                      )}
-                      {d.fulfillment_type && (
-                        <span className="text-[11px] font-medium text-ink-500 bg-ink-50 px-2 py-0.5 rounded-md capitalize">
-                          {d.fulfillment_type} only
-                        </span>
-                      )}
-                      {d.type === "free_delivery" && Array.isArray(d.delivery_zones) && d.delivery_zones.length > 0 && (
-                        <span className="inline-flex items-center gap-1 text-[11px] font-medium text-ink-500 bg-ink-50 px-2 py-0.5 rounded-md">
-                          <MapPin size={12} /> {d.delivery_zones.length} area{d.delivery_zones.length > 1 ? "s" : ""}
-                        </span>
-                      )}
-                      {d.type === "free_delivery" && d.free_delivery_dispatch && (
-                        <span className={cn(
-                          "inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-md",
-                          d.free_delivery_dispatch === "own_rider"
-                            ? "text-success-700 bg-success-50"
-                            : "text-leaf-700 bg-leaf-50"
-                        )}>
-                          {d.free_delivery_dispatch === "own_rider" ? <Truck size={12} /> : <Sparkles size={12} />}
-                          {d.free_delivery_dispatch === "own_rider" ? "Own rider" : "Platform-funded"}
-                        </span>
-                      )}
-                    </div>
-
-                    {/* Usage */}
-                    <div className="text-[11px] text-ink-400">
-                      {d.times_redeemed} used
-                      {d.usage_limit_total !== null &&
-                        ` of ${d.usage_limit_total}`}
-                      {d.ends_at &&
-                        ` · ends ${new Date(d.ends_at).toLocaleDateString("en-NG", {
-                          day: "numeric",
-                          month: "short",
-                        })}`}
-                    </div>
-
-                    {/* Actions — archived promos are read-only history */}
-                    {status === "archived" ? (
-                      <div className="pt-1 border-t border-ink-50 text-[11px] text-ink-400">
-                        Archived
-                        {d.archived_at
-                          ? ` ${new Date(d.archived_at).toLocaleDateString("en-NG", {
-                              day: "numeric",
-                              month: "short",
-                              year: "numeric",
-                            })}`
-                          : ""}{" "}
-                        · kept for history
-                      </div>
-                    ) : (
-                      <div className="flex items-center gap-1.5 pt-1 border-t border-ink-50">
-                        <button
-                          onClick={() => toggleActive(d)}
-                          disabled={busyId === d.id}
-                          className={cn(
-                            "flex-1 text-xs font-medium px-2.5 py-2 rounded-lg flex items-center justify-center gap-1.5 transition-colors disabled:opacity-50",
-                            d.is_active
-                              ? "text-ink-600 hover:bg-ink-50"
-                              : "text-success-700 hover:bg-success-100"
-                          )}
-                        >
-                          <Power size={13} />
-                          {d.is_active ? "Pause" : "Resume"}
-                        </button>
-                        <button
-                          onClick={() => setEditing(d)}
-                          disabled={busyId === d.id}
-                          className="flex-1 text-xs font-medium px-2.5 py-2 rounded-lg text-ink-600 hover:bg-ink-50 flex items-center justify-center gap-1.5 transition-colors disabled:opacity-50"
-                        >
-                          <Pencil size={13} /> Edit
-                        </button>
-                        <button
-                          onClick={() => archive(d)}
-                          disabled={busyId === d.id}
-                          className="text-xs font-medium px-2.5 py-2 rounded-lg text-pepper-600 hover:bg-pepper-100 flex items-center justify-center transition-colors disabled:opacity-50"
-                          aria-label="Archive offer"
-                        >
-                          <Trash2 size={13} />
-                        </button>
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </>
-      )}
-
-      {/* Loyalty tab — stamp-card program config */}
-      {activeTab === "loyalty" && (
-        <LoyaltyConfig restaurantId={restaurantId} initialProgram={loyaltyProgram} menuItems={menuItems} />
-      )}
-
-      {/* SMS Campaigns tab — gated "coming soon": the composer is previewed but
-          non-interactive until the discount/targeting work it depends on ships. */}
-      {activeTab === "sms" && (
-        <div className="relative">
-          <div className="pointer-events-none select-none opacity-40" aria-hidden="true">
-            <SmsComposer
-              senderStatus={senderStatus}
-              senderName={senderName}
-              customerCounts={customerCounts}
-            />
-          </div>
-          <div className="absolute inset-0 flex items-start justify-center px-4 pt-12 md:pt-16">
-            <div className="bg-surface border border-ink-200 rounded-2xl shadow-lg px-6 py-6 text-center max-w-sm">
-              <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-leaf-700 bg-leaf-50 px-2.5 py-1 rounded-full">
-                <Clock size={12} /> Coming soon
-              </span>
-              <h3 className="font-bold text-ink-900 mt-3">SMS Campaigns are almost here</h3>
-              <p className="text-sm text-ink-500 mt-1.5">
-                We&rsquo;re finishing the discount integration that powers targeted campaigns.
-                You&rsquo;ll be able to message your customers shortly.
-              </p>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {(creating || editing) && (
-        <DiscountForm
-          restaurantId={restaurantId}
-          discount={editing}
-          onClose={() => {
-            setCreating(false);
-            setEditing(null);
-          }}
-          onSaved={(saved) => {
-            setDiscounts((prev) => {
-              const exists = prev.some((d) => d.id === saved.id);
-              return exists
-                ? prev.map((d) => (d.id === saved.id ? saved : d))
-                : [saved, ...prev];
-            });
-            setCreating(false);
-            setEditing(null);
-          }}
-        />
-      )}
-    </div>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/*  SMS Campaign Composer                                               */
-/* ------------------------------------------------------------------ */
-
-type SmsAudience = "all" | "inactive_30" | "vip";
-
-interface SmsResult {
-  total: number;
-  sent: number;
-  failed: number;
-}
-
-function SmsComposer({
-  senderStatus,
-  senderName,
-  customerCounts,
-}: {
-  senderStatus: "pending" | "approved" | "rejected" | null;
-  senderName: string | null;
-  customerCounts: { all: number; inactive30: number; vip: number };
-}) {
-  const [audience, setAudience] = useState<SmsAudience>("all");
-  const [message, setMessage] = useState("");
-  const [sending, setSending] = useState(false);
-  const [result, setResult] = useState<SmsResult | null>(null);
-  const [error, setError] = useState("");
-  const [showConfirm, setShowConfirm] = useState(false);
-
-  const MAX_CHARS = 612;
-
-  const audienceCounts: Record<SmsAudience, number> = {
-    all: customerCounts.all,
-    inactive_30: customerCounts.inactive30,
-    vip: customerCounts.vip,
-  };
-  const recipientCount = audienceCounts[audience];
-
-  const charCount = message.length;
-  const smsCount = charCount === 0 ? 1 : Math.ceil(charCount / 160);
-
-  // Replace {name} with a sample for preview
-  const previewText = message.replace(/\{name\}/gi, "Ahmed");
-
-  async function handleSend() {
-    setShowConfirm(false);
-    setSending(true);
-    setError("");
-    setResult(null);
-
-    const res = await fetch("/api/dashboard/marketing/sms-campaign", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ audience, message }),
-    });
-
-    const data = await res.json().catch(() => ({}));
-    setSending(false);
-
-    if (!res.ok) {
-      setError(data.error ?? "Failed to send campaign. Please try again.");
-      return;
-    }
-
-    setResult(data);
-    setMessage("");
-  }
-
-  return (
-    <div className="px-4 md:px-0 mt-4 space-y-4">
-      {/* Sender status banner */}
-      {senderStatus === "approved" && senderName ? (
-        <div className="flex items-center gap-3 bg-success-50 border border-success-200 rounded-xl px-4 py-2.5">
-          <CheckCircle2 size={14} className="text-success-600 flex-shrink-0" />
-          <p className="text-xs text-success-700">
-            Sending as{" "}
-            <span className="font-semibold text-success-900">{senderName}</span>
-          </p>
-        </div>
-      ) : (
-        <div className="flex items-start gap-3 bg-jasmine-50 border border-jasmine-200 rounded-xl px-4 py-3">
-          <AlertTriangle size={16} className="text-jasmine-600 flex-shrink-0 mt-0.5" />
-          <div>
-            <p className="text-sm font-semibold text-jasmine-800">Sender ID not yet approved</p>
-            <p className="text-xs text-jasmine-700 mt-0.5">
-              Messages will arrive from our platform sender name. Contact support to register your own branded Sender ID.
-            </p>
-          </div>
-        </div>
-      )}
-
-      {/* Success result */}
-      {result && (
-        <div className="flex items-start gap-3 bg-success-50 border border-success-200 rounded-xl px-4 py-3">
-          <CheckCircle2 size={16} className="text-success-600 flex-shrink-0 mt-0.5" />
-          <div>
-            <p className="text-sm font-semibold text-success-800">Campaign sent</p>
-            <p className="text-xs text-success-700 mt-0.5">
-              {result.sent} delivered · {result.failed > 0 ? `${result.failed} failed · ` : ""}{result.total} total recipients
-            </p>
-          </div>
-        </div>
-      )}
-
-      {/* Audience picker */}
-      <div className="bg-surface rounded-2xl border border-ink-100 p-4">
-        <p className="text-xs font-medium text-ink-500 mb-3">Who receives this?</p>
-        <div className="space-y-2">
+        <div role="tablist" aria-label="Marketing" className="flex gap-2">
           {(
             [
-              { value: "all", label: "All customers", hint: "Everyone who has ordered from you" },
-              { value: "inactive_30", label: "Inactive 30+ days", hint: "Haven't placed an order in over a month" },
-              { value: "vip", label: "VIP customers", hint: "Loyal customers with 3 or more orders" },
-            ] as { value: SmsAudience; label: string; hint: string }[]
-          ).map((opt) => (
+              ["offers", "Offers"],
+              ["stamps", "Stamp card"],
+            ] as const
+          ).map(([key, label]) => (
             <button
-              key={opt.value}
-              onClick={() => setAudience(opt.value)}
+              key={key}
+              role="tab"
+              aria-selected={tab === key}
+              onClick={() => setTab(key)}
               className={cn(
-                "w-full flex items-center gap-3 px-3 py-2.5 rounded-xl border transition-colors text-left",
-                audience === opt.value
-                  ? "border-leaf-500 bg-leaf-50"
-                  : "border-ink-100 hover:bg-ink-50"
+                "flex h-9 items-center rounded-full px-4 text-[14px] font-semibold transition-colors cursor-pointer",
+                tab === key
+                  ? "bg-ink-900 text-canvas"
+                  : "bg-surface text-ink-700 ring-1 ring-inset ring-ink-200 hover:bg-ink-50",
               )}
             >
-              {/* Radio dot */}
-              <div
-                className={cn(
-                  "w-4 h-4 rounded-full border-2 flex items-center justify-center flex-shrink-0 transition-colors",
-                  audience === opt.value ? "border-leaf-500" : "border-ink-300"
-                )}
-              >
-                {audience === opt.value && (
-                  <div className="w-2 h-2 rounded-full bg-brand" />
-                )}
-              </div>
-              <div className="flex-1 min-w-0">
-                <p
-                  className={cn(
-                    "text-sm font-medium",
-                    audience === opt.value ? "text-leaf-700" : "text-ink-900"
-                  )}
-                >
-                  {opt.label}
-                </p>
-                <p className="text-[11px] text-ink-400">{opt.hint}</p>
-              </div>
-              <span
-                className={cn(
-                  "text-xs font-semibold px-2 py-0.5 rounded-full flex-shrink-0",
-                  audience === opt.value
-                    ? "bg-leaf-100 text-leaf-700"
-                    : "bg-ink-100 text-ink-500"
-                )}
-              >
-                {audienceCounts[opt.value]}
-              </span>
+              {label}
             </button>
           ))}
         </div>
-      </div>
 
-      {/* Message composer */}
-      <div className="bg-surface rounded-2xl border border-ink-100 p-4">
-        <div className="flex items-center justify-between mb-3">
-          <p className="text-xs font-medium text-ink-500">Message</p>
-          <span
-            className={cn(
-              "text-[11px] tabular-nums",
-              charCount > MAX_CHARS ? "text-pepper-600 font-semibold" : "text-ink-400"
-            )}
-          >
-            {charCount} / {MAX_CHARS} chars · {smsCount} SMS
-          </span>
-        </div>
-        <textarea
-          value={message}
-          onChange={(e) => setMessage(e.target.value)}
-          placeholder={`Hi {name}! We have a special offer just for you — use code SAVE20 for 20% off your next order. Valid today only!`}
-          rows={5}
-          maxLength={MAX_CHARS}
-          className="w-full px-3.5 py-2.5 rounded-xl border border-ink-200 text-sm focus:outline-none focus:border-leaf-500 bg-surface resize-none leading-relaxed"
-        />
-        <p className="text-[11px] text-ink-400 mt-2">
-          Use{" "}
-          <span className="font-mono bg-ink-50 px-1 rounded text-ink-700">
-            {"{name}"}
-          </span>{" "}
-          to personalize with the customer&rsquo;s first name. Each SMS is 160 characters.
-        </p>
-      </div>
-
-      {/* Live preview */}
-      {message && (
-        <div className="bg-ink-50 rounded-xl px-4 py-3">
-          <p className="text-[11px] font-medium text-ink-500 mb-1.5">
-            Preview · as seen by Ahmed
-          </p>
-          <p className="text-sm text-ink-700 leading-relaxed whitespace-pre-wrap">
-            {previewText}
-          </p>
-        </div>
-      )}
-
-      {/* Error */}
-      {error && (
-        <p className="text-sm text-pepper-600 bg-pepper-100 rounded-xl px-3 py-2.5">
-          {error}
-        </p>
-      )}
-
-      {/* Send button */}
-      <button
-        disabled={!message.trim() || charCount > MAX_CHARS || recipientCount === 0 || sending}
-        onClick={() => setShowConfirm(true)}
-        className="w-full py-3 bg-brand text-white font-semibold rounded-xl hover:bg-brand-hover disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center justify-center gap-2 text-sm"
-      >
-        {sending ? (
-          <>Sending…</>
+        {tab === "offers" ? (
+          discounts.length === 0 ? (
+            <EmptyOffers now={now} onPick={(seed) => setForm({ kind: "new", seed })} onOwn={() => setForm({ kind: "new" })} />
+          ) : (
+            <div className="mt-5 space-y-6">
+              {grouped.live.length > 0 && (
+                <OfferList title="Live" offers={grouped.live} results={results} now={now} onOpen={setOpenId} />
+              )}
+              {grouped.upcoming.length > 0 && (
+                <OfferList
+                  title="Coming up & paused"
+                  offers={grouped.upcoming}
+                  results={results}
+                  now={now}
+                  onOpen={setOpenId}
+                />
+              )}
+              {grouped.live.length === 0 && grouped.upcoming.length === 0 && (
+                <div className="rounded-3xl border border-ink-200/70 bg-surface px-6 py-8 text-center">
+                  <p className="text-[15px] font-semibold text-ink-900">Nothing running right now</p>
+                  <p className="mt-1 text-[14px] text-ink-500">Start a new offer, or run an old one again.</p>
+                </div>
+              )}
+              {grouped.ended.length > 0 && (
+                <section>
+                  <button
+                    onClick={() => setShowEnded((v) => !v)}
+                    aria-expanded={showEnded}
+                    className="flex items-center gap-1.5 text-[14px] font-semibold text-ink-600 hover:text-ink-900 cursor-pointer"
+                  >
+                    <ChevronDown size={17} className={cn("transition-transform", !showEnded && "-rotate-90")} />
+                    {plural(grouped.ended.length, "ended offer")}
+                  </button>
+                  {showEnded && (
+                    <div className="mt-2">
+                      <OfferList offers={grouped.ended} results={results} now={now} onOpen={setOpenId} />
+                    </div>
+                  )}
+                </section>
+              )}
+            </div>
+          )
         ) : (
-          <>
-            <Send size={15} />
-            Send to {recipientCount} customer{recipientCount === 1 ? "" : "s"}
-          </>
+          <LoyaltyConfig
+            restaurantId={restaurantId}
+            restaurantName={restaurantName}
+            storeUrl={storeUrl}
+            initialProgram={loyaltyProgram}
+            standing={standing}
+            menuItems={menuItems}
+          />
         )}
-      </button>
+      </div>
 
-      {recipientCount === 0 && (
-        <p className="text-xs text-center text-ink-400">
-          No customers in this segment yet.
-        </p>
+      {open && !form && (
+        <OfferSheet
+          offer={open}
+          result={results[open.id]}
+          now={now}
+          busy={busy}
+          restaurantName={restaurantName}
+          storeUrl={storeUrl}
+          onClose={() => setOpenId(null)}
+          onToggle={() => update(open, { is_active: !open.is_active })}
+          onEnd={async () => {
+            const ok = await update(open, { archived_at: new Date().toISOString(), is_active: false });
+            if (ok) setOpenId(null);
+          }}
+          onEdit={() => setForm({ kind: "edit", discount: open })}
+          onRunAgain={() =>
+            setForm({
+              kind: "again",
+              seed: {
+                ...open,
+                code: open.trigger === "code" ? generateCode() : null,
+                starts_at: null,
+                ends_at: null,
+              },
+            })
+          }
+        />
       )}
 
-      {/* Confirmation modal */}
-      {showConfirm && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-scrim/40 backdrop-blur-sm px-4"
-          onClick={() => setShowConfirm(false)}
-        >
-          <div
-            className="bg-surface rounded-2xl p-6 w-full max-w-sm shadow-xl"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="w-10 h-10 rounded-xl bg-leaf-50 flex items-center justify-center mb-4">
-              <MessageSquare size={20} className="text-leaf-600" />
-            </div>
-            <h3 className="font-bold text-ink-900 text-base">Send this campaign?</h3>
-            <p className="text-sm text-ink-500 mt-2 leading-relaxed">
-              This will send an SMS to{" "}
-              <span className="font-semibold text-ink-900">
-                {recipientCount} customer{recipientCount === 1 ? "" : "s"}
-              </span>
-              . This action cannot be undone.
-            </p>
-            <div className="mt-5 flex gap-3">
-              <button
-                onClick={() => setShowConfirm(false)}
-                className="flex-1 py-2.5 rounded-xl border border-ink-200 text-ink-600 font-medium text-sm hover:bg-ink-50 transition-colors"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={handleSend}
-                className="flex-1 py-2.5 rounded-xl bg-brand text-white font-semibold text-sm hover:bg-brand-hover transition-colors"
-              >
-                Send now
-              </button>
-            </div>
-          </div>
-        </div>
+      {form && (
+        <OfferForm
+          restaurantId={restaurantId}
+          intent={form}
+          now={now}
+          onClose={() => setForm(null)}
+          onSaved={(saved) => {
+            setDiscounts((prev) =>
+              prev.some((d) => d.id === saved.id) ? prev.map((d) => (d.id === saved.id ? saved : d)) : [saved, ...prev],
+            );
+            setForm(null);
+            setOpenId(saved.id);
+          }}
+        />
       )}
     </div>
   );
 }
 
 /* ------------------------------------------------------------------ */
-/*  Create / edit form (drawer-style modal)                             */
+/*  List                                                                */
 /* ------------------------------------------------------------------ */
 
-interface DiscountFormProps {
-  restaurantId: string;
-  discount: Discount | null;
-  onClose: () => void;
-  onSaved: (d: Discount) => void;
+function TypeIcon({ type, size = "md" }: { type: string; size?: "md" | "lg" }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={cn(
+        "flex flex-shrink-0 items-center justify-center rounded-2xl bg-leaf-50 text-leaf-700",
+        size === "lg" ? "size-12" : "size-10",
+      )}
+    >
+      {type === "percentage" ? (
+        <Percent size={size === "lg" ? 21 : 18} strokeWidth={2.25} />
+      ) : type === "fixed" ? (
+        <span className={cn("font-display font-extrabold", size === "lg" ? "text-[20px]" : "text-[17px]")}>₦</span>
+      ) : (
+        <Bike size={size === "lg" ? 22 : 19} strokeWidth={2} />
+      )}
+    </span>
+  );
 }
 
-function DiscountForm({
+function StatusPill({ status }: { status: OfferStatus }) {
+  return (
+    <span
+      className={cn(
+        "inline-flex flex-shrink-0 items-center gap-1.5 rounded-full px-2 py-0.5 text-[12px] font-semibold",
+        status === "live" && "bg-success-100 text-success-700",
+        status === "scheduled" && "bg-leaf-50 text-leaf-700",
+        status === "paused" && "bg-saffron-100 text-saffron-700",
+        (status === "expired" || status === "used_up" || status === "archived") && "bg-ink-100 text-ink-500",
+      )}
+    >
+      {status === "live" && <span className="size-1.5 rounded-full bg-current" />}
+      {STATUS_LABEL[status]}
+    </span>
+  );
+}
+
+function OfferList({
+  title,
+  offers,
+  results,
+  now,
+  onOpen,
+}: {
+  title?: string;
+  offers: Discount[];
+  results: Record<string, OfferResult>;
+  now: number;
+  onOpen: (id: string) => void;
+}) {
+  return (
+    <section>
+      {title && <h2 className="mb-2 text-[13px] font-semibold text-ink-500">{title}</h2>}
+      <ul className="overflow-hidden rounded-3xl border border-ink-200/70 bg-surface divide-y divide-ink-100">
+        {offers.map((d) => (
+          <OfferRow key={d.id} offer={d} result={results[d.id]} now={now} onOpen={() => onOpen(d.id)} />
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function OfferRow({
+  offer: d,
+  result,
+  now,
+  onOpen,
+}: {
+  offer: Discount;
+  result?: OfferResult;
+  now: number;
+  onOpen: () => void;
+}) {
+  const status = offerStatus(d, now);
+  const group = offerGroup(status);
+  return (
+    <li className="relative transition-colors hover:bg-ink-25">
+      {/* The whole row opens the offer; the copy button sits above it. */}
+      <button onClick={onOpen} aria-label={`Open ${d.name}`} className="absolute inset-0 cursor-pointer" />
+      <div className="pointer-events-none flex gap-3 px-4 py-3.5">
+        <TypeIcon type={d.type} />
+        <div className="min-w-0 flex-1">
+          <div className="flex items-start justify-between gap-2">
+            <p className="min-w-0 truncate text-[15px] font-semibold text-ink-900">{d.name}</p>
+            <StatusPill status={status} />
+          </div>
+          <p className="mt-0.5 text-[13px] leading-snug text-ink-500">{offerRowLine(d, status, now)}</p>
+          {d.trigger === "code" && d.code && group !== "ended" && (
+            <div className="pointer-events-auto relative mt-2 inline-flex">
+              <CopyCode code={d.code} />
+            </div>
+          )}
+          {result ? (
+            <p className="mt-2.5 border-t border-ink-100 pt-2.5 text-[13px] text-ink-600">
+              <span className="font-semibold text-ink-900">{plural(result.orders, "order")}</span>
+              {" · "}
+              <span className="font-semibold text-ink-900">{naira(result.salesKobo)}</span> sales
+              {" · "}
+              {naira(result.offKobo)} off
+            </p>
+          ) : (
+            group !== "upcoming" && (
+              <p className="mt-2.5 border-t border-ink-100 pt-2.5 text-[13px] text-ink-400">No orders yet</p>
+            )
+          )}
+        </div>
+      </div>
+    </li>
+  );
+}
+
+function CopyCode({ code, large }: { code: string; large?: boolean }) {
+  const [copied, setCopied] = useState(false);
+  return (
+    <button
+      type="button"
+      onClick={async (e) => {
+        e.stopPropagation();
+        try {
+          await navigator.clipboard.writeText(code);
+          setCopied(true);
+          setTimeout(() => setCopied(false), 1600);
+        } catch {
+          // Clipboard blocked: the code is on screen to copy by hand.
+        }
+      }}
+      aria-label={copied ? `${code} copied` : `Copy code ${code}`}
+      className={cn(
+        "inline-flex items-center gap-2 rounded-xl border border-dashed border-leaf-500/60 bg-leaf-50 font-mono font-semibold tracking-wide text-leaf-700 transition-colors hover:bg-leaf-100 cursor-pointer",
+        large ? "h-11 px-4 text-[16px]" : "h-8 px-2.5 text-[13px]",
+      )}
+    >
+      {code}
+      {copied ? <Check size={large ? 17 : 14} strokeWidth={2.5} /> : <Copy size={large ? 16 : 13} />}
+    </button>
+  );
+}
+
+function EmptyOffers({
+  now,
+  onPick,
+  onOwn,
+}: {
+  now: number;
+  onPick: (seed: Partial<OfferFacts>) => void;
+  onOwn: () => void;
+}) {
+  return (
+    <div className="mt-5 rounded-3xl border border-ink-200/70 bg-surface px-5 py-7 md:px-7">
+      <Sparkles size={24} className="text-leaf-600" />
+      <h2 className="mt-3 font-display text-[20px] font-bold text-ink-900">Run your first offer</h2>
+      <p className="mt-1 text-[14px] text-ink-500">Start with one of these. You can change anything before it goes live.</p>
+      <TemplatePicker now={now} onPick={onPick} />
+      <button
+        onClick={onOwn}
+        className="mt-3 flex h-11 w-full items-center justify-center gap-1.5 rounded-full text-[15px] font-semibold text-ink-800 ring-1 ring-inset ring-ink-200 transition-colors hover:bg-ink-50 cursor-pointer"
+      >
+        <Plus size={17} /> Make your own
+      </button>
+    </div>
+  );
+}
+
+function TemplatePicker({ now, onPick }: { now: number; onPick: (seed: Partial<OfferFacts>) => void }) {
+  return (
+    <ul className="mt-4 space-y-2">
+      {offerTemplates(now).map((t) => (
+        <li key={t.key}>
+          <button
+            type="button"
+            onClick={() => onPick(t.draft.trigger === "code" ? { ...t.draft, code: generateCode() } : t.draft)}
+            className="flex w-full items-center gap-3 rounded-2xl bg-canvas px-3.5 py-3 text-left ring-1 ring-inset ring-ink-200/70 transition-colors hover:bg-ink-50 cursor-pointer"
+          >
+            <TypeIcon type={t.draft.type ?? "percentage"} />
+            <span className="min-w-0 flex-1">
+              <span className="block text-[15px] font-semibold text-ink-900">{t.title}</span>
+              <span className="block text-[13px] text-ink-500">{t.hint}</span>
+            </span>
+            <ChevronDown size={17} className="-rotate-90 text-ink-300" />
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/*  Sheets                                                              */
+/* ------------------------------------------------------------------ */
+
+function Sheet({
+  label,
+  onClose,
+  children,
+}: {
+  label: string;
+  onClose: () => void;
+  children: React.ReactNode;
+}) {
+  // Escape closes, like every other sheet in the dashboard.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-end justify-end bg-scrim/40 backdrop-blur-sm sm:items-stretch"
+      onClick={onClose}
+    >
+      <aside
+        role="dialog"
+        aria-modal="true"
+        aria-label={label}
+        onClick={(e) => e.stopPropagation()}
+        className="flex h-[100dvh] w-full flex-col bg-elevated shadow-overlay sm:w-[480px]"
+      >
+        {children}
+      </aside>
+    </div>
+  );
+}
+
+function CloseButton({ onClose }: { onClose: () => void }) {
+  return (
+    <button
+      onClick={onClose}
+      aria-label="Close"
+      className="flex size-9 flex-shrink-0 items-center justify-center rounded-full bg-ink-50 text-ink-500 hover:bg-ink-100 cursor-pointer"
+    >
+      <X size={18} />
+    </button>
+  );
+}
+
+function OfferSheet({
+  offer: d,
+  result,
+  now,
+  busy,
+  restaurantName,
+  storeUrl,
+  onClose,
+  onToggle,
+  onEnd,
+  onEdit,
+  onRunAgain,
+}: {
+  offer: Discount;
+  result?: OfferResult;
+  now: number;
+  busy: boolean;
+  restaurantName: string;
+  storeUrl: string | null;
+  onClose: () => void;
+  onToggle: () => void;
+  onEnd: () => void;
+  onEdit: () => void;
+  onRunAgain: () => void;
+}) {
+  const [confirmEnd, setConfirmEnd] = useState(false);
+  const status = offerStatus(d, now);
+  const ended = offerGroup(status) === "ended";
+  const average = result && result.orders > 0 ? result.salesKobo / result.orders : 0;
+  const shareHref =
+    storeUrl && !ended
+      ? `https://wa.me/?text=${encodeURIComponent(offerShareText(d, restaurantName, storeUrl, now))}`
+      : null;
+
+  return (
+    <Sheet label={d.name} onClose={onClose}>
+      <header className="flex items-start gap-3 px-5 pt-5 pb-4">
+        <TypeIcon type={d.type} size="lg" />
+        <div className="min-w-0 flex-1 pt-0.5">
+          <h2 className="font-display text-xl font-bold leading-tight text-ink-900">{d.name}</h2>
+          <div className="mt-1 flex flex-wrap items-center gap-2">
+            <StatusPill status={status} />
+            <span className="text-[14px] text-ink-500">{offerHeadline(d)}</span>
+          </div>
+        </div>
+        <CloseButton onClose={onClose} />
+      </header>
+
+      <div className="flex-1 overflow-y-auto px-5 pb-8">
+        {(d.code && d.trigger === "code") || shareHref ? (
+          <div className="flex flex-wrap items-center gap-2">
+            {d.trigger === "code" && d.code && <CopyCode code={d.code} large />}
+            {shareHref && (
+              <a
+                href={shareHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex h-11 items-center gap-2 rounded-full bg-surface px-4 text-[15px] font-semibold text-ink-900 ring-1 ring-inset ring-ink-200 transition-colors hover:bg-ink-50"
+              >
+                <MessageCircle size={17} /> Share on WhatsApp
+              </a>
+            )}
+          </div>
+        ) : null}
+
+        <dl className="mt-4 grid grid-cols-2 gap-px overflow-hidden rounded-2xl bg-ink-100 ring-1 ring-ink-100">
+          {[
+            ["Orders", result ? result.orders.toLocaleString() : "0"],
+            ["Sales", result ? naira(result.salesKobo) : "₦0"],
+            ["Money off", result ? naira(result.offKobo) : "₦0"],
+            ["Average order", average > 0 ? naira(average) : "—"],
+          ].map(([label, value]) => (
+            <div key={label} className="bg-surface px-4 py-3">
+              <dt className="text-[12px] text-ink-500">{label}</dt>
+              <dd className="mt-0.5 font-display text-[18px] font-bold tabular-nums text-ink-900">{value}</dd>
+            </div>
+          ))}
+        </dl>
+
+        <section className="mt-6">
+          <h3 className="mb-2 text-[13px] font-semibold text-ink-500">How it works</h3>
+          <p className="rounded-2xl bg-surface px-4 py-3.5 text-[15px] leading-relaxed text-ink-800 ring-1 ring-inset ring-ink-200/70">
+            {offerSentences(d, now).join(" ")}
+          </p>
+        </section>
+      </div>
+
+      <footer className="border-t border-ink-100 px-5 py-4">
+        {ended ? (
+          <button
+            onClick={onRunAgain}
+            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-brand text-[15px] font-semibold text-on-brand transition-colors hover:bg-brand-hover cursor-pointer"
+          >
+            <RotateCcw size={17} /> Run again
+          </button>
+        ) : confirmEnd ? (
+          <div>
+            <p className="text-[15px] font-semibold text-ink-900">End this offer?</p>
+            <p className="mt-0.5 text-[14px] text-ink-500">
+              Customers can’t use it any more. Its orders and results stay here.
+            </p>
+            <div className="mt-3 grid grid-cols-2 gap-2">
+              <button
+                onClick={() => setConfirmEnd(false)}
+                className="h-11 rounded-full text-[15px] font-semibold text-ink-800 ring-1 ring-inset ring-ink-200 hover:bg-ink-50 cursor-pointer"
+              >
+                Keep it
+              </button>
+              <button
+                onClick={onEnd}
+                disabled={busy}
+                className="h-11 rounded-full bg-pepper-600 text-[15px] font-semibold text-white hover:bg-pepper-700 disabled:opacity-60 cursor-pointer"
+              >
+                End offer
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="grid grid-cols-[1fr_1fr_auto] gap-2">
+            <button
+              onClick={onToggle}
+              disabled={busy}
+              className="flex h-11 items-center justify-center gap-1.5 rounded-full text-[15px] font-semibold text-ink-800 ring-1 ring-inset ring-ink-200 hover:bg-ink-50 disabled:opacity-60 cursor-pointer"
+            >
+              {d.is_active ? <Pause size={16} /> : <Play size={16} />}
+              {d.is_active ? "Pause" : "Resume"}
+            </button>
+            <button
+              onClick={onEdit}
+              className="flex h-11 items-center justify-center gap-1.5 rounded-full bg-brand text-[15px] font-semibold text-on-brand hover:bg-brand-hover cursor-pointer"
+            >
+              <Pencil size={16} /> Edit
+            </button>
+            <button
+              onClick={() => setConfirmEnd(true)}
+              className="h-11 rounded-full px-4 text-[15px] font-semibold text-pepper-600 hover:bg-pepper-50 cursor-pointer"
+            >
+              End offer
+            </button>
+          </div>
+        )}
+      </footer>
+    </Sheet>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/*  New / edit offer                                                    */
+/* ------------------------------------------------------------------ */
+
+type Draft = {
+  name: string;
+  type: "percentage" | "fixed" | "free_delivery";
+  percent: string;
+  maxNaira: string;
+  amountNaira: string;
+  trigger: "code" | "automatic";
+  code: string;
+  dispatch: "own_rider" | "platform_rider";
+  zones: DeliveryZone[];
+  minNaira: string;
+  fulfillment: "" | "delivery" | "pickup";
+  startsAt: string;
+  endsAt: string;
+  usageTotal: string;
+  perCustomer: string;
+};
+
+function toDatetimeLocal(iso: string | null | undefined): string {
+  if (!iso) return "";
+  const d = new Date(iso);
+  return new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
+}
+
+const nairaText = (kobo: number | null | undefined) => (kobo ? String(kobo / 100) : "");
+
+function toDraft(src: Partial<OfferFacts>): Draft {
+  const type = (src.type as Draft["type"]) ?? "percentage";
+  return {
+    name: src.name ?? "",
+    type,
+    percent: type === "percentage" && src.value ? String(src.value) : "",
+    maxNaira: nairaText(src.max_discount_kobo),
+    amountNaira: type === "fixed" ? nairaText(src.value) : "",
+    trigger: (src.trigger as Draft["trigger"]) ?? "code",
+    code: src.code ?? "",
+    dispatch: (src.free_delivery_dispatch as Draft["dispatch"]) ?? "own_rider",
+    zones: Array.isArray(src.delivery_zones) ? (src.delivery_zones as DeliveryZone[]) : [],
+    minNaira: nairaText(src.min_order_kobo),
+    fulfillment: (src.fulfillment_type as Draft["fulfillment"]) ?? "",
+    startsAt: toDatetimeLocal(src.starts_at),
+    endsAt: toDatetimeLocal(src.ends_at),
+    usageTotal: src.usage_limit_total ? String(src.usage_limit_total) : "",
+    perCustomer: src.usage_limit_per_customer ? String(src.usage_limit_per_customer) : "",
+  };
+}
+
+const kobo = (s: string) => (s ? Math.round(Number(s) * 100) : null);
+
+/** The draft as the fields the database (and the sentence helpers) read. */
+function draftFacts(f: Draft, base?: Partial<OfferFacts>): OfferFacts {
+  return {
+    name: f.name.trim(),
+    trigger: f.trigger,
+    code: f.trigger === "code" ? f.code.trim().toUpperCase() || null : null,
+    type: f.type,
+    value: f.type === "percentage" ? Number(f.percent) || 0 : f.type === "fixed" ? kobo(f.amountNaira) ?? 0 : null,
+    max_discount_kobo: f.type === "percentage" ? kobo(f.maxNaira) : null,
+    min_order_kobo: kobo(f.minNaira) ?? 0,
+    fulfillment_type: f.fulfillment || null,
+    starts_at: f.startsAt ? new Date(f.startsAt).toISOString() : null,
+    ends_at: f.endsAt ? new Date(f.endsAt).toISOString() : null,
+    usage_limit_total: f.usageTotal ? Number(f.usageTotal) : null,
+    usage_limit_per_customer: f.perCustomer ? Number(f.perCustomer) : null,
+    times_redeemed: base?.times_redeemed ?? 0,
+    is_active: base?.is_active ?? true,
+    archived_at: null,
+    delivery_zones: f.type === "free_delivery" && f.zones.length > 0 ? f.zones : null,
+    free_delivery_dispatch: f.type === "free_delivery" ? f.dispatch : null,
+  };
+}
+
+type Errors = Partial<Record<"value" | "code" | "dates" | "form", string>>;
+
+function OfferForm({
   restaurantId,
-  discount,
+  intent,
+  now,
   onClose,
   onSaved,
-}: DiscountFormProps) {
+}: {
+  restaurantId: string;
+  intent: FormIntent;
+  now: number;
+  onClose: () => void;
+  onSaved: (d: Discount) => void;
+}) {
   const supabase = useMemo(() => createBrowserClient(), []);
-  const isEdit = !!discount;
-
-  const [name, setName] = useState(discount?.name ?? "");
-  const [trigger, setTrigger] = useState<DiscountTrigger>(
-    (discount?.trigger as DiscountTrigger) ?? "code"
-  );
-  const [code, setCode] = useState(discount?.code ?? "");
-  const [type, setType] = useState<DiscountType>(
-    (discount?.type as DiscountType) ?? "percentage"
-  );
-  const [percentValue, setPercentValue] = useState(
-    type === "percentage" && discount?.value ? String(discount.value) : ""
-  );
-  const [fixedNaira, setFixedNaira] = useState(
-    discount?.type === "fixed" && discount?.value
-      ? String(discount.value / 100)
-      : ""
-  );
-  const [maxDiscountNaira, setMaxDiscountNaira] = useState(
-    discount?.max_discount_kobo ? String(discount.max_discount_kobo / 100) : ""
-  );
-  const [minOrderNaira, setMinOrderNaira] = useState(
-    discount?.min_order_kobo ? String(discount.min_order_kobo / 100) : ""
-  );
-  const [fulfillment, setFulfillment] = useState<"" | "delivery" | "pickup">(
-    (discount?.fulfillment_type as "delivery" | "pickup" | null) ?? ""
-  );
-  const [startsAt, setStartsAt] = useState(toDatetimeLocal(discount?.starts_at ?? null));
-  const [endsAt, setEndsAt] = useState(toDatetimeLocal(discount?.ends_at ?? null));
-  const [usageTotal, setUsageTotal] = useState(
-    discount?.usage_limit_total ? String(discount.usage_limit_total) : ""
-  );
-  const [perCustomer, setPerCustomer] = useState(
-    discount?.usage_limit_per_customer
-      ? String(discount.usage_limit_per_customer)
-      : ""
-  );
-
-  // Geo-fenced free delivery: target specific areas (campuses, estates). Empty
-  // = free delivery everywhere (the original behaviour).
-  const [zones, setZones] = useState<DeliveryZone[]>(
-    Array.isArray(discount?.delivery_zones)
-      ? (discount!.delivery_zones as unknown as DeliveryZone[])
-      : []
-  );
-  // Who fulfils/funds a free-delivery order. Reuses orders.dispatch_type
-  // vocabulary so it stamps straight onto the order and settles correctly:
-  // 'platform_rider' => merchant-funded (debited the full fee at settlement);
-  // 'own_rider' => merchant delivers, Foodo takes only the 10% commission.
-  const [dispatch, setDispatch] = useState<"own_rider" | "platform_rider">(
-    (discount?.free_delivery_dispatch as "own_rider" | "platform_rider" | null) ??
-      "own_rider"
-  );
-
+  const editing = intent.kind === "edit" ? intent.discount : null;
+  const initial = editing ?? (intent.kind === "edit" ? {} : intent.seed ?? {});
+  const [f, setF] = useState<Draft>(() => toDraft(initial));
+  const [rulesOpen, setRulesOpen] = useState(() => {
+    const d = toDraft(initial);
+    return Boolean(d.minNaira || d.fulfillment || d.startsAt || d.endsAt || d.usageTotal || d.perCustomer);
+  });
+  const [errors, setErrors] = useState<Errors>({});
   const [saving, setSaving] = useState(false);
-  const [error, setError] = useState("");
 
-  function validate(): string | null {
-    if (name.trim().length < 2) return "Give this offer a name.";
-    if (trigger === "code" && code.trim().length < 3)
-      return "Enter a promo code of at least 3 characters.";
-    if (type === "percentage") {
-      const v = Number(percentValue);
-      if (!v || v <= 0 || v > 100) return "Enter a percentage between 1 and 100.";
+  const set = <K extends keyof Draft>(k: K, v: Draft[K]) => setF((prev) => ({ ...prev, [k]: v }));
+  const facts = draftFacts(f, editing ?? undefined);
+  const autoName = `${offerHeadline(facts)}${facts.code ? ` · ${facts.code}` : ""}`;
+  const [picked, setPicked] = useState(false);
+  const fresh = intent.kind === "new" && !intent.seed && !picked;
+
+  function validate(): Errors {
+    const e: Errors = {};
+    if (f.type === "percentage") {
+      const v = Number(f.percent);
+      if (!v || v <= 0 || v > 100) e.value = "Enter a percentage from 1 to 100.";
     }
-    if (type === "fixed") {
-      const v = Number(fixedNaira);
-      if (!v || v <= 0) return "Enter a discount amount greater than ₦0.";
+    if (f.type === "fixed" && !(Number(f.amountNaira) > 0)) e.value = "Enter how much to take off.";
+    if (f.trigger === "code" && f.code.trim().length < 3) e.code = "A code needs at least 3 letters or numbers.";
+    if (f.startsAt && f.endsAt && new Date(f.endsAt) <= new Date(f.startsAt)) {
+      e.dates = "The end needs to be after the start.";
     }
-    if (startsAt && endsAt && new Date(endsAt) <= new Date(startsAt))
-      return "End time must be after the start time.";
-    return null;
+    return e;
   }
 
-  async function handleSubmit() {
-    const v = validate();
-    if (v) {
-      setError(v);
+  async function save() {
+    const e = validate();
+    setErrors(e);
+    if (Object.keys(e).length > 0) {
+      if (e.dates) setRulesOpen(true);
       return;
     }
-    setError("");
     setSaving(true);
-
-    const naira = (s: string) => (s ? Math.round(Number(s) * 100) : null);
-
     const payload = {
       restaurant_id: restaurantId,
-      name: name.trim(),
-      trigger,
-      code: trigger === "code" ? code.trim().toUpperCase() : null,
-      type,
-      value:
-        type === "percentage"
-          ? Number(percentValue)
-          : type === "fixed"
-            ? naira(fixedNaira)
-            : null,
-      max_discount_kobo:
-        type === "percentage" ? naira(maxDiscountNaira) : null,
-      min_order_kobo: naira(minOrderNaira) ?? 0,
-      fulfillment_type: fulfillment || null,
-      starts_at: startsAt ? new Date(startsAt).toISOString() : null,
-      ends_at: endsAt ? new Date(endsAt).toISOString() : null,
-      usage_limit_total: usageTotal ? Number(usageTotal) : null,
-      usage_limit_per_customer: perCustomer ? Number(perCustomer) : null,
-      // Geo-fencing + dispatch attribution only apply to free-delivery offers.
-      delivery_zones:
-        type === "free_delivery" && zones.length > 0
-          ? (zones as unknown as Json)
-          : null,
-      free_delivery_dispatch: type === "free_delivery" ? dispatch : null,
+      name: facts.name || autoName,
+      trigger: facts.trigger,
+      code: facts.code,
+      type: facts.type,
+      value: facts.value,
+      max_discount_kobo: facts.max_discount_kobo,
+      min_order_kobo: facts.min_order_kobo,
+      fulfillment_type: facts.fulfillment_type,
+      starts_at: facts.starts_at,
+      ends_at: facts.ends_at,
+      usage_limit_total: facts.usage_limit_total,
+      usage_limit_per_customer: facts.usage_limit_per_customer,
+      delivery_zones: facts.delivery_zones as Json | null,
+      free_delivery_dispatch: facts.free_delivery_dispatch,
     };
-
-    let result;
-    if (isEdit && discount) {
-      result = await supabase
-        .from("discounts")
-        .update(payload)
-        .eq("id", discount.id)
-        .select("*")
-        .single();
-    } else {
-      result = await supabase
-        .from("discounts")
-        .insert(payload)
-        .select("*")
-        .single();
-    }
-
+    const result = editing
+      ? await supabase.from("discounts").update(payload).eq("id", editing.id).select("*").single()
+      : await supabase.from("discounts").insert(payload).select("*").single();
     setSaving(false);
 
     if (result.error || !result.data) {
       const msg = result.error?.message ?? "";
       if (msg.includes("discounts_restaurant_code_unique")) {
-        setError("That promo code is already in use. Pick another.");
+        setErrors({ code: "You’ve used this code before. Pick another." });
       } else {
-        setError(msg || "Could not save this offer. Please try again.");
+        setErrors({ form: "We couldn’t save this offer. Check your connection and try again." });
       }
       return;
     }
-
     onSaved(result.data as Discount);
   }
 
+  const title = editing ? "Edit offer" : intent.kind === "again" ? "Run it again" : "New offer";
+
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-end md:items-center justify-center bg-scrim/40 backdrop-blur-sm"
-      onClick={onClose}
-    >
-      <div
-        className="bg-surface w-full md:max-w-lg md:rounded-2xl rounded-t-2xl max-h-[92vh] overflow-y-auto"
-        onClick={(e) => e.stopPropagation()}
-      >
-        {/* Header */}
-        <div className="sticky top-0 bg-surface border-b border-ink-100 px-5 py-4 flex items-center justify-between z-10">
-          <h2 className="font-bold text-ink-900">
-            {isEdit ? "Edit offer" : "New offer"}
-          </h2>
-          <button
-            onClick={onClose}
-            className="w-8 h-8 rounded-lg hover:bg-ink-50 flex items-center justify-center text-ink-400"
-            aria-label="Close"
-          >
-            <X size={18} />
-          </button>
-        </div>
+    <Sheet label={title} onClose={onClose}>
+      <header className="flex items-center justify-between gap-3 px-5 pt-5 pb-3">
+        <h2 className="font-display text-xl font-bold text-ink-900">{title}</h2>
+        <CloseButton onClose={onClose} />
+      </header>
 
-        <div className="px-5 py-5 space-y-5">
-          {/* Name */}
-          <Field label="Offer name">
-            <input
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="e.g. Weekend 20% off"
-              className={INPUT_CLS}
+      <div className="flex-1 space-y-6 overflow-y-auto px-5 pb-8">
+        {fresh && (
+          <section>
+            <h3 className="text-[13px] font-semibold text-ink-500">Start from one of these</h3>
+            <TemplatePicker
+              now={now}
+              onPick={(seed) => {
+                setF(toDraft(seed));
+                setRulesOpen(Boolean(seed.min_order_kobo || seed.starts_at || seed.ends_at));
+                setPicked(true);
+              }}
             />
-          </Field>
+          </section>
+        )}
 
-          {/* Trigger */}
-          <Field label="How customers get it">
-            <div className="grid grid-cols-2 gap-2">
-              <SegBtn
-                active={trigger === "code"}
-                onClick={() => setTrigger("code")}
-                icon={<Ticket size={15} />}
-                label="Promo code"
-              />
-              <SegBtn
-                active={trigger === "automatic"}
-                onClick={() => setTrigger("automatic")}
-                icon={<Clock size={15} />}
-                label="Automatic"
-              />
-            </div>
-          </Field>
+        <section>
+          <h3 className="mb-2 text-[13px] font-semibold text-ink-500">What’s the offer?</h3>
+          <div className="grid grid-cols-3 gap-2">
+            {(
+              [
+                ["percentage", "% off"],
+                ["fixed", "₦ off"],
+                ["free_delivery", "Free delivery"],
+              ] as const
+            ).map(([t, label]) => (
+              <Tile key={t} active={f.type === t} onClick={() => set("type", t)}>
+                <TypeIcon type={t} />
+                <span className="mt-1.5 text-[14px] font-semibold">{label}</span>
+              </Tile>
+            ))}
+          </div>
 
-          {/* Code */}
-          {trigger === "code" && (
-            <Field label="Promo code">
-              <div className="flex gap-2">
-                <input
-                  value={code}
-                  onChange={(e) => setCode(e.target.value.toUpperCase())}
-                  placeholder="WELCOME10"
-                  className={cn(INPUT_CLS, "font-mono uppercase flex-1")}
-                />
-                <button
-                  type="button"
-                  onClick={() => setCode(generateCode())}
-                  className="px-3 rounded-xl border border-leaf-500 text-leaf-600 text-sm font-medium hover:bg-leaf-50 transition-colors whitespace-nowrap"
-                >
-                  Generate
-                </button>
-              </div>
-            </Field>
-          )}
-
-          {/* Type */}
-          <Field label="Discount type">
-            <div className="grid grid-cols-3 gap-2">
-              {(["percentage", "fixed", "free_delivery"] as DiscountType[]).map(
-                (t) => {
-                  const Icon = TYPE_ICONS[t];
-                  return (
-                    <SegBtn
-                      key={t}
-                      active={type === t}
-                      onClick={() => setType(t)}
-                      icon={<Icon size={15} />}
-                      label={DISCOUNT_TYPE_LABELS[t]}
-                      small
+          <div className="mt-3">
+            {f.type === "percentage" && (
+              <div className="grid grid-cols-2 gap-3">
+                <Field label="Percent off" error={errors.value}>
+                  <Affix suffix="%">
+                    <input
+                      value={f.percent}
+                      onChange={(e) => set("percent", e.target.value.replace(/[^0-9]/g, ""))}
+                      inputMode="numeric"
+                      placeholder="20"
+                      aria-invalid={!!errors.value}
+                      className={cn(INPUT, "pr-8", errors.value && "ring-2 ring-pepper-500")}
                     />
-                  );
-                }
+                  </Affix>
+                </Field>
+                <Field label="Most it can take off">
+                  <NairaInput value={f.maxNaira} onChange={(v) => set("maxNaira", v)} placeholder="No limit" />
+                </Field>
+              </div>
+            )}
+            {f.type === "fixed" && (
+              <Field label="Amount off" error={errors.value}>
+                <NairaInput
+                  value={f.amountNaira}
+                  onChange={(v) => set("amountNaira", v)}
+                  placeholder="500"
+                  invalid={!!errors.value}
+                />
+              </Field>
+            )}
+            {f.type === "free_delivery" && (
+              <div className="space-y-3">
+                <Field label="Who delivers?">
+                  <div className="grid grid-cols-2 gap-2">
+                    <Tile active={f.dispatch === "own_rider"} onClick={() => set("dispatch", "own_rider")} compact>
+                      <span className="text-[14px] font-semibold">My own rider</span>
+                    </Tile>
+                    <Tile
+                      active={f.dispatch === "platform_rider"}
+                      onClick={() => set("dispatch", "platform_rider")}
+                      compact
+                    >
+                      <span className="text-[14px] font-semibold">A Foodo rider</span>
+                    </Tile>
+                  </div>
+                  <p className="mt-1.5 text-[13px] text-ink-500">
+                    {f.dispatch === "own_rider"
+                      ? "You deliver it yourself, so it costs you nothing extra."
+                      : "We send a rider, and the delivery fee comes out of your payout."}
+                  </p>
+                </Field>
+                <Field label="Only to these places (optional)">
+                  <ZoneEditor zones={f.zones} onChange={(z) => set("zones", z)} />
+                </Field>
+              </div>
+            )}
+          </div>
+        </section>
+
+        <section>
+          <h3 className="mb-2 text-[13px] font-semibold text-ink-500">How do customers get it?</h3>
+          <div className="grid grid-cols-2 gap-2">
+            <Tile active={f.trigger === "code"} onClick={() => set("trigger", "code")} compact>
+              <span className="text-[14px] font-semibold">With a code</span>
+            </Tile>
+            <Tile active={f.trigger === "automatic"} onClick={() => set("trigger", "automatic")} compact>
+              <span className="text-[14px] font-semibold">Automatically</span>
+            </Tile>
+          </div>
+          {f.trigger === "code" && (
+            <div className="mt-3">
+              <Field label="Code" error={errors.code}>
+                <div className="flex gap-2">
+                  <input
+                    value={f.code}
+                    onChange={(e) => set("code", e.target.value.toUpperCase().replace(/\s/g, ""))}
+                    placeholder="WELCOME10"
+                    aria-invalid={!!errors.code}
+                    className={cn(INPUT, "flex-1 font-mono uppercase", errors.code && "ring-2 ring-pepper-500")}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => set("code", generateCode())}
+                    className="h-11 rounded-xl px-3.5 text-[14px] font-semibold text-leaf-700 ring-1 ring-inset ring-ink-200 hover:bg-leaf-50 cursor-pointer"
+                  >
+                    Make one
+                  </button>
+                </div>
+              </Field>
+            </div>
+          )}
+        </section>
+
+        <section>
+          <button
+            type="button"
+            onClick={() => setRulesOpen((v) => !v)}
+            aria-expanded={rulesOpen}
+            className="flex w-full items-center justify-between text-left cursor-pointer"
+          >
+            <span>
+              <span className="block text-[15px] font-semibold text-ink-900">Rules</span>
+              <span className="block text-[13px] text-ink-500">Smallest order, dates, how many times</span>
+            </span>
+            <ChevronDown size={18} className={cn("text-ink-400 transition-transform", rulesOpen && "rotate-180")} />
+          </button>
+          {rulesOpen && (
+            <div className="mt-3 space-y-3">
+              <Field label="Smallest order">
+                <NairaInput value={f.minNaira} onChange={(v) => set("minNaira", v)} placeholder="Any amount" />
+              </Field>
+              <Field label="Works on">
+                <div className="grid grid-cols-3 gap-2">
+                  {(
+                    [
+                      ["", "Both"],
+                      ["delivery", "Delivery"],
+                      ["pickup", "Pickup"],
+                    ] as const
+                  ).map(([v, label]) => (
+                    <Tile key={v} active={f.fulfillment === v} onClick={() => set("fulfillment", v)} compact>
+                      <span className="text-[14px] font-semibold">{label}</span>
+                    </Tile>
+                  ))}
+                </div>
+              </Field>
+              <div className="grid grid-cols-2 gap-3">
+                <Field label="Starts">
+                  <input
+                    type="datetime-local"
+                    value={f.startsAt}
+                    onChange={(e) => set("startsAt", e.target.value)}
+                    className={INPUT}
+                  />
+                </Field>
+                <Field label="Ends" error={errors.dates}>
+                  <input
+                    type="datetime-local"
+                    value={f.endsAt}
+                    onChange={(e) => set("endsAt", e.target.value)}
+                    aria-invalid={!!errors.dates}
+                    className={cn(INPUT, errors.dates && "ring-2 ring-pepper-500")}
+                  />
+                </Field>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <Field label="Uses in total">
+                  <input
+                    value={f.usageTotal}
+                    onChange={(e) => set("usageTotal", e.target.value.replace(/[^0-9]/g, ""))}
+                    inputMode="numeric"
+                    placeholder="No limit"
+                    className={INPUT}
+                  />
+                </Field>
+                <Field label="Uses per customer">
+                  <input
+                    value={f.perCustomer}
+                    onChange={(e) => set("perCustomer", e.target.value.replace(/[^0-9]/g, ""))}
+                    inputMode="numeric"
+                    placeholder="No limit"
+                    className={INPUT}
+                  />
+                </Field>
+              </div>
+            </div>
+          )}
+        </section>
+
+        <Field label="Name (only your team sees this)">
+          <input
+            value={f.name}
+            onChange={(e) => set("name", e.target.value)}
+            placeholder={autoName}
+            className={INPUT}
+          />
+        </Field>
+
+        <section>
+          <h3 className="mb-2 text-[13px] font-semibold text-ink-500">What customers see</h3>
+          <div className="rounded-2xl bg-surface px-4 py-3.5 ring-1 ring-inset ring-ink-200/70">
+            <div className="flex items-center gap-2">
+              <span className="font-display text-[17px] font-bold text-ink-900">{offerHeadline(facts)}</span>
+              {facts.code && (
+                <span className="rounded-lg border border-dashed border-leaf-500/60 bg-leaf-50 px-2 py-0.5 font-mono text-[12px] font-semibold text-leaf-700">
+                  {facts.code}
+                </span>
               )}
             </div>
-          </Field>
-
-          {/* Value (type-specific) */}
-          {type === "percentage" && (
-            <div className="grid grid-cols-2 gap-3">
-              <Field label="Percent off">
-                <div className="relative">
-                  <input
-                    value={percentValue}
-                    onChange={(e) =>
-                      setPercentValue(e.target.value.replace(/[^0-9.]/g, ""))
-                    }
-                    inputMode="decimal"
-                    placeholder="20"
-                    className={cn(INPUT_CLS, "pr-8")}
-                  />
-                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-400 text-sm">
-                    %
-                  </span>
-                </div>
-              </Field>
-              <Field label="Max discount (optional)">
-                <NairaInput value={maxDiscountNaira} onChange={setMaxDiscountNaira} placeholder="2,000" />
-              </Field>
-            </div>
-          )}
-
-          {type === "fixed" && (
-            <Field label="Amount off">
-              <NairaInput value={fixedNaira} onChange={setFixedNaira} placeholder="500" />
-            </Field>
-          )}
-
-          {type === "free_delivery" && (
-            <>
-              <p className="text-xs text-ink-400 bg-ink-50 rounded-xl px-3 py-2.5">
-                Waives the delivery fee on qualifying delivery orders. Tip: set a
-                minimum order below so it stays profitable.
-              </p>
-
-              {/* Who delivers / who pays */}
-              <Field label="Who delivers these orders?">
-                <div className="grid grid-cols-2 gap-2">
-                  <SegBtn
-                    active={dispatch === "own_rider"}
-                    onClick={() => setDispatch("own_rider")}
-                    icon={<Truck size={15} />}
-                    label="My own rider"
-                  />
-                  <SegBtn
-                    active={dispatch === "platform_rider"}
-                    onClick={() => setDispatch("platform_rider")}
-                    icon={<Sparkles size={15} />}
-                    label="Platform rider"
-                  />
-                </div>
-                <p className="text-[11px] text-ink-400 mt-1.5">
-                  {dispatch === "own_rider"
-                    ? "You deliver with your own rider — the platform isn't dispatched and only takes its standard delivery commission."
-                    : "The platform dispatches a rider, and you fund the delivery — the full delivery fee is deducted from your settlement. A free-delivery promo never bills the platform."}
-                </p>
-              </Field>
-
-              {/* Geo-fenced areas (optional) */}
-              <Field label="Free delivery to specific areas (optional)">
-                <ZoneEditor zones={zones} onChange={setZones} />
-              </Field>
-            </>
-          )}
-
-          {/* Conditions */}
-          <div className="grid grid-cols-2 gap-3">
-            <Field label="Min order (optional)">
-              <NairaInput value={minOrderNaira} onChange={setMinOrderNaira} placeholder="0" />
-            </Field>
-            <Field label="Order type">
-              <select
-                value={fulfillment}
-                onChange={(e) =>
-                  setFulfillment(e.target.value as "" | "delivery" | "pickup")
-                }
-                className={INPUT_CLS}
-              >
-                <option value="">Delivery &amp; pickup</option>
-                <option value="delivery">Delivery only</option>
-                <option value="pickup">Pickup only</option>
-              </select>
-            </Field>
-          </div>
-
-          {/* Schedule */}
-          <div className="grid grid-cols-2 gap-3">
-            <Field label="Starts (optional)">
-              <input
-                type="datetime-local"
-                value={startsAt}
-                onChange={(e) => setStartsAt(e.target.value)}
-                className={INPUT_CLS}
-              />
-            </Field>
-            <Field label="Ends (optional)">
-              <input
-                type="datetime-local"
-                value={endsAt}
-                onChange={(e) => setEndsAt(e.target.value)}
-                className={INPUT_CLS}
-              />
-            </Field>
-          </div>
-
-          {/* Limits */}
-          <div className="grid grid-cols-2 gap-3">
-            <Field label="Total uses (optional)">
-              <input
-                value={usageTotal}
-                onChange={(e) =>
-                  setUsageTotal(e.target.value.replace(/[^0-9]/g, ""))
-                }
-                inputMode="numeric"
-                placeholder="Unlimited"
-                className={INPUT_CLS}
-              />
-            </Field>
-            <Field label="Per customer (optional)">
-              <input
-                value={perCustomer}
-                onChange={(e) =>
-                  setPerCustomer(e.target.value.replace(/[^0-9]/g, ""))
-                }
-                inputMode="numeric"
-                placeholder="Unlimited"
-                className={INPUT_CLS}
-              />
-            </Field>
-          </div>
-
-          {error && (
-            <p className="text-sm text-pepper-600 bg-pepper-100 rounded-xl px-3 py-2.5">
-              {error}
+            <p className="mt-1 text-[14px] leading-relaxed text-ink-600">
+              {offerSentences({ ...facts, usage_limit_total: null }, now)
+                .filter((s) => !s.startsWith("Your own rider") && !s.startsWith("A Foodo rider"))
+                .join(" ")}
             </p>
-          )}
-        </div>
-
-        {/* Footer */}
-        <div className="sticky bottom-0 bg-surface border-t border-ink-100 px-5 py-4 flex gap-3">
-          <button
-            onClick={onClose}
-            className="flex-1 py-2.5 rounded-xl border border-ink-200 text-ink-600 font-medium text-sm hover:bg-ink-50 transition-colors"
-          >
-            Cancel
-          </button>
-          <button
-            onClick={handleSubmit}
-            disabled={saving}
-            className="flex-1 py-2.5 rounded-xl bg-brand text-white font-medium text-sm hover:bg-brand-hover disabled:opacity-60 transition-colors"
-          >
-            {saving ? "Saving…" : isEdit ? "Save changes" : "Create offer"}
-          </button>
-        </div>
+          </div>
+        </section>
       </div>
+
+      <footer className="border-t border-ink-100 px-5 py-4">
+        {errors.form && (
+          <p role="alert" className="mb-3 rounded-2xl bg-pepper-50 px-4 py-2.5 text-[14px] text-pepper-700">
+            {errors.form}
+          </p>
+        )}
+        <button
+          onClick={save}
+          disabled={saving}
+          className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-brand text-[15px] font-semibold text-on-brand transition-colors hover:bg-brand-hover disabled:opacity-60 cursor-pointer"
+        >
+          {saving && <Loader2 size={17} className="animate-spin" />}
+          {saving ? "Saving…" : editing ? "Save changes" : "Start offer"}
+        </button>
+      </footer>
+    </Sheet>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/*  Form parts                                                          */
+/* ------------------------------------------------------------------ */
+
+const INPUT =
+  "h-11 w-full rounded-xl bg-surface px-3.5 text-[15px] text-ink-900 ring-1 ring-inset ring-ink-200 placeholder:text-ink-400 focus:outline-none focus:ring-2 focus:ring-leaf-500";
+
+function Field({ label, error, children }: { label: string; error?: string; children: React.ReactNode }) {
+  return (
+    <div>
+      <span className="mb-1.5 block text-[13px] font-medium text-ink-600">{label}</span>
+      {children}
+      {error && (
+        <p role="alert" className="mt-1.5 text-[13px] font-medium text-pepper-600">
+          {error}
+        </p>
+      )}
     </div>
   );
 }
 
-/* ------------------------------------------------------------------ */
-/*  Small presentational helpers                                        */
-/* ------------------------------------------------------------------ */
-
-function Field({
-  label,
-  children,
-}: {
-  label: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <label className="block">
-      <span className="text-xs font-medium text-ink-500 mb-1.5 block">
-        {label}
-      </span>
-      {children}
-    </label>
-  );
-}
-
-function SegBtn({
+function Tile({
   active,
   onClick,
-  icon,
-  label,
-  small,
+  compact,
+  children,
 }: {
   active: boolean;
   onClick: () => void;
-  icon: React.ReactNode;
-  label: string;
-  small?: boolean;
+  compact?: boolean;
+  children: React.ReactNode;
 }) {
   return (
     <button
       type="button"
       onClick={onClick}
+      aria-pressed={active}
       className={cn(
-        "flex flex-col items-center justify-center gap-1 rounded-xl border py-2.5 px-2 transition-colors text-center",
-        small ? "text-[11px]" : "text-xs",
+        "flex flex-col items-center justify-center rounded-2xl text-center transition-colors cursor-pointer",
+        compact ? "h-11 px-2" : "px-2 py-3",
         active
-          ? "border-leaf-500 bg-leaf-50 text-leaf-700 font-semibold"
-          : "border-ink-200 text-ink-500 hover:bg-ink-50"
+          ? "bg-leaf-50 text-leaf-800 ring-2 ring-inset ring-leaf-500"
+          : "bg-surface text-ink-700 ring-1 ring-inset ring-ink-200 hover:bg-ink-50",
       )}
     >
-      {icon}
-      <span className="leading-tight">{label}</span>
+      {children}
     </button>
+  );
+}
+
+function Affix({ suffix, children }: { suffix: string; children: React.ReactNode }) {
+  return (
+    <div className="relative">
+      {children}
+      <span className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-[15px] text-ink-400">
+        {suffix}
+      </span>
+    </div>
   );
 }
 
@@ -1276,22 +1170,23 @@ function NairaInput({
   value,
   onChange,
   placeholder,
+  invalid,
 }: {
   value: string;
   onChange: (v: string) => void;
   placeholder?: string;
+  invalid?: boolean;
 }) {
   return (
     <div className="relative">
-      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-400 text-sm">
-        ₦
-      </span>
+      <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[15px] text-ink-400">₦</span>
       <input
         value={value}
         onChange={(e) => onChange(e.target.value.replace(/[^0-9.]/g, ""))}
         inputMode="decimal"
         placeholder={placeholder}
-        className={cn(INPUT_CLS, "pl-7")}
+        aria-invalid={invalid}
+        className={cn(INPUT, "pl-8", invalid && "ring-2 ring-pepper-500")}
       />
     </div>
   );
@@ -1413,7 +1308,7 @@ function ZoneEditor({
           onFocus={() => predictions.length > 0 && setShowPred(true)}
           onBlur={() => setTimeout(() => setShowPred(false), 150)}
           placeholder="Search a place, e.g. Baze University"
-          className={cn(INPUT_CLS, "pl-9")}
+          className={cn(INPUT, "pl-9")}
           autoComplete="off"
         />
         {showPred && predictions.length > 0 && (
@@ -1437,9 +1332,8 @@ function ZoneEditor({
       </div>
 
       {zones.length === 0 ? (
-        <p className="text-[11px] text-ink-400">
-          Leave empty to waive delivery everywhere. Add areas to limit the offer
-          (e.g. campuses, estates).
+        <p className="text-[13px] text-ink-500">
+          Leave this empty for free delivery everywhere you deliver, or add places like a campus or an estate.
         </p>
       ) : (
         <div className="space-y-1.5">
