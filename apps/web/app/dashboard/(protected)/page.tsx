@@ -1,27 +1,36 @@
-import { getDashboardUser } from "@/lib/supabase/cached-queries";
-import { createServerClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
-import { DashboardHomeClient } from "@/components/dashboard/dashboard-home-client";
+import { getDashboardUser } from "@/lib/supabase/cached-queries";
+import { createServerClient, createServiceClient } from "@/lib/supabase/server";
+import { HomeClient, type NeedsYou } from "@/components/dashboard/home/home-client";
+import { todayPace } from "@/lib/home/today-pace";
+import { laneFor } from "@/lib/orders/board-logic";
+import { storefrontHost, storefrontUrl } from "@/lib/site";
 import type { OpeningHours, WrappedEdition } from "@foodo/utils";
 
 export const dynamic = "force-dynamic";
 
+const LIVE_STATUSES = ["pending", "confirmed", "preparing", "ready_for_pickup", "assigned_to_rider", "in_transit"];
+
+/**
+ * Home. Everything is fetched in one parallel batch next to the database, so
+ * the page costs a single trip from the merchant's phone.
+ */
 export default async function DashboardHomePage() {
   const session = await getDashboardUser();
   if (!session) redirect("/dashboard/login");
 
   const supabase = await createServerClient();
-  const { restaurantId } = session;
+  const service = createServiceClient();
+  const { restaurantId, userId } = session;
+  // Today plus the last four same weekdays, with a day to spare.
+  const since = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
 
-  const { data: restaurant } = await supabase
-    .from("restaurants")
-    .select("id, name, slug, accepts_orders, closure_message, closure_message_history, opening_hours")
-    .eq("id", restaurantId)
-    .single();
-
-  // "What's New" + Kitchyn Wrapped — latest entries/edition + this user's
-  // last-seen markers (the header pills show an unread dot from these).
-  const [{ data: changelogEntries }, { data: profile }, { data: wrapped }] = await Promise.all([
+  const [restaurantRes, changelogRes, profileRes, wrappedRes, paidRes, liveRes, walletRes] = await Promise.all([
+    supabase
+      .from("restaurants")
+      .select("id, name, slug, accepts_orders, closure_message, closure_message_history, opening_hours")
+      .eq("id", restaurantId)
+      .single(),
     supabase
       .from("changelog_entries")
       .select("id, title, body, tag, image_url, version_label, published_at")
@@ -32,7 +41,7 @@ export default async function DashboardHomePage() {
     supabase
       .from("user_profiles")
       .select("last_seen_changelog_at, last_seen_wrapped_key")
-      .eq("id", session.userId)
+      .eq("id", userId)
       .maybeSingle(),
     supabase
       .from("merchant_wrapped")
@@ -42,31 +51,78 @@ export default async function DashboardHomePage() {
       .order("period_key", { ascending: false })
       .limit(1)
       .maybeSingle(),
+    supabase
+      .from("orders")
+      .select("created_at, total_kobo")
+      .eq("restaurant_id", restaurantId)
+      .eq("payment_status", "paid")
+      .neq("status", "cancelled")
+      .gte("created_at", since),
+    supabase
+      .from("orders")
+      .select("id, order_number, status, created_at, activated_at, scheduled_for, dispatch_state")
+      .eq("restaurant_id", restaurantId)
+      .in("status", LIVE_STATUSES)
+      .limit(300),
+    // Wallets and Bolt rides are admin-only under RLS: read scoped to this restaurant.
+    service.from("restaurant_wallets").select("pending_balance_kobo").eq("restaurant_id", restaurantId).maybeSingle(),
   ]);
 
-  const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
+  const restaurant = restaurantRes.data;
+  if (!restaurant) redirect("/dashboard/login");
 
-  const { data: orders } = await supabase
-    .from("orders")
-    .select(
-      "id, order_number, status, payment_status, fulfillment_type, customer_name, special_instructions, total_kobo, created_at"
-    )
-    .eq("restaurant_id", restaurantId)
-    .neq("status", "cancelled")
-    .eq("payment_status", "paid")
-    .gte("created_at", thirtyDaysAgo)
-    .order("created_at", { ascending: false });
+  const live = (liveRes.data ?? []) as Array<{
+    id: string;
+    order_number: string;
+    status: string;
+    created_at: string;
+    activated_at: string | null;
+    scheduled_for: string | null;
+    dispatch_state: string | null;
+  }>;
+
+  const now = Date.now();
+  const needs: NeedsYou = { newCount: 0, missedCount: 0, riderAtCounter: [], noRider: [] };
+  for (const o of live) {
+    const lane = laneFor(o, now);
+    if (lane === "new") needs.newCount += 1;
+    else if (lane === "missed") needs.missedCount += 1;
+    if (o.dispatch_state === "failed" && lane !== "missed") needs.noRider.push(o.order_number);
+  }
+
+  // A Bolt rider waiting at the counter (ARRIVED_AT_CLIENT is Bolt's "at pickup").
+  const deliveryIds = live.filter((o) => o.dispatch_state === "driver_assigned").map((o) => o.id);
+  if (deliveryIds.length > 0) {
+    const { data: rides } = await service
+      .from("bolt_rides")
+      .select("order_id, state, attempt")
+      .in("order_id", deliveryIds)
+      .order("attempt", { ascending: false });
+    const latest = new Map<string, string>();
+    for (const r of rides ?? []) if (!latest.has(r.order_id)) latest.set(r.order_id, r.state);
+    for (const o of live) if (latest.get(o.id) === "ARRIVED_AT_CLIENT") needs.riderAtCounter.push(o.order_number);
+  }
 
   return (
-    <DashboardHomeClient
-      restaurant={restaurant}
-      initialOrders={orders ?? []}
-      userId={session.userId}
-      changelogEntries={changelogEntries ?? []}
-      changelogLastSeenAt={profile?.last_seen_changelog_at ?? null}
-      wrappedEdition={(wrapped as WrappedEdition | null) ?? null}
-      wrappedLastSeenKey={profile?.last_seen_wrapped_key ?? null}
-      openingHours={(restaurant?.opening_hours as unknown as OpeningHours | null) ?? null}
+    <HomeClient
+      userId={userId}
+      restaurant={{
+        id: restaurant.id,
+        name: restaurant.name,
+        acceptsOrders: restaurant.accepts_orders,
+        closureMessage: restaurant.closure_message,
+        closureHistory: (restaurant.closure_message_history as string[] | null) ?? [],
+        openingHours: (restaurant.opening_hours as unknown as OpeningHours | null) ?? null,
+      }}
+      storefront={{ host: storefrontHost(restaurant.slug), url: storefrontUrl(restaurant.slug) }}
+      pace={todayPace(paidRes.data ?? [], now)}
+      needs={needs}
+      expectedPayoutKobo={(walletRes.data as { pending_balance_kobo: number } | null)?.pending_balance_kobo ?? 0}
+      changelog={{ entries: changelogRes.data ?? [], lastSeenAt: profileRes.data?.last_seen_changelog_at ?? null }}
+      wrapped={{
+        edition: (wrappedRes.data as WrappedEdition | null) ?? null,
+        lastSeenKey: profileRes.data?.last_seen_wrapped_key ?? null,
+      }}
     />
   );
 }

@@ -1,0 +1,87 @@
+/**
+ * "How's today going?" for the merchant's Home: today so far against the same
+ * point in the day on the last four same weekdays (agreed 4 Dec 2026).
+ *
+ * Like for like, so a quiet 11am isn't compared with a whole Thursday: each
+ * past day only counts orders placed before today's time of day. Weekdays the
+ * restaurant didn't trade at all are left out of the average, and the verdict
+ * stays silent until there's enough to say something true.
+ */
+
+export type PaceVerdict = "busier" | "quieter" | "usual";
+
+export interface TodayPace {
+  todayKobo: number;
+  todayCount: number;
+  /** e.g. "Thursday", in Lagos. */
+  weekday: string;
+  /** Average orders by this time on the usual same weekday, or null when unknown. */
+  usualCount: number | null;
+  verdict: PaceVerdict | null;
+}
+
+type PaceOrder = { created_at: string; total_kobo: number };
+
+const DAY = 24 * 60 * 60 * 1000;
+const LAGOS_OFFSET = 60 * 60 * 1000; // UTC+1, no daylight saving
+const WEEKS = 4;
+/** At least this many past weekdays with orders before comparing. */
+const MIN_WEEKS = 2;
+/** Too few orders to call a trend either way. */
+const MIN_USUAL_COUNT = 3;
+const BUSIER = 1.15;
+const QUIETER = 0.85;
+
+/** Lagos midnight at the start of the day containing `ms`, as a UTC epoch. */
+function lagosDayStart(ms: number): number {
+  const local = ms + LAGOS_OFFSET;
+  return local - (local % DAY) - LAGOS_OFFSET;
+}
+
+export function todayPace(orders: PaceOrder[], now: number = Date.now()): TodayPace {
+  const todayStart = lagosDayStart(now);
+  const elapsed = now - todayStart;
+  const weekday = new Date(now).toLocaleDateString("en-GB", { weekday: "long", timeZone: "Africa/Lagos" });
+
+  let todayKobo = 0;
+  let todayCount = 0;
+  const soFar = new Array<number>(WEEKS).fill(0);
+  const traded = new Array<boolean>(WEEKS).fill(false);
+
+  for (const o of orders) {
+    const t = new Date(o.created_at).getTime();
+    if (t >= todayStart && t <= now) {
+      todayKobo += o.total_kobo ?? 0;
+      todayCount += 1;
+      continue;
+    }
+    for (let w = 0; w < WEEKS; w++) {
+      const start = todayStart - (w + 1) * 7 * DAY;
+      if (t >= start && t < start + DAY) {
+        traded[w] = true;
+        if (t < start + elapsed) soFar[w] += 1;
+        break;
+      }
+    }
+  }
+
+  const weeks = soFar.filter((_, w) => traded[w]);
+  if (weeks.length < MIN_WEEKS) {
+    return { todayKobo, todayCount, weekday, usualCount: null, verdict: null };
+  }
+  const usualCount = weeks.reduce((a, b) => a + b, 0) / weeks.length;
+  let verdict: PaceVerdict | null = null;
+  if (usualCount >= MIN_USUAL_COUNT) {
+    const ratio = todayCount / usualCount;
+    verdict = ratio >= BUSIER ? "busier" : ratio <= QUIETER ? "quieter" : "usual";
+  }
+  return { todayKobo, todayCount, weekday, usualCount, verdict };
+}
+
+/** The one line under today's number. Null when there's nothing true to say. */
+export function paceLine(p: TodayPace): string | null {
+  if (!p.verdict) return null;
+  if (p.verdict === "busier") return `Busier than your usual ${p.weekday}.`;
+  if (p.verdict === "quieter") return `Quieter than your usual ${p.weekday} so far.`;
+  return `About your usual ${p.weekday}.`;
+}
