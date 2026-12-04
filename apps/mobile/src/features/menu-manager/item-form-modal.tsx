@@ -37,7 +37,7 @@ import type {
   TypedSupabaseClient,
 } from "@foodo/database";
 
-import { theme } from "../../theme";
+import { useTheme, type AppTheme } from "../../theme";
 import { sizedImageUrl } from "../../lib/images";
 import { pickMenuImage, uploadMenuImage, type PickedImage } from "./image-upload";
 
@@ -101,6 +101,8 @@ export function ItemFormModal({
   onAddonCreated,
   onCategoryCreated,
 }: ItemFormModalProps) {
+  const theme = useTheme();
+  const styles = stylesFor(theme);
   // Hidden add-on: not sold on its own, only offered as a choice in other items.
   const [addonOnly, setAddonOnly] = useState(item?.is_addon_only ?? false);
   // Local mirror so inline-created add-ons are offered immediately.
@@ -491,7 +493,7 @@ export function ItemFormModal({
                 value={name}
                 onChangeText={setName}
                 placeholder="e.g. Jollof Rice"
-                placeholderTextColor={theme.colors.black[400]}
+                placeholderTextColor={theme.colors.ink[400]}
                 style={styles.input}
               />
             </Field>
@@ -502,7 +504,7 @@ export function ItemFormModal({
                 value={description}
                 onChangeText={setDescription}
                 placeholder="Short description…"
-                placeholderTextColor={theme.colors.black[400]}
+                placeholderTextColor={theme.colors.ink[400]}
                 multiline
                 style={[styles.input, { minHeight: 64, textAlignVertical: "top" }]}
               />
@@ -532,7 +534,7 @@ export function ItemFormModal({
                     value={sizesLabel}
                     onChangeText={setSizesLabel}
                     placeholder="e.g. Choose size"
-                    placeholderTextColor={theme.colors.black[400]}
+                    placeholderTextColor={theme.colors.ink[400]}
                     style={styles.input}
                   />
                 </Field>
@@ -553,7 +555,7 @@ export function ItemFormModal({
                           )
                         }
                         placeholder="e.g. 6 pieces"
-                        placeholderTextColor={theme.colors.black[400]}
+                        placeholderTextColor={theme.colors.ink[400]}
                         style={[styles.input, { flex: 1 }]}
                       />
                       <View style={styles.priceWrap}>
@@ -567,7 +569,7 @@ export function ItemFormModal({
                           }
                           keyboardType="numeric"
                           placeholder="2000"
-                          placeholderTextColor={theme.colors.black[400]}
+                          placeholderTextColor={theme.colors.ink[400]}
                           style={[styles.input, { width: 88 }]}
                         />
                       </View>
@@ -601,7 +603,7 @@ export function ItemFormModal({
                     onChangeText={setPriceNgn}
                     keyboardType="numeric"
                     placeholder="1500"
-                    placeholderTextColor={theme.colors.black[400]}
+                    placeholderTextColor={theme.colors.ink[400]}
                     style={styles.input}
                   />
                 </Field>
@@ -621,7 +623,7 @@ export function ItemFormModal({
                 onChangeText={setPrepMinutes}
                 keyboardType="numeric"
                 placeholder="e.g. 20"
-                placeholderTextColor={theme.colors.black[400]}
+                placeholderTextColor={theme.colors.ink[400]}
                 style={styles.input}
               />
               <Text style={styles.photoSub}>
@@ -653,7 +655,7 @@ export function ItemFormModal({
                     onChangeText={setMadeToOrderLeadHours}
                     keyboardType="numeric"
                     placeholder="24"
-                    placeholderTextColor={theme.colors.black[400]}
+                    placeholderTextColor={theme.colors.ink[400]}
                     style={[styles.input, { width: 72 }]}
                   />
                   <Text style={styles.photoSub}>hours ahead, minimum</Text>
@@ -678,7 +680,7 @@ export function ItemFormModal({
                     onChangeText={setStockQuantity}
                     keyboardType="numeric"
                     placeholder="0"
-                    placeholderTextColor={theme.colors.black[400]}
+                    placeholderTextColor={theme.colors.ink[400]}
                     style={[styles.input, { width: 72 }]}
                   />
                   <Text style={styles.photoSub}>units available</Text>
@@ -709,7 +711,7 @@ export function ItemFormModal({
               </Pressable>
               {imagePreview ? (
                 <Pressable onPress={handleRemoveImage}>
-                  <Text style={[styles.addLink, { color: theme.colors.cinnabar[500] }]}>
+                  <Text style={[styles.addLink, { color: theme.colors.pepper[500] }]}>
                     Remove photo
                   </Text>
                 </Pressable>
@@ -724,7 +726,7 @@ export function ItemFormModal({
               onValueChange={setIsFeatured}
               title="Featured item"
               subtitle="Highlighted on your public menu"
-              activeColor={theme.colors.gold}
+              activeColor={theme.colors.accent}
             />
 
             {/* NEW badge */}
@@ -754,8 +756,8 @@ export function ItemFormModal({
                       value={opt.name}
                       onChangeText={(t) => updateOption(oi, { name: t })}
                       placeholder="Group name (e.g. Choose Protein)"
-                      placeholderTextColor={theme.colors.black[400]}
-                      style={[styles.input, { flex: 1, backgroundColor: theme.colors.white }]}
+                      placeholderTextColor={theme.colors.ink[400]}
+                      style={[styles.input, { flex: 1, backgroundColor: theme.colors.surface }]}
                     />
                     <Pressable onPress={() => removeOption(oi)} hitSlop={6} style={styles.iconBtn}>
                       <Text style={styles.removeX}>✕</Text>
@@ -786,7 +788,7 @@ export function ItemFormModal({
                             updateOption(oi, { maxSelections: parseInt(t, 10) || 1 })
                           }
                           keyboardType="numeric"
-                          style={[styles.input, { width: 48, textAlign: "center", paddingVertical: 6, backgroundColor: theme.colors.white }]}
+                          style={[styles.input, { width: 48, textAlign: "center", paddingVertical: 6, backgroundColor: theme.colors.surface }]}
                         />
                         <Text style={styles.photoSub}>max</Text>
                       </View>
@@ -820,8 +822,8 @@ export function ItemFormModal({
                             onChangeText={(t) => updateChoice(oi, ci, { priceModifierNgn: t })}
                             keyboardType="numeric"
                             placeholder="0"
-                            placeholderTextColor={theme.colors.black[400]}
-                            style={[styles.input, { width: 64, textAlign: "right", paddingVertical: 8, backgroundColor: theme.colors.white }]}
+                            placeholderTextColor={theme.colors.ink[400]}
+                            style={[styles.input, { width: 64, textAlign: "right", paddingVertical: 8, backgroundColor: theme.colors.surface }]}
                           />
                         </View>
                         <Pressable onPress={() => removeChoice(oi, ci)} hitSlop={6} style={styles.iconBtn}>
@@ -891,6 +893,8 @@ function ChoiceField({
   onTypeFreeText: (name: string) => void;
   onClear: () => void;
 }) {
+  const theme = useTheme();
+  const styles = stylesFor(theme);
   const [focused, setFocused] = useState(false);
   const [busy, setBusy] = useState(false);
 
@@ -921,8 +925,8 @@ function ChoiceField({
         // Delay so a tap on a suggestion lands before the list unmounts.
         onBlur={() => setTimeout(() => setFocused(false), 200)}
         placeholder="Choice or add-on (e.g. Chicken)"
-        placeholderTextColor={theme.colors.black[400]}
-        style={[styles.input, { paddingVertical: 8, backgroundColor: theme.colors.white }]}
+        placeholderTextColor={theme.colors.ink[400]}
+        style={[styles.input, { paddingVertical: 8, backgroundColor: theme.colors.surface }]}
       />
       {open && (
         <View style={styles.suggestBox}>
@@ -941,7 +945,7 @@ function ChoiceField({
               }}
               style={[styles.suggestRow, busy && { opacity: 0.6 }]}
             >
-              <Text numberOfLines={1} style={[styles.suggestText, { color: theme.colors.brand, fontWeight: "600" }]}>
+              <Text numberOfLines={1} style={[styles.suggestText, { color: theme.colors.leaf[700], fontWeight: "600" }]}>
                 {busy ? "Creating…" : `＋ Create “${value.name.trim()}” as add-on`}
               </Text>
             </Pressable>
@@ -953,6 +957,8 @@ function ChoiceField({
 }
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
+  const theme = useTheme();
+  const styles = stylesFor(theme);
   return (
     <View style={{ gap: 6 }}>
       <Text style={styles.label}>{label}</Text>
@@ -974,20 +980,21 @@ function ToggleRow({
   subtitle?: string;
   activeColor?: string;
 }) {
+  const theme = useTheme();
   return (
     <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
       <Switch
         value={value}
         onValueChange={onValueChange}
-        trackColor={{ false: theme.colors.black[200], true: activeColor ?? theme.colors.brand }}
+        trackColor={{ false: theme.colors.ink[200], true: activeColor ?? theme.colors.brand }}
         thumbColor={theme.colors.white}
       />
       <View style={{ flex: 1 }}>
-        <Text style={{ fontSize: 14, fontWeight: "600", color: theme.colors.black[900] }}>
+        <Text style={{ fontSize: 14, fontWeight: "600", color: theme.colors.ink[900] }}>
           {title}
         </Text>
         {subtitle ? (
-          <Text style={{ fontSize: 12, color: theme.colors.black[400], marginTop: 1 }}>
+          <Text style={{ fontSize: 12, color: theme.colors.ink[400], marginTop: 1 }}>
             {subtitle}
           </Text>
         ) : null}
@@ -1005,6 +1012,7 @@ function CheckRow({
   checked: boolean;
   onToggle: () => void;
 }) {
+  const theme = useTheme();
   return (
     <Pressable onPress={onToggle} style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
       <View
@@ -1013,7 +1021,7 @@ function CheckRow({
           height: 18,
           borderRadius: 5,
           borderWidth: 1.5,
-          borderColor: checked ? theme.colors.brand : theme.colors.black[400],
+          borderColor: checked ? theme.colors.brand : theme.colors.ink[400],
           backgroundColor: checked ? theme.colors.brand : theme.colors.white,
           alignItems: "center",
           justifyContent: "center",
@@ -1023,7 +1031,7 @@ function CheckRow({
           <Text style={{ color: theme.colors.white, fontSize: 11, fontWeight: "900" }}>✓</Text>
         ) : null}
       </View>
-      <Text style={{ fontSize: 12, fontWeight: "600", color: theme.colors.black[500] }}>
+      <Text style={{ fontSize: 12, fontWeight: "600", color: theme.colors.ink[500] }}>
         {label}
       </Text>
     </Pressable>
@@ -1040,6 +1048,8 @@ function CategoryPicker({
   value: string;
   onChange: (id: string) => void;
 }) {
+  const theme = useTheme();
+  const styles = stylesFor(theme);
   return (
     <View style={{ gap: 6 }}>
       <Text style={styles.label}>Category</Text>
@@ -1067,6 +1077,7 @@ function CatChip({
   active: boolean;
   onPress: () => void;
 }) {
+  const theme = useTheme();
   return (
     <Pressable
       onPress={onPress}
@@ -1075,15 +1086,15 @@ function CatChip({
         paddingVertical: 8,
         borderRadius: 999,
         borderWidth: 1,
-        borderColor: active ? theme.colors.brand : theme.colors.black[200],
-        backgroundColor: active ? theme.colors.primary[50] : theme.colors.white,
+        borderColor: active ? theme.colors.brand : theme.colors.ink[200],
+        backgroundColor: active ? theme.colors.leaf[50] : theme.colors.white,
       }}
     >
       <Text
         style={{
           fontSize: 13,
           fontWeight: "600",
-          color: active ? theme.colors.brand : theme.colors.black[500],
+          color: active ? theme.colors.brand : theme.colors.ink[500],
         }}
       >
         {label}
@@ -1092,14 +1103,14 @@ function CatChip({
   );
 }
 
-const styles = {
+const stylesFor = (theme: AppTheme) => ({
   backdrop: {
     flex: 1,
     backgroundColor: "rgba(17,17,17,0.5)",
     justifyContent: "flex-end" as const,
   },
   sheet: {
-    backgroundColor: theme.colors.white,
+    backgroundColor: theme.colors.surface,
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
     maxHeight: "92%" as const,
@@ -1111,10 +1122,10 @@ const styles = {
     paddingHorizontal: 20,
     paddingVertical: 16,
     borderBottomWidth: 1,
-    borderBottomColor: theme.colors.black[100],
+    borderBottomColor: theme.colors.ink[100],
   },
-  sheetTitle: { fontSize: 16, fontWeight: "800" as const, color: theme.colors.black[900] },
-  sheetSubtitle: { fontSize: 12, color: theme.colors.black[400], marginTop: 2 },
+  sheetTitle: { fontSize: 16, fontWeight: "800" as const, color: theme.colors.ink[900] },
+  sheetSubtitle: { fontSize: 12, color: theme.colors.ink[400], marginTop: 2 },
   closeBtn: {
     width: 32,
     height: 32,
@@ -1122,35 +1133,35 @@ const styles = {
     justifyContent: "center" as const,
     borderRadius: 8,
   },
-  closeBtnText: { fontSize: 16, color: theme.colors.black[400] },
-  label: { fontSize: 13, fontWeight: "600" as const, color: theme.colors.black[500] },
+  closeBtnText: { fontSize: 16, color: theme.colors.ink[400] },
+  label: { fontSize: 13, fontWeight: "600" as const, color: theme.colors.ink[500] },
   smallLabel: {
     fontSize: 11,
     fontWeight: "600" as const,
-    color: theme.colors.black[500],
+    color: theme.colors.ink[500],
     textTransform: "uppercase" as const,
   },
   input: {
     borderWidth: 1,
-    borderColor: theme.colors.black[200],
+    borderColor: theme.colors.ink[200],
     borderRadius: 12,
     paddingHorizontal: 14,
     paddingVertical: 10,
     fontSize: 14,
-    color: theme.colors.black[900],
-    backgroundColor: theme.colors.white,
+    color: theme.colors.ink[900],
+    backgroundColor: theme.colors.surface,
   },
   rowGap: { flexDirection: "row" as const, alignItems: "center" as const, gap: 8 },
   priceWrap: { flexDirection: "row" as const, alignItems: "center" as const, gap: 4 },
-  naira: { fontSize: 13, fontWeight: "600" as const, color: theme.colors.black[500] },
+  naira: { fontSize: 13, fontWeight: "600" as const, color: theme.colors.ink[500] },
   iconBtn: {
     width: 32,
     height: 32,
     alignItems: "center" as const,
     justifyContent: "center" as const,
   },
-  removeX: { fontSize: 14, color: theme.colors.black[400] },
-  addLink: { fontSize: 13, fontWeight: "600" as const, color: theme.colors.brand },
+  removeX: { fontSize: 14, color: theme.colors.ink[400] },
+  addLink: { fontSize: 13, fontWeight: "600" as const, color: theme.colors.leaf[700] },
   linkedChip: {
     flex: 1,
     minWidth: 0,
@@ -1158,72 +1169,72 @@ const styles = {
     alignItems: "center" as const,
     gap: 6,
     borderWidth: 1,
-    borderColor: theme.colors.primary[200],
-    backgroundColor: theme.colors.primary[50],
+    borderColor: theme.colors.leaf[200],
+    backgroundColor: theme.colors.leaf[50],
     borderRadius: 10,
     paddingHorizontal: 10,
     paddingVertical: 9,
   },
   linkedGlyph: { fontSize: 12 },
-  linkedName: { flex: 1, fontSize: 14, fontWeight: "600" as const, color: theme.colors.brandDark },
-  linkedX: { fontSize: 13, color: theme.colors.brand, fontWeight: "700" as const },
+  linkedName: { flex: 1, fontSize: 14, fontWeight: "600" as const, color: theme.colors.leaf[900] },
+  linkedX: { fontSize: 13, color: theme.colors.leaf[700], fontWeight: "700" as const },
   suggestBox: {
     marginTop: 4,
     borderWidth: 1,
-    borderColor: theme.colors.black[200],
+    borderColor: theme.colors.ink[200],
     borderRadius: 10,
-    backgroundColor: theme.colors.white,
+    backgroundColor: theme.colors.surface,
     overflow: "hidden" as const,
   },
   suggestRow: {
     paddingHorizontal: 12,
     paddingVertical: 10,
     borderBottomWidth: 1,
-    borderBottomColor: theme.colors.black[100],
+    borderBottomColor: theme.colors.ink[100],
   },
-  suggestText: { fontSize: 13, color: theme.colors.black[900] },
+  suggestText: { fontSize: 13, color: theme.colors.ink[900] },
   photoBox: {
     borderWidth: 2,
-    borderColor: theme.colors.black[200],
+    borderColor: theme.colors.ink[200],
     borderStyle: "dashed" as const,
     borderRadius: 12,
     overflow: "hidden" as const,
   },
-  photoHint: { fontSize: 14, fontWeight: "600" as const, color: theme.colors.black[500] },
-  photoSub: { fontSize: 11, color: theme.colors.black[400] },
+  photoHint: { fontSize: 14, fontWeight: "600" as const, color: theme.colors.ink[500] },
+  photoSub: { fontSize: 11, color: theme.colors.ink[400] },
   optionsHeader: { flexDirection: "row" as const, alignItems: "center" as const },
-  optionsTitle: { fontSize: 14, fontWeight: "700" as const, color: theme.colors.black[900] },
-  optionsSub: { fontSize: 12, color: theme.colors.black[400] },
+  optionsTitle: { fontSize: 14, fontWeight: "700" as const, color: theme.colors.ink[900] },
+  optionsSub: { fontSize: 12, color: theme.colors.ink[400] },
   addGroupBtn: {
-    backgroundColor: theme.colors.primary[50],
+    backgroundColor: theme.colors.leaf[50],
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderRadius: 10,
   },
-  addGroupText: { fontSize: 12, fontWeight: "700" as const, color: theme.colors.brand },
+  addGroupText: { fontSize: 12, fontWeight: "700" as const, color: theme.colors.leaf[700] },
   optionCard: {
     borderWidth: 1,
-    borderColor: theme.colors.black[200],
+    borderColor: theme.colors.ink[200],
     borderRadius: 12,
     padding: 14,
     gap: 12,
-    backgroundColor: theme.colors.black[50],
+    backgroundColor: theme.colors.ink[50],
   },
   errorBox: {
-    backgroundColor: theme.colors.cinnabar[100],
+    backgroundColor: theme.colors.pepper[100],
     borderWidth: 1,
-    borderColor: theme.colors.cinnabar[500],
+    borderColor: theme.colors.pepper[500],
     borderRadius: 12,
     paddingHorizontal: 14,
     paddingVertical: 12,
   },
-  errorText: { fontSize: 13, color: theme.colors.cinnabar[500] },
+  errorText: { fontSize: 13, color: theme.colors.pepper[500] },
   footer: {
     paddingHorizontal: 20,
     paddingVertical: 14,
     borderTopWidth: 1,
-    borderTopColor: theme.colors.black[100],
-    backgroundColor: theme.colors.white,
+    borderTopColor: theme.colors.ink[100],
+    backgroundColor: theme.colors.surface,
   },
   primaryBtn: {
     backgroundColor: theme.colors.brand,
@@ -1232,4 +1243,4 @@ const styles = {
     alignItems: "center" as const,
   },
   primaryBtnText: { fontSize: 15, fontWeight: "700" as const, color: theme.colors.white },
-};
+});

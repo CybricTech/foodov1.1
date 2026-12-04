@@ -16,9 +16,10 @@ import { Redirect } from "expo-router";
 import { ActivityIndicator, Text, View } from "react-native";
 
 import { useAuth } from "../src/lib/auth";
-import { theme } from "../src/theme";
+import { useTheme } from "../src/theme";
 
 export default function Index() {
+  const theme = useTheme();
   const { loading, profile, configured } = useAuth();
 
   if (loading) {

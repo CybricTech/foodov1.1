@@ -25,7 +25,7 @@ import {
   type LucideIcon,
 } from "lucide-react-native";
 
-import { theme } from "../../theme";
+import { useTheme } from "../../theme";
 
 interface MoreLink {
   label: string;
@@ -57,6 +57,7 @@ export function MoreScreen({
   onOpenAccount,
   onSignOut,
 }: MoreScreenProps) {
+  const theme = useTheme();
   const sections: { title: string; links: MoreLink[] }[] = [
     {
       title: "Manage",
@@ -120,20 +121,20 @@ export function MoreScreen({
 
   return (
     <ScrollView
-      style={{ flex: 1, backgroundColor: theme.colors.black[50] }}
+      style={{ flex: 1, backgroundColor: theme.colors.canvas }}
       contentContainerStyle={{ paddingBottom: 32 }}
     >
       <View
         style={{
-          backgroundColor: theme.colors.white,
+          backgroundColor: theme.colors.surface,
           borderBottomWidth: 1,
-          borderBottomColor: theme.colors.black[100],
+          borderBottomColor: theme.colors.ink[100],
           paddingHorizontal: 16,
           paddingTop: 16,
           paddingBottom: 14,
         }}
       >
-        <Text style={{ fontSize: 20, fontWeight: "800", color: theme.colors.black[900] }}>
+        <Text style={{ fontSize: 20, fontWeight: "800", color: theme.colors.ink[900] }}>
           More
         </Text>
       </View>
@@ -145,7 +146,7 @@ export function MoreScreen({
               style={{
                 fontSize: 11,
                 fontWeight: "700",
-                color: theme.colors.black[400],
+                color: theme.colors.ink[400],
                 textTransform: "uppercase",
                 letterSpacing: 1,
                 marginBottom: 8,
@@ -156,10 +157,10 @@ export function MoreScreen({
             </Text>
             <View
               style={{
-                backgroundColor: theme.colors.white,
+                backgroundColor: theme.colors.surface,
                 borderRadius: 16,
                 borderWidth: 1,
-                borderColor: theme.colors.black[100],
+                borderColor: theme.colors.ink[100],
                 overflow: "hidden",
               }}
             >
@@ -176,7 +177,7 @@ export function MoreScreen({
                     paddingHorizontal: 16,
                     paddingVertical: 14,
                     borderTopWidth: i === 0 ? 0 : 1,
-                    borderTopColor: theme.colors.black[100],
+                    borderTopColor: theme.colors.ink[100],
                   }}
                 >
                   <View
@@ -185,8 +186,8 @@ export function MoreScreen({
                       height: 36,
                       borderRadius: 10,
                       backgroundColor: link.destructive
-                        ? theme.colors.cinnabar[100]
-                        : theme.colors.primary[50],
+                        ? theme.colors.pepper[100]
+                        : theme.colors.leaf[50],
                       alignItems: "center",
                       justifyContent: "center",
                     }}
@@ -194,7 +195,7 @@ export function MoreScreen({
                     <Icon
                       size={18}
                       color={
-                        link.destructive ? theme.colors.cinnabar[500] : theme.colors.brand
+                        link.destructive ? theme.colors.pepper[500] : theme.colors.brand
                       }
                       strokeWidth={2.25}
                     />
@@ -205,14 +206,14 @@ export function MoreScreen({
                         fontSize: 15,
                         fontWeight: "600",
                         color: link.destructive
-                          ? theme.colors.cinnabar[500]
-                          : theme.colors.black[900],
+                          ? theme.colors.pepper[500]
+                          : theme.colors.ink[900],
                       }}
                     >
                       {link.label}
                     </Text>
                     <Text
-                      style={{ fontSize: 12, color: theme.colors.black[400], marginTop: 2 }}
+                      style={{ fontSize: 12, color: theme.colors.ink[400], marginTop: 2 }}
                       numberOfLines={1}
                     >
                       {link.description}
@@ -221,20 +222,20 @@ export function MoreScreen({
                   {link.badge ? (
                     <View
                       style={{
-                        backgroundColor: theme.colors.dixie[100],
+                        backgroundColor: theme.colors.saffron[100],
                         borderRadius: 999,
                         paddingHorizontal: 8,
                         paddingVertical: 2,
                       }}
                     >
                       <Text
-                        style={{ fontSize: 10, fontWeight: "700", color: theme.colors.dixie[500] }}
+                        style={{ fontSize: 10, fontWeight: "700", color: theme.colors.saffron[700] }}
                       >
                         {link.badge}
                       </Text>
                     </View>
                   ) : (
-                    <ChevronRight size={18} color={theme.colors.black[200]} />
+                    <ChevronRight size={18} color={theme.colors.ink[200]} />
                   )}
                 </Pressable>
                 );

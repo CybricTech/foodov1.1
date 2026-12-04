@@ -42,7 +42,7 @@ import type { Database } from "@foodo/database";
 
 import { getSupabase } from "../../lib/supabase";
 import { fetchCustomerOrders, ApiError, type CustomerOrder } from "../../lib/api";
-import { theme } from "../../theme";
+import { useTheme, type AppTheme } from "../../theme";
 import { ScreenHeader } from "../../components/screen-header";
 import { File, Paths } from "expo-file-system";
 import * as Sharing from "expo-sharing";
@@ -82,15 +82,15 @@ const SORT_OPTIONS: { key: SortKey; label: string }[] = [
   { key: "first_order_at", label: "First order" },
 ];
 
-const ORDER_STATUS_BADGE: Record<string, { label: string; bg: string; fg: string }> = {
-  confirmed: { label: "Confirmed", bg: theme.colors.primary[50], fg: theme.colors.brand },
-  preparing: { label: "Preparing", bg: theme.colors.dixie[100], fg: theme.colors.dixie[500] },
-  ready_for_pickup: { label: "Ready", bg: theme.colors.dixie[100], fg: theme.colors.dixie[500] },
-  in_transit: { label: "In Transit", bg: theme.colors.primary[50], fg: theme.colors.brand },
-  delivered: { label: "Delivered", bg: theme.colors.viridian[100], fg: theme.colors.viridian[500] },
-  cancelled: { label: "Cancelled", bg: theme.colors.cinnabar[100], fg: theme.colors.cinnabar[500] },
-  pending: { label: "Pending", bg: theme.colors.black[100], fg: theme.colors.black[500] },
-};
+const ORDER_STATUS_BADGEFor = (theme: AppTheme): Record<string, { label: string; bg: string; fg: string }> => ({
+  confirmed: { label: "Confirmed", bg: theme.colors.leaf[50], fg: theme.colors.brand },
+  preparing: { label: "Preparing", bg: theme.colors.saffron[100], fg: theme.colors.saffron[700] },
+  ready_for_pickup: { label: "Ready", bg: theme.colors.saffron[100], fg: theme.colors.saffron[700] },
+  in_transit: { label: "In Transit", bg: theme.colors.leaf[50], fg: theme.colors.brand },
+  delivered: { label: "Delivered", bg: theme.colors.success[100], fg: theme.colors.success[700] },
+  cancelled: { label: "Cancelled", bg: theme.colors.pepper[100], fg: theme.colors.pepper[500] },
+  pending: { label: "Pending", bg: theme.colors.ink[100], fg: theme.colors.ink[500] },
+});
 const FULFILLMENT_LABELS: Record<string, string> = {
   delivery: "Delivery",
   pickup: "Pickup",
@@ -98,10 +98,12 @@ const FULFILLMENT_LABELS: Record<string, string> = {
 };
 
 function OrderStatusBadge({ status }: { status: string }) {
+  const theme = useTheme();
+  const ORDER_STATUS_BADGE = ORDER_STATUS_BADGEFor(theme);
   const c = ORDER_STATUS_BADGE[status] ?? {
     label: status,
-    bg: theme.colors.black[100],
-    fg: theme.colors.black[500],
+    bg: theme.colors.ink[100],
+    fg: theme.colors.ink[500],
   };
   return (
     <View
@@ -117,6 +119,7 @@ interface CustomersScreenProps {
 }
 
 export function CustomersScreen({ restaurantId }: CustomersScreenProps) {
+  const theme = useTheme();
   const supabase = getSupabase();
 
   const [customers, setCustomers] = useState<CustomerRow[]>([]);
@@ -188,13 +191,13 @@ export function CustomersScreen({ restaurantId }: CustomersScreenProps) {
   if (loading) {
     return (
       <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
-        <ActivityIndicator color={theme.colors.brand} size="large" />
+        <ActivityIndicator color={theme.colors.leaf[700]} size="large" />
       </View>
     );
   }
 
   return (
-    <View style={{ flex: 1, backgroundColor: theme.colors.black[50] }}>
+    <View style={{ flex: 1, backgroundColor: theme.colors.canvas }}>
       <ScreenHeader
         title="Customers"
         subtitle={`${customers.length} total`}
@@ -213,7 +216,7 @@ export function CustomersScreen({ restaurantId }: CustomersScreenProps) {
               opacity: exporting || customers.length === 0 ? 0.5 : 1,
             }}
           >
-            <Text style={{ fontSize: 13, fontWeight: "600", color: theme.colors.brand }}>
+            <Text style={{ fontSize: 13, fontWeight: "600", color: theme.colors.leaf[700] }}>
               {exporting ? "Exporting…" : "Export CSV"}
             </Text>
           </Pressable>
@@ -223,9 +226,9 @@ export function CustomersScreen({ restaurantId }: CustomersScreenProps) {
       {/* Search + sort */}
       <View
         style={{
-          backgroundColor: theme.colors.white,
+          backgroundColor: theme.colors.surface,
           borderBottomWidth: 1,
-          borderBottomColor: theme.colors.black[100],
+          borderBottomColor: theme.colors.ink[100],
           paddingHorizontal: 16,
           paddingTop: 14,
           paddingBottom: 14,
@@ -237,22 +240,22 @@ export function CustomersScreen({ restaurantId }: CustomersScreenProps) {
             alignItems: "center",
             gap: 8,
             borderWidth: 1,
-            borderColor: theme.colors.black[200],
+            borderColor: theme.colors.ink[200],
             borderRadius: 12,
             paddingHorizontal: 14,
           }}
         >
-          <Search size={16} color={theme.colors.black[400]} />
+          <Search size={16} color={theme.colors.ink[400]} />
           <TextInput
             value={search}
             onChangeText={setSearch}
             placeholder="Search by name or phone…"
-            placeholderTextColor={theme.colors.black[400]}
+            placeholderTextColor={theme.colors.ink[400]}
             style={{
               flex: 1,
               paddingVertical: 10,
               fontSize: 14,
-              color: theme.colors.black[900],
+              color: theme.colors.ink[900],
             }}
           />
         </View>
@@ -272,15 +275,15 @@ export function CustomersScreen({ restaurantId }: CustomersScreenProps) {
                   paddingVertical: 7,
                   borderRadius: 999,
                   borderWidth: 1,
-                  borderColor: active ? theme.colors.brand : theme.colors.black[200],
-                  backgroundColor: active ? theme.colors.primary[50] : theme.colors.white,
+                  borderColor: active ? theme.colors.brand : theme.colors.ink[200],
+                  backgroundColor: active ? theme.colors.leaf[50] : theme.colors.white,
                 }}
               >
                 <Text
                   style={{
                     fontSize: 12,
                     fontWeight: "600",
-                    color: active ? theme.colors.brand : theme.colors.black[500],
+                    color: active ? theme.colors.brand : theme.colors.ink[500],
                   }}
                 >
                   {opt.label}
@@ -297,8 +300,8 @@ export function CustomersScreen({ restaurantId }: CustomersScreenProps) {
         contentContainerStyle={{ padding: 16, paddingBottom: 32 }}
         ListEmptyComponent={
           <View style={{ paddingVertical: 48, alignItems: "center", gap: 8 }}>
-            <Users size={28} color={theme.colors.black[200]} strokeWidth={1.5} />
-            <Text style={{ fontSize: 14, color: theme.colors.black[400] }}>
+            <Users size={28} color={theme.colors.ink[200]} strokeWidth={1.5} />
+            <Text style={{ fontSize: 14, color: theme.colors.ink[400] }}>
               {search ? "No matching customers" : "No customers yet"}
             </Text>
           </View>
@@ -310,9 +313,9 @@ export function CustomersScreen({ restaurantId }: CustomersScreenProps) {
               flexDirection: "row",
               alignItems: "center",
               gap: 12,
-              backgroundColor: theme.colors.white,
+              backgroundColor: theme.colors.surface,
               borderWidth: 1,
-              borderColor: theme.colors.black[100],
+              borderColor: theme.colors.ink[100],
               borderRadius: 14,
               paddingHorizontal: 14,
               paddingVertical: 12,
@@ -324,18 +327,18 @@ export function CustomersScreen({ restaurantId }: CustomersScreenProps) {
                 width: 36,
                 height: 36,
                 borderRadius: 18,
-                backgroundColor: theme.colors.primary[50],
+                backgroundColor: theme.colors.leaf[50],
                 alignItems: "center",
                 justifyContent: "center",
               }}
             >
-              <Text style={{ fontSize: 14, fontWeight: "700", color: theme.colors.brand }}>
+              <Text style={{ fontSize: 14, fontWeight: "700", color: theme.colors.leaf[700] }}>
                 {(c.full_name ?? c.phone)[0].toUpperCase()}
               </Text>
             </View>
             <View style={{ flex: 1, minWidth: 0 }}>
               <Text
-                style={{ fontSize: 14, fontWeight: "600", color: theme.colors.black[900] }}
+                style={{ fontSize: 14, fontWeight: "600", color: theme.colors.ink[900] }}
                 numberOfLines={1}
               >
                 {c.full_name ?? "—"}
@@ -348,15 +351,15 @@ export function CustomersScreen({ restaurantId }: CustomersScreenProps) {
                   marginTop: 2,
                 }}
               >
-                <Phone size={11} color={theme.colors.black[400]} />
-                <Text style={{ fontSize: 12, color: theme.colors.black[400] }}>{c.phone}</Text>
+                <Phone size={11} color={theme.colors.ink[400]} />
+                <Text style={{ fontSize: 12, color: theme.colors.ink[400] }}>{c.phone}</Text>
               </View>
             </View>
             <View style={{ alignItems: "flex-end" }}>
-              <Text style={{ fontSize: 14, fontWeight: "700", color: theme.colors.black[900] }}>
+              <Text style={{ fontSize: 14, fontWeight: "700", color: theme.colors.ink[900] }}>
                 {formatKobo(c.total_spent_kobo)}
               </Text>
-              <Text style={{ fontSize: 12, color: theme.colors.black[400], marginTop: 2 }}>
+              <Text style={{ fontSize: 12, color: theme.colors.ink[400], marginTop: 2 }}>
                 {c.total_orders} order{c.total_orders !== 1 ? "s" : ""}
               </Text>
             </View>
@@ -375,6 +378,7 @@ function CustomerDetail({
   customer: CustomerRow;
   onBack: () => void;
 }) {
+  const theme = useTheme();
   const [orders, setOrders] = useState<CustomerOrder[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -411,13 +415,13 @@ function CustomerDetail({
 
   return (
     <ScrollView
-      style={{ flex: 1, backgroundColor: theme.colors.black[50] }}
+      style={{ flex: 1, backgroundColor: theme.colors.canvas }}
       contentContainerStyle={{ paddingBottom: 32 }}
     >
       {/* Back */}
       <View
         style={{
-          backgroundColor: theme.colors.white,
+          backgroundColor: theme.colors.surface,
           paddingHorizontal: 16,
           paddingTop: 16,
           paddingBottom: 8,
@@ -428,8 +432,8 @@ function CustomerDetail({
           hitSlop={8}
           style={{ alignSelf: "flex-start", flexDirection: "row", alignItems: "center", gap: 2 }}
         >
-          <ChevronLeft size={18} color={theme.colors.black[500]} />
-          <Text style={{ fontSize: 14, color: theme.colors.black[500], fontWeight: "600" }}>
+          <ChevronLeft size={18} color={theme.colors.ink[500]} />
+          <Text style={{ fontSize: 14, color: theme.colors.ink[500], fontWeight: "600" }}>
             Back to customers
           </Text>
         </Pressable>
@@ -438,9 +442,9 @@ function CustomerDetail({
       {/* Profile card */}
       <View
         style={{
-          backgroundColor: theme.colors.white,
+          backgroundColor: theme.colors.surface,
           borderBottomWidth: 1,
-          borderBottomColor: theme.colors.black[100],
+          borderBottomColor: theme.colors.ink[100],
           paddingHorizontal: 16,
           paddingVertical: 16,
         }}
@@ -451,22 +455,22 @@ function CustomerDetail({
               width: 44,
               height: 44,
               borderRadius: 22,
-              backgroundColor: theme.colors.primary[50],
+              backgroundColor: theme.colors.leaf[50],
               alignItems: "center",
               justifyContent: "center",
             }}
           >
-            <Text style={{ fontSize: 16, fontWeight: "700", color: theme.colors.brand }}>
+            <Text style={{ fontSize: 16, fontWeight: "700", color: theme.colors.leaf[700] }}>
               {(customer.full_name ?? customer.phone)[0].toUpperCase()}
             </Text>
           </View>
           <View>
-            <Text style={{ fontSize: 16, fontWeight: "800", color: theme.colors.black[900] }}>
+            <Text style={{ fontSize: 16, fontWeight: "800", color: theme.colors.ink[900] }}>
               {customer.full_name ?? "Unknown"}
             </Text>
-            <Text style={{ fontSize: 13, color: theme.colors.black[400] }}>{customer.phone}</Text>
+            <Text style={{ fontSize: 13, color: theme.colors.ink[400] }}>{customer.phone}</Text>
             {customer.email ? (
-              <Text style={{ fontSize: 12, color: theme.colors.black[400] }}>{customer.email}</Text>
+              <Text style={{ fontSize: 12, color: theme.colors.ink[400] }}>{customer.email}</Text>
             ) : null}
           </View>
         </View>
@@ -489,7 +493,7 @@ function CustomerDetail({
               <Text
                 style={{
                   fontSize: 11,
-                  color: theme.colors.black[400],
+                  color: theme.colors.ink[400],
                   fontWeight: "500",
                   textTransform: "uppercase",
                 }}
@@ -500,7 +504,7 @@ function CustomerDetail({
                 style={{
                   fontSize: 14,
                   fontWeight: "700",
-                  color: theme.colors.black[900],
+                  color: theme.colors.ink[900],
                   marginTop: 2,
                 }}
               >
@@ -517,7 +521,7 @@ function CustomerDetail({
           style={{
             fontSize: 16,
             fontWeight: "800",
-            color: theme.colors.black[900],
+            color: theme.colors.ink[900],
             marginBottom: 12,
           }}
         >
@@ -526,34 +530,34 @@ function CustomerDetail({
 
         {loading ? (
           <View style={{ paddingVertical: 32, alignItems: "center" }}>
-            <ActivityIndicator color={theme.colors.brand} />
+            <ActivityIndicator color={theme.colors.leaf[700]} />
           </View>
         ) : error ? (
           <View
             style={{
-              backgroundColor: theme.colors.white,
+              backgroundColor: theme.colors.surface,
               borderWidth: 1,
-              borderColor: theme.colors.cinnabar[500],
+              borderColor: theme.colors.pepper[500],
               borderRadius: 16,
               paddingVertical: 32,
               alignItems: "center",
             }}
           >
-            <Text style={{ fontSize: 14, color: theme.colors.cinnabar[500] }}>{error}</Text>
+            <Text style={{ fontSize: 14, color: theme.colors.pepper[500] }}>{error}</Text>
           </View>
         ) : orders.length === 0 ? (
           <View
             style={{
-              backgroundColor: theme.colors.white,
+              backgroundColor: theme.colors.surface,
               borderWidth: 1,
-              borderColor: theme.colors.black[100],
+              borderColor: theme.colors.ink[100],
               borderRadius: 16,
               paddingVertical: 32,
               alignItems: "center",
             }}
           >
-            <Search size={26} color={theme.colors.black[200]} strokeWidth={1.5} />
-            <Text style={{ fontSize: 14, color: theme.colors.black[400], marginTop: 8 }}>
+            <Search size={26} color={theme.colors.ink[200]} strokeWidth={1.5} />
+            <Text style={{ fontSize: 14, color: theme.colors.ink[400], marginTop: 8 }}>
               No orders found
             </Text>
           </View>
@@ -569,9 +573,9 @@ function CustomerDetail({
                 <View
                   key={order.id}
                   style={{
-                    backgroundColor: theme.colors.white,
+                    backgroundColor: theme.colors.surface,
                     borderWidth: 1,
-                    borderColor: theme.colors.black[100],
+                    borderColor: theme.colors.ink[100],
                     borderRadius: 14,
                     overflow: "hidden",
                   }}
@@ -599,18 +603,18 @@ function CustomerDetail({
                           style={{
                             fontSize: 14,
                             fontWeight: "700",
-                            color: theme.colors.black[900],
+                            color: theme.colors.ink[900],
                           }}
                         >
                           #{order.order_number}
                         </Text>
                         <OrderStatusBadge status={order.status} />
-                        <Text style={{ fontSize: 12, color: theme.colors.black[400] }}>
+                        <Text style={{ fontSize: 12, color: theme.colors.ink[400] }}>
                           {FULFILLMENT_LABELS[order.fulfillment_type] ?? order.fulfillment_type}
                         </Text>
                       </View>
                       <Text
-                        style={{ fontSize: 12, color: theme.colors.black[400], marginTop: 4 }}
+                        style={{ fontSize: 12, color: theme.colors.ink[400], marginTop: 4 }}
                       >
                         {new Date(order.created_at).toLocaleDateString("en-NG", {
                           day: "numeric",
@@ -622,39 +626,39 @@ function CustomerDetail({
                       </Text>
                       {nameChanged ? (
                         <Text
-                          style={{ fontSize: 12, color: theme.colors.dixie[500], marginTop: 2 }}
+                          style={{ fontSize: 12, color: theme.colors.saffron[700], marginTop: 2 }}
                         >
                           Ordered as: {order.customer_name}
                         </Text>
                       ) : null}
                     </View>
                     <Text
-                      style={{ fontSize: 14, fontWeight: "700", color: theme.colors.black[900] }}
+                      style={{ fontSize: 14, fontWeight: "700", color: theme.colors.ink[900] }}
                     >
                       {formatKobo(order.total_kobo)}
                     </Text>
                     {isExpanded ? (
-                      <ChevronUp size={16} color={theme.colors.black[400]} />
+                      <ChevronUp size={16} color={theme.colors.ink[400]} />
                     ) : (
-                      <ChevronDown size={16} color={theme.colors.black[400]} />
+                      <ChevronDown size={16} color={theme.colors.ink[400]} />
                     )}
                   </Pressable>
 
                   {isExpanded ? (
-                    <View style={{ borderTopWidth: 1, borderTopColor: theme.colors.black[100] }}>
+                    <View style={{ borderTopWidth: 1, borderTopColor: theme.colors.ink[100] }}>
                       {/* Items */}
                       <View
                         style={{
                           paddingHorizontal: 14,
                           paddingVertical: 12,
-                          backgroundColor: theme.colors.black[50],
+                          backgroundColor: theme.colors.ink[50],
                         }}
                       >
                         <Text
                           style={{
                             fontSize: 11,
                             fontWeight: "600",
-                            color: theme.colors.black[500],
+                            color: theme.colors.ink[500],
                             textTransform: "uppercase",
                             marginBottom: 8,
                           }}
@@ -672,7 +676,7 @@ function CustomerDetail({
                             }}
                           >
                             <View style={{ flex: 1, minWidth: 0 }}>
-                              <Text style={{ fontSize: 14, color: theme.colors.black[900] }}>
+                              <Text style={{ fontSize: 14, color: theme.colors.ink[900] }}>
                                 <Text style={{ fontWeight: "600" }}>{item.quantity}× </Text>
                                 {item.item_name}
                               </Text>
@@ -681,7 +685,7 @@ function CustomerDetail({
                                 <Text
                                   style={{
                                     fontSize: 12,
-                                    color: theme.colors.black[400],
+                                    color: theme.colors.ink[400],
                                     marginTop: 2,
                                   }}
                                 >
@@ -696,13 +700,13 @@ function CustomerDetail({
                                 style={{
                                   fontSize: 14,
                                   fontWeight: "500",
-                                  color: theme.colors.black[900],
+                                  color: theme.colors.ink[900],
                                 }}
                               >
                                 {formatKobo(item.line_total_kobo)}
                               </Text>
                               {item.quantity > 1 ? (
-                                <Text style={{ fontSize: 12, color: theme.colors.black[400] }}>
+                                <Text style={{ fontSize: 12, color: theme.colors.ink[400] }}>
                                   {formatKobo(item.item_price_kobo)} each
                                 </Text>
                               ) : null}
@@ -717,7 +721,7 @@ function CustomerDetail({
                           paddingHorizontal: 14,
                           paddingVertical: 12,
                           borderTopWidth: 1,
-                          borderTopColor: theme.colors.black[100],
+                          borderTopColor: theme.colors.ink[100],
                           gap: 4,
                         }}
                       >
@@ -736,14 +740,14 @@ function CustomerDetail({
                             paddingTop: 6,
                             marginTop: 2,
                             borderTopWidth: 1,
-                            borderTopColor: theme.colors.black[100],
+                            borderTopColor: theme.colors.ink[100],
                           }}
                         >
                           <Text
                             style={{
                               fontSize: 13,
                               fontWeight: "700",
-                              color: theme.colors.black[900],
+                              color: theme.colors.ink[900],
                             }}
                           >
                             Total
@@ -752,7 +756,7 @@ function CustomerDetail({
                             style={{
                               fontSize: 13,
                               fontWeight: "700",
-                              color: theme.colors.black[900],
+                              color: theme.colors.ink[900],
                             }}
                           >
                             {formatKobo(order.total_kobo)}
@@ -767,7 +771,7 @@ function CustomerDetail({
                             paddingHorizontal: 14,
                             paddingVertical: 12,
                             borderTopWidth: 1,
-                            borderTopColor: theme.colors.black[100],
+                            borderTopColor: theme.colors.ink[100],
                             gap: 8,
                           }}
                         >
@@ -777,14 +781,14 @@ function CustomerDetail({
                                 style={{
                                   fontSize: 11,
                                   fontWeight: "500",
-                                  color: theme.colors.black[400],
+                                  color: theme.colors.ink[400],
                                   textTransform: "uppercase",
                                 }}
                               >
                                 Delivery Address
                               </Text>
                               <Text
-                                style={{ fontSize: 14, color: theme.colors.black[900], marginTop: 2 }}
+                                style={{ fontSize: 14, color: theme.colors.ink[900], marginTop: 2 }}
                               >
                                 {order.delivery_address}
                               </Text>
@@ -796,7 +800,7 @@ function CustomerDetail({
                                 style={{
                                   fontSize: 11,
                                   fontWeight: "500",
-                                  color: theme.colors.black[400],
+                                  color: theme.colors.ink[400],
                                   textTransform: "uppercase",
                                 }}
                               >
@@ -805,7 +809,7 @@ function CustomerDetail({
                               <Text
                                 style={{
                                   fontSize: 14,
-                                  color: theme.colors.black[900],
+                                  color: theme.colors.ink[900],
                                   marginTop: 2,
                                   fontStyle: "italic",
                                 }}
@@ -829,10 +833,11 @@ function CustomerDetail({
 }
 
 function PriceRow({ label, value }: { label: string; value: number }) {
+  const theme = useTheme();
   return (
     <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
-      <Text style={{ fontSize: 12, color: theme.colors.black[500] }}>{label}</Text>
-      <Text style={{ fontSize: 12, color: theme.colors.black[500] }}>{formatKobo(value)}</Text>
+      <Text style={{ fontSize: 12, color: theme.colors.ink[500] }}>{label}</Text>
+      <Text style={{ fontSize: 12, color: theme.colors.ink[500] }}>{formatKobo(value)}</Text>
     </View>
   );
 }

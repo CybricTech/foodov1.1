@@ -13,10 +13,12 @@ import { Banknote } from "lucide-react-native";
 
 import { fetchBanking, type BankingInfo } from "../../lib/api";
 import { DASHBOARD_URL, openLink } from "../../lib/links";
-import { theme } from "../../theme";
+import { useTheme, type AppTheme } from "../../theme";
 import { Section } from "./ui";
 
 export function BankSection({ restaurantId }: { restaurantId: string }) {
+  const theme = useTheme();
+  const styles = stylesFor(theme);
   const [saved, setSaved] = useState<BankingInfo | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -40,22 +42,22 @@ export function BankSection({ restaurantId }: { restaurantId: string }) {
   return (
     <Section
       title="Bank account"
-      icon={<Banknote size={18} color={theme.colors.brand} strokeWidth={2.25} />}
+      icon={<Banknote size={18} color={theme.colors.leaf[700]} strokeWidth={2.25} />}
     >
       {loading ? (
-        <Text style={{ fontSize: 13, color: theme.colors.black[400] }}>Loading…</Text>
+        <Text style={{ fontSize: 13, color: theme.colors.ink[400] }}>Loading…</Text>
       ) : saved?.bank_account_name ? (
         <View style={{ gap: 10 }}>
           <ReadonlyRow label="Account name" value={saved.bank_account_name} />
           <ReadonlyRow label="Account number" value={saved.bank_account_number ?? ""} />
           {(saved.paystack_recipient_code || saved.monnify_bank_verified_at) && (
-            <Text style={{ fontSize: 12, color: theme.colors.viridian[500] }}>
+            <Text style={{ fontSize: 12, color: theme.colors.success[600] }}>
               Verified — ready for automatic settlement
             </Text>
           )}
         </View>
       ) : (
-        <Text style={{ fontSize: 13, color: theme.colors.black[500] }}>
+        <Text style={{ fontSize: 13, color: theme.colors.ink[500] }}>
           No payout account added yet.
         </Text>
       )}
@@ -73,6 +75,8 @@ export function BankSection({ restaurantId }: { restaurantId: string }) {
 }
 
 function ReadonlyRow({ label, value }: { label: string; value: string }) {
+  const theme = useTheme();
+  const styles = stylesFor(theme);
   return (
     <View style={styles.readonlyRow}>
       <Text style={styles.readonlyLabel}>{label}</Text>
@@ -81,17 +85,17 @@ function ReadonlyRow({ label, value }: { label: string; value: string }) {
   );
 }
 
-const styles = {
-  linkText: { fontSize: 13, fontWeight: "600" as const, color: theme.colors.brand },
+const stylesFor = (theme: AppTheme) => ({
+  linkText: { fontSize: 13, fontWeight: "600" as const, color: theme.colors.leaf[700] },
   note: {
     marginTop: 12,
     gap: 6,
     borderTopWidth: 1,
-    borderTopColor: theme.colors.black[50],
+    borderTopColor: theme.colors.ink[50],
     paddingTop: 10,
   },
-  noteText: { fontSize: 12, color: theme.colors.black[400], lineHeight: 17 },
-  readonlyRow: { backgroundColor: theme.colors.black[50], borderRadius: 12, paddingHorizontal: 14, paddingVertical: 10 },
-  readonlyLabel: { fontSize: 11, fontWeight: "600" as const, color: theme.colors.black[500] },
-  readonlyValue: { fontSize: 14, fontWeight: "700" as const, color: theme.colors.black[900], marginTop: 2 },
-};
+  noteText: { fontSize: 12, color: theme.colors.ink[400], lineHeight: 17 },
+  readonlyRow: { backgroundColor: theme.colors.ink[50], borderRadius: 12, paddingHorizontal: 14, paddingVertical: 10 },
+  readonlyLabel: { fontSize: 11, fontWeight: "600" as const, color: theme.colors.ink[500] },
+  readonlyValue: { fontSize: 14, fontWeight: "700" as const, color: theme.colors.ink[900], marginTop: 2 },
+});

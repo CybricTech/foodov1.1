@@ -49,12 +49,12 @@ import {
   ApiError,
 } from "../../lib/api";
 import { capture } from "../../lib/observability";
-import { theme } from "../../theme";
+import { useTheme } from "../../theme";
 import { useNewOrderSound } from "./use-new-order-sound";
 import { OrderCard } from "./order-card";
 import { DispatchModal, type DispatchState } from "./dispatch-modal";
 import {
-  COLUMN_CONFIG,
+  columnConfig,
   COLUMN_ORDER,
   ORDERS_SELECT,
   getFrontlineColumn,
@@ -115,6 +115,7 @@ export function OrdersScreen({
   restaurantId,
   allowLandscape: allowLandscapeProp,
 }: OrdersScreenProps) {
+  const theme = useTheme();
   const supabase = getSupabase();
   const { reportRealtimeStatus, onReconnect } = useConnection();
   // Owners can cancel a not-yet-started order (web order queue); frontline
@@ -655,7 +656,7 @@ export function OrdersScreen({
   if (initialLoading) {
     return (
       <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
-        <ActivityIndicator color={theme.colors.brand} size="large" />
+        <ActivityIndicator color={theme.colors.leaf[700]} size="large" />
       </View>
     );
   }
@@ -663,16 +664,16 @@ export function OrdersScreen({
   const tabOrders = columns[activeTab];
 
   return (
-    <View style={{ flex: 1, backgroundColor: theme.colors.black[50] }}>
+    <View style={{ flex: 1, backgroundColor: theme.colors.canvas }}>
       <Pressable onPress={() => router.push("/payment-links")} accessibilityRole="button" style={{ backgroundColor: theme.colors.brand, paddingHorizontal: 16, paddingVertical: 12 }}>
         <Text style={{ color: "#fff", fontWeight: "700", textAlign: "center" }}>Create order / Payment links</Text>
       </Pressable>
       {/* Header — compact vertical padding in landscape to give the board room */}
       <View
         style={{
-          backgroundColor: theme.colors.white,
+          backgroundColor: theme.colors.surface,
           borderBottomWidth: 1,
-          borderBottomColor: theme.colors.black[100],
+          borderBottomColor: theme.colors.ink[100],
           paddingHorizontal: 16,
           paddingTop: isLandscape ? 8 : 12,
           paddingBottom: isLandscape ? 8 : 12,
@@ -682,10 +683,10 @@ export function OrdersScreen({
         }}
       >
         <View style={{ flexDirection: isLandscape ? "row" : "column", alignItems: isLandscape ? "center" : "flex-start", gap: isLandscape ? 10 : 0 }}>
-          <Text style={{ fontSize: isLandscape ? 16 : 19, fontWeight: "800", color: theme.colors.black[900] }}>
+          <Text style={{ fontSize: isLandscape ? 16 : 19, fontWeight: "800", color: theme.colors.ink[900] }}>
             Kitchen Display
           </Text>
-          <Text style={{ fontSize: 12, color: theme.colors.black[400], marginTop: isLandscape ? 0 : 2 }}>
+          <Text style={{ fontSize: 12, color: theme.colors.ink[400], marginTop: isLandscape ? 0 : 2 }}>
             {totalActive} active · {completedCount} completed
           </Text>
         </View>
@@ -696,19 +697,19 @@ export function OrdersScreen({
             paddingVertical: 9,
             borderRadius: 12,
             borderWidth: 1,
-            borderColor: muted ? theme.colors.black[200] : theme.colors.primary[200],
+            borderColor: muted ? theme.colors.ink[200] : theme.colors.leaf[200],
             backgroundColor: muted
-              ? theme.colors.black[50]
+              ? theme.colors.ink[50]
               : pressed
-                ? theme.colors.primary[100]
-                : theme.colors.primary[50],
+                ? theme.colors.leaf[100]
+                : theme.colors.leaf[50],
           })}
         >
           <Text
             style={{
               fontSize: 13,
               fontWeight: "600",
-              color: muted ? theme.colors.black[400] : theme.colors.brand,
+              color: muted ? theme.colors.ink[400] : theme.colors.brand,
             }}
           >
             {muted ? "🔇 Muted" : "🔔 Sound"}
@@ -723,13 +724,13 @@ export function OrdersScreen({
           style={{
             marginHorizontal: 16,
             marginTop: 12,
-            backgroundColor: theme.colors.cinnabar[100],
+            backgroundColor: theme.colors.pepper[100],
             borderRadius: 12,
             paddingHorizontal: 14,
             paddingVertical: 10,
           }}
         >
-          <Text style={{ fontSize: 13, color: theme.colors.cinnabar[500] }}>
+          <Text style={{ fontSize: 13, color: theme.colors.pepper[500] }}>
             {actionError} · Tap to dismiss
           </Text>
         </Pressable>
@@ -742,7 +743,7 @@ export function OrdersScreen({
            drag-and-drop, matching web parity. */
         <View style={{ flex: 1, flexDirection: "row" }}>
           {COLUMN_ORDER.map((col, idx) => {
-            const config = COLUMN_CONFIG[col];
+            const config = columnConfig(theme)[col];
             const colOrders = columns[col];
             const count = col === "completed" ? completedCount : colOrders.length;
             return (
@@ -751,7 +752,7 @@ export function OrdersScreen({
                 style={{
                   flex: 1,
                   borderLeftWidth: idx === 0 ? 0 : 1,
-                  borderLeftColor: theme.colors.black[100],
+                  borderLeftColor: theme.colors.ink[100],
                 }}
               >
                 {/* Column header */}
@@ -762,7 +763,7 @@ export function OrdersScreen({
                     gap: 6,
                     paddingHorizontal: 12,
                     paddingVertical: 10,
-                    backgroundColor: theme.colors.white,
+                    backgroundColor: theme.colors.surface,
                     borderBottomWidth: 2,
                     borderBottomColor: config.accent,
                   }}
@@ -803,7 +804,7 @@ export function OrdersScreen({
                   onEndReachedThreshold={0.5}
                   ListFooterComponent={
                     col === "completed" && loadingOlder ? (
-                      <ActivityIndicator color={theme.colors.brand} style={{ paddingVertical: 12 }} />
+                      <ActivityIndicator color={theme.colors.leaf[700]} style={{ paddingVertical: 12 }} />
                     ) : null
                   }
                   contentContainerStyle={{
@@ -819,7 +820,7 @@ export function OrdersScreen({
                         refreshing={refreshing}
                         onRefresh={onRefresh}
                         colors={[theme.colors.brand]}
-                        tintColor={theme.colors.brand}
+                        tintColor={theme.colors.leaf[700]}
                       />
                     ) : undefined
                   }
@@ -836,7 +837,7 @@ export function OrdersScreen({
                         style={{
                           fontSize: 12,
                           fontWeight: "600",
-                          color: theme.colors.black[400],
+                          color: theme.colors.ink[400],
                           textAlign: "center",
                         }}
                       >
@@ -879,13 +880,13 @@ export function OrdersScreen({
           <View
             style={{
               flexDirection: "row",
-              backgroundColor: theme.colors.white,
+              backgroundColor: theme.colors.surface,
               borderBottomWidth: 1,
-              borderBottomColor: theme.colors.black[100],
+              borderBottomColor: theme.colors.ink[100],
             }}
           >
             {COLUMN_ORDER.map((col) => {
-              const config = COLUMN_CONFIG[col];
+              const config = columnConfig(theme)[col];
               const count = col === "completed" ? completedCount : columns[col].length;
               const isActive = activeTab === col;
               return (
@@ -905,7 +906,7 @@ export function OrdersScreen({
                       style={{
                         fontSize: 12,
                         fontWeight: "700",
-                        color: isActive ? config.accent : theme.colors.black[400],
+                        color: isActive ? config.accent : theme.colors.ink[400],
                       }}
                     >
                       {config.label}
@@ -917,7 +918,7 @@ export function OrdersScreen({
                           height: 18,
                           paddingHorizontal: 4,
                           borderRadius: 9,
-                          backgroundColor: isActive ? config.accent : theme.colors.black[100],
+                          backgroundColor: isActive ? config.accent : theme.colors.ink[100],
                           alignItems: "center",
                           justifyContent: "center",
                         }}
@@ -926,7 +927,7 @@ export function OrdersScreen({
                           style={{
                             fontSize: 10,
                             fontWeight: "800",
-                            color: isActive ? "#fff" : theme.colors.black[500],
+                            color: isActive ? "#fff" : theme.colors.ink[500],
                           }}
                         >
                           {count}
@@ -947,7 +948,7 @@ export function OrdersScreen({
             onEndReachedThreshold={0.5}
             ListFooterComponent={
               activeTab === "completed" && loadingOlder ? (
-                <ActivityIndicator color={theme.colors.brand} style={{ paddingVertical: 12 }} />
+                <ActivityIndicator color={theme.colors.leaf[700]} style={{ paddingVertical: 12 }} />
               ) : null
             }
             contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: 32 }}
@@ -956,12 +957,12 @@ export function OrdersScreen({
                 refreshing={refreshing}
                 onRefresh={onRefresh}
                 colors={[theme.colors.brand]}
-                tintColor={theme.colors.brand}
+                tintColor={theme.colors.leaf[700]}
               />
             }
             ListEmptyComponent={
               <View style={{ alignItems: "center", paddingVertical: 64 }}>
-                <Text style={{ fontSize: 14, fontWeight: "600", color: theme.colors.black[400] }}>
+                <Text style={{ fontSize: 14, fontWeight: "600", color: theme.colors.ink[400] }}>
                   {activeTab === "scheduled"
                     ? "No scheduled orders"
                     : activeTab === "new"
@@ -973,12 +974,12 @@ export function OrdersScreen({
                         : "No completed orders"}
                 </Text>
                 {activeTab === "new" && (
-                  <Text style={{ fontSize: 12, color: theme.colors.black[400], marginTop: 4 }}>
+                  <Text style={{ fontSize: 12, color: theme.colors.ink[400], marginTop: 4 }}>
                     New orders appear here in real time
                   </Text>
                 )}
                 {activeTab === "scheduled" && (
-                  <Text style={{ fontSize: 12, color: theme.colors.black[400], marginTop: 4 }}>
+                  <Text style={{ fontSize: 12, color: theme.colors.ink[400], marginTop: 4 }}>
                     Pre-orders customers book ahead appear here
                   </Text>
                 )}

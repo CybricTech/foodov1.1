@@ -42,7 +42,7 @@ import type { Discount } from "@foodo/database";
 import { router } from "expo-router";
 
 import { getSupabase } from "../../lib/supabase";
-import { theme } from "../../theme";
+import { useTheme, type AppTheme } from "../../theme";
 import { ScreenHeader } from "../../components/screen-header";
 import { DiscountForm } from "./discount-form";
 import { LoyaltyConfig } from "./loyalty-config";
@@ -67,14 +67,14 @@ const STATUS_LABELS: Record<DiscountStatus, string> = {
   archived: "Archived",
 };
 
-const STATUS_COLORS: Record<DiscountStatus, { bg: string; fg: string }> = {
-  active: { bg: theme.colors.viridian[100], fg: theme.colors.viridian[500] },
-  paused: { bg: theme.colors.black[100], fg: theme.colors.black[500] },
-  scheduled: { bg: theme.colors.primary[50], fg: theme.colors.brand },
-  expired: { bg: theme.colors.cinnabar[100], fg: theme.colors.cinnabar[500] },
-  used_up: { bg: theme.colors.dixie[100], fg: theme.colors.dixie[500] },
-  archived: { bg: theme.colors.black[100], fg: theme.colors.black[400] },
-};
+const STATUS_COLORSFor = (theme: AppTheme): Record<DiscountStatus, { bg: string; fg: string }> => ({
+  active: { bg: theme.colors.success[100], fg: theme.colors.success[700] },
+  paused: { bg: theme.colors.ink[100], fg: theme.colors.ink[500] },
+  scheduled: { bg: theme.colors.leaf[50], fg: theme.colors.brand },
+  expired: { bg: theme.colors.pepper[100], fg: theme.colors.pepper[500] },
+  used_up: { bg: theme.colors.saffron[100], fg: theme.colors.saffron[700] },
+  archived: { bg: theme.colors.ink[100], fg: theme.colors.ink[400] },
+});
 
 function describeValue(d: Discount): string {
   switch (d.type as DiscountType) {
@@ -94,6 +94,9 @@ interface MarketingScreenProps {
 }
 
 export function MarketingScreen({ restaurantId }: MarketingScreenProps) {
+  const theme = useTheme();
+  const STATUS_COLORS = STATUS_COLORSFor(theme);
+  const styles = stylesFor(theme);
   const supabase = getSupabase();
 
   const [tab, setTab] = useState<"offers" | "loyalty">("offers");
@@ -197,7 +200,7 @@ export function MarketingScreen({ restaurantId }: MarketingScreenProps) {
   );
 
   return (
-    <View style={{ flex: 1, backgroundColor: theme.colors.black[50] }}>
+    <View style={{ flex: 1, backgroundColor: theme.colors.canvas }}>
       <ScreenHeader
         title="Marketing"
         subtitle={
@@ -228,11 +231,11 @@ export function MarketingScreen({ restaurantId }: MarketingScreenProps) {
       {tab === "offers" ? (
         loading ? (
           <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
-            <ActivityIndicator color={theme.colors.brand} size="large" />
+            <ActivityIndicator color={theme.colors.leaf[700]} size="large" />
           </View>
         ) : loadError ? (
           <View style={{ flex: 1, alignItems: "center", justifyContent: "center", padding: 24 }}>
-            <Text style={{ fontSize: 14, color: theme.colors.cinnabar[500], textAlign: "center" }}>
+            <Text style={{ fontSize: 14, color: theme.colors.pepper[500], textAlign: "center" }}>
               {loadError}
             </Text>
             <Pressable onPress={() => { setLoading(true); void load(); }} style={styles.retryBtn}>
@@ -241,7 +244,7 @@ export function MarketingScreen({ restaurantId }: MarketingScreenProps) {
           </View>
         ) : discounts.length === 0 ? (
           <View style={styles.empty}>
-            <Sparkles size={30} color={theme.colors.brand} strokeWidth={1.75} />
+            <Sparkles size={30} color={theme.colors.leaf[700]} strokeWidth={1.75} />
             <Text style={styles.emptyTitle}>No offers yet</Text>
             <Text style={styles.emptySub}>
               Create a promo code or a time-based discount to bring customers back and grow orders.
@@ -277,15 +280,15 @@ export function MarketingScreen({ restaurantId }: MarketingScreenProps) {
                         style={[
                           styles.chip,
                           {
-                            backgroundColor: theme.colors.primary[50],
+                            backgroundColor: theme.colors.leaf[50],
                             flexDirection: "row",
                             alignItems: "center",
                             gap: 4,
                           },
                         ]}
                       >
-                        <Ticket size={12} color={theme.colors.brand} strokeWidth={2.25} />
-                        <Text style={[styles.chipText, { color: theme.colors.brand }]}>
+                        <Ticket size={12} color={theme.colors.leaf[700]} strokeWidth={2.25} />
+                        <Text style={[styles.chipText, { color: theme.colors.leaf[700] }]}>
                           {d.code}
                         </Text>
                       </View>
@@ -313,7 +316,7 @@ export function MarketingScreen({ restaurantId }: MarketingScreenProps) {
                         disabled={busyId === d.id}
                         style={[styles.actionBtn, styles.actionBtnRow]}
                       >
-                        <Power size={13} color={theme.colors.black[500]} strokeWidth={2.25} />
+                        <Power size={13} color={theme.colors.ink[500]} strokeWidth={2.25} />
                         <Text style={styles.actionText}>{d.is_active ? "Pause" : "Resume"}</Text>
                       </Pressable>
                       <Pressable
@@ -321,7 +324,7 @@ export function MarketingScreen({ restaurantId }: MarketingScreenProps) {
                         disabled={busyId === d.id}
                         style={[styles.actionBtn, styles.actionBtnRow]}
                       >
-                        <Pencil size={13} color={theme.colors.black[500]} strokeWidth={2.25} />
+                        <Pencil size={13} color={theme.colors.ink[500]} strokeWidth={2.25} />
                         <Text style={styles.actionText}>Edit</Text>
                       </Pressable>
                       <Pressable
@@ -329,8 +332,8 @@ export function MarketingScreen({ restaurantId }: MarketingScreenProps) {
                         disabled={busyId === d.id}
                         style={[styles.actionBtn, styles.actionBtnRow]}
                       >
-                        <Trash2 size={13} color={theme.colors.cinnabar[500]} strokeWidth={2.25} />
-                        <Text style={[styles.actionText, { color: theme.colors.cinnabar[500] }]}>
+                        <Trash2 size={13} color={theme.colors.pepper[500]} strokeWidth={2.25} />
+                        <Text style={[styles.actionText, { color: theme.colors.pepper[500] }]}>
                           Archive
                         </Text>
                       </Pressable>
@@ -361,6 +364,8 @@ export function MarketingScreen({ restaurantId }: MarketingScreenProps) {
 }
 
 function TabBtn({ label, active, onPress }: { label: string; active: boolean; onPress: () => void }) {
+  const theme = useTheme();
+  const styles = stylesFor(theme);
   return (
     <Pressable onPress={onPress} style={[styles.tab, active && styles.tabActive]}>
       <Text style={[styles.tabText, active && styles.tabTextActive]}>{label}</Text>
@@ -369,17 +374,19 @@ function TabBtn({ label, active, onPress }: { label: string; active: boolean; on
 }
 
 function Chip({ text, accent }: { text: string; accent?: boolean }) {
+  const theme = useTheme();
+  const styles = stylesFor(theme);
   return (
     <View
       style={[
         styles.chip,
-        accent && { backgroundColor: theme.colors.primary[50] },
+        accent && { backgroundColor: theme.colors.leaf[50] },
       ]}
     >
       <Text
         style={[
           styles.chipText,
-          accent && { color: theme.colors.brand },
+          accent && { color: theme.colors.leaf[700] },
         ]}
       >
         {text}
@@ -388,13 +395,13 @@ function Chip({ text, accent }: { text: string; accent?: boolean }) {
   );
 }
 
-const styles = {
+const stylesFor = (theme: AppTheme) => ({
   tabBar: {
     flexDirection: "row" as const,
     gap: 20,
-    backgroundColor: theme.colors.white,
+    backgroundColor: theme.colors.surface,
     borderBottomWidth: 1,
-    borderBottomColor: theme.colors.black[100],
+    borderBottomColor: theme.colors.ink[100],
     paddingHorizontal: 16,
   },
   newBtn: {
@@ -406,20 +413,20 @@ const styles = {
   newBtnText: { fontSize: 13, fontWeight: "700" as const, color: theme.colors.white },
   tab: { paddingVertical: 8, borderBottomWidth: 2, borderBottomColor: "transparent" },
   tabActive: { borderBottomColor: theme.colors.brand },
-  tabText: { fontSize: 14, fontWeight: "600" as const, color: theme.colors.black[400] },
-  tabTextActive: { color: theme.colors.brand },
+  tabText: { fontSize: 14, fontWeight: "600" as const, color: theme.colors.ink[400] },
+  tabTextActive: { color: theme.colors.leaf[700] },
   retryBtn: {
     marginTop: 16,
     borderWidth: 1,
-    borderColor: theme.colors.black[200],
+    borderColor: theme.colors.ink[200],
     borderRadius: 10,
     paddingHorizontal: 16,
     paddingVertical: 10,
   },
-  retryText: { fontSize: 13, fontWeight: "700" as const, color: theme.colors.black[500] },
+  retryText: { fontSize: 13, fontWeight: "700" as const, color: theme.colors.ink[500] },
   empty: { flex: 1, alignItems: "center" as const, justifyContent: "center" as const, padding: 32, gap: 8 },
-  emptyTitle: { fontSize: 16, fontWeight: "800" as const, color: theme.colors.black[900], marginTop: 6 },
-  emptySub: { fontSize: 13, color: theme.colors.black[400], textAlign: "center" as const, lineHeight: 18 },
+  emptyTitle: { fontSize: 16, fontWeight: "800" as const, color: theme.colors.ink[900], marginTop: 6 },
+  emptySub: { fontSize: 13, color: theme.colors.ink[400], textAlign: "center" as const, lineHeight: 18 },
   emptyBtn: {
     marginTop: 12,
     backgroundColor: theme.colors.brand,
@@ -429,33 +436,33 @@ const styles = {
   },
   emptyBtnText: { fontSize: 14, fontWeight: "700" as const, color: theme.colors.white },
   card: {
-    backgroundColor: theme.colors.white,
+    backgroundColor: theme.colors.surface,
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: theme.colors.black[100],
+    borderColor: theme.colors.ink[100],
     padding: 14,
     gap: 10,
   },
-  cardName: { fontSize: 14, fontWeight: "700" as const, color: theme.colors.black[900] },
-  cardValue: { fontSize: 12, color: theme.colors.black[400], marginTop: 2 },
+  cardName: { fontSize: 14, fontWeight: "700" as const, color: theme.colors.ink[900] },
+  cardValue: { fontSize: 12, color: theme.colors.ink[400], marginTop: 2 },
   statusBadge: { borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 },
   statusText: { fontSize: 11, fontWeight: "700" as const },
   metaRow: { flexDirection: "row" as const, flexWrap: "wrap" as const, gap: 6 },
-  chip: { backgroundColor: theme.colors.black[50], borderRadius: 8, paddingHorizontal: 8, paddingVertical: 3 },
-  chipText: { fontSize: 11, fontWeight: "600" as const, color: theme.colors.black[500] },
-  usage: { fontSize: 11, color: theme.colors.black[400] },
+  chip: { backgroundColor: theme.colors.ink[50], borderRadius: 8, paddingHorizontal: 8, paddingVertical: 3 },
+  chipText: { fontSize: 11, fontWeight: "600" as const, color: theme.colors.ink[500] },
+  usage: { fontSize: 11, color: theme.colors.ink[400] },
   archivedNote: {
     fontSize: 11,
-    color: theme.colors.black[400],
+    color: theme.colors.ink[400],
     borderTopWidth: 1,
-    borderTopColor: theme.colors.black[50],
+    borderTopColor: theme.colors.ink[50],
     paddingTop: 8,
   },
   actions: {
     flexDirection: "row" as const,
     gap: 6,
     borderTopWidth: 1,
-    borderTopColor: theme.colors.black[50],
+    borderTopColor: theme.colors.ink[50],
     paddingTop: 8,
   },
   actionBtn: { flex: 1, paddingVertical: 8, borderRadius: 8, alignItems: "center" as const },
@@ -465,5 +472,5 @@ const styles = {
     justifyContent: "center" as const,
     gap: 5,
   },
-  actionText: { fontSize: 12, fontWeight: "600" as const, color: theme.colors.black[500] },
-};
+  actionText: { fontSize: 12, fontWeight: "600" as const, color: theme.colors.ink[500] },
+});

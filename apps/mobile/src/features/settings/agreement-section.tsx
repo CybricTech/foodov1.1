@@ -9,7 +9,7 @@ import { useCallback, useEffect, useState } from "react";
 import { ActivityIndicator, Text, View } from "react-native";
 import { FileSignature } from "lucide-react-native";
 
-import { theme } from "../../theme";
+import { useTheme, type AppTheme } from "../../theme";
 import {
   ApiError,
   fetchAgreement,
@@ -19,21 +19,24 @@ import {
 import { openLink } from "../../lib/links";
 import { ErrorText, PrimaryButton, SecondaryButton, Section } from "./ui";
 
-const STATUS_META: Record<string, { label: string; bg: string; fg: string }> = {
-  draft: { label: "Preparing", bg: theme.colors.black[100], fg: theme.colors.black[500] },
-  sent: { label: "Awaiting your signature", bg: theme.colors.primary[50], fg: theme.colors.brandDark },
+const STATUS_METAFor = (theme: AppTheme): Record<string, { label: string; bg: string; fg: string }> => ({
+  draft: { label: "Preparing", bg: theme.colors.ink[100], fg: theme.colors.ink[500] },
+  sent: { label: "Awaiting your signature", bg: theme.colors.leaf[50], fg: theme.colors.leaf[900] },
   merchant_signed: {
     label: "Awaiting Foodo countersignature",
-    bg: theme.colors.dixie[100],
-    fg: theme.colors.black[900],
+    bg: theme.colors.saffron[100],
+    fg: theme.colors.ink[900],
   },
-  completed: { label: "Signed", bg: theme.colors.viridian[100], fg: theme.colors.viridian[500] },
-  declined: { label: "Declined", bg: theme.colors.cinnabar[100], fg: theme.colors.cinnabar[500] },
-  expired: { label: "Expired — contact Foodo", bg: theme.colors.black[100], fg: theme.colors.black[500] },
-  voided: { label: "Voided — contact Foodo", bg: theme.colors.black[100], fg: theme.colors.black[500] },
-};
+  completed: { label: "Signed", bg: theme.colors.success[100], fg: theme.colors.success[700] },
+  declined: { label: "Declined", bg: theme.colors.pepper[100], fg: theme.colors.pepper[500] },
+  expired: { label: "Expired — contact Foodo", bg: theme.colors.ink[100], fg: theme.colors.ink[500] },
+  voided: { label: "Voided — contact Foodo", bg: theme.colors.ink[100], fg: theme.colors.ink[500] },
+});
 
 export function AgreementSection() {
+  const theme = useTheme();
+  const STATUS_META = STATUS_METAFor(theme);
+  const styles = stylesFor(theme);
   const [loading, setLoading] = useState(true);
   const [agreement, setAgreement] = useState<MerchantAgreement | null>(null);
   const [signUrl, setSignUrl] = useState<string | null>(null);
@@ -84,12 +87,12 @@ export function AgreementSection() {
     setBusy(false);
   }
 
-  const icon = <FileSignature size={18} color={theme.colors.brand} strokeWidth={2.25} />;
+  const icon = <FileSignature size={18} color={theme.colors.leaf[700]} strokeWidth={2.25} />;
 
   if (loading) {
     return (
       <Section title="Merchant agreement" icon={icon}>
-        <ActivityIndicator color={theme.colors.brand} />
+        <ActivityIndicator color={theme.colors.leaf[700]} />
       </Section>
     );
   }
@@ -127,8 +130,8 @@ export function AgreementSection() {
   );
 }
 
-const styles = {
-  muted: { fontSize: 13, color: theme.colors.black[400], lineHeight: 18 },
+const stylesFor = (theme: AppTheme) => ({
+  muted: { fontSize: 13, color: theme.colors.ink[400], lineHeight: 18 },
   badge: {
     alignSelf: "flex-start" as const,
     borderRadius: 999,
@@ -136,4 +139,4 @@ const styles = {
     paddingVertical: 4,
   },
   badgeText: { fontSize: 12, fontWeight: "600" as const },
-};
+});

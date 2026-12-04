@@ -14,7 +14,7 @@ import { useState } from "react";
 import { ActivityIndicator, Pressable, Text, View } from "react-native";
 import { Navigation } from "lucide-react-native";
 
-import { theme } from "../../theme";
+import { useTheme, type AppTheme } from "../../theme";
 import {
   ApiError,
   fetchPickupOptions,
@@ -34,6 +34,8 @@ export function PickupPointSection({
   initialLabel: string | null;
   initialIsStorefront: boolean;
 }) {
+  const theme = useTheme();
+  const styles = stylesFor(theme);
   const [options, setOptions] = useState<Options | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -80,7 +82,7 @@ export function PickupPointSection({
   return (
     <Section
       title="Rider pickup point"
-      icon={<Navigation size={18} color={theme.colors.brand} strokeWidth={2.25} />}
+      icon={<Navigation size={18} color={theme.colors.leaf[700]} strokeWidth={2.25} />}
       subtitle="Riders are given a street name, not your business name — so if the name they get is the road behind you, they arrive on the wrong side and call to ask. Check what they're told, and move the pickup to the street your entrance is on."
     >
       <View style={styles.currentBox}>
@@ -98,7 +100,7 @@ export function PickupPointSection({
           disabled={loading}
         />
       )}
-      {loading && <ActivityIndicator color={theme.colors.brand} />}
+      {loading && <ActivityIndicator color={theme.colors.leaf[700]} />}
 
       {options && (
         <View style={{ gap: 8 }}>
@@ -120,7 +122,7 @@ export function PickupPointSection({
                 onPress={() => setSelected(key)}
                 style={[
                   styles.candidate,
-                  active && { borderColor: theme.colors.brand, backgroundColor: theme.colors.primary[50] },
+                  active && { borderColor: theme.colors.brand, backgroundColor: theme.colors.leaf[50] },
                 ]}
               >
                 <Text style={styles.candidateLabel}>{c.label}</Text>
@@ -158,24 +160,24 @@ export function PickupPointSection({
   );
 }
 
-const styles = {
+const stylesFor = (theme: AppTheme) => ({
   currentBox: {
-    backgroundColor: theme.colors.black[50],
+    backgroundColor: theme.colors.ink[50],
     borderRadius: 12,
     paddingHorizontal: 14,
     paddingVertical: 10,
     gap: 2,
   },
-  currentLabel: { fontSize: 14, fontWeight: "700" as const, color: theme.colors.black[900] },
-  muted: { fontSize: 12, color: theme.colors.black[400], lineHeight: 17 },
+  currentLabel: { fontSize: 14, fontWeight: "700" as const, color: theme.colors.ink[900] },
+  muted: { fontSize: 12, color: theme.colors.ink[400], lineHeight: 17 },
   candidate: {
     borderWidth: 1,
-    borderColor: theme.colors.black[200],
+    borderColor: theme.colors.ink[200],
     borderRadius: 12,
     paddingHorizontal: 14,
     paddingVertical: 10,
     gap: 2,
   },
-  candidateLabel: { fontSize: 14, fontWeight: "600" as const, color: theme.colors.black[900] },
-  savedText: { fontSize: 12, fontWeight: "600" as const, color: theme.colors.viridian[500] },
-};
+  candidateLabel: { fontSize: 14, fontWeight: "600" as const, color: theme.colors.ink[900] },
+  savedText: { fontSize: 12, fontWeight: "600" as const, color: theme.colors.success[600] },
+});

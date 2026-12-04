@@ -5,13 +5,15 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { formatKobo, pricePaymentLinkItems, type MerchantPaymentLinksData, type PaymentLinkLine, type PaymentLinkMenuItem } from "@foodo/utils";
 import { ScreenHeader } from "../../components/screen-header";
 import { cancelPaymentLink, createPaymentLink, fetchPaymentLinks } from "../../lib/api";
-import { theme } from "../../theme";
+import { useTheme, type AppTheme } from "../../theme";
 
 const labels = { awaiting_payment: "Awaiting payment", payment_started: "Payment started", payment_failed: "Payment failed", paid: "Paid", cancelled: "Cancelled", expired: "Expired" };
 /** Still usable: the customer can pay (or pay again) and staff can still cancel. */
 const isOpen = (status: keyof typeof labels) => status === "awaiting_payment" || status === "payment_failed";
 const message = (error: unknown) => error instanceof Error ? error.message : "Please try again.";
 export function PaymentLinksScreen() {
+  const theme = useTheme();
+  const styles = stylesFor(theme);
   const [data, setData] = useState<MerchantPaymentLinksData | null>(null);
   const [creating, setCreating] = useState(false);
   const [lines, setLines] = useState<PaymentLinkLine[]>([]);
@@ -51,7 +53,7 @@ export function PaymentLinksScreen() {
     <ScreenHeader title="Payment links" subtitle="Prepare an order and share its checkout" onBack={() => creating ? setCreating(false) : router.back()} />
     <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={async () => { setRefreshing(true); try { await refresh(); } catch (e) { setError(message(e)); } finally { setRefreshing(false); } }} />}>
       {!!error && <Text accessibilityRole="alert" style={styles.error}>{error}</Text>}
-      {!data && <ActivityIndicator color={theme.colors.brand} />}
+      {!data && <ActivityIndicator color={theme.colors.leaf[700]} />}
       {!creating && <Action label="+ Create order" onPress={() => { setCreating(true); setError(""); }} />}
       {creating && data && <>
         <View style={styles.card}><Text style={styles.heading}>Who is this for?</Text><TextInput accessibilityLabel="Customer name (optional)" placeholder="Customer name (optional)" maxLength={100} editable={!busy} value={customerName} onChangeText={(text) => { setCustomerName(text); requestKey.current = null; }} style={styles.input} />
@@ -69,7 +71,7 @@ export function PaymentLinksScreen() {
         {!data.links.length && <View style={styles.card}><Text style={styles.heading}>Turn a conversation into an order</Text><Text style={styles.caption}>Choose what the customer asked for and share their checkout link. Only paid orders appear in your kitchen queue.</Text></View>}
         {data.links.map((link) => <View key={link.id} style={styles.card}><View style={styles.row}><Text style={[styles.heading, { flex: 1 }]}>{link.customerName || "Prepared order"}</Text><Text style={styles.link}>{labels[link.status]}</Text></View><Text style={styles.caption}>{link.items.map((item) => `${item.quantity} × ${item.name}`).join(", ")}</Text><Text style={styles.bold}>{formatKobo(link.subtotalKobo)} food subtotal</Text><Text style={styles.caption}>Created {new Date(link.createdAt).toLocaleString()}</Text>
           {link.status === "payment_failed" && <Text style={styles.caption}>The customer’s last payment was declined. The same link still works — they can try again.</Text>}
-          {isOpen(link.status) && <><Text selectable style={styles.caption}>{link.url}</Text><Action label="Share payment link" onPress={() => { void Share.share({ message: `Your order from ${data.restaurant.name} is ready to review. Confirm your details and pay here: ${link.url}` }).catch((e) => setError(message(e))); }} /><Pressable disabled={busy} onPress={() => Alert.alert("Cancel payment link?", "The customer will no longer be able to start payment with this link.", [{ text: "Keep link", style: "cancel" }, { text: "Cancel link", style: "destructive", onPress: () => { void cancel(link.id); } }])} style={{ padding: 10 }}><Text style={{ textAlign: "center", color: theme.colors.cinnabar[500] }}>Cancel link</Text></Pressable></>}
+          {isOpen(link.status) && <><Text selectable style={styles.caption}>{link.url}</Text><Action label="Share payment link" onPress={() => { void Share.share({ message: `Your order from ${data.restaurant.name} is ready to review. Confirm your details and pay here: ${link.url}` }).catch((e) => setError(message(e))); }} /><Pressable disabled={busy} onPress={() => Alert.alert("Cancel payment link?", "The customer will no longer be able to start payment with this link.", [{ text: "Keep link", style: "cancel" }, { text: "Cancel link", style: "destructive", onPress: () => { void cancel(link.id); } }])} style={{ padding: 10 }}><Text style={{ textAlign: "center", color: theme.colors.pepper[500] }}>Cancel link</Text></Pressable></>}
           {link.status === "payment_started" && <Text style={styles.caption}>Checkout has started. Reopening the link resumes the same payment.</Text>}
         </View>)}
       </>}
@@ -79,9 +81,13 @@ export function PaymentLinksScreen() {
 }
 
 function Action({ label, onPress, disabled }: { label: string; onPress: () => void; disabled?: boolean }) {
+  const theme = useTheme();
+  const styles = stylesFor(theme);
   return <Pressable accessibilityRole="button" disabled={disabled} onPress={onPress} style={[styles.action, disabled && { opacity: 0.4 }]}><Text style={{ color: "white", fontWeight: "700", textAlign: "center" }}>{label}</Text></Pressable>;
 }
 function MealEditor({ item, onClose, onAdd }: { item: PaymentLinkMenuItem; onClose: () => void; onAdd: (line: PaymentLinkLine) => void }) {
+  const theme = useTheme();
+  const styles = stylesFor(theme);
   const [quantity, setQuantity] = useState(1);
   const [choices, setChoices] = useState<Record<string, number>>({});
   const [note, setNote] = useState("");
@@ -98,18 +104,20 @@ function MealEditor({ item, onClose, onAdd }: { item: PaymentLinkMenuItem; onClo
   </ScrollView></SafeAreaView></Modal>;
 }
 function Counter({ label, value, min, max, onChange }: { label: string; value: number; min: number; max: number; onChange: (value: number) => void }) {
+  const theme = useTheme();
+  const styles = stylesFor(theme);
   return <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}><Pressable accessibilityLabel={`Decrease ${label}`} disabled={value <= min} onPress={() => onChange(value - 1)} style={{ padding: 12 }}><Text style={styles.link}>−</Text></Pressable><Text>{value}</Text><Pressable accessibilityLabel={`Increase ${label}`} disabled={value >= max} onPress={() => onChange(value + 1)} style={{ padding: 12 }}><Text style={styles.link}>+</Text></Pressable></View>;
 }
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: theme.colors.black[50] },
+const stylesFor = (theme: AppTheme) => (StyleSheet.create({
+  screen: { flex: 1, backgroundColor: theme.colors.canvas },
   content: { padding: 16, paddingBottom: 48, gap: 16 },
-  card: { backgroundColor: "white", borderRadius: 16, padding: 16, gap: 12, borderWidth: 1, borderColor: theme.colors.black[100] },
-  heading: { fontSize: 18, fontWeight: "800", color: theme.colors.black[900] },
-  bold: { fontSize: 14, fontWeight: "700", color: theme.colors.black[900] },
-  caption: { fontSize: 13, lineHeight: 20, color: theme.colors.black[500] },
-  input: { backgroundColor: "white", borderWidth: 1, borderColor: theme.colors.black[200], borderRadius: 12, padding: 12, fontSize: 16, color: theme.colors.black[900] },
+  card: { backgroundColor: "white", borderRadius: 16, padding: 16, gap: 12, borderWidth: 1, borderColor: theme.colors.ink[100] },
+  heading: { fontSize: 18, fontWeight: "800", color: theme.colors.ink[900] },
+  bold: { fontSize: 14, fontWeight: "700", color: theme.colors.ink[900] },
+  caption: { fontSize: 13, lineHeight: 20, color: theme.colors.ink[500] },
+  input: { backgroundColor: "white", borderWidth: 1, borderColor: theme.colors.ink[200], borderRadius: 12, padding: 12, fontSize: 16, color: theme.colors.ink[900] },
   row: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8, paddingVertical: 6 },
   action: { backgroundColor: theme.colors.brand, padding: 15, borderRadius: 12 },
-  link: { fontSize: 13, fontWeight: "700", color: theme.colors.brand },
-  error: { color: theme.colors.cinnabar[500], fontSize: 14, padding: 12 },
-});
+  link: { fontSize: 13, fontWeight: "700", color: theme.colors.leaf[700] },
+  error: { color: theme.colors.pepper[500], fontSize: 14, padding: 12 },
+}));

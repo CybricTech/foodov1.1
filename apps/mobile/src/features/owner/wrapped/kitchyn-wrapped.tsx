@@ -14,7 +14,7 @@ import { Gift } from "lucide-react-native";
 import { isWrappedUnseen, type WrappedEdition } from "@foodo/utils";
 
 import { getSupabase } from "../../../lib/supabase";
-import { theme } from "../../../theme";
+import { useTheme } from "../../../theme";
 import { WrappedStory } from "./wrapped-story";
 
 export function KitchynWrapped({
@@ -30,6 +30,7 @@ export function KitchynWrapped({
    */
   onBusyChange?: (busy: boolean) => void;
 }) {
+  const theme = useTheme();
   const supabase = getSupabase();
   const [edition, setEdition] = useState<WrappedEdition | null>(null);
   const [hasUnread, setHasUnread] = useState(false);
@@ -117,7 +118,7 @@ export function KitchynWrapped({
               width: 10,
               height: 10,
               borderRadius: 5,
-              backgroundColor: theme.colors.gold,
+              backgroundColor: theme.colors.accent,
               borderWidth: 2,
               borderColor: "#fff",
             }}

@@ -35,7 +35,7 @@ import {
 import { formatKobo } from "@foodo/utils";
 
 import { getSupabase } from "../../lib/supabase";
-import { theme } from "../../theme";
+import { useTheme, type AppTheme } from "../../theme";
 
 /* ---- Types ---- */
 type TimeFilter =
@@ -87,16 +87,16 @@ const FILTER_ORDER: TimeFilter[] = [
   "last_month",
 ];
 
-const STATUS_COLORS: Record<string, string> = {
-  pending: "#F4A261",
-  confirmed: "#1F8A66",
-  preparing: "#57AB89",
-  ready_for_pickup: "#147457",
-  assigned_to_rider: "#0D5C45",
-  in_transit: "#0A4836",
-  delivered: "#2D6A4F",
-  cancelled: "#E63946",
-};
+const STATUS_COLORSFor = (theme: AppTheme): Record<string, string> => ({
+  pending: theme.colors.saffron[500],
+  confirmed: theme.colors.leaf[300],
+  preparing: theme.colors.leaf[400],
+  ready_for_pickup: theme.colors.leaf[500],
+  assigned_to_rider: theme.colors.info[400],
+  in_transit: theme.colors.info[500],
+  delivered: theme.colors.leaf[700],
+  cancelled: theme.colors.pepper[500],
+});
 const STATUS_LABELS: Record<string, string> = {
   pending: "Pending",
   confirmed: "Confirmed",
@@ -207,7 +207,8 @@ function buildHourlyData(orders: AnalyticsOrder[]) {
   return hours;
 }
 
-function buildStatusData(orders: AnalyticsOrder[]) {
+function buildStatusData(orders: AnalyticsOrder[], theme: AppTheme) {
+  const STATUS_COLORS = STATUS_COLORSFor(theme);
   const counts: Record<string, number> = {};
   orders.forEach((o) => {
     counts[o.status] = (counts[o.status] ?? 0) + 1;
@@ -216,7 +217,7 @@ function buildStatusData(orders: AnalyticsOrder[]) {
     .map(([status, value]) => ({
       name: STATUS_LABELS[status] ?? status,
       value,
-      color: STATUS_COLORS[status] ?? "#9E9E9E",
+      color: STATUS_COLORS[status] ?? theme.colors.ink[400],
     }))
     .sort((a, b) => b.value - a.value);
 }
@@ -251,21 +252,22 @@ function KpiCard({
   icon: React.ReactNode;
   change: number;
 }) {
+  const theme = useTheme();
   const neutral = change === 0;
   const positive = change > 0;
   const color = neutral
-    ? theme.colors.black[400]
+    ? theme.colors.ink[400]
     : positive
-      ? theme.colors.viridian[500]
-      : theme.colors.cinnabar[500];
+      ? theme.colors.success[500]
+      : theme.colors.pepper[500];
   return (
     <View
       style={{
         width: "48%",
-        backgroundColor: theme.colors.white,
+        backgroundColor: theme.colors.surface,
         borderRadius: 16,
         borderWidth: 1,
-        borderColor: theme.colors.black[100],
+        borderColor: theme.colors.ink[100],
         padding: 14,
         gap: 10,
       }}
@@ -283,14 +285,14 @@ function KpiCard({
         {icon}
       </View>
       <View>
-        <Text style={{ fontSize: 11, color: theme.colors.black[400], fontWeight: "500" }}>
+        <Text style={{ fontSize: 11, color: theme.colors.ink[400], fontWeight: "500" }}>
           {label}
         </Text>
         <Text
           style={{
             fontSize: 20,
             fontWeight: "800",
-            color: theme.colors.black[900],
+            color: theme.colors.ink[900],
             marginTop: 2,
           }}
           numberOfLines={1}
@@ -301,7 +303,7 @@ function KpiCard({
           <Text style={{ fontSize: 11, fontWeight: "600", color }}>
             {neutral ? "No change" : `${positive ? "▲" : "▼"} ${Math.abs(change)}%`}
           </Text>
-          <Text style={{ fontSize: 10, color: theme.colors.black[400] }}>vs last period</Text>
+          <Text style={{ fontSize: 10, color: theme.colors.ink[400] }}>vs last period</Text>
         </View>
       </View>
     </View>
@@ -319,13 +321,14 @@ function ChartCard({
   icon?: React.ReactNode;
   children: React.ReactNode;
 }) {
+  const theme = useTheme();
   return (
     <View
       style={{
-        backgroundColor: theme.colors.white,
+        backgroundColor: theme.colors.surface,
         borderRadius: 16,
         borderWidth: 1,
-        borderColor: theme.colors.black[100],
+        borderColor: theme.colors.ink[100],
         overflow: "hidden",
       }}
     >
@@ -334,17 +337,17 @@ function ChartCard({
           paddingHorizontal: 16,
           paddingVertical: 12,
           borderBottomWidth: 1,
-          borderBottomColor: theme.colors.black[100],
+          borderBottomColor: theme.colors.ink[100],
         }}
       >
         <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
           {icon}
-          <Text style={{ fontSize: 14, fontWeight: "700", color: theme.colors.black[900] }}>
+          <Text style={{ fontSize: 14, fontWeight: "700", color: theme.colors.ink[900] }}>
             {title}
           </Text>
         </View>
         {subtitle && (
-          <Text style={{ fontSize: 12, color: theme.colors.black[400], marginTop: 2 }}>
+          <Text style={{ fontSize: 12, color: theme.colors.ink[400], marginTop: 2 }}>
             {subtitle}
           </Text>
         )}
@@ -355,10 +358,11 @@ function ChartCard({
 }
 
 function EmptyChart({ message }: { message: string }) {
+  const theme = useTheme();
   return (
     <View style={{ paddingVertical: 40, alignItems: "center", gap: 8 }}>
-      <Package size={26} color={theme.colors.black[200]} strokeWidth={1.5} />
-      <Text style={{ fontSize: 14, color: theme.colors.black[400] }}>{message}</Text>
+      <Package size={26} color={theme.colors.ink[200]} strokeWidth={1.5} />
+      <Text style={{ fontSize: 14, color: theme.colors.ink[400] }}>{message}</Text>
     </View>
   );
 }
@@ -368,6 +372,7 @@ interface AnalyticsScreenProps {
 }
 
 export function AnalyticsScreen({ restaurantId }: AnalyticsScreenProps) {
+  const theme = useTheme();
   const supabase = getSupabase();
   const chartWidth = Dimensions.get("window").width - 32 - 32; // screen − page pad − card pad
 
@@ -450,7 +455,7 @@ export function AnalyticsScreen({ restaurantId }: AnalyticsScreenProps) {
     [orders, range, timeFilter]
   );
   const hourlyData = useMemo(() => buildHourlyData(orders), [orders]);
-  const statusData = useMemo(() => buildStatusData(orders), [orders]);
+  const statusData = useMemo(() => buildStatusData(orders, theme), [orders, theme]);
 
   const hasData = orders.length > 0;
 
@@ -464,35 +469,35 @@ export function AnalyticsScreen({ restaurantId }: AnalyticsScreenProps) {
   const ordersBars = dailyData.map((d, i) => ({
     value: d.orders,
     label: i % labelEvery === 0 ? d.displayDate : undefined,
-    frontColor: theme.colors.viridian[500],
+    frontColor: theme.colors.success[500],
   }));
   const hourlyBars = hourlyData.map((h) => ({
     value: h.orders,
     label: h.hour % 6 === 0 ? `${h.hour}` : undefined,
-    frontColor: theme.colors.dixie[500],
+    frontColor: theme.colors.saffron[500],
   }));
   const pieData = statusData.map((s) => ({ value: s.value, color: s.color }));
 
   return (
     <ScrollView
-      style={{ flex: 1, backgroundColor: theme.colors.black[50] }}
+      style={{ flex: 1, backgroundColor: theme.colors.canvas }}
       contentContainerStyle={{ paddingBottom: 32 }}
     >
       {/* Header */}
       <View
         style={{
-          backgroundColor: theme.colors.white,
+          backgroundColor: theme.colors.surface,
           borderBottomWidth: 1,
-          borderBottomColor: theme.colors.black[100],
+          borderBottomColor: theme.colors.ink[100],
           paddingHorizontal: 16,
           paddingTop: 16,
           paddingBottom: 14,
         }}
       >
-        <Text style={{ fontSize: 20, fontWeight: "800", color: theme.colors.black[900] }}>
+        <Text style={{ fontSize: 20, fontWeight: "800", color: theme.colors.ink[900] }}>
           Analytics
         </Text>
-        <Text style={{ fontSize: 13, color: theme.colors.black[400], marginTop: 2 }}>
+        <Text style={{ fontSize: 13, color: theme.colors.ink[400], marginTop: 2 }}>
           Insights to help you grow your business
         </Text>
         <Pressable
@@ -500,7 +505,7 @@ export function AnalyticsScreen({ restaurantId }: AnalyticsScreenProps) {
           style={{
             marginTop: 12,
             alignSelf: "flex-start",
-            backgroundColor: filterOpen ? theme.colors.brand : theme.colors.primary[50],
+            backgroundColor: filterOpen ? theme.colors.brand : theme.colors.leaf[50],
             borderRadius: 12,
             paddingHorizontal: 12,
             paddingVertical: 9,
@@ -520,9 +525,9 @@ export function AnalyticsScreen({ restaurantId }: AnalyticsScreenProps) {
           <View
             style={{
               marginTop: 8,
-              backgroundColor: theme.colors.white,
+              backgroundColor: theme.colors.surface,
               borderWidth: 1,
-              borderColor: theme.colors.black[100],
+              borderColor: theme.colors.ink[100],
               borderRadius: 16,
               overflow: "hidden",
             }}
@@ -538,14 +543,14 @@ export function AnalyticsScreen({ restaurantId }: AnalyticsScreenProps) {
                   paddingHorizontal: 16,
                   paddingVertical: 12,
                   backgroundColor:
-                    timeFilter === f ? theme.colors.primary[50] : "transparent",
+                    timeFilter === f ? theme.colors.leaf[50] : "transparent",
                 }}
               >
                 <Text
                   style={{
                     fontSize: 14,
                     fontWeight: timeFilter === f ? "700" : "500",
-                    color: timeFilter === f ? theme.colors.brand : theme.colors.black[900],
+                    color: timeFilter === f ? theme.colors.brand : theme.colors.ink[900],
                   }}
                 >
                   {FILTER_LABELS[f]}
@@ -559,7 +564,7 @@ export function AnalyticsScreen({ restaurantId }: AnalyticsScreenProps) {
       <View style={{ padding: 16, gap: 16 }}>
         {loading ? (
           <View style={{ paddingVertical: 64, alignItems: "center" }}>
-            <ActivityIndicator color={theme.colors.brand} size="large" />
+            <ActivityIndicator color={theme.colors.leaf[700]} size="large" />
           </View>
         ) : (
           <>
@@ -575,29 +580,29 @@ export function AnalyticsScreen({ restaurantId }: AnalyticsScreenProps) {
               <KpiCard
                 label="Revenue"
                 value={formatKobo(currentMetrics.revenue)}
-                iconBg={theme.colors.primary[100]}
-                icon={<TrendingUp size={16} color={theme.colors.primary[600]} strokeWidth={2.5} />}
+                iconBg={theme.colors.leaf[100]}
+                icon={<TrendingUp size={16} color={theme.colors.leaf[600]} strokeWidth={2.5} />}
                 change={revenueChange}
               />
               <KpiCard
                 label="Orders"
                 value={currentMetrics.orders.toLocaleString()}
-                iconBg={theme.colors.viridian[100]}
-                icon={<ShoppingBag size={16} color={theme.colors.viridian[500]} strokeWidth={2.5} />}
+                iconBg={theme.colors.success[100]}
+                icon={<ShoppingBag size={16} color={theme.colors.success[500]} strokeWidth={2.5} />}
                 change={ordersChange}
               />
               <KpiCard
                 label="Avg Order"
                 value={formatKobo(currentMetrics.aov)}
-                iconBg={theme.colors.dixie[100]}
-                icon={<CreditCard size={16} color={theme.colors.dixie[500]} strokeWidth={2.5} />}
+                iconBg={theme.colors.saffron[100]}
+                icon={<CreditCard size={16} color={theme.colors.saffron[700]} strokeWidth={2.5} />}
                 change={aovChange}
               />
               <KpiCard
                 label="New Customers"
                 value={currentMetrics.newCustomers.toLocaleString()}
-                iconBg="#DBEAFE"
-                icon={<Users size={16} color="#2563EB" strokeWidth={2.5} />}
+                iconBg={theme.colors.info[50]}
+                icon={<Users size={16} color={theme.colors.info[600]} strokeWidth={2.5} />}
                 change={customersChange}
               />
             </View>
@@ -605,7 +610,7 @@ export function AnalyticsScreen({ restaurantId }: AnalyticsScreenProps) {
             {/* Revenue Trend */}
             <ChartCard
               title="Revenue Trend"
-              icon={<TrendingUp size={18} color={theme.colors.brand} strokeWidth={2.5} />}
+              icon={<TrendingUp size={18} color={theme.colors.leaf[700]} strokeWidth={2.5} />}
               subtitle={
                 hasData
                   ? `${dailyData.length} day${dailyData.length !== 1 ? "s" : ""} · ${formatKobo(currentMetrics.revenue)} total`
@@ -621,18 +626,18 @@ export function AnalyticsScreen({ restaurantId }: AnalyticsScreenProps) {
                   height={200}
                   areaChart
                   curved
-                  color={theme.colors.brand}
+                  color={theme.colors.leaf[700]}
                   startFillColor={theme.colors.brand}
                   endFillColor={theme.colors.white}
                   startOpacity={0.18}
                   endOpacity={0.02}
                   thickness={2}
                   hideDataPoints
-                  yAxisColor={theme.colors.black[200]}
-                  xAxisColor={theme.colors.black[200]}
-                  rulesColor={theme.colors.black[100]}
-                  yAxisTextStyle={{ fontSize: 10, color: theme.colors.black[400] }}
-                  xAxisLabelTextStyle={{ fontSize: 9, color: theme.colors.black[400] }}
+                  yAxisColor={theme.colors.ink[200]}
+                  xAxisColor={theme.colors.ink[200]}
+                  rulesColor={theme.colors.ink[100]}
+                  yAxisTextStyle={{ fontSize: 10, color: theme.colors.ink[400] }}
+                  xAxisLabelTextStyle={{ fontSize: 9, color: theme.colors.ink[400] }}
                   formatYLabel={(v: string) => formatChartCurrency(Number(v) * 100)}
                   noOfSections={4}
                 />
@@ -642,7 +647,7 @@ export function AnalyticsScreen({ restaurantId }: AnalyticsScreenProps) {
             {/* Orders by Day */}
             <ChartCard
               title="Orders by Day"
-              icon={<BarChart2 size={18} color={theme.colors.brand} strokeWidth={2.5} />}
+              icon={<BarChart2 size={18} color={theme.colors.leaf[700]} strokeWidth={2.5} />}
               subtitle={
                 hasData ? `${currentMetrics.orders} total orders` : "No data for selected period"
               }
@@ -657,12 +662,12 @@ export function AnalyticsScreen({ restaurantId }: AnalyticsScreenProps) {
                   barWidth={Math.max(6, (chartWidth - 60) / (ordersBars.length * 1.6))}
                   spacing={6}
                   roundedTop
-                  frontColor={theme.colors.viridian[500]}
-                  yAxisColor={theme.colors.black[200]}
-                  xAxisColor={theme.colors.black[200]}
-                  rulesColor={theme.colors.black[100]}
-                  yAxisTextStyle={{ fontSize: 10, color: theme.colors.black[400] }}
-                  xAxisLabelTextStyle={{ fontSize: 9, color: theme.colors.black[400] }}
+                  frontColor={theme.colors.success[500]}
+                  yAxisColor={theme.colors.ink[200]}
+                  xAxisColor={theme.colors.ink[200]}
+                  rulesColor={theme.colors.ink[100]}
+                  yAxisTextStyle={{ fontSize: 10, color: theme.colors.ink[400] }}
+                  xAxisLabelTextStyle={{ fontSize: 9, color: theme.colors.ink[400] }}
                   noOfSections={4}
                 />
               )}
@@ -671,7 +676,7 @@ export function AnalyticsScreen({ restaurantId }: AnalyticsScreenProps) {
             {/* Peak Hours */}
             <ChartCard
               title="Peak Hours"
-              icon={<Clock size={18} color={theme.colors.brand} strokeWidth={2.5} />}
+              icon={<Clock size={18} color={theme.colors.leaf[700]} strokeWidth={2.5} />}
               subtitle={hasData ? "Orders by hour of day" : "No data"}
             >
               {!hasData ? (
@@ -684,12 +689,12 @@ export function AnalyticsScreen({ restaurantId }: AnalyticsScreenProps) {
                   barWidth={Math.max(4, (chartWidth - 60) / (24 * 1.6))}
                   spacing={3}
                   roundedTop
-                  frontColor={theme.colors.dixie[500]}
-                  yAxisColor={theme.colors.black[200]}
-                  xAxisColor={theme.colors.black[200]}
-                  rulesColor={theme.colors.black[100]}
-                  yAxisTextStyle={{ fontSize: 10, color: theme.colors.black[400] }}
-                  xAxisLabelTextStyle={{ fontSize: 9, color: theme.colors.black[400] }}
+                  frontColor={theme.colors.saffron[500]}
+                  yAxisColor={theme.colors.ink[200]}
+                  xAxisColor={theme.colors.ink[200]}
+                  rulesColor={theme.colors.ink[100]}
+                  yAxisTextStyle={{ fontSize: 10, color: theme.colors.ink[400] }}
+                  xAxisLabelTextStyle={{ fontSize: 9, color: theme.colors.ink[400] }}
                   noOfSections={3}
                 />
               )}
@@ -698,7 +703,7 @@ export function AnalyticsScreen({ restaurantId }: AnalyticsScreenProps) {
             {/* Order Status */}
             <ChartCard
               title="Order Status"
-              icon={<PieChartIcon size={18} color={theme.colors.brand} strokeWidth={2.5} />}
+              icon={<PieChartIcon size={18} color={theme.colors.leaf[700]} strokeWidth={2.5} />}
               subtitle={hasData ? `${orders.length} orders total` : "No data"}
             >
               {!hasData ? (
@@ -726,14 +731,14 @@ export function AnalyticsScreen({ restaurantId }: AnalyticsScreenProps) {
                             backgroundColor: s.color,
                           }}
                         />
-                        <Text style={{ fontSize: 12, color: theme.colors.black[500], flex: 1 }}>
+                        <Text style={{ fontSize: 12, color: theme.colors.ink[500], flex: 1 }}>
                           {s.name}
                         </Text>
                         <Text
                           style={{
                             fontSize: 12,
                             fontWeight: "700",
-                            color: theme.colors.black[900],
+                            color: theme.colors.ink[900],
                           }}
                         >
                           {s.value}

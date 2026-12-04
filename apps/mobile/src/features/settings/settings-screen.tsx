@@ -65,7 +65,7 @@ import {
 import { getSupabase } from "../../lib/supabase";
 import { ScreenHeader } from "../../components/screen-header";
 import { saveDeliveryPricing, ApiError } from "../../lib/api";
-import { theme } from "../../theme";
+import { useTheme, type AppTheme } from "../../theme";
 import { sizedImageUrl } from "../../lib/images";
 import { pickMenuImage, uploadMenuImage } from "../menu-manager/image-upload";
 import {
@@ -77,6 +77,7 @@ import {
   ErrorText,
 } from "./ui";
 import { BankSection } from "./bank-section";
+import { AppearanceSection } from "./appearance-section";
 import { StaffSection } from "./staff-section";
 import { RiderContactSection } from "./rider-contact-section";
 import { AgreementSection } from "./agreement-section";
@@ -123,6 +124,8 @@ const DEFAULT_HOURS: OpeningHours = Object.fromEntries(
 const WHATSAPP_RE = /^\+[0-9]{9,14}$/;
 
 export function SettingsScreen({ restaurantId }: { restaurantId: string }) {
+  const theme = useTheme();
+  const styles = stylesFor(theme);
   const supabase = getSupabase();
 
   const [loading, setLoading] = useState(true);
@@ -135,7 +138,7 @@ export function SettingsScreen({ restaurantId }: { restaurantId: string }) {
   const [phone, setPhone] = useState("");
   const [city, setCity] = useState("");
   const [stateField, setStateField] = useState("");
-  const [primaryColor, setPrimaryColor] = useState("#1F8A66");
+  const [primaryColor, setPrimaryColor] = useState("#0D5C45");
   const [minOrderNgn, setMinOrderNgn] = useState("");
   const [vatPercentage, setVatPercentage] = useState("");
   const [dispatchPolicy, setDispatchPolicy] = useState<DispatchPolicy>("platform");
@@ -230,7 +233,7 @@ export function SettingsScreen({ restaurantId }: { restaurantId: string }) {
     setPhone(row.phone ?? "");
     setCity(row.city ?? "");
     setStateField(row.state ?? "");
-    setPrimaryColor(row.primary_color ?? "#1F8A66");
+    setPrimaryColor(row.primary_color ?? "#0D5C45");
     setMinOrderNgn(row.min_order_amount ? String(row.min_order_amount / 100) : "");
     setVatPercentage(row.vat_percentage != null ? String(row.vat_percentage) : "");
     setDispatchPolicy(resolveDispatchPolicy(row.dispatch_policy));
@@ -428,7 +431,7 @@ export function SettingsScreen({ restaurantId }: { restaurantId: string }) {
   if (loading) {
     return (
       <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
-        <ActivityIndicator color={theme.colors.brand} size="large" />
+        <ActivityIndicator color={theme.colors.leaf[700]} size="large" />
       </View>
     );
   }
@@ -436,7 +439,7 @@ export function SettingsScreen({ restaurantId }: { restaurantId: string }) {
   if (loadError || !r) {
     return (
       <View style={{ flex: 1, alignItems: "center", justifyContent: "center", padding: 24 }}>
-        <Text style={{ fontSize: 14, color: theme.colors.cinnabar[500], textAlign: "center" }}>
+        <Text style={{ fontSize: 14, color: theme.colors.pepper[500], textAlign: "center" }}>
           {loadError ?? "Could not load your settings."}
         </Text>
         <Pressable
@@ -455,17 +458,19 @@ export function SettingsScreen({ restaurantId }: { restaurantId: string }) {
   const whatsappValid = !whatsappNumber || WHATSAPP_RE.test(whatsappNumber);
 
   return (
-    <View style={{ flex: 1, backgroundColor: theme.colors.black[50] }}>
+    <View style={{ flex: 1, backgroundColor: theme.colors.canvas }}>
       <ScreenHeader title="Settings" onBack={() => router.back()} />
 
       <ScrollView
         contentContainerStyle={{ padding: 16, gap: 16, paddingBottom: 40 }}
         keyboardShouldPersistTaps="handled"
       >
+        <AppearanceSection />
+
         {/* Restaurant profile */}
         <Section
           title="Restaurant profile"
-          icon={<Store size={18} color={theme.colors.brand} strokeWidth={2.25} />}
+          icon={<Store size={18} color={theme.colors.leaf[700]} strokeWidth={2.25} />}
         >
           <Field label="Restaurant name">
             <Input value={name} onChangeText={setName} />
@@ -501,10 +506,10 @@ export function SettingsScreen({ restaurantId }: { restaurantId: string }) {
                   height: 36,
                   borderRadius: 8,
                   borderWidth: 1,
-                  borderColor: theme.colors.black[200],
+                  borderColor: theme.colors.ink[200],
                   backgroundColor: /^#[0-9A-Fa-f]{6}$/.test(primaryColor)
                     ? primaryColor
-                    : theme.colors.black[100],
+                    : theme.colors.ink[100],
                 }}
               />
               <Input
@@ -532,7 +537,7 @@ export function SettingsScreen({ restaurantId }: { restaurantId: string }) {
               </View>
             ) : (
               <Pressable onPress={() => handleImage("logo")} style={styles.uploadBox} disabled={logoUploading}>
-                <ImagePlus size={24} color={theme.colors.black[400]} strokeWidth={1.75} />
+                <ImagePlus size={24} color={theme.colors.ink[400]} strokeWidth={1.75} />
                 <Text style={styles.uploadHint}>{logoUploading ? "Uploading…" : "Upload store logo"}</Text>
                 <Text style={styles.uploadSub}>JPG, PNG or WebP</Text>
               </Pressable>
@@ -561,7 +566,7 @@ export function SettingsScreen({ restaurantId }: { restaurantId: string }) {
               </View>
             ) : (
               <Pressable onPress={() => handleImage("banner")} style={styles.uploadBox} disabled={bannerUploading}>
-                <ImagePlus size={24} color={theme.colors.black[400]} strokeWidth={1.75} />
+                <ImagePlus size={24} color={theme.colors.ink[400]} strokeWidth={1.75} />
                 <Text style={styles.uploadHint}>{bannerUploading ? "Uploading…" : "Upload hero photo"}</Text>
                 <Text style={styles.uploadSub}>JPG, PNG or WebP</Text>
               </Pressable>
@@ -573,7 +578,7 @@ export function SettingsScreen({ restaurantId }: { restaurantId: string }) {
         {/* Notifications */}
         <Section
           title="Notifications"
-          icon={<Bell size={18} color={theme.colors.brand} strokeWidth={2.25} />}
+          icon={<Bell size={18} color={theme.colors.leaf[700]} strokeWidth={2.25} />}
         >
           <Field
             label="Order alert email"
@@ -596,7 +601,7 @@ export function SettingsScreen({ restaurantId }: { restaurantId: string }) {
               onChangeText={setWhatsappNumber}
               keyboardType="phone-pad"
               placeholder="+2348012345678"
-              style={!whatsappValid ? { borderColor: theme.colors.cinnabar[500] } : undefined}
+              style={!whatsappValid ? { borderColor: theme.colors.pepper[500] } : undefined}
             />
             {!whatsappValid && (
               <ErrorText>Invalid format — start with + then 10-15 digits.</ErrorText>
@@ -607,7 +612,7 @@ export function SettingsScreen({ restaurantId }: { restaurantId: string }) {
         {/* Social */}
         <Section
           title="Social media"
-          icon={<Share2 size={18} color={theme.colors.brand} strokeWidth={2.25} />}
+          icon={<Share2 size={18} color={theme.colors.leaf[700]} strokeWidth={2.25} />}
         >
           <Field label="Instagram">
             <Input value={instagramUrl} onChangeText={setInstagramUrl} autoCapitalize="none" placeholder="https://instagram.com/yourhandle" />
@@ -626,7 +631,7 @@ export function SettingsScreen({ restaurantId }: { restaurantId: string }) {
         {/* Ordering */}
         <Section
           title="Ordering"
-          icon={<ShoppingBag size={18} color={theme.colors.brand} strokeWidth={2.25} />}
+          icon={<ShoppingBag size={18} color={theme.colors.leaf[700]} strokeWidth={2.25} />}
         >
           <Field label="Minimum order (₦)">
             <Input value={minOrderNgn} onChangeText={setMinOrderNgn} keyboardType="numeric" placeholder="0" />
@@ -658,7 +663,7 @@ export function SettingsScreen({ restaurantId }: { restaurantId: string }) {
         {/* Fulfillment methods */}
         <Section
           title="Fulfillment methods"
-          icon={<Bike size={18} color={theme.colors.brand} strokeWidth={2.25} />}
+          icon={<Bike size={18} color={theme.colors.leaf[700]} strokeWidth={2.25} />}
           subtitle="Choose how customers can receive orders. At least one method must stay on."
         >
           <View style={styles.toggleRow}>
@@ -676,7 +681,7 @@ export function SettingsScreen({ restaurantId }: { restaurantId: string }) {
                 setFulfillmentHint("");
                 setAcceptsDelivery(v);
               }}
-              trackColor={{ false: theme.colors.black[200], true: theme.colors.brand }}
+              trackColor={{ false: theme.colors.ink[200], true: theme.colors.brand }}
               thumbColor={theme.colors.white}
             />
           </View>
@@ -695,7 +700,7 @@ export function SettingsScreen({ restaurantId }: { restaurantId: string }) {
                 setFulfillmentHint("");
                 setAcceptsPickup(v);
               }}
-              trackColor={{ false: theme.colors.black[200], true: theme.colors.brand }}
+              trackColor={{ false: theme.colors.ink[200], true: theme.colors.brand }}
               thumbColor={theme.colors.white}
             />
           </View>
@@ -705,7 +710,7 @@ export function SettingsScreen({ restaurantId }: { restaurantId: string }) {
         {/* Close store */}
         <Section
           title="Close store"
-          icon={<Power size={18} color={theme.colors.brand} strokeWidth={2.25} />}
+          icon={<Power size={18} color={theme.colors.leaf[700]} strokeWidth={2.25} />}
           subtitle="Manually close the store at any time — separate from operating hours. Use it for unexpected closures, breaks or holidays."
         >
           <View style={styles.toggleRow}>
@@ -716,7 +721,7 @@ export function SettingsScreen({ restaurantId }: { restaurantId: string }) {
             <Switch
               value={acceptsOrders}
               onValueChange={setAcceptsOrders}
-              trackColor={{ false: theme.colors.black[200], true: theme.colors.brand }}
+              trackColor={{ false: theme.colors.ink[200], true: theme.colors.brand }}
               thumbColor={theme.colors.white}
             />
           </View>
@@ -734,7 +739,7 @@ export function SettingsScreen({ restaurantId }: { restaurantId: string }) {
         {/* Operating hours */}
         <Section
           title="Operating hours"
-          icon={<Clock size={18} color={theme.colors.brand} strokeWidth={2.25} />}
+          icon={<Clock size={18} color={theme.colors.leaf[700]} strokeWidth={2.25} />}
           subtitle="Customers see a closed notice outside these hours. Disabled days are closed all day."
         >
           {DAYS.map(({ key, label }) => {
@@ -746,13 +751,13 @@ export function SettingsScreen({ restaurantId }: { restaurantId: string }) {
                   onValueChange={(v) =>
                     setOpeningHours((prev) => ({ ...prev, [key]: { ...day, enabled: v } }))
                   }
-                  trackColor={{ false: theme.colors.black[200], true: theme.colors.brand }}
+                  trackColor={{ false: theme.colors.ink[200], true: theme.colors.brand }}
                   thumbColor={theme.colors.white}
                 />
                 <Text
                   style={[
                     styles.dayLabel,
-                    !day.enabled && { color: theme.colors.black[400] },
+                    !day.enabled && { color: theme.colors.ink[400] },
                   ]}
                 >
                   {label}
@@ -767,7 +772,7 @@ export function SettingsScreen({ restaurantId }: { restaurantId: string }) {
                       placeholder="09:00"
                       style={{ flex: 1, paddingVertical: 8, textAlign: "center" }}
                     />
-                    <Text style={{ fontSize: 12, color: theme.colors.black[400] }}>to</Text>
+                    <Text style={{ fontSize: 12, color: theme.colors.ink[400] }}>to</Text>
                     <Input
                       value={day.close}
                       onChangeText={(t) =>
@@ -778,7 +783,7 @@ export function SettingsScreen({ restaurantId }: { restaurantId: string }) {
                     />
                   </View>
                 ) : (
-                  <Text style={{ flex: 1, fontSize: 12, color: theme.colors.black[400], fontStyle: "italic" }}>
+                  <Text style={{ flex: 1, fontSize: 12, color: theme.colors.ink[400], fontStyle: "italic" }}>
                     Closed
                   </Text>
                 )}
@@ -807,7 +812,7 @@ export function SettingsScreen({ restaurantId }: { restaurantId: string }) {
         {/* Delivery pricing */}
         <Section
           title="Delivery pricing"
-          icon={<Banknote size={18} color={theme.colors.brand} strokeWidth={2.25} />}
+          icon={<Banknote size={18} color={theme.colors.leaf[700]} strokeWidth={2.25} />}
           subtitle="Leave blank to use the platform default. Formula: base fee + (distance × per-km rate), capped at the max fee."
         >
           <View style={{ flexDirection: "row", gap: 12 }}>
@@ -880,7 +885,7 @@ export function SettingsScreen({ restaurantId }: { restaurantId: string }) {
         {/* Password */}
         <Section
           title="Change password"
-          icon={<Lock size={18} color={theme.colors.brand} strokeWidth={2.25} />}
+          icon={<Lock size={18} color={theme.colors.leaf[700]} strokeWidth={2.25} />}
         >
           {pwSuccess ? (
             <View style={styles.pwSuccessBox}>
@@ -910,37 +915,39 @@ function RadioRow({
   selected: boolean;
   onPress: () => void;
 }) {
+  const theme = useTheme();
+  const styles = stylesFor(theme);
   return (
     <Pressable
       onPress={onPress}
       style={[
         styles.radioRow,
-        selected && { borderColor: theme.colors.brand, backgroundColor: theme.colors.primary[50] },
+        selected && { borderColor: theme.colors.brand, backgroundColor: theme.colors.leaf[50] },
       ]}
     >
       <View style={[styles.radioDot, selected && { borderColor: theme.colors.brand }]}>
         {selected && <View style={styles.radioDotInner} />}
       </View>
-      <Text style={[styles.radioLabel, selected && { color: theme.colors.brand, fontWeight: "700" }]}>
+      <Text style={[styles.radioLabel, selected && { color: theme.colors.leaf[700], fontWeight: "700" }]}>
         {label}
       </Text>
     </Pressable>
   );
 }
 
-const styles = {
+const stylesFor = (theme: AppTheme) => ({
   retryBtn: {
     marginTop: 16,
     borderWidth: 1,
-    borderColor: theme.colors.black[200],
+    borderColor: theme.colors.ink[200],
     borderRadius: 10,
     paddingHorizontal: 16,
     paddingVertical: 10,
   },
-  retryText: { fontSize: 13, fontWeight: "700" as const, color: theme.colors.black[500] },
+  retryText: { fontSize: 13, fontWeight: "700" as const, color: theme.colors.ink[500] },
   uploadBox: {
     borderWidth: 2,
-    borderColor: theme.colors.black[200],
+    borderColor: theme.colors.ink[200],
     borderStyle: "dashed" as const,
     borderRadius: 12,
     alignItems: "center" as const,
@@ -948,23 +955,23 @@ const styles = {
     gap: 4,
     paddingVertical: 24,
   },
-  uploadHint: { fontSize: 14, fontWeight: "600" as const, color: theme.colors.black[500] },
-  uploadSub: { fontSize: 11, color: theme.colors.black[400] },
+  uploadHint: { fontSize: 14, fontWeight: "600" as const, color: theme.colors.ink[500] },
+  uploadSub: { fontSize: 11, color: theme.colors.ink[400] },
   logoPreview: {
     width: 96,
     height: 96,
     borderRadius: 48,
     borderWidth: 1,
-    borderColor: theme.colors.black[100],
-    backgroundColor: theme.colors.black[100],
+    borderColor: theme.colors.ink[100],
+    backgroundColor: theme.colors.ink[100],
   },
   bannerPreview: {
     width: "100%" as const,
     aspectRatio: 3,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: theme.colors.black[100],
-    backgroundColor: theme.colors.black[100],
+    borderColor: theme.colors.ink[100],
+    backgroundColor: theme.colors.ink[100],
   },
   toggleRow: {
     flexDirection: "row" as const,
@@ -972,18 +979,18 @@ const styles = {
     gap: 12,
     paddingBottom: 4,
   },
-  toggleTitle: { fontSize: 14, fontWeight: "600" as const, color: theme.colors.black[900] },
-  toggleSub: { fontSize: 12, color: theme.colors.black[400], marginTop: 1 },
+  toggleTitle: { fontSize: 14, fontWeight: "600" as const, color: theme.colors.ink[900] },
+  toggleSub: { fontSize: 12, color: theme.colors.ink[400], marginTop: 1 },
   dayRow: { flexDirection: "row" as const, alignItems: "center" as const, gap: 10 },
-  dayLabel: { width: 78, fontSize: 13, fontWeight: "600" as const, color: theme.colors.black[900] },
-  previewBox: { backgroundColor: theme.colors.black[50], borderRadius: 12, paddingHorizontal: 14, paddingVertical: 10 },
-  previewText: { fontSize: 12, color: theme.colors.black[500] },
+  dayLabel: { width: 78, fontSize: 13, fontWeight: "600" as const, color: theme.colors.ink[900] },
+  previewBox: { backgroundColor: theme.colors.ink[50], borderRadius: 12, paddingHorizontal: 14, paddingVertical: 10 },
+  previewText: { fontSize: 12, color: theme.colors.ink[500] },
   radioRow: {
     flexDirection: "row" as const,
     alignItems: "center" as const,
     gap: 10,
     borderWidth: 1,
-    borderColor: theme.colors.black[200],
+    borderColor: theme.colors.ink[200],
     borderRadius: 12,
     paddingHorizontal: 14,
     paddingVertical: 12,
@@ -993,19 +1000,19 @@ const styles = {
     height: 18,
     borderRadius: 9,
     borderWidth: 2,
-    borderColor: theme.colors.black[400],
+    borderColor: theme.colors.ink[400],
     alignItems: "center" as const,
     justifyContent: "center" as const,
   },
   radioDotInner: { width: 8, height: 8, borderRadius: 4, backgroundColor: theme.colors.brand },
-  radioLabel: { fontSize: 14, color: theme.colors.black[900] },
+  radioLabel: { fontSize: 14, color: theme.colors.ink[900] },
   pwSuccessBox: {
-    backgroundColor: theme.colors.viridian[100],
+    backgroundColor: theme.colors.success[100],
     borderWidth: 1,
-    borderColor: theme.colors.viridian[500],
+    borderColor: theme.colors.success[500],
     borderRadius: 12,
     paddingHorizontal: 14,
     paddingVertical: 10,
   },
-  pwSuccessText: { fontSize: 13, color: theme.colors.viridian[500], fontWeight: "600" as const },
-};
+  pwSuccessText: { fontSize: 13, color: theme.colors.success[600], fontWeight: "600" as const },
+});

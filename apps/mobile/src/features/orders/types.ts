@@ -5,7 +5,7 @@
  */
 import type { Database } from "@foodo/database";
 import { getFrontlineColumn, type FrontlineColumn } from "@foodo/utils";
-import { theme } from "../../theme";
+import type { AppTheme } from "../../theme";
 
 export type OptionChoice = {
   choiceId: string;
@@ -70,40 +70,41 @@ export const COLUMN_ORDER: Column[] = [
  * High-contrast, large-tap-target color config per column. Web uses Tailwind
  * shade ramps (dixie/purple/blue/viridian) that don't all exist in the mobile
  * token palette, so we map each column to concrete hex from `theme` + a couple
- * of explicit accents to keep parity with the web meaning:
+ * Takes the theme so the columns follow light / dark. Same meaning as web:
  *   new = warning/dixie, in_progress = brand purple, in_transit = blue,
  *   completed = success/viridian.
  */
-export const COLUMN_CONFIG: Record<
-  Column,
-  { label: string; accent: string; accentSoft: string }
-> = {
+export function columnConfig(
+  theme: AppTheme,
+): Record<Column, { label: string; accent: string; accentSoft: string }> {
+  return {
   scheduled: {
     label: "Scheduled",
-    accent: theme.colors.brandDark,
-    accentSoft: theme.colors.primary[50],
+    accent: theme.colors.leaf[900],
+    accentSoft: theme.colors.leaf[50],
   },
   new: {
     label: "New",
-    accent: theme.colors.dixie[500],
-    accentSoft: theme.colors.dixie[100],
+    accent: theme.colors.saffron[500],
+    accentSoft: theme.colors.saffron[100],
   },
   in_progress: {
     label: "In Progress",
     accent: theme.colors.brand,
-    accentSoft: theme.colors.primary[50],
+    accentSoft: theme.colors.leaf[50],
   },
   in_transit: {
     label: "In Transit",
-    accent: "#2563EB",
-    accentSoft: "#EFF6FF",
+    accent: theme.colors.info[500],
+    accentSoft: theme.colors.info[50],
   },
   completed: {
     label: "Completed",
-    accent: theme.colors.viridian[500],
-    accentSoft: theme.colors.viridian[100],
+    accent: theme.colors.success[500],
+    accentSoft: theme.colors.success[100],
   },
-};
+  };
+}
 
 export { getFrontlineColumn };
 

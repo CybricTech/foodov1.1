@@ -26,12 +26,14 @@ import {
 } from "@foodo/utils";
 
 import { ApiError, fetchRiderContact, saveRiderContact } from "../../lib/api";
-import { theme } from "../../theme";
+import { useTheme, type AppTheme } from "../../theme";
 import { ErrorText, Input, PrimaryButton, Section } from "./ui";
 
 type Choice = "whatsapp" | "custom";
 
 export function RiderContactSection({ whatsappNumber }: { whatsappNumber: string }) {
+  const theme = useTheme();
+  const styles = stylesFor(theme);
   const [status, setStatus] = useState<RiderContactStatus | null>(null);
   const [unavailable, setUnavailable] = useState(false);
   const [choice, setChoice] = useState<Choice>("whatsapp");
@@ -63,12 +65,12 @@ export function RiderContactSection({ whatsappNumber }: { whatsappNumber: string
 
   if (unavailable) return null;
 
-  const icon = <PhoneCall size={18} color={theme.colors.brand} strokeWidth={2.25} />;
+  const icon = <PhoneCall size={18} color={theme.colors.leaf[700]} strokeWidth={2.25} />;
 
   if (!status) {
     return (
       <Section title="Rider contact" icon={icon}>
-        <Text style={{ fontSize: 13, color: theme.colors.black[400] }}>Loading…</Text>
+        <Text style={{ fontSize: 13, color: theme.colors.ink[400] }}>Loading…</Text>
       </Section>
     );
   }
@@ -107,13 +109,13 @@ export function RiderContactSection({ whatsappNumber }: { whatsappNumber: string
         <View
           style={[
             styles.pillDot,
-            { backgroundColor: status.live ? theme.colors.viridian[500] : theme.colors.black[400] },
+            { backgroundColor: status.live ? theme.colors.success[500] : theme.colors.ink[400] },
           ]}
         />
         <Text
           style={[
             styles.pillText,
-            { color: status.live ? theme.colors.viridian[500] : theme.colors.black[500] },
+            { color: status.live ? theme.colors.success[500] : theme.colors.ink[500] },
           ]}
         >
           {status.live ? "Active" : "Coming soon"}
@@ -166,8 +168,8 @@ export function RiderContactSection({ whatsappNumber }: { whatsappNumber: string
               placeholder="0803 123 4567"
               accessibilityLabel="Number riders should call"
               style={[
-                { marginTop: 10, backgroundColor: theme.colors.white },
-                !customBlank && !parsedCustom.ok ? { borderColor: theme.colors.cinnabar[500] } : null,
+                { marginTop: 10, backgroundColor: theme.colors.surface },
+                !customBlank && !parsedCustom.ok ? { borderColor: theme.colors.pepper[500] } : null,
               ]}
             />
           )}
@@ -225,6 +227,8 @@ function OptionCard({
   subtitleTone: "mono" | "muted" | "error";
   children?: React.ReactNode;
 }) {
+  const theme = useTheme();
+  const styles = stylesFor(theme);
   return (
     <Pressable
       onPress={onPress}
@@ -232,7 +236,7 @@ function OptionCard({
       accessibilityState={{ checked: selected }}
       style={[
         styles.option,
-        selected && { borderColor: theme.colors.brand, backgroundColor: theme.colors.primary[50] },
+        selected && { borderColor: theme.colors.brand, backgroundColor: theme.colors.leaf[50] },
       ]}
     >
       <View style={[styles.radioDot, selected && { borderColor: theme.colors.brand }]}>
@@ -243,8 +247,8 @@ function OptionCard({
         <Text
           style={[
             styles.optionSub,
-            subtitleTone === "mono" && { color: theme.colors.black[500], fontVariant: ["tabular-nums"] },
-            subtitleTone === "error" && { color: theme.colors.cinnabar[500] },
+            subtitleTone === "mono" && { color: theme.colors.ink[500], fontVariant: ["tabular-nums"] },
+            subtitleTone === "error" && { color: theme.colors.pepper[500] },
           ]}
         >
           {subtitle}
@@ -255,7 +259,7 @@ function OptionCard({
   );
 }
 
-const styles = {
+const stylesFor = (theme: AppTheme) => ({
   pill: {
     alignSelf: "flex-start" as const,
     flexDirection: "row" as const,
@@ -265,24 +269,24 @@ const styles = {
     paddingHorizontal: 10,
     paddingVertical: 4,
   },
-  pillLive: { backgroundColor: theme.colors.viridian[100] },
-  pillIdle: { backgroundColor: theme.colors.black[100] },
+  pillLive: { backgroundColor: theme.colors.success[100] },
+  pillIdle: { backgroundColor: theme.colors.ink[100] },
   pillDot: { width: 6, height: 6, borderRadius: 3 },
   pillText: { fontSize: 11, fontWeight: "600" as const },
-  body: { fontSize: 13, color: theme.colors.black[500], lineHeight: 19 },
+  body: { fontSize: 13, color: theme.colors.ink[500], lineHeight: 19 },
   infoBox: {
-    backgroundColor: theme.colors.black[50],
+    backgroundColor: theme.colors.ink[50],
     borderRadius: 12,
     paddingHorizontal: 14,
     paddingVertical: 10,
   },
-  infoText: { fontSize: 12, color: theme.colors.black[500], lineHeight: 17 },
+  infoText: { fontSize: 12, color: theme.colors.ink[500], lineHeight: 17 },
   option: {
     flexDirection: "row" as const,
     alignItems: "flex-start" as const,
     gap: 12,
     borderWidth: 1,
-    borderColor: theme.colors.black[200],
+    borderColor: theme.colors.ink[200],
     borderRadius: 12,
     paddingHorizontal: 14,
     paddingVertical: 12,
@@ -293,24 +297,24 @@ const styles = {
     height: 18,
     borderRadius: 9,
     borderWidth: 2,
-    borderColor: theme.colors.black[400],
+    borderColor: theme.colors.ink[400],
     alignItems: "center" as const,
     justifyContent: "center" as const,
   },
   radioDotInner: { width: 8, height: 8, borderRadius: 4, backgroundColor: theme.colors.brand },
-  optionTitle: { fontSize: 14, fontWeight: "600" as const, color: theme.colors.black[900] },
-  optionSub: { fontSize: 12, color: theme.colors.black[400], marginTop: 2 },
-  muted: { fontSize: 12, color: theme.colors.black[400] },
-  previewText: { fontSize: 13, color: theme.colors.black[500] },
-  previewNumber: { fontWeight: "700" as const, color: theme.colors.black[900] },
+  optionTitle: { fontSize: 14, fontWeight: "600" as const, color: theme.colors.ink[900] },
+  optionSub: { fontSize: 12, color: theme.colors.ink[400], marginTop: 2 },
+  muted: { fontSize: 12, color: theme.colors.ink[400] },
+  previewText: { fontSize: 13, color: theme.colors.ink[500] },
+  previewNumber: { fontWeight: "700" as const, color: theme.colors.ink[900] },
   warnBox: {
-    backgroundColor: theme.colors.dixie[100],
+    backgroundColor: theme.colors.saffron[100],
     borderWidth: 1,
-    borderColor: theme.colors.dixie[500],
+    borderColor: theme.colors.saffron[500],
     borderRadius: 12,
     paddingHorizontal: 14,
     paddingVertical: 10,
   },
-  warnText: { fontSize: 12, color: theme.colors.black[900], lineHeight: 17 },
-  tip: { fontSize: 11, color: theme.colors.black[400], lineHeight: 16 },
-};
+  warnText: { fontSize: 12, color: theme.colors.ink[900], lineHeight: 17 },
+  tip: { fontSize: 11, color: theme.colors.ink[400], lineHeight: 16 },
+});

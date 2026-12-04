@@ -17,7 +17,7 @@ import { Pressable, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ChevronLeft } from "lucide-react-native";
 
-import { theme } from "../theme";
+import { useTheme } from "../theme";
 
 interface ScreenHeaderProps {
   title: string;
@@ -29,17 +29,18 @@ interface ScreenHeaderProps {
 }
 
 export function ScreenHeader({ title, subtitle, onBack, right }: ScreenHeaderProps) {
+  const theme = useTheme();
   const insets = useSafeAreaInsets();
 
   return (
     <View
       style={{
-        backgroundColor: theme.colors.white,
+        backgroundColor: theme.colors.surface,
         paddingTop: insets.top + 6,
         paddingHorizontal: 16,
         paddingBottom: 14,
         borderBottomWidth: 1,
-        borderBottomColor: theme.colors.black[100],
+        borderBottomColor: theme.colors.ink[100],
         flexDirection: "row",
         alignItems: "center",
         gap: 12,
@@ -57,10 +58,10 @@ export function ScreenHeader({ title, subtitle, onBack, right }: ScreenHeaderPro
             borderRadius: 12,
             alignItems: "center",
             justifyContent: "center",
-            backgroundColor: pressed ? theme.colors.black[100] : theme.colors.black[50],
+            backgroundColor: pressed ? theme.colors.ink[100] : theme.colors.ink[50],
           })}
         >
-          <ChevronLeft size={22} color={theme.colors.black[900]} strokeWidth={2.25} />
+          <ChevronLeft size={22} color={theme.colors.ink[900]} strokeWidth={2.25} />
         </Pressable>
       ) : null}
 
@@ -70,7 +71,7 @@ export function ScreenHeader({ title, subtitle, onBack, right }: ScreenHeaderPro
           style={{
             fontSize: 20,
             fontWeight: "800",
-            color: theme.colors.black[900],
+            color: theme.colors.ink[900],
             letterSpacing: -0.4,
           }}
         >
@@ -79,7 +80,7 @@ export function ScreenHeader({ title, subtitle, onBack, right }: ScreenHeaderPro
         {subtitle ? (
           <Text
             numberOfLines={1}
-            style={{ fontSize: 13, color: theme.colors.black[400], marginTop: 2 }}
+            style={{ fontSize: 13, color: theme.colors.ink[400], marginTop: 2 }}
           >
             {subtitle}
           </Text>

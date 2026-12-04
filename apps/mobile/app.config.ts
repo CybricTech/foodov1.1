@@ -11,7 +11,8 @@ import { join } from "path";
  *     otherwise inject camera / microphone / Face ID strings or Android audio
  *     recording + legacy storage permissions are explicitly opted out, and any
  *     stragglers are stripped via `android.blockedPermissions`.
- *   - The UI is light-only, so `userInterfaceStyle` is pinned to "light".
+ *   - Light and dark: `userInterfaceStyle: "automatic"` follows the device;
+ *     the in-app Appearance setting can override it (src/theme).
  *
  * Secrets are NEVER hardcoded — they come from `EXPO_PUBLIC_*` env vars at
  * build/runtime (see `.env.example`; EAS builds read them from EAS env vars).
@@ -34,8 +35,10 @@ const hasGoogleServices = existsSync(join(__dirname, "google-services.json"));
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
   name: "Foodo Merchant",
+  // Slug must match the EAS project behind extra.eas.projectId. It is never
+  // shown to users; rename both together after creating a Foodo EAS project.
   slug: "kitchyn-merchant",
-  scheme: "kitchyn",
+  scheme: "foodo",
   version: "1.0.0",
   // "default" lets the OS permit rotation so the frontline Kitchen Display can
   // go landscape. App-wide portrait is then enforced in JS at the router root
@@ -45,11 +48,14 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   // every screen must also lay out correctly in iPad landscape.
   orientation: "default",
   icon: "./assets/icon.png",
-  userInterfaceStyle: "light",
+  userInterfaceStyle: "automatic",
   newArchEnabled: true,
   assetBundlePatterns: ["**/*"],
   android: {
-    package: "com.kitchyn.merchant",
+    // Not yet published, so the Foodo id ships from the first store release.
+    // google-services.json must be re-downloaded from Firebase after adding an
+    // Android app with this package name, or the Android build fails.
+    package: "com.foodo.merchant",
     adaptiveIcon: {
       foregroundImage: "./assets/adaptive-icon.png",
       monochromeImage: "./assets/monochrome-icon.png",
@@ -75,7 +81,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     ...(hasGoogleServices ? { googleServicesFile: GOOGLE_SERVICES_PATH } : {}),
   },
   ios: {
-    bundleIdentifier: "com.kitchyn.merchant",
+    bundleIdentifier: "com.foodo.merchant",
     supportsTablet: true,
     config: {
       // HTTPS only via the OS networking stack — exempt from export compliance.

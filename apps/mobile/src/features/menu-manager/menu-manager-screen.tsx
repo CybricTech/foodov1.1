@@ -43,7 +43,7 @@ import type { MenuCategory, MenuItemWithOptions } from "@foodo/database";
 import { router } from "expo-router";
 
 import { getSupabase } from "../../lib/supabase";
-import { theme } from "../../theme";
+import { useTheme, type AppTheme } from "../../theme";
 import { sizedImageUrl } from "../../lib/images";
 import { ScreenHeader } from "../../components/screen-header";
 import { ItemFormModal } from "./item-form-modal";
@@ -55,6 +55,8 @@ interface MenuManagerScreenProps {
 }
 
 export function MenuManagerScreen({ restaurantId }: MenuManagerScreenProps) {
+  const theme = useTheme();
+  const styles = stylesFor(theme);
   const supabase = getSupabase();
 
   const [loading, setLoading] = useState(true);
@@ -303,7 +305,7 @@ export function MenuManagerScreen({ restaurantId }: MenuManagerScreenProps) {
   if (loading) {
     return (
       <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
-        <ActivityIndicator color={theme.colors.brand} size="large" />
+        <ActivityIndicator color={theme.colors.leaf[700]} size="large" />
       </View>
     );
   }
@@ -311,7 +313,7 @@ export function MenuManagerScreen({ restaurantId }: MenuManagerScreenProps) {
   if (loadError) {
     return (
       <View style={{ flex: 1, alignItems: "center", justifyContent: "center", padding: 24 }}>
-        <Text style={{ fontSize: 14, color: theme.colors.cinnabar[500], textAlign: "center" }}>
+        <Text style={{ fontSize: 14, color: theme.colors.pepper[500], textAlign: "center" }}>
           {loadError}
         </Text>
         <Pressable onPress={() => { setLoading(true); void load(); }} style={styles.retryBtn}>
@@ -322,7 +324,7 @@ export function MenuManagerScreen({ restaurantId }: MenuManagerScreenProps) {
   }
 
   return (
-    <View style={{ flex: 1, backgroundColor: theme.colors.black[50] }}>
+    <View style={{ flex: 1, backgroundColor: theme.colors.canvas }}>
       <ScreenHeader
         title="Menu"
         subtitle={`${items.length} item${items.length !== 1 ? "s" : ""} · ${categories.length} categor${categories.length !== 1 ? "ies" : "y"}`}
@@ -485,20 +487,20 @@ export function MenuManagerScreen({ restaurantId }: MenuManagerScreenProps) {
                   numberOfLines={1}
                   style={[
                     styles.itemName,
-                    !item.is_available && { color: theme.colors.black[400] },
+                    !item.is_available && { color: theme.colors.ink[400] },
                   ]}
                 >
                   {item.name}
                 </Text>
-                {item.is_featured && <Text style={{ fontSize: 12, color: theme.colors.gold }}>★</Text>}
+                {item.is_featured && <Text style={{ fontSize: 12, color: theme.colors.accent }}>★</Text>}
                 {!item.is_available && (
                   <View style={styles.offBadge}>
                     <Text style={styles.offBadgeText}>Off</Text>
                   </View>
                 )}
                 {item.is_addon_only && (
-                  <View style={[styles.offBadge, { backgroundColor: theme.colors.primary[100] }]}>
-                    <Text style={[styles.offBadgeText, { color: theme.colors.brandDark }]}>Add-on</Text>
+                  <View style={[styles.offBadge, { backgroundColor: theme.colors.leaf[100] }]}>
+                    <Text style={[styles.offBadgeText, { color: theme.colors.leaf[900] }]}>Add-on</Text>
                   </View>
                 )}
               </View>
@@ -553,7 +555,7 @@ export function MenuManagerScreen({ restaurantId }: MenuManagerScreenProps) {
             <Switch
               value={item.is_available}
               onValueChange={() => toggleAvailable(item.id, item.is_available)}
-              trackColor={{ false: theme.colors.black[200], true: theme.colors.brand }}
+              trackColor={{ false: theme.colors.ink[200], true: theme.colors.brand }}
               thumbColor={theme.colors.white}
             />
             <Pressable onPress={() => setEditingItem(item)} hitSlop={6} style={styles.moveBtn}>
@@ -613,6 +615,8 @@ export function MenuManagerScreen({ restaurantId }: MenuManagerScreenProps) {
 }
 
 function Thumb({ url, available }: { url: string | null; available: boolean }) {
+  const theme = useTheme();
+  const styles = stylesFor(theme);
   if (url) {
     return (
       <Image
@@ -630,7 +634,7 @@ function Thumb({ url, available }: { url: string | null; available: boolean }) {
   );
 }
 
-const styles = {
+const stylesFor = (theme: AppTheme) => ({
   addItemBtn: {
     backgroundColor: theme.colors.brand,
     borderRadius: 12,
@@ -639,20 +643,20 @@ const styles = {
   },
   addItemText: { fontSize: 13, fontWeight: "700" as const, color: theme.colors.white },
   section: {
-    backgroundColor: theme.colors.white,
+    backgroundColor: theme.colors.surface,
     borderBottomWidth: 1,
-    borderBottomColor: theme.colors.black[100],
+    borderBottomColor: theme.colors.ink[100],
     paddingHorizontal: 16,
     paddingVertical: 14,
   },
-  sectionTitle: { fontSize: 14, fontWeight: "800" as const, color: theme.colors.black[900] },
-  sectionSub: { fontSize: 12, color: theme.colors.black[400], marginTop: 2 },
+  sectionTitle: { fontSize: 14, fontWeight: "800" as const, color: theme.colors.ink[900] },
+  sectionSub: { fontSize: 12, color: theme.colors.ink[400], marginTop: 2 },
   featuredRow: {
     flexDirection: "row" as const,
     alignItems: "center" as const,
     gap: 10,
     borderWidth: 1,
-    borderColor: theme.colors.black[100],
+    borderColor: theme.colors.ink[100],
     borderRadius: 12,
     padding: 8,
   },
@@ -661,105 +665,105 @@ const styles = {
     textAlign: "center" as const,
     fontSize: 12,
     fontWeight: "800" as const,
-    color: theme.colors.black[400],
+    color: theme.colors.ink[400],
   },
-  featuredName: { flex: 1, fontSize: 14, fontWeight: "500" as const, color: theme.colors.black[900] },
+  featuredName: { flex: 1, fontSize: 14, fontWeight: "500" as const, color: theme.colors.ink[900] },
   categoryBar: {
-    backgroundColor: theme.colors.white,
+    backgroundColor: theme.colors.surface,
     borderBottomWidth: 1,
-    borderBottomColor: theme.colors.black[100],
+    borderBottomColor: theme.colors.ink[100],
     paddingHorizontal: 16,
     paddingVertical: 12,
   },
   smallCaps: {
     fontSize: 11,
     fontWeight: "700" as const,
-    color: theme.colors.black[400],
+    color: theme.colors.ink[400],
     textTransform: "uppercase" as const,
     letterSpacing: 1,
   },
-  manageLink: { fontSize: 13, fontWeight: "700" as const, color: theme.colors.brand },
+  manageLink: { fontSize: 13, fontWeight: "700" as const, color: theme.colors.leaf[700] },
   manageRow: {
     flexDirection: "row" as const,
     alignItems: "center" as const,
     gap: 4,
     borderWidth: 1,
-    borderColor: theme.colors.black[100],
+    borderColor: theme.colors.ink[100],
     borderRadius: 12,
     paddingHorizontal: 12,
     paddingVertical: 10,
   },
-  manageName: { fontSize: 14, fontWeight: "600" as const, color: theme.colors.black[900] },
-  manageCount: { fontSize: 12, color: theme.colors.black[400], marginTop: 1 },
+  manageName: { fontSize: 14, fontWeight: "600" as const, color: theme.colors.ink[900] },
+  manageCount: { fontSize: 12, color: theme.colors.ink[400], marginTop: 1 },
   addCatRow: {
     paddingVertical: 12,
     alignItems: "center" as const,
     borderWidth: 1,
     borderStyle: "dashed" as const,
-    borderColor: theme.colors.black[200],
+    borderColor: theme.colors.ink[200],
     borderRadius: 12,
   },
-  addCatText: { fontSize: 13, fontWeight: "600" as const, color: theme.colors.brand },
+  addCatText: { fontSize: 13, fontWeight: "600" as const, color: theme.colors.leaf[700] },
   pill: {
     paddingHorizontal: 14,
     paddingVertical: 8,
     borderRadius: 999,
   },
   pillActive: { backgroundColor: theme.colors.brand },
-  pillIdle: { backgroundColor: theme.colors.black[100] },
+  pillIdle: { backgroundColor: theme.colors.ink[100] },
   pillActiveText: { fontSize: 13, fontWeight: "700" as const, color: theme.colors.white },
-  pillIdleText: { fontSize: 13, fontWeight: "700" as const, color: theme.colors.black[500] },
+  pillIdleText: { fontSize: 13, fontWeight: "700" as const, color: theme.colors.ink[500] },
   pillAdd: {
     paddingHorizontal: 14,
     paddingVertical: 8,
     borderRadius: 999,
     borderWidth: 1,
     borderStyle: "dashed" as const,
-    borderColor: theme.colors.black[200],
+    borderColor: theme.colors.ink[200],
   },
-  pillAddText: { fontSize: 13, fontWeight: "600" as const, color: theme.colors.black[400] },
+  pillAddText: { fontSize: 13, fontWeight: "600" as const, color: theme.colors.ink[400] },
   itemRow: {
     flexDirection: "row" as const,
     alignItems: "center" as const,
     gap: 10,
-    backgroundColor: theme.colors.white,
+    backgroundColor: theme.colors.surface,
     paddingHorizontal: 16,
     paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: theme.colors.black[50],
+    borderBottomColor: theme.colors.ink[50],
   },
-  itemName: { fontSize: 14, fontWeight: "700" as const, color: theme.colors.black[900], flexShrink: 1 },
-  itemPrice: { fontSize: 12, color: theme.colors.black[500], marginTop: 2, fontWeight: "500" as const },
+  itemName: { fontSize: 14, fontWeight: "700" as const, color: theme.colors.ink[900], flexShrink: 1 },
+  itemPrice: { fontSize: 12, color: theme.colors.ink[500], marginTop: 2, fontWeight: "500" as const },
   stockBtn: {
     width: 22,
     height: 22,
     borderRadius: 6,
-    backgroundColor: theme.colors.black[100],
+    backgroundColor: theme.colors.ink[100],
     alignItems: "center" as const,
     justifyContent: "center" as const,
   },
-  stockBtnText: { fontSize: 12, fontWeight: "700" as const, color: theme.colors.black[500] },
+  stockBtnText: { fontSize: 12, fontWeight: "700" as const, color: theme.colors.ink[500] },
   stockBadge: {
-    backgroundColor: theme.colors.black[100],
+    backgroundColor: theme.colors.ink[100],
     borderRadius: 999,
     paddingHorizontal: 8,
     paddingVertical: 2,
   },
-  stockBadgeOut: { backgroundColor: theme.colors.cinnabar[100] },
-  stockBadgeText: { fontSize: 11, fontWeight: "700" as const, color: theme.colors.black[500] },
-  stockBadgeOutText: { color: theme.colors.cinnabar[500] },
+  stockBadgeOut: { backgroundColor: theme.colors.pepper[100] },
+  stockBadgeText: { fontSize: 11, fontWeight: "700" as const, color: theme.colors.ink[500] },
+  stockBadgeOutText: { color: theme.colors.pepper[500] },
   offBadge: {
-    backgroundColor: theme.colors.black[100],
+    backgroundColor: theme.colors.ink[100],
     borderRadius: 999,
     paddingHorizontal: 6,
     paddingVertical: 1,
   },
-  offBadgeText: { fontSize: 10, fontWeight: "700" as const, color: theme.colors.black[400] },
+  offBadgeText: { fontSize: 10, fontWeight: "700" as const, color: theme.colors.ink[400] },
   thumbPlaceholder: {
     width: 48,
     height: 48,
     borderRadius: 12,
-    backgroundColor: theme.colors.black[100],
+    backgroundColor: theme.colors.ink[100],
     alignItems: "center" as const,
     justifyContent: "center" as const,
   },
@@ -769,12 +773,12 @@ const styles = {
     alignItems: "center" as const,
     justifyContent: "center" as const,
   },
-  moveArrow: { fontSize: 13, color: theme.colors.black[500] },
-  editGlyph: { fontSize: 15, color: theme.colors.black[500] },
+  moveArrow: { fontSize: 13, color: theme.colors.ink[500] },
+  editGlyph: { fontSize: 15, color: theme.colors.ink[500] },
   deleteGlyph: { fontSize: 14 },
   empty: { alignItems: "center" as const, paddingVertical: 56, gap: 8 },
-  emptyTitle: { fontSize: 14, fontWeight: "700" as const, color: theme.colors.black[500] },
-  emptySub: { fontSize: 12, color: theme.colors.black[400] },
+  emptyTitle: { fontSize: 14, fontWeight: "700" as const, color: theme.colors.ink[500] },
+  emptySub: { fontSize: 12, color: theme.colors.ink[400] },
   emptyBtn: {
     marginTop: 8,
     backgroundColor: theme.colors.brand,
@@ -786,10 +790,10 @@ const styles = {
   retryBtn: {
     marginTop: 16,
     borderWidth: 1,
-    borderColor: theme.colors.black[200],
+    borderColor: theme.colors.ink[200],
     borderRadius: 10,
     paddingHorizontal: 16,
     paddingVertical: 10,
   },
-  retryText: { fontSize: 13, fontWeight: "700" as const, color: theme.colors.black[500] },
-};
+  retryText: { fontSize: 13, fontWeight: "700" as const, color: theme.colors.ink[500] },
+});

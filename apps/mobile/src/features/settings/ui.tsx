@@ -15,7 +15,7 @@ import {
   type TextInputProps,
 } from "react-native";
 
-import { theme } from "../../theme";
+import { useTheme, type AppTheme } from "../../theme";
 
 /** A titled white card that groups related settings (web `Section`). */
 export function Section({
@@ -29,6 +29,8 @@ export function Section({
   icon?: React.ReactNode;
   children: React.ReactNode;
 }) {
+  const theme = useTheme();
+  const styles = stylesFor(theme);
   return (
     <View style={styles.section}>
       <View style={styles.sectionHeader}>
@@ -55,6 +57,8 @@ export function Field({
   hint?: string;
   children: React.ReactNode;
 }) {
+  const theme = useTheme();
+  const styles = stylesFor(theme);
   return (
     <View style={{ gap: 6 }}>
       <Text style={styles.label}>{label}</Text>
@@ -66,9 +70,11 @@ export function Field({
 
 /** Brand-themed text input matching the menu-manager input styling. */
 export function Input(props: TextInputProps) {
+  const theme = useTheme();
+  const styles = stylesFor(theme);
   return (
     <TextInput
-      placeholderTextColor={theme.colors.black[400]}
+      placeholderTextColor={theme.colors.ink[400]}
       {...props}
       style={[styles.input, props.multiline && styles.inputMultiline, props.style]}
     />
@@ -87,6 +93,8 @@ export function PrimaryButton({
   busy?: boolean;
   disabled?: boolean;
 }) {
+  const theme = useTheme();
+  const styles = stylesFor(theme);
   const isDisabled = busy || disabled;
   return (
     <Pressable
@@ -117,6 +125,8 @@ export function SecondaryButton({
   destructive?: boolean;
   disabled?: boolean;
 }) {
+  const theme = useTheme();
+  const styles = stylesFor(theme);
   const isDisabled = busy || disabled;
   return (
     <Pressable
@@ -124,14 +134,14 @@ export function SecondaryButton({
       disabled={isDisabled}
       style={[
         styles.secondaryBtn,
-        destructive && { borderColor: theme.colors.cinnabar[500] },
+        destructive && { borderColor: theme.colors.pepper[500] },
         isDisabled && { opacity: 0.5 },
       ]}
     >
       <Text
         style={[
           styles.secondaryBtnText,
-          destructive && { color: theme.colors.cinnabar[500] },
+          destructive && { color: theme.colors.pepper[500] },
         ]}
       >
         {busy ? "Working…" : label}
@@ -142,37 +152,39 @@ export function SecondaryButton({
 
 /** Inline error message (cinnabar). */
 export function ErrorText({ children }: { children: string }) {
+  const theme = useTheme();
+  const styles = stylesFor(theme);
   return <Text style={styles.errorText}>{children}</Text>;
 }
 
-export const styles = {
+export const stylesFor = (theme: AppTheme) => ({
   section: {
-    backgroundColor: theme.colors.white,
+    backgroundColor: theme.colors.surface,
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: theme.colors.black[100],
+    borderColor: theme.colors.ink[100],
     overflow: "hidden" as const,
   },
   sectionHeader: {
     paddingHorizontal: 16,
     paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: theme.colors.black[100],
+    borderBottomColor: theme.colors.ink[100],
   },
-  sectionTitle: { fontSize: 14, fontWeight: "700" as const, color: theme.colors.black[900] },
+  sectionTitle: { fontSize: 14, fontWeight: "700" as const, color: theme.colors.ink[900] },
   sectionBody: { paddingHorizontal: 16, paddingVertical: 16, gap: 14 },
-  sectionSub: { fontSize: 12, color: theme.colors.black[400], lineHeight: 17 },
-  label: { fontSize: 13, fontWeight: "600" as const, color: theme.colors.black[500] },
-  hint: { fontSize: 11, color: theme.colors.black[400], lineHeight: 15 },
+  sectionSub: { fontSize: 12, color: theme.colors.ink[400], lineHeight: 17 },
+  label: { fontSize: 13, fontWeight: "600" as const, color: theme.colors.ink[500] },
+  hint: { fontSize: 11, color: theme.colors.ink[400], lineHeight: 15 },
   input: {
     borderWidth: 1,
-    borderColor: theme.colors.black[200],
+    borderColor: theme.colors.ink[200],
     borderRadius: 12,
     paddingHorizontal: 14,
     paddingVertical: 10,
     fontSize: 14,
-    color: theme.colors.black[900],
-    backgroundColor: theme.colors.white,
+    color: theme.colors.ink[900],
+    backgroundColor: theme.colors.surface,
   },
   inputMultiline: { minHeight: 64, textAlignVertical: "top" as const },
   primaryBtn: {
@@ -184,12 +196,12 @@ export const styles = {
   primaryBtnText: { fontSize: 15, fontWeight: "700" as const, color: theme.colors.white },
   secondaryBtn: {
     borderWidth: 1,
-    borderColor: theme.colors.black[200],
+    borderColor: theme.colors.ink[200],
     borderRadius: 12,
     paddingVertical: 11,
     paddingHorizontal: 16,
     alignItems: "center" as const,
   },
-  secondaryBtnText: { fontSize: 13, fontWeight: "700" as const, color: theme.colors.black[900] },
-  errorText: { fontSize: 13, color: theme.colors.cinnabar[500] },
-};
+  secondaryBtnText: { fontSize: 13, fontWeight: "700" as const, color: theme.colors.ink[900] },
+  errorText: { fontSize: 13, color: theme.colors.pepper[500] },
+});

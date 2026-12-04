@@ -19,9 +19,10 @@ import { ClipboardList, UtensilsCrossed } from "lucide-react-native";
 
 import { useAuth } from "../../src/lib/auth";
 import { ConnectionBanner } from "../../src/components/connection-banner";
-import { theme } from "../../src/theme";
+import { useTheme } from "../../src/theme";
 
 export default function FrontlineLayout() {
+  const theme = useTheme();
   const { loading, profile } = useAuth();
 
   if (loading) return null;
@@ -30,7 +31,7 @@ export default function FrontlineLayout() {
   const isOwner = profile.role === "merchant_owner";
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: theme.colors.white }} edges={["top"]}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: theme.colors.canvas }} edges={["top"]}>
       <ConnectionBanner />
       {isOwner && (
         <Pressable
@@ -39,14 +40,14 @@ export default function FrontlineLayout() {
             flexDirection: "row",
             alignItems: "center",
             gap: 6,
-            backgroundColor: theme.colors.primary[50],
+            backgroundColor: theme.colors.leaf[50],
             borderBottomWidth: 1,
-            borderBottomColor: theme.colors.black[100],
+            borderBottomColor: theme.colors.ink[100],
             paddingHorizontal: 16,
             paddingVertical: 10,
           }}
         >
-          <Text style={{ fontSize: 14, fontWeight: "700", color: theme.colors.brand }}>
+          <Text style={{ fontSize: 14, fontWeight: "700", color: theme.colors.leaf[700] }}>
             ‹ Return to Dashboard
           </Text>
         </Pressable>
@@ -56,10 +57,10 @@ export default function FrontlineLayout() {
           screenOptions={{
             headerShown: false,
             tabBarActiveTintColor: theme.colors.brand,
-            tabBarInactiveTintColor: theme.colors.black[400],
+            tabBarInactiveTintColor: theme.colors.ink[400],
             tabBarStyle: {
-              backgroundColor: theme.colors.white,
-              borderTopColor: theme.colors.black[100],
+              backgroundColor: theme.colors.surface,
+              borderTopColor: theme.colors.ink[100],
             },
             tabBarLabelStyle: { fontSize: 12, fontWeight: "700" },
           }}

@@ -12,7 +12,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { Sparkles, X, ChevronLeft, ChevronRight } from "lucide-react-native";
 
 import { getSupabase } from "../../lib/supabase";
-import { theme } from "../../theme";
+import { useTheme, type AppTheme } from "../../theme";
 
 type Entry = {
   id: string;
@@ -24,11 +24,11 @@ type Entry = {
   published_at: string | null;
 };
 
-const TAG_STYLES: Record<string, { label: string; bg: string; fg: string }> = {
-  new: { label: "New", bg: theme.colors.viridian[100], fg: theme.colors.viridian[500] },
-  improved: { label: "Improved", bg: theme.colors.primary[50], fg: theme.colors.brand },
-  fixed: { label: "Fixed", bg: theme.colors.dixie[100], fg: theme.colors.dixie[500] },
-};
+const TAG_STYLESFor = (theme: AppTheme): Record<string, { label: string; bg: string; fg: string }> => ({
+  new: { label: "New", bg: theme.colors.success[100], fg: theme.colors.success[700] },
+  improved: { label: "Improved", bg: theme.colors.leaf[50], fg: theme.colors.brand },
+  fixed: { label: "Fixed", bg: theme.colors.saffron[100], fg: theme.colors.saffron[700] },
+});
 
 export function WhatsNew({
   userId,
@@ -38,6 +38,8 @@ export function WhatsNew({
   /** Hold the one-time auto-open (e.g. while Kitchyn Wrapped is on screen). */
   autoOpenBlocked?: boolean;
 }) {
+  const theme = useTheme();
+  const TAG_STYLES = TAG_STYLESFor(theme);
   const supabase = getSupabase();
 
   const [entries, setEntries] = useState<Entry[]>([]);
@@ -141,21 +143,21 @@ export function WhatsNew({
           flexDirection: "row",
           alignItems: "center",
           gap: 6,
-          backgroundColor: theme.colors.primary[50],
+          backgroundColor: theme.colors.leaf[50],
           borderRadius: 12,
           paddingHorizontal: 12,
           paddingVertical: 9,
         }}
       >
-        <Sparkles size={15} color={theme.colors.brand} strokeWidth={2.5} />
-        <Text style={{ fontSize: 13, fontWeight: "700", color: theme.colors.brand }}>New</Text>
+        <Sparkles size={15} color={theme.colors.leaf[700]} strokeWidth={2.5} />
+        <Text style={{ fontSize: 13, fontWeight: "700", color: theme.colors.leaf[700] }}>New</Text>
         {hasUnread ? (
           <View
             style={{
               width: 8,
               height: 8,
               borderRadius: 4,
-              backgroundColor: theme.colors.cinnabar[500],
+              backgroundColor: theme.colors.danger,
             }}
           />
         ) : null}
@@ -169,7 +171,7 @@ export function WhatsNew({
           <Pressable
             onPress={() => {}}
             style={{
-              backgroundColor: theme.colors.white,
+              backgroundColor: theme.colors.surface,
               borderTopLeftRadius: 24,
               borderTopRightRadius: 24,
               overflow: "hidden",
@@ -249,7 +251,7 @@ export function WhatsNew({
                       </Text>
                     </View>
                     {current.version_label ? (
-                      <Text style={{ fontSize: 11, color: theme.colors.black[400], fontWeight: "500" }}>
+                      <Text style={{ fontSize: 11, color: theme.colors.ink[400], fontWeight: "500" }}>
                         {current.version_label}
                       </Text>
                     ) : null}
@@ -266,19 +268,19 @@ export function WhatsNew({
                         height: 280,
                         borderRadius: 16,
                         marginBottom: 16,
-                        backgroundColor: theme.colors.black[100],
+                        backgroundColor: theme.colors.ink[100],
                       }}
                       resizeMode="contain"
                     />
                   ) : null}
 
-                  <Text style={{ fontSize: 19, fontWeight: "800", color: theme.colors.black[900] }}>
+                  <Text style={{ fontSize: 19, fontWeight: "800", color: theme.colors.ink[900] }}>
                     {current.title}
                   </Text>
                   <Text
                     style={{
                       fontSize: 14,
-                      color: theme.colors.black[500],
+                      color: theme.colors.ink[500],
                       lineHeight: 21,
                       marginTop: 8,
                     }}
@@ -307,7 +309,7 @@ export function WhatsNew({
                             height: 6,
                             width: i === page ? 20 : 6,
                             borderRadius: 999,
-                            backgroundColor: i === page ? theme.colors.brand : theme.colors.black[200],
+                            backgroundColor: i === page ? theme.colors.brand : theme.colors.ink[200],
                           }}
                         />
                       ))}
@@ -322,12 +324,12 @@ export function WhatsNew({
                         height: 44,
                         borderRadius: 12,
                         borderWidth: 1,
-                        borderColor: theme.colors.black[200],
+                        borderColor: theme.colors.ink[200],
                         alignItems: "center",
                         justifyContent: "center",
                       }}
                     >
-                      <ChevronLeft size={18} color={theme.colors.black[500]} />
+                      <ChevronLeft size={18} color={theme.colors.ink[500]} />
                     </Pressable>
                   ) : null}
                   {page < shown.length - 1 ? (

@@ -8,7 +8,7 @@
  */
 import { Modal, Pressable, Text, View } from "react-native";
 
-import { theme } from "../../theme";
+import { useTheme } from "../../theme";
 import type { OrderRow } from "./types";
 
 export interface DispatchState {
@@ -34,6 +34,7 @@ export function DispatchModal({
   onConfirm,
   onClose,
 }: DispatchModalProps) {
+  const theme = useTheme();
   return (
     <Modal
       visible={!!state}
@@ -52,7 +53,7 @@ export function DispatchModal({
         {state && (
           <View
             style={{
-              backgroundColor: theme.colors.white,
+              backgroundColor: theme.colors.surface,
               borderTopLeftRadius: 24,
               borderTopRightRadius: 24,
               paddingBottom: 32,
@@ -77,7 +78,7 @@ export function DispatchModal({
                     title="Platform Rider"
                     subtitle="Request from app"
                     accent={theme.colors.brand}
-                    accentSoft={theme.colors.primary[50]}
+                    accentSoft={theme.colors.leaf[50]}
                     onPress={() =>
                       onChange({ ...state, selectedType: "platform_rider", step: "confirm" })
                     }
@@ -85,8 +86,8 @@ export function DispatchModal({
                   <Choice
                     title="In-House Rider"
                     subtitle="Your own rider"
-                    accent={theme.colors.black[900]}
-                    accentSoft={theme.colors.black[50]}
+                    accent={theme.colors.ink[900]}
+                    accentSoft={theme.colors.ink[50]}
                     onPress={() =>
                       onChange({ ...state, selectedType: "own_rider", step: "confirm" })
                     }
@@ -106,8 +107,8 @@ export function DispatchModal({
                       padding: 16,
                       backgroundColor:
                         state.selectedType === "platform_rider"
-                          ? theme.colors.primary[50]
-                          : theme.colors.black[50],
+                          ? theme.colors.leaf[50]
+                          : theme.colors.ink[50],
                     }}
                   >
                     <Text
@@ -117,21 +118,21 @@ export function DispatchModal({
                         color:
                           state.selectedType === "platform_rider"
                             ? theme.colors.brand
-                            : theme.colors.black[900],
+                            : theme.colors.ink[900],
                       }}
                     >
                       {state.selectedType === "platform_rider"
                         ? "Platform Rider"
                         : "In-House Rider"}
                     </Text>
-                    <Text style={{ fontSize: 13, color: theme.colors.black[500], marginTop: 3 }}>
+                    <Text style={{ fontSize: 13, color: theme.colors.ink[500], marginTop: 3 }}>
                       {state.selectedType === "platform_rider"
                         ? "A rider will be requested from the app"
                         : "Your own rider will handle delivery"}
                     </Text>
                   </View>
                   {!!error && (
-                    <Text style={{ fontSize: 13, color: theme.colors.cinnabar[500], marginTop: 10 }}>
+                    <Text style={{ fontSize: 13, color: theme.colors.pepper[500], marginTop: 10 }}>
                       {error}
                     </Text>
                   )}
@@ -144,12 +145,12 @@ export function DispatchModal({
                         paddingVertical: 14,
                         borderRadius: 12,
                         borderWidth: 1,
-                        borderColor: theme.colors.black[200],
+                        borderColor: theme.colors.ink[200],
                         alignItems: "center",
                         opacity: loading ? 0.6 : pressed ? 0.8 : 1,
                       })}
                     >
-                      <Text style={{ fontSize: 14, fontWeight: "700", color: theme.colors.black[900] }}>
+                      <Text style={{ fontSize: 14, fontWeight: "700", color: theme.colors.ink[900] }}>
                         Back
                       </Text>
                     </Pressable>
@@ -164,7 +165,7 @@ export function DispatchModal({
                         backgroundColor:
                           state.selectedType === "platform_rider"
                             ? theme.colors.brand
-                            : theme.colors.black[900],
+                            : theme.colors.ink[900],
                         opacity: loading ? 0.6 : pressed ? 0.85 : 1,
                       })}
                     >
@@ -192,6 +193,7 @@ function Header({
   subtitle: string;
   onClose?: () => void;
 }) {
+  const theme = useTheme();
   return (
     <View
       style={{
@@ -204,16 +206,16 @@ function Header({
       }}
     >
       <View>
-        <Text style={{ fontSize: 17, fontWeight: "800", color: theme.colors.black[900] }}>
+        <Text style={{ fontSize: 17, fontWeight: "800", color: theme.colors.ink[900] }}>
           {title}
         </Text>
-        <Text style={{ fontSize: 12, color: theme.colors.black[400], marginTop: 2 }}>
+        <Text style={{ fontSize: 12, color: theme.colors.ink[400], marginTop: 2 }}>
           {subtitle}
         </Text>
       </View>
       {onClose && (
         <Pressable onPress={onClose} hitSlop={10}>
-          <Text style={{ fontSize: 20, color: theme.colors.black[400] }}>✕</Text>
+          <Text style={{ fontSize: 20, color: theme.colors.ink[400] }}>✕</Text>
         </Pressable>
       )}
     </View>
@@ -233,6 +235,7 @@ function Choice({
   accentSoft: string;
   onPress: () => void;
 }) {
+  const theme = useTheme();
   return (
     <Pressable
       onPress={onPress}
@@ -249,7 +252,7 @@ function Choice({
       })}
     >
       <Text style={{ fontSize: 14, fontWeight: "800", color: accent }}>{title}</Text>
-      <Text style={{ fontSize: 11, color: theme.colors.black[500] }}>{subtitle}</Text>
+      <Text style={{ fontSize: 11, color: theme.colors.ink[500] }}>{subtitle}</Text>
     </Pressable>
   );
 }

@@ -17,6 +17,7 @@ import "../global.css";
 import { useEffect } from "react";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
+import * as SystemUI from "expo-system-ui";
 import { ActivityIndicator, Text, View } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
@@ -25,19 +26,30 @@ import { initPushHandlers } from "../src/lib/push";
 import { AuthProvider } from "../src/lib/auth";
 import { ConnectionProvider } from "../src/lib/connection";
 import { useBrandFonts, applyBrandFontPatch } from "../src/lib/fonts";
-import { theme } from "../src/theme";
+import { useTheme, restoreAppearance } from "../src/theme";
 
 // Patch RN's <Text>/<TextInput> defaults once at module eval so the brand
 // fontFamily is injected globally based on each element's fontWeight. Idempotent
 // + crash-guarded (see src/lib/fonts.ts).
 applyBrandFontPatch();
 
+// Apply the saved Auto / Light / Dark choice as early as possible; it resolves
+// while fonts load, so the first real screen already has the right theme.
+void restoreAppearance();
+
 // Matches the native splash background (app.config.ts ICON_BACKGROUND) so the
 // hand-off from native splash to this font-loading screen is seamless.
 const SPLASH_BACKGROUND = "#0D5C45";
 
 export default function RootLayout() {
+  const theme = useTheme();
   const [fontsLoaded, fontError] = useBrandFonts();
+
+  // Native root view colour: no white flash behind screen transitions or the
+  // keyboard in dark mode.
+  useEffect(() => {
+    SystemUI.setBackgroundColorAsync(theme.colors.canvas).catch(() => {});
+  }, [theme]);
 
   useEffect(() => {
     initObservability();
@@ -72,15 +84,14 @@ export default function RootLayout() {
       <AuthProvider>
         {fontsReady ? (
           <>
-            {/* App screens are predominantly white, so the OS status bar
-                (battery, clock, signal) needs DARK text to be visible. The
-                purple splash below keeps light text. */}
-            <StatusBar style="dark" backgroundColor={theme.colors.white} />
+            {/* Status bar text follows the theme: dark on light screens,
+                light on the dark ones. The Leaf splash below keeps light text. */}
+            <StatusBar style={theme.statusBar} backgroundColor={theme.colors.canvas} />
             <ConnectionProvider>
               <Stack
                 screenOptions={{
                   headerShown: false,
-                  contentStyle: { backgroundColor: theme.colors.background },
+                  contentStyle: { backgroundColor: theme.colors.canvas },
                 }}
               />
             </ConnectionProvider>

@@ -25,14 +25,17 @@ import {
 } from "../../lib/api";
 import { Users } from "lucide-react-native";
 
-import { theme } from "../../theme";
+import { useTheme, type AppTheme } from "../../theme";
 import { Section, Field, Input, PrimaryButton, SecondaryButton, ErrorText } from "./ui";
 
-const STAFF_SECTION_ICON = (
-  <Users size={18} color={theme.colors.brand} strokeWidth={2.25} />
+const STAFF_SECTION_ICONFor = (theme: AppTheme) => (
+  <Users size={18} color={theme.colors.leaf[700]} strokeWidth={2.25} />
 );
 
 export function StaffSection() {
+  const theme = useTheme();
+  const STAFF_SECTION_ICON = STAFF_SECTION_ICONFor(theme);
+  const styles = stylesFor(theme);
   const [staff, setStaff] = useState<StaffUser | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -140,7 +143,7 @@ export function StaffSection() {
     return (
       <Section title="Frontline staff" icon={STAFF_SECTION_ICON}>
         <View style={{ paddingVertical: 16, alignItems: "center" }}>
-          <ActivityIndicator color={theme.colors.brand} />
+          <ActivityIndicator color={theme.colors.leaf[700]} />
         </View>
       </Section>
     );
@@ -288,21 +291,21 @@ function initials(name: string): string {
     .slice(0, 2);
 }
 
-const styles = {
+const stylesFor = (theme: AppTheme) => ({
   successBox: {
-    backgroundColor: theme.colors.viridian[100],
+    backgroundColor: theme.colors.success[100],
     borderWidth: 1,
-    borderColor: theme.colors.viridian[500],
+    borderColor: theme.colors.success[500],
     borderRadius: 12,
     paddingHorizontal: 14,
     paddingVertical: 10,
   },
-  successText: { fontSize: 13, color: theme.colors.viridian[500], fontWeight: "600" as const },
+  successText: { fontSize: 13, color: theme.colors.success[600], fontWeight: "600" as const },
   staffCard: {
     flexDirection: "row" as const,
     alignItems: "center" as const,
     gap: 12,
-    backgroundColor: theme.colors.black[50],
+    backgroundColor: theme.colors.ink[50],
     borderRadius: 12,
     paddingHorizontal: 14,
     paddingVertical: 12,
@@ -311,27 +314,27 @@ const styles = {
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: theme.colors.primary[50],
+    backgroundColor: theme.colors.leaf[50],
     alignItems: "center" as const,
     justifyContent: "center" as const,
   },
-  avatarText: { fontSize: 13, fontWeight: "800" as const, color: theme.colors.brand },
-  staffName: { fontSize: 14, fontWeight: "700" as const, color: theme.colors.black[900] },
-  staffEmail: { fontSize: 12, color: theme.colors.black[500], marginTop: 1 },
+  avatarText: { fontSize: 13, fontWeight: "800" as const, color: theme.colors.leaf[700] },
+  staffName: { fontSize: 14, fontWeight: "700" as const, color: theme.colors.ink[900] },
+  staffEmail: { fontSize: 12, color: theme.colors.ink[500], marginTop: 1 },
   activeBadge: {
-    backgroundColor: theme.colors.viridian[100],
+    backgroundColor: theme.colors.success[100],
     borderRadius: 999,
     paddingHorizontal: 8,
     paddingVertical: 2,
   },
-  activeBadgeText: { fontSize: 10, fontWeight: "700" as const, color: theme.colors.viridian[500] },
+  activeBadgeText: { fontSize: 10, fontWeight: "700" as const, color: theme.colors.success[600] },
   addBtn: {
     paddingVertical: 12,
     alignItems: "center" as const,
     borderWidth: 1,
     borderStyle: "dashed" as const,
-    borderColor: theme.colors.black[200],
+    borderColor: theme.colors.ink[200],
     borderRadius: 12,
   },
-  addBtnText: { fontSize: 13, fontWeight: "600" as const, color: theme.colors.black[500] },
-};
+  addBtnText: { fontSize: 13, fontWeight: "600" as const, color: theme.colors.ink[500] },
+});

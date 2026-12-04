@@ -16,7 +16,7 @@ import {
   type SchedulingSettings,
 } from "@foodo/utils";
 
-import { theme } from "../../theme";
+import { useTheme, type AppTheme } from "../../theme";
 import { ErrorText, Field, Input, SecondaryButton, Section } from "./ui";
 
 const SLOT_SIZES = [15, 30, 60] as const;
@@ -34,6 +34,8 @@ export function SchedulingSection({
   value: SchedulingSettings;
   onChange: (next: SchedulingSettings) => void;
 }) {
+  const theme = useTheme();
+  const styles = stylesFor(theme);
   const [bookingWindow, setBookingWindow] = useState(String(value.booking_horizon_hours));
   const [earliest, setEarliest] = useState(String(value.min_lead_minutes));
   const [alertBefore, setAlertBefore] = useState(String(value.alert_lead_minutes));
@@ -74,7 +76,7 @@ export function SchedulingSection({
   return (
     <Section
       title="Pre-orders"
-      icon={<CalendarClock size={18} color={theme.colors.brand} strokeWidth={2.25} />}
+      icon={<CalendarClock size={18} color={theme.colors.leaf[700]} strokeWidth={2.25} />}
       subtitle="Let customers book a future time slot at checkout — even while you're closed, so they can order ahead for when you open. A pre-order is paid in full up front and enters your live queue automatically at the booked time."
     >
       <View style={styles.toggleRow}>
@@ -85,7 +87,7 @@ export function SchedulingSection({
         <Switch
           value={value.enabled}
           onValueChange={(enabled) => set({ enabled })}
-          trackColor={{ false: theme.colors.black[200], true: theme.colors.brand }}
+          trackColor={{ false: theme.colors.ink[200], true: theme.colors.brand }}
           thumbColor={theme.colors.white}
         />
       </View>
@@ -161,6 +163,8 @@ function PausedRangesField({
   ranges: PausedRange[];
   onChange: (ranges: PausedRange[]) => void;
 }) {
+  const theme = useTheme();
+  const styles = stylesFor(theme);
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
   const [error, setError] = useState("");
@@ -209,30 +213,30 @@ function PausedRangesField({
   );
 }
 
-const styles = {
+const stylesFor = (theme: AppTheme) => ({
   toggleRow: { flexDirection: "row" as const, alignItems: "center" as const, gap: 12 },
-  toggleTitle: { fontSize: 14, fontWeight: "600" as const, color: theme.colors.black[900] },
-  toggleSub: { fontSize: 12, color: theme.colors.black[400], marginTop: 1 },
+  toggleTitle: { fontSize: 14, fontWeight: "600" as const, color: theme.colors.ink[900] },
+  toggleSub: { fontSize: 12, color: theme.colors.ink[400], marginTop: 1 },
   chip: {
     flex: 1,
     borderWidth: 1,
-    borderColor: theme.colors.black[200],
+    borderColor: theme.colors.ink[200],
     borderRadius: 10,
     paddingVertical: 10,
     alignItems: "center" as const,
   },
-  chipActive: { borderColor: theme.colors.brand, backgroundColor: theme.colors.primary[50] },
-  chipText: { fontSize: 13, fontWeight: "600" as const, color: theme.colors.black[500] },
-  chipTextActive: { color: theme.colors.brand },
+  chipActive: { borderColor: theme.colors.brand, backgroundColor: theme.colors.leaf[50] },
+  chipText: { fontSize: 13, fontWeight: "600" as const, color: theme.colors.ink[500] },
+  chipTextActive: { color: theme.colors.leaf[700] },
   rangeRow: {
     flexDirection: "row" as const,
     alignItems: "center" as const,
     gap: 8,
-    backgroundColor: theme.colors.black[50],
+    backgroundColor: theme.colors.ink[50],
     borderRadius: 10,
     paddingHorizontal: 12,
     paddingVertical: 8,
   },
-  rangeText: { flex: 1, fontSize: 12, color: theme.colors.black[900] },
-  removeX: { fontSize: 13, color: theme.colors.cinnabar[500], fontWeight: "700" as const },
-};
+  rangeText: { flex: 1, fontSize: 12, color: theme.colors.ink[900] },
+  removeX: { fontSize: 13, color: theme.colors.pepper[500], fontWeight: "700" as const },
+});

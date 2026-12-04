@@ -22,9 +22,12 @@ import { router } from "expo-router";
 
 import { useAuth } from "../src/lib/auth";
 import { FORGOT_PASSWORD_URL, MARKETING_URL, PRIVACY_URL, TERMS_URL, openLink } from "../src/lib/links";
-import { theme } from "../src/theme";
+import { useTheme, type AppTheme } from "../src/theme";
 
 export default function LoginScreen() {
+  const theme = useTheme();
+  const legalLinkStyle = legalLinkStyleFor(theme);
+  const inputStyle = inputStyleFor(theme);
   const { signIn, profile } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -53,7 +56,7 @@ export default function LoginScreen() {
 
   return (
     <KeyboardAvoidingView
-      style={{ flex: 1, backgroundColor: theme.colors.black[50] }}
+      style={{ flex: 1, backgroundColor: theme.colors.canvas }}
       behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
       <ScrollView
@@ -67,26 +70,26 @@ export default function LoginScreen() {
             resizeMode="contain"
             accessibilityLabel="Foodo"
           />
-          <Text style={{ fontSize: 22, fontWeight: "800", color: theme.colors.black[900], marginTop: 16 }}>
+          <Text style={{ fontSize: 22, fontWeight: "800", color: theme.colors.ink[900], marginTop: 16 }}>
             Merchant Login
           </Text>
-          <Text style={{ fontSize: 14, color: theme.colors.black[400], marginTop: 4 }}>
+          <Text style={{ fontSize: 14, color: theme.colors.ink[400], marginTop: 4 }}>
             Sign in to manage your restaurant
           </Text>
         </View>
 
         <View
           style={{
-            backgroundColor: theme.colors.white,
+            backgroundColor: theme.colors.surface,
             borderRadius: 16,
             borderWidth: 1,
-            borderColor: theme.colors.black[100],
+            borderColor: theme.colors.ink[100],
             padding: 20,
             gap: 16,
           }}
         >
           <View>
-            <Text style={{ fontSize: 13, fontWeight: "600", color: theme.colors.black[500], marginBottom: 6 }}>
+            <Text style={{ fontSize: 13, fontWeight: "600", color: theme.colors.ink[500], marginBottom: 6 }}>
               Email
             </Text>
             <TextInput
@@ -97,13 +100,13 @@ export default function LoginScreen() {
               keyboardType="email-address"
               textContentType="emailAddress"
               placeholder="you@restaurant.com"
-              placeholderTextColor={theme.colors.black[400]}
+              placeholderTextColor={theme.colors.ink[400]}
               style={inputStyle}
             />
           </View>
 
           <View>
-            <Text style={{ fontSize: 13, fontWeight: "600", color: theme.colors.black[500], marginBottom: 6 }}>
+            <Text style={{ fontSize: 13, fontWeight: "600", color: theme.colors.ink[500], marginBottom: 6 }}>
               Password
             </Text>
             <TextInput
@@ -112,7 +115,7 @@ export default function LoginScreen() {
               secureTextEntry
               textContentType="password"
               placeholder="••••••••"
-              placeholderTextColor={theme.colors.black[400]}
+              placeholderTextColor={theme.colors.ink[400]}
               style={inputStyle}
               onSubmitEditing={handleLogin}
             />
@@ -121,13 +124,13 @@ export default function LoginScreen() {
           {!!error && (
             <View
               style={{
-                backgroundColor: theme.colors.cinnabar[100],
+                backgroundColor: theme.colors.pepper[100],
                 borderRadius: 12,
                 paddingHorizontal: 14,
                 paddingVertical: 10,
               }}
             >
-              <Text style={{ fontSize: 13, color: theme.colors.cinnabar[500] }}>{error}</Text>
+              <Text style={{ fontSize: 13, color: theme.colors.pepper[500] }}>{error}</Text>
             </View>
           )}
 
@@ -155,7 +158,7 @@ export default function LoginScreen() {
             accessibilityRole="link"
             style={{ alignSelf: "center" }}
           >
-            <Text style={{ fontSize: 13, fontWeight: "600", color: theme.colors.brand }}>
+            <Text style={{ fontSize: 13, fontWeight: "600", color: theme.colors.leaf[700] }}>
               Forgot password?
             </Text>
           </Pressable>
@@ -165,7 +168,7 @@ export default function LoginScreen() {
         <Text
           style={{
             fontSize: 13,
-            color: theme.colors.black[400],
+            color: theme.colors.ink[400],
             textAlign: "center",
             marginTop: 20,
             lineHeight: 19,
@@ -176,7 +179,7 @@ export default function LoginScreen() {
           <Text
             onPress={() => openLink(MARKETING_URL)}
             accessibilityRole="link"
-            style={{ color: theme.colors.brand, fontWeight: "600" }}
+            style={{ color: theme.colors.leaf[700], fontWeight: "600" }}
           >
             Learn more at kitchyn.app
           </Text>
@@ -195,19 +198,19 @@ export default function LoginScreen() {
   );
 }
 
-const legalLinkStyle = {
+const legalLinkStyleFor = (theme: AppTheme) => ({
   fontSize: 12,
   fontWeight: "600",
-  color: theme.colors.black[500],
+  color: theme.colors.ink[500],
   textDecorationLine: "underline",
-} as const;
+} as const);
 
-const inputStyle = {
+const inputStyleFor = (theme: AppTheme) => ({
   borderWidth: 1,
-  borderColor: theme.colors.black[200],
+  borderColor: theme.colors.ink[200],
   borderRadius: 12,
   paddingHorizontal: 16,
   paddingVertical: 12,
   fontSize: 15,
-  color: theme.colors.black[900],
-} as const;
+  color: theme.colors.ink[900],
+} as const);

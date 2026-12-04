@@ -15,7 +15,7 @@ import { useEffect, useRef, useState } from "react";
 import { ActivityIndicator, Pressable, Text, View } from "react-native";
 import { MapPin } from "lucide-react-native";
 
-import { theme } from "../../theme";
+import { useTheme, type AppTheme } from "../../theme";
 import { ApiError, resolvePlace, saveLocation, searchPlaces } from "../../lib/api";
 import { ErrorText, Field, Input, PrimaryButton, Section } from "./ui";
 
@@ -43,6 +43,8 @@ export function LocationSection({
   /** Fired after a new address is saved (the pickup point depends on it). */
   onSaved?: (place: PickedPlace) => void;
 }) {
+  const theme = useTheme();
+  const styles = stylesFor(theme);
   const [input, setInput] = useState(initialAddress ?? "");
   const [predictions, setPredictions] = useState<{ description: string; placeId: string }[]>([]);
   const [searching, setSearching] = useState(false);
@@ -167,7 +169,7 @@ export function LocationSection({
   return (
     <Section
       title="Restaurant location"
-      icon={<MapPin size={18} color={theme.colors.brand} strokeWidth={2.25} />}
+      icon={<MapPin size={18} color={theme.colors.leaf[700]} strokeWidth={2.25} />}
       subtitle="Pick your exact address below. This is the address shown on your storefront, the point delivery fees are measured from, and where riders are sent to collect orders."
     >
       <Field label="Store address" hint="Choose from the suggestions so we can pin your exact location.">
@@ -185,7 +187,7 @@ export function LocationSection({
                 onPress={() => void selectPrediction(p.description, p.placeId)}
                 style={styles.suggestRow}
               >
-                <MapPin size={13} color={theme.colors.black[400]} />
+                <MapPin size={13} color={theme.colors.ink[400]} />
                 <Text style={styles.suggestText}>{p.description}</Text>
               </Pressable>
             ))}
@@ -202,8 +204,8 @@ export function LocationSection({
       )}
 
       {!searching && !resolving && hasCoords && (
-        <View style={[styles.pill, { backgroundColor: isVerified ? theme.colors.viridian[100] : theme.colors.dixie[100] }]}>
-          <Text style={[styles.pillTitle, { color: isVerified ? theme.colors.viridian[500] : theme.colors.black[900] }]}>
+        <View style={[styles.pill, { backgroundColor: isVerified ? theme.colors.success[100] : theme.colors.saffron[100] }]}>
+          <Text style={[styles.pillTitle, { color: isVerified ? theme.colors.success[500] : theme.colors.ink[900] }]}>
             {isVerified ? "✓ Location confirmed" : "⚠ Location unconfirmed"}
           </Text>
           <Text style={styles.muted}>
@@ -213,8 +215,8 @@ export function LocationSection({
         </View>
       )}
       {!hasCoords && !searching && !resolving && (
-        <View style={[styles.pill, { backgroundColor: theme.colors.dixie[100] }]}>
-          <Text style={[styles.pillTitle, { color: theme.colors.black[900] }]}>⚠ Location not set</Text>
+        <View style={[styles.pill, { backgroundColor: theme.colors.saffron[100] }]}>
+          <Text style={[styles.pillTitle, { color: theme.colors.ink[900] }]}>⚠ Location not set</Text>
           <Text style={styles.muted}>Delivery fees fall back to the flat base rate until this is set.</Text>
         </View>
       )}
@@ -227,7 +229,7 @@ export function LocationSection({
       </Field>
 
       {unpickedEdit && (
-        <Text style={[styles.muted, { color: theme.colors.black[500] }]}>
+        <Text style={[styles.muted, { color: theme.colors.ink[500] }]}>
           Pick a suggestion to change your address — typed text alone isn&apos;t saved.
         </Text>
       )}
@@ -238,21 +240,23 @@ export function LocationSection({
 }
 
 function StatusLine({ text }: { text: string }) {
+  const theme = useTheme();
+  const styles = stylesFor(theme);
   return (
     <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-      <ActivityIndicator size="small" color={theme.colors.black[400]} />
+      <ActivityIndicator size="small" color={theme.colors.ink[400]} />
       <Text style={styles.muted}>{text}</Text>
     </View>
   );
 }
 
-const styles = {
+const stylesFor = (theme: AppTheme) => ({
   suggestBox: {
     borderWidth: 1,
-    borderColor: theme.colors.black[200],
+    borderColor: theme.colors.ink[200],
     borderRadius: 12,
     overflow: "hidden" as const,
-    backgroundColor: theme.colors.white,
+    backgroundColor: theme.colors.surface,
   },
   suggestRow: {
     flexDirection: "row" as const,
@@ -261,10 +265,10 @@ const styles = {
     paddingHorizontal: 14,
     paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: theme.colors.black[50],
+    borderBottomColor: theme.colors.ink[50],
   },
-  suggestText: { flex: 1, fontSize: 13, color: theme.colors.black[900] },
-  muted: { fontSize: 12, color: theme.colors.black[400], lineHeight: 17 },
+  suggestText: { flex: 1, fontSize: 13, color: theme.colors.ink[900] },
+  muted: { fontSize: 12, color: theme.colors.ink[400], lineHeight: 17 },
   pill: { borderRadius: 12, paddingHorizontal: 12, paddingVertical: 8, gap: 2 },
   pillTitle: { fontSize: 12, fontWeight: "700" as const },
-};
+});

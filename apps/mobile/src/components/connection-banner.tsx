@@ -8,30 +8,32 @@ import { useEffect, useRef, useState } from "react";
 import { Text, View } from "react-native";
 
 import { useConnection, type ConnectionStatus } from "../lib/connection";
-import { theme } from "../theme";
+import { useTheme, type AppTheme } from "../theme";
 
-const STATUS_CONFIG: Record<
+const STATUS_CONFIGFor = (theme: AppTheme): Record<
   ConnectionStatus,
   { bg: string; text: string; sub: string }
-> = {
+> => ({
   offline: {
-    bg: theme.colors.cinnabar[500],
+    bg: theme.colors.pepper[500],
     text: "No internet connection",
     sub: "Trying to reconnect…",
   },
   reconnecting: {
-    bg: theme.colors.dixie[500],
+    bg: theme.colors.saffron[500],
     text: "Reconnecting to server",
     sub: "Updates may be delayed",
   },
   online: {
-    bg: theme.colors.viridian[500],
+    bg: theme.colors.success[500],
     text: "Back online",
     sub: "All updates synced",
   },
-};
+});
 
 export function ConnectionBanner() {
+  const theme = useTheme();
+  const STATUS_CONFIG = STATUS_CONFIGFor(theme);
   const { status } = useConnection();
   const [showRestored, setShowRestored] = useState(false);
   const prevStatusRef = useRef<ConnectionStatus>(status);

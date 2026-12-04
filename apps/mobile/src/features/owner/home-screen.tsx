@@ -35,7 +35,7 @@ import { formatKobo, isWithinOpeningHours, type OpeningHours } from "@foodo/util
 
 import { getSupabase } from "../../lib/supabase";
 import { useConnection } from "../../lib/connection";
-import { theme } from "../../theme";
+import { useTheme, type AppTheme } from "../../theme";
 import { WhatsNew } from "./whats-new";
 import { KitchynWrapped } from "./wrapped/kitchyn-wrapped";
 import { StoreStatusSheet } from "./store-status-sheet";
@@ -147,21 +147,23 @@ const FILTER_ORDER: TimeFilter[] = [
 
 const ACTIVE_STATUSES = ["confirmed", "preparing", "ready_for_pickup"];
 
-const STATUS_BADGE: Record<string, { label: string; bg: string; fg: string }> = {
-  pending: { label: "Pending", bg: theme.colors.black[100], fg: theme.colors.black[500] },
-  confirmed: { label: "Confirmed", bg: "#DBEAFE", fg: "#2563EB" },
-  preparing: { label: "Preparing", bg: theme.colors.dixie[100], fg: theme.colors.dixie[500] },
-  ready_for_pickup: { label: "Ready", bg: theme.colors.primary[50], fg: theme.colors.brand },
-  in_transit: { label: "In Transit", bg: theme.colors.primary[50], fg: theme.colors.brand },
-  delivered: { label: "Delivered", bg: theme.colors.viridian[100], fg: theme.colors.viridian[500] },
-  cancelled: { label: "Cancelled", bg: theme.colors.cinnabar[100], fg: theme.colors.cinnabar[500] },
-};
+const STATUS_BADGEFor = (theme: AppTheme): Record<string, { label: string; bg: string; fg: string }> => ({
+  pending: { label: "Pending", bg: theme.colors.ink[100], fg: theme.colors.ink[500] },
+  confirmed: { label: "Confirmed", bg: theme.colors.info[50], fg: theme.colors.info[700] },
+  preparing: { label: "Preparing", bg: theme.colors.saffron[100], fg: theme.colors.saffron[700] },
+  ready_for_pickup: { label: "Ready", bg: theme.colors.leaf[50], fg: theme.colors.brand },
+  in_transit: { label: "In Transit", bg: theme.colors.leaf[50], fg: theme.colors.brand },
+  delivered: { label: "Delivered", bg: theme.colors.success[100], fg: theme.colors.success[700] },
+  cancelled: { label: "Cancelled", bg: theme.colors.pepper[100], fg: theme.colors.pepper[500] },
+});
 
 function StatusBadge({ status }: { status: string }) {
+  const theme = useTheme();
+  const STATUS_BADGE = STATUS_BADGEFor(theme);
   const c = STATUS_BADGE[status] ?? {
     label: status,
-    bg: theme.colors.black[100],
-    fg: theme.colors.black[500],
+    bg: theme.colors.ink[100],
+    fg: theme.colors.ink[500],
   };
   return (
     <View
@@ -188,14 +190,15 @@ function KpiCard({
   iconBg: string;
   icon: React.ReactNode;
 }) {
+  const theme = useTheme();
   return (
     <View
       style={{
         flex: 1,
-        backgroundColor: theme.colors.white,
+        backgroundColor: theme.colors.surface,
         borderRadius: 16,
         borderWidth: 1,
-        borderColor: theme.colors.black[100],
+        borderColor: theme.colors.ink[100],
         padding: 14,
         gap: 10,
       }}
@@ -213,14 +216,14 @@ function KpiCard({
         {icon}
       </View>
       <View>
-        <Text style={{ fontSize: 11, color: theme.colors.black[400], fontWeight: "500" }}>
+        <Text style={{ fontSize: 11, color: theme.colors.ink[400], fontWeight: "500" }}>
           {label}
         </Text>
         <Text
           style={{
             fontSize: 20,
             fontWeight: "800",
-            color: theme.colors.black[900],
+            color: theme.colors.ink[900],
             marginTop: 2,
           }}
           numberOfLines={1}
@@ -238,6 +241,7 @@ interface HomeScreenProps {
 }
 
 export function HomeScreen({ restaurantId, userId }: HomeScreenProps) {
+  const theme = useTheme();
   const supabase = getSupabase();
   const { reportRealtimeStatus, onReconnect } = useConnection();
 
@@ -392,20 +396,20 @@ export function HomeScreen({ restaurantId, userId }: HomeScreenProps) {
   if (loading) {
     return (
       <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
-        <ActivityIndicator color={theme.colors.brand} size="large" />
+        <ActivityIndicator color={theme.colors.leaf[700]} size="large" />
       </View>
     );
   }
 
   return (
-    <View style={{ flex: 1, backgroundColor: theme.colors.black[50] }}>
+    <View style={{ flex: 1, backgroundColor: theme.colors.canvas }}>
       <AgreementReminder />
       {/* Header */}
       <View
         style={{
-          backgroundColor: theme.colors.white,
+          backgroundColor: theme.colors.surface,
           borderBottomWidth: 1,
-          borderBottomColor: theme.colors.black[100],
+          borderBottomColor: theme.colors.ink[100],
           paddingHorizontal: 16,
           paddingTop: 16,
           paddingBottom: 14,
@@ -413,14 +417,14 @@ export function HomeScreen({ restaurantId, userId }: HomeScreenProps) {
       >
         <View style={{ flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: 8 }}>
           <View style={{ flex: 1 }}>
-            <Text style={{ fontSize: 12, color: theme.colors.black[400], fontWeight: "500" }}>
+            <Text style={{ fontSize: 12, color: theme.colors.ink[400], fontWeight: "500" }}>
               {formatHeaderDate(new Date())}
             </Text>
             <Text
               style={{
                 fontSize: 20,
                 fontWeight: "800",
-                color: theme.colors.black[900],
+                color: theme.colors.ink[900],
                 marginTop: 2,
               }}
             >
@@ -438,7 +442,7 @@ export function HomeScreen({ restaurantId, userId }: HomeScreenProps) {
           <Pressable
             onPress={() => setFilterOpen((o) => !o)}
             style={{
-              backgroundColor: filterOpen ? theme.colors.brand : theme.colors.primary[50],
+              backgroundColor: filterOpen ? theme.colors.brand : theme.colors.leaf[50],
               borderRadius: 12,
               paddingHorizontal: 12,
               paddingVertical: 9,
@@ -466,10 +470,10 @@ export function HomeScreen({ restaurantId, userId }: HomeScreenProps) {
                 alignItems: "center",
                 gap: 6,
                 backgroundColor: effectiveOpen
-                  ? theme.colors.viridian[100]
+                  ? theme.colors.success[100]
                   : scheduleClosed
-                    ? theme.colors.dixie[100]
-                    : theme.colors.cinnabar[100],
+                    ? theme.colors.saffron[100]
+                    : theme.colors.pepper[100],
                 borderRadius: 12,
                 paddingHorizontal: 12,
                 paddingVertical: 9,
@@ -481,10 +485,10 @@ export function HomeScreen({ restaurantId, userId }: HomeScreenProps) {
                   height: 6,
                   borderRadius: 3,
                   backgroundColor: effectiveOpen
-                    ? theme.colors.viridian[500]
+                    ? theme.colors.success[500]
                     : scheduleClosed
-                      ? theme.colors.dixie[500]
-                      : theme.colors.cinnabar[500],
+                      ? theme.colors.saffron[500]
+                      : theme.colors.pepper[500],
                 }}
               />
               <Text
@@ -492,10 +496,10 @@ export function HomeScreen({ restaurantId, userId }: HomeScreenProps) {
                   fontSize: 13,
                   fontWeight: "700",
                   color: effectiveOpen
-                    ? theme.colors.viridian[500]
+                    ? theme.colors.success[500]
                     : scheduleClosed
-                      ? theme.colors.dixie[500]
-                      : theme.colors.cinnabar[500],
+                      ? theme.colors.saffron[500]
+                      : theme.colors.pepper[500],
                 }}
               >
                 {effectiveOpen ? "Open" : "Closed"} ▾
@@ -508,9 +512,9 @@ export function HomeScreen({ restaurantId, userId }: HomeScreenProps) {
           <View
             style={{
               marginTop: 8,
-              backgroundColor: theme.colors.white,
+              backgroundColor: theme.colors.surface,
               borderWidth: 1,
-              borderColor: theme.colors.black[100],
+              borderColor: theme.colors.ink[100],
               borderRadius: 16,
               overflow: "hidden",
             }}
@@ -526,7 +530,7 @@ export function HomeScreen({ restaurantId, userId }: HomeScreenProps) {
                   paddingHorizontal: 16,
                   paddingVertical: 12,
                   backgroundColor:
-                    activeFilter === f ? theme.colors.primary[50] : "transparent",
+                    activeFilter === f ? theme.colors.leaf[50] : "transparent",
                 }}
               >
                 <Text
@@ -534,7 +538,7 @@ export function HomeScreen({ restaurantId, userId }: HomeScreenProps) {
                     fontSize: 14,
                     fontWeight: activeFilter === f ? "700" : "500",
                     color:
-                      activeFilter === f ? theme.colors.brand : theme.colors.black[900],
+                      activeFilter === f ? theme.colors.brand : theme.colors.ink[900],
                   }}
                 >
                   {FILTER_LABELS[f]}
@@ -554,7 +558,7 @@ export function HomeScreen({ restaurantId, userId }: HomeScreenProps) {
             refreshing={refreshing}
             onRefresh={onRefresh}
             colors={[theme.colors.brand]}
-            tintColor={theme.colors.brand}
+            tintColor={theme.colors.leaf[700]}
           />
         }
         ListHeaderComponent={
@@ -564,20 +568,20 @@ export function HomeScreen({ restaurantId, userId }: HomeScreenProps) {
               <KpiCard
                 label="Revenue"
                 value={abbreviateKobo(revenue)}
-                iconBg={theme.colors.primary[100]}
-                icon={<TrendingUp size={16} color={theme.colors.primary[600]} strokeWidth={2.5} />}
+                iconBg={theme.colors.leaf[100]}
+                icon={<TrendingUp size={16} color={theme.colors.leaf[600]} strokeWidth={2.5} />}
               />
               <KpiCard
                 label="Orders"
                 value={orderCount.toString()}
-                iconBg={theme.colors.viridian[100]}
-                icon={<ShoppingBag size={16} color={theme.colors.viridian[500]} strokeWidth={2.5} />}
+                iconBg={theme.colors.success[100]}
+                icon={<ShoppingBag size={16} color={theme.colors.success[500]} strokeWidth={2.5} />}
               />
               <KpiCard
                 label="Avg Order"
                 value={abbreviateKobo(avgOrderValue)}
-                iconBg={theme.colors.dixie[100]}
-                icon={<BarChart2 size={16} color={theme.colors.dixie[500]} strokeWidth={2.5} />}
+                iconBg={theme.colors.saffron[100]}
+                icon={<BarChart2 size={16} color={theme.colors.saffron[700]} strokeWidth={2.5} />}
               />
             </View>
 
@@ -585,10 +589,10 @@ export function HomeScreen({ restaurantId, userId }: HomeScreenProps) {
             {activeOrders.length > 0 && (
               <View
                 style={{
-                  backgroundColor: theme.colors.dixie[100],
+                  backgroundColor: theme.colors.saffron[100],
                   borderRadius: 16,
                   borderWidth: 1,
-                  borderColor: theme.colors.dixie[500],
+                  borderColor: theme.colors.saffron[500],
                   overflow: "hidden",
                 }}
               >
@@ -600,7 +604,7 @@ export function HomeScreen({ restaurantId, userId }: HomeScreenProps) {
                     paddingHorizontal: 16,
                     paddingVertical: 12,
                     borderBottomWidth: 1,
-                    borderBottomColor: theme.colors.dixie[500],
+                    borderBottomColor: theme.colors.saffron[500],
                   }}
                 >
                   <View
@@ -608,11 +612,11 @@ export function HomeScreen({ restaurantId, userId }: HomeScreenProps) {
                       width: 8,
                       height: 8,
                       borderRadius: 4,
-                      backgroundColor: theme.colors.dixie[500],
+                      backgroundColor: theme.colors.saffron[500],
                     }}
                   />
                   <Text
-                    style={{ fontSize: 14, fontWeight: "700", color: theme.colors.dixie[500] }}
+                    style={{ fontSize: 14, fontWeight: "700", color: theme.colors.saffron[700] }}
                   >
                     {activeOrders.length} order{activeOrders.length !== 1 ? "s" : ""} need
                     attention
@@ -628,7 +632,7 @@ export function HomeScreen({ restaurantId, userId }: HomeScreenProps) {
                       paddingHorizontal: 16,
                       paddingVertical: 12,
                       borderTopWidth: 1,
-                      borderTopColor: theme.colors.dixie[100],
+                      borderTopColor: theme.colors.saffron[100],
                     }}
                   >
                     <View
@@ -636,37 +640,37 @@ export function HomeScreen({ restaurantId, userId }: HomeScreenProps) {
                         width: 32,
                         height: 32,
                         borderRadius: 10,
-                        backgroundColor: theme.colors.white,
+                        backgroundColor: theme.colors.surface,
                         borderWidth: 1,
-                        borderColor: theme.colors.dixie[500],
+                        borderColor: theme.colors.saffron[500],
                         alignItems: "center",
                         justifyContent: "center",
                       }}
                     >
                       {order.fulfillment_type === "delivery" ? (
-                        <Bike size={15} color={theme.colors.black[500]} />
+                        <Bike size={15} color={theme.colors.ink[500]} />
                       ) : (
-                        <Store size={15} color={theme.colors.black[500]} />
+                        <Store size={15} color={theme.colors.ink[500]} />
                       )}
                     </View>
                     <View style={{ flex: 1, minWidth: 0 }}>
                       <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
                         <Text
-                          style={{ fontSize: 14, fontWeight: "700", color: theme.colors.black[900] }}
+                          style={{ fontSize: 14, fontWeight: "700", color: theme.colors.ink[900] }}
                         >
                           #{order.order_number}
                         </Text>
                         <StatusBadge status={order.status} />
                       </View>
                       <Text
-                        style={{ fontSize: 12, color: theme.colors.black[500], marginTop: 2 }}
+                        style={{ fontSize: 12, color: theme.colors.ink[500], marginTop: 2 }}
                         numberOfLines={1}
                       >
                         {order.customer_name ?? "—"}
                       </Text>
                       {!!order.special_instructions && (
                         <Text
-                          style={{ fontSize: 11, color: theme.colors.black[500], marginTop: 2 }}
+                          style={{ fontSize: 11, color: theme.colors.ink[500], marginTop: 2 }}
                           numberOfLines={2}
                         >
                           📝 {order.special_instructions}
@@ -674,7 +678,7 @@ export function HomeScreen({ restaurantId, userId }: HomeScreenProps) {
                       )}
                     </View>
                     <Text
-                      style={{ fontSize: 14, fontWeight: "700", color: theme.colors.black[900] }}
+                      style={{ fontSize: 14, fontWeight: "700", color: theme.colors.ink[900] }}
                     >
                       {formatKobo(order.total_kobo)}
                     </Text>
@@ -687,7 +691,7 @@ export function HomeScreen({ restaurantId, userId }: HomeScreenProps) {
               style={{
                 fontSize: 14,
                 fontWeight: "700",
-                color: theme.colors.black[900],
+                color: theme.colors.ink[900],
               }}
             >
               Recent Orders
@@ -697,10 +701,10 @@ export function HomeScreen({ restaurantId, userId }: HomeScreenProps) {
         ListEmptyComponent={
           <View
             style={{
-              backgroundColor: theme.colors.white,
+              backgroundColor: theme.colors.surface,
               borderRadius: 16,
               borderWidth: 1,
-              borderColor: theme.colors.black[100],
+              borderColor: theme.colors.ink[100],
               paddingVertical: 48,
               alignItems: "center",
             }}
@@ -710,18 +714,18 @@ export function HomeScreen({ restaurantId, userId }: HomeScreenProps) {
                 width: 48,
                 height: 48,
                 borderRadius: 16,
-                backgroundColor: theme.colors.black[100],
+                backgroundColor: theme.colors.ink[100],
                 alignItems: "center",
                 justifyContent: "center",
                 marginBottom: 12,
               }}
             >
-              <UtensilsCrossed size={22} color={theme.colors.black[400]} strokeWidth={1.5} />
+              <UtensilsCrossed size={22} color={theme.colors.ink[400]} strokeWidth={1.5} />
             </View>
-            <Text style={{ fontSize: 14, fontWeight: "600", color: theme.colors.black[500] }}>
+            <Text style={{ fontSize: 14, fontWeight: "600", color: theme.colors.ink[500] }}>
               No orders yet
             </Text>
-            <Text style={{ fontSize: 12, color: theme.colors.black[400], marginTop: 4 }}>
+            <Text style={{ fontSize: 12, color: theme.colors.ink[400], marginTop: 4 }}>
               Orders for this period will appear here
             </Text>
           </View>
@@ -732,9 +736,9 @@ export function HomeScreen({ restaurantId, userId }: HomeScreenProps) {
               flexDirection: "row",
               alignItems: "center",
               gap: 12,
-              backgroundColor: theme.colors.white,
+              backgroundColor: theme.colors.surface,
               borderWidth: 1,
-              borderColor: theme.colors.black[100],
+              borderColor: theme.colors.ink[100],
               borderRadius: 14,
               paddingHorizontal: 14,
               paddingVertical: 12,
@@ -744,21 +748,21 @@ export function HomeScreen({ restaurantId, userId }: HomeScreenProps) {
             <View style={{ flex: 1, minWidth: 0 }}>
               <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
                 <Text
-                  style={{ fontSize: 14, fontWeight: "700", color: theme.colors.black[900] }}
+                  style={{ fontSize: 14, fontWeight: "700", color: theme.colors.ink[900] }}
                 >
                   #{order.order_number}
                 </Text>
                 <StatusBadge status={order.status} />
               </View>
               <Text
-                style={{ fontSize: 12, color: theme.colors.black[400], marginTop: 2 }}
+                style={{ fontSize: 12, color: theme.colors.ink[400], marginTop: 2 }}
                 numberOfLines={1}
               >
                 {order.customer_name ?? "—"}
               </Text>
               {!!order.special_instructions && (
                 <Text
-                  style={{ fontSize: 11, color: theme.colors.black[500], marginTop: 2 }}
+                  style={{ fontSize: 11, color: theme.colors.ink[500], marginTop: 2 }}
                   numberOfLines={2}
                 >
                   📝 {order.special_instructions}
@@ -767,11 +771,11 @@ export function HomeScreen({ restaurantId, userId }: HomeScreenProps) {
             </View>
             <View style={{ alignItems: "flex-end" }}>
               <Text
-                style={{ fontSize: 14, fontWeight: "700", color: theme.colors.black[900] }}
+                style={{ fontSize: 14, fontWeight: "700", color: theme.colors.ink[900] }}
               >
                 {formatKobo(order.total_kobo)}
               </Text>
-              <Text style={{ fontSize: 11, color: theme.colors.black[400], marginTop: 2 }}>
+              <Text style={{ fontSize: 11, color: theme.colors.ink[400], marginTop: 2 }}>
                 {timeAgo(order.created_at)}
               </Text>
             </View>

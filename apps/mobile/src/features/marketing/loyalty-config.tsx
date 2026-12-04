@@ -22,7 +22,7 @@ import { formatLoyaltyReward } from "@foodo/utils";
 import type { LoyaltyProgram } from "@foodo/database";
 
 import { getSupabase } from "../../lib/supabase";
-import { theme } from "../../theme";
+import { useTheme, type AppTheme } from "../../theme";
 
 const REWARD_TYPES = [
   { value: "free_delivery", label: "Free delivery" },
@@ -57,6 +57,9 @@ function toForm(p: LoyaltyProgram | null): FormState {
 }
 
 export function LoyaltyConfig({ restaurantId }: { restaurantId: string }) {
+  const theme = useTheme();
+  const inputStyle = inputStyleFor(theme);
+  const labelStyle = labelStyleFor(theme);
   const supabase = getSupabase();
   const [loading, setLoading] = useState(true);
   const [program, setProgram] = useState<LoyaltyProgram | null>(null);
@@ -160,7 +163,7 @@ export function LoyaltyConfig({ restaurantId }: { restaurantId: string }) {
   if (loading) {
     return (
       <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
-        <ActivityIndicator color={theme.colors.brand} size="large" />
+        <ActivityIndicator color={theme.colors.leaf[700]} size="large" />
       </View>
     );
   }
@@ -184,7 +187,7 @@ export function LoyaltyConfig({ restaurantId }: { restaurantId: string }) {
           <View
             style={{
               marginLeft: "auto",
-              backgroundColor: form.is_active ? theme.colors.viridian[100] : "rgba(255,255,255,0.15)",
+              backgroundColor: form.is_active ? theme.colors.success[100] : "rgba(255,255,255,0.15)",
               borderRadius: 999,
               paddingHorizontal: 8,
               paddingVertical: 2,
@@ -194,7 +197,7 @@ export function LoyaltyConfig({ restaurantId }: { restaurantId: string }) {
               style={{
                 fontSize: 11,
                 fontWeight: "700",
-                color: form.is_active ? theme.colors.viridian[500] : "rgba(255,255,255,0.7)",
+                color: form.is_active ? theme.colors.success[500] : "rgba(255,255,255,0.7)",
               }}
             >
               {form.is_active ? "Active" : "Off"}
@@ -230,39 +233,39 @@ export function LoyaltyConfig({ restaurantId }: { restaurantId: string }) {
       {error ? (
         <View
           style={{
-            backgroundColor: theme.colors.cinnabar[100],
+            backgroundColor: theme.colors.pepper[100],
             borderRadius: 12,
             padding: 12,
           }}
         >
-          <Text style={{ color: theme.colors.cinnabar[500], fontSize: 13 }}>{error}</Text>
+          <Text style={{ color: theme.colors.pepper[500], fontSize: 13 }}>{error}</Text>
         </View>
       ) : null}
 
       {/* Form card */}
       <View
         style={{
-          backgroundColor: theme.colors.white,
+          backgroundColor: theme.colors.surface,
           borderRadius: 16,
           borderWidth: 1,
-          borderColor: theme.colors.black[100],
+          borderColor: theme.colors.ink[100],
           padding: 16,
           gap: 16,
         }}
       >
         <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
           <View style={{ flex: 1 }}>
-            <Text style={{ fontSize: 14, fontWeight: "600", color: theme.colors.black[900] }}>
+            <Text style={{ fontSize: 14, fontWeight: "600", color: theme.colors.ink[900] }}>
               Enable loyalty program
             </Text>
-            <Text style={{ fontSize: 12, color: theme.colors.black[400], marginTop: 2 }}>
+            <Text style={{ fontSize: 12, color: theme.colors.ink[400], marginTop: 2 }}>
               Customers earn stamps on every paid order.
             </Text>
           </View>
           <Switch
             value={form.is_active}
             onValueChange={(v) => set("is_active", v)}
-            trackColor={{ true: theme.colors.brand, false: theme.colors.black[200] }}
+            trackColor={{ true: theme.colors.brand, false: theme.colors.ink[200] }}
             thumbColor={theme.colors.white}
           />
         </View>
@@ -274,7 +277,7 @@ export function LoyaltyConfig({ restaurantId }: { restaurantId: string }) {
               onChangeText={(t) => set("stamps_required", t)}
               keyboardType="numeric"
               placeholder="10"
-              placeholderTextColor={theme.colors.black[400]}
+              placeholderTextColor={theme.colors.ink[400]}
               style={inputStyle}
             />
           </Field>
@@ -284,7 +287,7 @@ export function LoyaltyConfig({ restaurantId }: { restaurantId: string }) {
               onChangeText={(t) => set("earn_min_order_naira", t)}
               keyboardType="numeric"
               placeholder="Any"
-              placeholderTextColor={theme.colors.black[400]}
+              placeholderTextColor={theme.colors.ink[400]}
               style={inputStyle}
             />
           </Field>
@@ -303,16 +306,16 @@ export function LoyaltyConfig({ restaurantId }: { restaurantId: string }) {
                     paddingHorizontal: 14,
                     paddingVertical: 9,
                     borderRadius: 999,
-                    backgroundColor: active ? theme.colors.brand : theme.colors.black[50],
+                    backgroundColor: active ? theme.colors.brand : theme.colors.ink[50],
                     borderWidth: 1,
-                    borderColor: active ? theme.colors.brand : theme.colors.black[200],
+                    borderColor: active ? theme.colors.brand : theme.colors.ink[200],
                   }}
                 >
                   <Text
                     style={{
                       fontSize: 13,
                       fontWeight: "600",
-                      color: active ? theme.colors.white : theme.colors.black[500],
+                      color: active ? theme.colors.white : theme.colors.ink[500],
                     }}
                   >
                     {r.label}
@@ -330,7 +333,7 @@ export function LoyaltyConfig({ restaurantId }: { restaurantId: string }) {
               onChangeText={(t) => set("reward_value", t)}
               keyboardType="numeric"
               placeholder={form.reward_type === "percentage" ? "20" : "1000"}
-              placeholderTextColor={theme.colors.black[400]}
+              placeholderTextColor={theme.colors.ink[400]}
               style={inputStyle}
             />
           </Field>
@@ -341,7 +344,7 @@ export function LoyaltyConfig({ restaurantId }: { restaurantId: string }) {
             value={form.reward_label}
             onChangeText={(t) => set("reward_label", t)}
             placeholder={form.reward_type === "free_item" ? "e.g. Free regular meal" : "Shown to customers"}
-            placeholderTextColor={theme.colors.black[400]}
+            placeholderTextColor={theme.colors.ink[400]}
             style={inputStyle}
           />
         </Field>
@@ -364,14 +367,14 @@ export function LoyaltyConfig({ restaurantId }: { restaurantId: string }) {
           </Pressable>
           {justSaved ? (
             <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
-              <Check size={15} color={theme.colors.viridian[500]} />
-              <Text style={{ color: theme.colors.viridian[500], fontSize: 13, fontWeight: "600" }}>Saved</Text>
+              <Check size={15} color={theme.colors.success[500]} />
+              <Text style={{ color: theme.colors.success[600], fontSize: 13, fontWeight: "600" }}>Saved</Text>
             </View>
           ) : null}
         </View>
       </View>
 
-      <Text style={{ fontSize: 12, color: theme.colors.black[400], paddingHorizontal: 4 }}>
+      <Text style={{ fontSize: 12, color: theme.colors.ink[400], paddingHorizontal: 4 }}>
         Customers earn stamps automatically on paid orders (by phone). Redemption at checkout and
         reminders come next.
       </Text>
@@ -379,26 +382,28 @@ export function LoyaltyConfig({ restaurantId }: { restaurantId: string }) {
   );
 }
 
-const inputStyle = {
+const inputStyleFor = (theme: AppTheme) => ({
   borderWidth: 1,
-  borderColor: theme.colors.black[200],
+  borderColor: theme.colors.ink[200],
   borderRadius: 12,
   paddingHorizontal: 14,
   paddingVertical: 10,
   fontSize: 14,
-  color: theme.colors.black[900],
-  backgroundColor: theme.colors.white,
-} as const;
+  color: theme.colors.ink[900],
+  backgroundColor: theme.colors.surface,
+} as const);
 
-const labelStyle = {
+const labelStyleFor = (theme: AppTheme) => ({
   fontSize: 11,
   fontWeight: "700",
-  color: theme.colors.black[500],
+  color: theme.colors.ink[500],
   textTransform: "uppercase",
   letterSpacing: 0.5,
-} as const;
+} as const);
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
+  const theme = useTheme();
+  const labelStyle = labelStyleFor(theme);
   return (
     <View style={{ flex: 1, gap: 6 }}>
       <Text style={labelStyle}>{label}</Text>

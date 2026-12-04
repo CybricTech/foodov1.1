@@ -45,7 +45,7 @@ import {
 import type { PendingPayoutBreakdown } from "@foodo/utils";
 
 import { getSupabase } from "../../lib/supabase";
-import { theme } from "../../theme";
+import { useTheme, type AppTheme } from "../../theme";
 
 /* ---- Types (mirror web) ---- */
 type TxnRow = {
@@ -137,23 +137,24 @@ function extractBankRef(bankRef: string | null, altRef: string | null): string |
   return bankRef ?? altRef ?? null;
 }
 
-const SETTLEMENT_BADGE: Record<string, { label: string; bg: string; fg: string }> = {
-  pending: { label: "Pending", bg: theme.colors.dixie[100], fg: theme.colors.dixie[500] },
-  processing: { label: "Processing", bg: theme.colors.primary[50], fg: theme.colors.brand },
-  paid: { label: "Paid", bg: theme.colors.viridian[100], fg: theme.colors.viridian[500] },
-  failed: { label: "Failed", bg: theme.colors.cinnabar[100], fg: theme.colors.cinnabar[500] },
-};
-const TXN_BADGE: Record<string, { label: string; bg: string; fg: string }> = {
-  pending: { label: "Pending", bg: theme.colors.dixie[100], fg: theme.colors.dixie[500] },
-  available: { label: "Available", bg: theme.colors.viridian[100], fg: theme.colors.viridian[500] },
-  settled: { label: "Paid", bg: theme.colors.black[100], fg: theme.colors.black[400] },
-};
+const SETTLEMENT_BADGEFor = (theme: AppTheme): Record<string, { label: string; bg: string; fg: string }> => ({
+  pending: { label: "Pending", bg: theme.colors.saffron[100], fg: theme.colors.saffron[700] },
+  processing: { label: "Processing", bg: theme.colors.leaf[50], fg: theme.colors.brand },
+  paid: { label: "Paid", bg: theme.colors.success[100], fg: theme.colors.success[700] },
+  failed: { label: "Failed", bg: theme.colors.pepper[100], fg: theme.colors.pepper[500] },
+});
+const TXN_BADGEFor = (theme: AppTheme): Record<string, { label: string; bg: string; fg: string }> => ({
+  pending: { label: "Pending", bg: theme.colors.saffron[100], fg: theme.colors.saffron[700] },
+  available: { label: "Available", bg: theme.colors.success[100], fg: theme.colors.success[700] },
+  settled: { label: "Paid", bg: theme.colors.ink[100], fg: theme.colors.ink[400] },
+});
 
-function Badge({ map, status }: { map: typeof TXN_BADGE; status: string }) {
+function Badge({ map, status }: { map: ReturnType<typeof TXN_BADGEFor>; status: string }) {
+  const theme = useTheme();
   const c = map[status] ?? {
     label: status,
-    bg: theme.colors.black[100],
-    fg: theme.colors.black[400],
+    bg: theme.colors.ink[100],
+    fg: theme.colors.ink[400],
   };
   return (
     <View
@@ -169,6 +170,9 @@ interface WalletScreenProps {
 }
 
 export function WalletScreen({ restaurantId }: WalletScreenProps) {
+  const theme = useTheme();
+  const SETTLEMENT_BADGE = SETTLEMENT_BADGEFor(theme);
+  const TXN_BADGE = TXN_BADGEFor(theme);
   const supabase = getSupabase();
 
   const [loading, setLoading] = useState(true);
@@ -318,21 +322,21 @@ export function WalletScreen({ restaurantId }: WalletScreenProps) {
   if (loading) {
     return (
       <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
-        <ActivityIndicator color={theme.colors.brand} size="large" />
+        <ActivityIndicator color={theme.colors.leaf[700]} size="large" />
       </View>
     );
   }
 
   return (
     <ScrollView
-      style={{ flex: 1, backgroundColor: theme.colors.black[50] }}
+      style={{ flex: 1, backgroundColor: theme.colors.canvas }}
       contentContainerStyle={{ paddingBottom: 32 }}
       refreshControl={
         <RefreshControl
           refreshing={refreshing}
           onRefresh={onRefresh}
           colors={[theme.colors.brand]}
-          tintColor={theme.colors.brand}
+          tintColor={theme.colors.leaf[700]}
         />
       }
     >
@@ -345,12 +349,12 @@ export function WalletScreen({ restaurantId }: WalletScreenProps) {
           gap: 6,
         }}
       >
-        <Wallet size={14} color={theme.colors.black[400]} strokeWidth={2.5} />
+        <Wallet size={14} color={theme.colors.ink[400]} strokeWidth={2.5} />
         <Text
           style={{
             fontSize: 11,
             fontWeight: "700",
-            color: theme.colors.black[400],
+            color: theme.colors.ink[400],
             letterSpacing: 1.5,
             textTransform: "uppercase",
           }}
@@ -366,7 +370,7 @@ export function WalletScreen({ restaurantId }: WalletScreenProps) {
           marginTop: 12,
           borderRadius: 24,
           overflow: "hidden",
-          backgroundColor: theme.colors.primary[700],
+          backgroundColor: theme.colors.leaf[700],
           paddingHorizontal: 24,
           paddingTop: 28,
           paddingBottom: 24,
@@ -421,10 +425,10 @@ export function WalletScreen({ restaurantId }: WalletScreenProps) {
             key={s.label}
             style={{
               flex: 1,
-              backgroundColor: theme.colors.white,
+              backgroundColor: theme.colors.surface,
               borderRadius: 16,
               borderWidth: 1,
-              borderColor: theme.colors.black[100],
+              borderColor: theme.colors.ink[100],
               paddingVertical: 12,
               paddingHorizontal: 8,
               alignItems: "center",
@@ -434,7 +438,7 @@ export function WalletScreen({ restaurantId }: WalletScreenProps) {
               style={{
                 fontSize: 9,
                 fontWeight: "600",
-                color: theme.colors.black[400],
+                color: theme.colors.ink[400],
                 textTransform: "uppercase",
                 letterSpacing: 0.5,
               }}
@@ -446,14 +450,14 @@ export function WalletScreen({ restaurantId }: WalletScreenProps) {
               style={{
                 fontSize: 13,
                 fontWeight: "800",
-                color: theme.colors.black[900],
+                color: theme.colors.ink[900],
                 marginTop: 6,
               }}
               numberOfLines={1}
             >
               {s.value}
             </Text>
-            <Text style={{ fontSize: 10, color: theme.colors.black[400], marginTop: 4 }}>
+            <Text style={{ fontSize: 10, color: theme.colors.ink[400], marginTop: 4 }}>
               {s.sub}
             </Text>
           </View>
@@ -467,7 +471,7 @@ export function WalletScreen({ restaurantId }: WalletScreenProps) {
           alignSelf: "flex-start",
           marginHorizontal: 16,
           marginTop: 20,
-          backgroundColor: theme.colors.black[100],
+          backgroundColor: theme.colors.ink[100],
           borderRadius: 12,
           padding: 4,
         }}
@@ -487,7 +491,7 @@ export function WalletScreen({ restaurantId }: WalletScreenProps) {
               style={{
                 fontSize: 13,
                 fontWeight: "600",
-                color: activeTab === tab ? theme.colors.black[900] : theme.colors.black[500],
+                color: activeTab === tab ? theme.colors.ink[900] : theme.colors.ink[500],
               }}
             >
               {tab === "activity" ? "Activity" : "Payouts"}
@@ -501,17 +505,17 @@ export function WalletScreen({ restaurantId }: WalletScreenProps) {
         {activeTab === "activity" ? (
           <View
             style={{
-              backgroundColor: theme.colors.white,
+              backgroundColor: theme.colors.surface,
               borderRadius: 16,
               borderWidth: 1,
-              borderColor: theme.colors.black[100],
+              borderColor: theme.colors.ink[100],
               overflow: "hidden",
             }}
           >
             {activityItems.length === 0 ? (
               <View style={{ paddingVertical: 40, alignItems: "center", gap: 8 }}>
-                <Banknote size={26} color={theme.colors.black[200]} strokeWidth={1.5} />
-                <Text style={{ fontSize: 14, color: theme.colors.black[400] }}>
+                <Banknote size={26} color={theme.colors.ink[200]} strokeWidth={1.5} />
+                <Text style={{ fontSize: 14, color: theme.colors.ink[400] }}>
                   No earnings yet
                 </Text>
               </View>
@@ -522,16 +526,16 @@ export function WalletScreen({ restaurantId }: WalletScreenProps) {
                     style={{
                       paddingHorizontal: 16,
                       paddingVertical: 8,
-                      backgroundColor: theme.colors.black[50],
+                      backgroundColor: theme.colors.ink[50],
                       borderBottomWidth: 1,
-                      borderBottomColor: theme.colors.black[100],
+                      borderBottomColor: theme.colors.ink[100],
                     }}
                   >
                     <Text
                       style={{
                         fontSize: 11,
                         fontWeight: "600",
-                        color: theme.colors.black[400],
+                        color: theme.colors.ink[400],
                         textTransform: "uppercase",
                       }}
                     >
@@ -548,7 +552,7 @@ export function WalletScreen({ restaurantId }: WalletScreenProps) {
                         paddingHorizontal: 16,
                         paddingVertical: 12,
                         borderBottomWidth: 1,
-                        borderBottomColor: theme.colors.black[100],
+                        borderBottomColor: theme.colors.ink[100],
                       }}
                     >
                       <View style={{ flex: 1, minWidth: 0 }}>
@@ -556,13 +560,13 @@ export function WalletScreen({ restaurantId }: WalletScreenProps) {
                           style={{
                             fontSize: 14,
                             fontWeight: "600",
-                            color: theme.colors.black[900],
+                            color: theme.colors.ink[900],
                           }}
                         >
                           {extractOrderNumber(t.description, t.order_id)}
                         </Text>
                         <Text
-                          style={{ fontSize: 12, color: theme.colors.black[400], marginTop: 2 }}
+                          style={{ fontSize: 12, color: theme.colors.ink[400], marginTop: 2 }}
                         >
                           {new Date(t.created_at).toLocaleDateString("en-NG", {
                             day: "numeric",
@@ -578,7 +582,7 @@ export function WalletScreen({ restaurantId }: WalletScreenProps) {
                           style={{
                             fontSize: 14,
                             fontWeight: "700",
-                            color: theme.colors.viridian[500],
+                            color: theme.colors.success[600],
                           }}
                         >
                           +{formatKobo(t.amount_kobo)}
@@ -600,10 +604,10 @@ export function WalletScreen({ restaurantId }: WalletScreenProps) {
                   flexDirection: "row",
                   alignItems: "center",
                   gap: 12,
-                  backgroundColor: theme.colors.white,
+                  backgroundColor: theme.colors.surface,
                   borderRadius: 16,
                   borderWidth: 1,
-                  borderColor: theme.colors.black[200],
+                  borderColor: theme.colors.ink[200],
                   paddingHorizontal: 16,
                   paddingVertical: 14,
                 }}
@@ -613,45 +617,45 @@ export function WalletScreen({ restaurantId }: WalletScreenProps) {
                     width: 36,
                     height: 36,
                     borderRadius: 10,
-                    backgroundColor: theme.colors.dixie[100],
+                    backgroundColor: theme.colors.saffron[100],
                     alignItems: "center",
                     justifyContent: "center",
                   }}
                 >
-                  <Hourglass size={18} color={theme.colors.dixie[500]} strokeWidth={2.5} />
+                  <Hourglass size={18} color={theme.colors.saffron[700]} strokeWidth={2.5} />
                 </View>
                 <View style={{ flex: 1, minWidth: 0 }}>
-                  <Text style={{ fontSize: 14, fontWeight: "600", color: theme.colors.black[900] }}>
+                  <Text style={{ fontSize: 14, fontWeight: "600", color: theme.colors.ink[900] }}>
                     Pending payout
                   </Text>
-                  <Text style={{ fontSize: 12, color: theme.colors.black[400], marginTop: 2 }}>
+                  <Text style={{ fontSize: 12, color: theme.colors.ink[400], marginTop: 2 }}>
                     {pendingBreakdown.orderCount} order
                     {pendingBreakdown.orderCount === 1 ? "" : "s"} awaiting settlement
                   </Text>
                 </View>
                 <View style={{ alignItems: "flex-end", gap: 4 }}>
-                  <Text style={{ fontSize: 14, fontWeight: "700", color: theme.colors.black[900] }}>
+                  <Text style={{ fontSize: 14, fontWeight: "700", color: theme.colors.ink[900] }}>
                     {formatKobo(pendingBalanceKobo)}
                   </Text>
                   <Badge map={SETTLEMENT_BADGE} status="pending" />
                 </View>
-                <ChevronRight size={16} color={theme.colors.black[400]} />
+                <ChevronRight size={16} color={theme.colors.ink[400]} />
               </Pressable>
             ) : null}
 
             <View
             style={{
-              backgroundColor: theme.colors.white,
+              backgroundColor: theme.colors.surface,
               borderRadius: 16,
               borderWidth: 1,
-              borderColor: theme.colors.black[100],
+              borderColor: theme.colors.ink[100],
               overflow: "hidden",
             }}
           >
             {settlements.length === 0 ? (
               <View style={{ paddingVertical: 40, alignItems: "center", gap: 8 }}>
-                <ArrowDownToLine size={26} color={theme.colors.black[200]} strokeWidth={1.5} />
-                <Text style={{ fontSize: 14, color: theme.colors.black[400] }}>
+                <ArrowDownToLine size={26} color={theme.colors.ink[200]} strokeWidth={1.5} />
+                <Text style={{ fontSize: 14, color: theme.colors.ink[400] }}>
                   No payouts yet
                 </Text>
               </View>
@@ -662,16 +666,16 @@ export function WalletScreen({ restaurantId }: WalletScreenProps) {
                     style={{
                       paddingHorizontal: 16,
                       paddingVertical: 8,
-                      backgroundColor: theme.colors.black[50],
+                      backgroundColor: theme.colors.ink[50],
                       borderBottomWidth: 1,
-                      borderBottomColor: theme.colors.black[100],
+                      borderBottomColor: theme.colors.ink[100],
                     }}
                   >
                     <Text
                       style={{
                         fontSize: 11,
                         fontWeight: "600",
-                        color: theme.colors.black[400],
+                        color: theme.colors.ink[400],
                         textTransform: "uppercase",
                       }}
                     >
@@ -701,7 +705,7 @@ export function WalletScreen({ restaurantId }: WalletScreenProps) {
                           paddingHorizontal: 16,
                           paddingVertical: 12,
                           borderBottomWidth: 1,
-                          borderBottomColor: theme.colors.black[100],
+                          borderBottomColor: theme.colors.ink[100],
                         }}
                       >
                         <View
@@ -709,25 +713,25 @@ export function WalletScreen({ restaurantId }: WalletScreenProps) {
                             width: 36,
                             height: 36,
                             borderRadius: 10,
-                            backgroundColor: theme.colors.primary[50],
+                            backgroundColor: theme.colors.leaf[50],
                             alignItems: "center",
                             justifyContent: "center",
                           }}
                         >
-                          <ArrowDownToLine size={18} color={theme.colors.brand} strokeWidth={2.5} />
+                          <ArrowDownToLine size={18} color={theme.colors.leaf[700]} strokeWidth={2.5} />
                         </View>
                         <View style={{ flex: 1, minWidth: 0 }}>
                           <Text
                             style={{
                               fontSize: 14,
                               fontWeight: "600",
-                              color: theme.colors.black[900],
+                              color: theme.colors.ink[900],
                             }}
                           >
                             Payout
                           </Text>
                           <Text
-                            style={{ fontSize: 12, color: theme.colors.black[400], marginTop: 2 }}
+                            style={{ fontSize: 12, color: theme.colors.ink[400], marginTop: 2 }}
                             numberOfLines={1}
                           >
                             {date}
@@ -738,7 +742,7 @@ export function WalletScreen({ restaurantId }: WalletScreenProps) {
                             <Text
                               style={{
                                 fontSize: 12,
-                                color: theme.colors.cinnabar[500],
+                                color: theme.colors.pepper[500],
                                 marginTop: 2,
                               }}
                             >
@@ -751,7 +755,7 @@ export function WalletScreen({ restaurantId }: WalletScreenProps) {
                             style={{
                               fontSize: 14,
                               fontWeight: "700",
-                              color: theme.colors.black[900],
+                              color: theme.colors.ink[900],
                             }}
                           >
                             -{formatKobo(s.amount_kobo)}
@@ -800,6 +804,8 @@ function PayoutDetailModal({
   fees: { merchantChargePct: number; deliveryCommissionPct: number };
   onClose: () => void;
 }) {
+  const theme = useTheme();
+  const SETTLEMENT_BADGE = SETTLEMENT_BADGEFor(theme);
   if (!settlement) return null;
   const computedNet = settlement.amount_kobo;
   const dateLabel = new Date(settlement.created_at).toLocaleDateString("en-NG", {
@@ -826,7 +832,7 @@ function PayoutDetailModal({
         <Pressable
           onPress={() => {}}
           style={{
-            backgroundColor: theme.colors.white,
+            backgroundColor: theme.colors.surface,
             borderTopLeftRadius: 20,
             borderTopRightRadius: 20,
             maxHeight: "85%",
@@ -840,19 +846,19 @@ function PayoutDetailModal({
               paddingHorizontal: 20,
               paddingVertical: 16,
               borderBottomWidth: 1,
-              borderBottomColor: theme.colors.black[100],
+              borderBottomColor: theme.colors.ink[100],
             }}
           >
             <View>
-              <Text style={{ fontSize: 16, fontWeight: "700", color: theme.colors.black[900] }}>
+              <Text style={{ fontSize: 16, fontWeight: "700", color: theme.colors.ink[900] }}>
                 Payout Details
               </Text>
-              <Text style={{ fontSize: 12, color: theme.colors.black[400], marginTop: 2 }}>
+              <Text style={{ fontSize: 12, color: theme.colors.ink[400], marginTop: 2 }}>
                 {dateLabel}
               </Text>
             </View>
             <Pressable onPress={onClose} hitSlop={10}>
-              <X size={22} color={theme.colors.black[400]} />
+              <X size={22} color={theme.colors.ink[400]} />
             </Pressable>
           </View>
 
@@ -865,9 +871,9 @@ function PayoutDetailModal({
               }}
             >
               <View>
-                <Text style={{ fontSize: 12, color: theme.colors.black[400] }}>Net Payout</Text>
+                <Text style={{ fontSize: 12, color: theme.colors.ink[400] }}>Net Payout</Text>
                 <Text
-                  style={{ fontSize: 24, fontWeight: "800", color: theme.colors.black[900] }}
+                  style={{ fontSize: 24, fontWeight: "800", color: theme.colors.ink[900] }}
                 >
                   {formatKobo(computedNet)}
                 </Text>
@@ -880,7 +886,7 @@ function PayoutDetailModal({
                 style={{
                   fontSize: 11,
                   fontWeight: "600",
-                  color: theme.colors.black[400],
+                  color: theme.colors.ink[400],
                   textTransform: "uppercase",
                   marginBottom: 8,
                 }}
@@ -888,7 +894,7 @@ function PayoutDetailModal({
                 Orders in this payout ({orders.length})
               </Text>
               {orders.length === 0 ? (
-                <Text style={{ fontSize: 14, color: theme.colors.black[400] }}>
+                <Text style={{ fontSize: 14, color: theme.colors.ink[400] }}>
                   No order details available.
                 </Text>
               ) : (
@@ -903,7 +909,7 @@ function PayoutDetailModal({
                           alignItems: "center",
                           justifyContent: "space-between",
                           borderWidth: 1,
-                          borderColor: theme.colors.black[100],
+                          borderColor: theme.colors.ink[100],
                           borderRadius: 12,
                           paddingHorizontal: 12,
                           paddingVertical: 10,
@@ -914,12 +920,12 @@ function PayoutDetailModal({
                             style={{
                               fontSize: 14,
                               fontWeight: "600",
-                              color: theme.colors.black[900],
+                              color: theme.colors.ink[900],
                             }}
                           >
                             {o.order_number}
                           </Text>
-                          <Text style={{ fontSize: 12, color: theme.colors.black[400] }}>
+                          <Text style={{ fontSize: 12, color: theme.colors.ink[400] }}>
                             {new Date(o.created_at).toLocaleDateString("en-NG", {
                               day: "numeric",
                               month: "short",
@@ -935,12 +941,12 @@ function PayoutDetailModal({
                             style={{
                               fontSize: 14,
                               fontWeight: "700",
-                              color: theme.colors.black[900],
+                              color: theme.colors.ink[900],
                             }}
                           >
                             {formatKobo(net)}
                           </Text>
-                          <Text style={{ fontSize: 10, color: theme.colors.black[400] }}>
+                          <Text style={{ fontSize: 10, color: theme.colors.ink[400] }}>
                             you earned
                           </Text>
                         </View>
@@ -969,7 +975,8 @@ function PendingBreakdownRow({
   amountKobo: number;
   negative?: boolean;
 }) {
-  const color = negative ? theme.colors.brand : theme.colors.black[900];
+  const theme = useTheme();
+  const color = negative ? theme.colors.brand : theme.colors.ink[900];
   return (
     <View style={{ flexDirection: "row", justifyContent: "space-between", gap: 12 }}>
       <View style={{ minWidth: 0, flex: 1 }}>
@@ -978,7 +985,7 @@ function PendingBreakdownRow({
           {label}
         </Text>
         {hint ? (
-          <Text style={{ fontSize: 11, color: theme.colors.black[400], marginTop: 2 }}>{hint}</Text>
+          <Text style={{ fontSize: 11, color: theme.colors.ink[400], marginTop: 2 }}>{hint}</Text>
         ) : null}
       </View>
       <Text style={{ fontSize: 14, fontWeight: "500", color, fontVariant: ["tabular-nums"] }}>
@@ -1003,6 +1010,8 @@ function PendingPayoutModal({
   fees: { merchantChargePct: number; deliveryCommissionPct: number };
   onClose: () => void;
 }) {
+  const theme = useTheme();
+  const SETTLEMENT_BADGE = SETTLEMENT_BADGEFor(theme);
   if (!visible) return null;
   const reconciles = breakdown.netKobo === netKobo;
 
@@ -1015,7 +1024,7 @@ function PendingPayoutModal({
         <Pressable
           onPress={() => {}}
           style={{
-            backgroundColor: theme.colors.white,
+            backgroundColor: theme.colors.surface,
             borderTopLeftRadius: 20,
             borderTopRightRadius: 20,
             maxHeight: "85%",
@@ -1029,27 +1038,27 @@ function PendingPayoutModal({
               paddingHorizontal: 20,
               paddingVertical: 16,
               borderBottomWidth: 1,
-              borderBottomColor: theme.colors.black[100],
+              borderBottomColor: theme.colors.ink[100],
             }}
           >
             <View>
-              <Text style={{ fontSize: 16, fontWeight: "700", color: theme.colors.black[900] }}>
+              <Text style={{ fontSize: 16, fontWeight: "700", color: theme.colors.ink[900] }}>
                 Pending Payout
               </Text>
-              <Text style={{ fontSize: 12, color: theme.colors.black[400], marginTop: 2 }}>
+              <Text style={{ fontSize: 12, color: theme.colors.ink[400], marginTop: 2 }}>
                 {breakdown.orderCount} order{breakdown.orderCount === 1 ? "" : "s"} awaiting settlement
               </Text>
             </View>
             <Pressable onPress={onClose} hitSlop={10}>
-              <X size={22} color={theme.colors.black[400]} />
+              <X size={22} color={theme.colors.ink[400]} />
             </Pressable>
           </View>
 
           <ScrollView contentContainerStyle={{ padding: 20, gap: 16 }}>
             <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
               <View>
-                <Text style={{ fontSize: 12, color: theme.colors.black[400] }}>Expected Payout</Text>
-                <Text style={{ fontSize: 24, fontWeight: "800", color: theme.colors.black[900] }}>
+                <Text style={{ fontSize: 12, color: theme.colors.ink[400] }}>Expected Payout</Text>
+                <Text style={{ fontSize: 24, fontWeight: "800", color: theme.colors.ink[900] }}>
                   {formatKobo(netKobo)}
                 </Text>
               </View>
@@ -1057,7 +1066,7 @@ function PendingPayoutModal({
             </View>
 
             {/* Breakdown */}
-            <View style={{ backgroundColor: theme.colors.black[50], borderRadius: 12, padding: 16, gap: 10 }}>
+            <View style={{ backgroundColor: theme.colors.ink[50], borderRadius: 12, padding: 16, gap: 10 }}>
               <PendingBreakdownRow
                 label="Food sales"
                 hint="Your menu items, after any promos"
@@ -1074,7 +1083,7 @@ function PendingPayoutModal({
               <View
                 style={{
                   borderTopWidth: 1,
-                  borderTopColor: theme.colors.black[200],
+                  borderTopColor: theme.colors.ink[200],
                   paddingTop: 10,
                   gap: 10,
                 }}
@@ -1083,7 +1092,7 @@ function PendingPayoutModal({
                   style={{
                     fontSize: 11,
                     fontWeight: "600",
-                    color: theme.colors.black[400],
+                    color: theme.colors.ink[400],
                     textTransform: "uppercase",
                   }}
                 >
@@ -1117,20 +1126,20 @@ function PendingPayoutModal({
                 <View
                   style={{
                     borderTopWidth: 1,
-                    borderTopColor: theme.colors.black[200],
+                    borderTopColor: theme.colors.ink[200],
                     paddingTop: 10,
                     flexDirection: "row",
                     justifyContent: "space-between",
                   }}
                 >
-                  <Text style={{ fontSize: 14, fontWeight: "700", color: theme.colors.black[900] }}>
+                  <Text style={{ fontSize: 14, fontWeight: "700", color: theme.colors.ink[900] }}>
                     = Expected Payout
                   </Text>
                   <Text
                     style={{
                       fontSize: 14,
                       fontWeight: "700",
-                      color: theme.colors.black[900],
+                      color: theme.colors.ink[900],
                       fontVariant: ["tabular-nums"],
                     }}
                   >
@@ -1146,7 +1155,7 @@ function PendingPayoutModal({
                 style={{
                   fontSize: 11,
                   fontWeight: "600",
-                  color: theme.colors.black[400],
+                  color: theme.colors.ink[400],
                   textTransform: "uppercase",
                   marginBottom: 8,
                 }}
@@ -1154,7 +1163,7 @@ function PendingPayoutModal({
                 Orders awaiting payout ({orders.length})
               </Text>
               {orders.length === 0 ? (
-                <Text style={{ fontSize: 14, color: theme.colors.black[400] }}>
+                <Text style={{ fontSize: 14, color: theme.colors.ink[400] }}>
                   No order details available.
                 </Text>
               ) : (
@@ -1169,7 +1178,7 @@ function PendingPayoutModal({
                           alignItems: "center",
                           justifyContent: "space-between",
                           borderWidth: 1,
-                          borderColor: theme.colors.black[100],
+                          borderColor: theme.colors.ink[100],
                           borderRadius: 12,
                           paddingHorizontal: 12,
                           paddingVertical: 10,
@@ -1177,11 +1186,11 @@ function PendingPayoutModal({
                       >
                         <View style={{ minWidth: 0, flex: 1 }}>
                           <Text
-                            style={{ fontSize: 14, fontWeight: "600", color: theme.colors.black[900] }}
+                            style={{ fontSize: 14, fontWeight: "600", color: theme.colors.ink[900] }}
                           >
                             {o.order_number}
                           </Text>
-                          <Text style={{ fontSize: 12, color: theme.colors.black[400] }}>
+                          <Text style={{ fontSize: 12, color: theme.colors.ink[400] }}>
                             {new Date(o.created_at).toLocaleDateString("en-NG", {
                               day: "numeric",
                               month: "short",
@@ -1192,11 +1201,11 @@ function PendingPayoutModal({
                         </View>
                         <View style={{ alignItems: "flex-end" }}>
                           <Text
-                            style={{ fontSize: 14, fontWeight: "700", color: theme.colors.black[900] }}
+                            style={{ fontSize: 14, fontWeight: "700", color: theme.colors.ink[900] }}
                           >
                             {formatKobo(net)}
                           </Text>
-                          <Text style={{ fontSize: 10, color: theme.colors.black[400] }}>
+                          <Text style={{ fontSize: 10, color: theme.colors.ink[400] }}>
                             you earn
                           </Text>
                         </View>

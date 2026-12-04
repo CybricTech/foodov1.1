@@ -25,7 +25,7 @@ import { useAuth } from "../src/lib/auth";
 import { ApiError, requestAccountDeletion } from "../src/lib/api";
 import { PRIVACY_URL, SUPPORT_EMAIL, SUPPORT_URL, TERMS_URL, openLink } from "../src/lib/links";
 import { ScreenHeader } from "../src/components/screen-header";
-import { theme } from "../src/theme";
+import { useTheme, type AppTheme } from "../src/theme";
 
 interface Row {
   label: string;
@@ -37,6 +37,8 @@ interface Row {
 }
 
 export default function AccountScreen() {
+  const theme = useTheme();
+  const styles = stylesFor(theme);
   const { profile, signOut } = useAuth();
   const [deleting, setDeleting] = useState(false);
 
@@ -132,7 +134,7 @@ export default function AccountScreen() {
   ];
 
   return (
-    <View style={{ flex: 1, backgroundColor: theme.colors.black[50] }}>
+    <View style={{ flex: 1, backgroundColor: theme.colors.canvas }}>
       <ScreenHeader title="Account & help" subtitle={profile.email} onBack={() => router.back()} />
       <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 40 }}>
         {/* Cap width so rows don't stretch edge-to-edge on iPad. */}
@@ -158,8 +160,10 @@ export default function AccountScreen() {
 }
 
 function RowItem({ row, first }: { row: Row; first: boolean }) {
+  const theme = useTheme();
+  const styles = stylesFor(theme);
   const Icon = row.icon;
-  const tint = row.destructive ? theme.colors.cinnabar[500] : theme.colors.brand;
+  const tint = row.destructive ? theme.colors.pepper[500] : theme.colors.brand;
   return (
     <Pressable
       onPress={row.onPress}
@@ -175,8 +179,8 @@ function RowItem({ row, first }: { row: Row; first: boolean }) {
           styles.iconWrap,
           {
             backgroundColor: row.destructive
-              ? theme.colors.cinnabar[100]
-              : theme.colors.primary[50],
+              ? theme.colors.pepper[100]
+              : theme.colors.leaf[50],
           },
         ]}
       >
@@ -186,7 +190,7 @@ function RowItem({ row, first }: { row: Row; first: boolean }) {
         <Text
           style={[
             styles.rowLabel,
-            row.destructive && { color: theme.colors.cinnabar[500] },
+            row.destructive && { color: theme.colors.pepper[500] },
           ]}
         >
           {row.label}
@@ -200,27 +204,27 @@ function RowItem({ row, first }: { row: Row; first: boolean }) {
       {row.busy ? (
         <ActivityIndicator color={tint} />
       ) : (
-        <ChevronRight size={18} color={theme.colors.black[200]} />
+        <ChevronRight size={18} color={theme.colors.ink[200]} />
       )}
     </Pressable>
   );
 }
 
-const styles = {
+const stylesFor = (theme: AppTheme) => ({
   sectionTitle: {
     fontSize: 11,
     fontWeight: "700" as const,
-    color: theme.colors.black[400],
+    color: theme.colors.ink[400],
     textTransform: "uppercase" as const,
     letterSpacing: 1,
     marginBottom: 8,
     marginLeft: 4,
   },
   card: {
-    backgroundColor: theme.colors.white,
+    backgroundColor: theme.colors.surface,
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: theme.colors.black[100],
+    borderColor: theme.colors.ink[100],
     overflow: "hidden" as const,
   },
   row: {
@@ -229,7 +233,7 @@ const styles = {
     gap: 12,
     paddingHorizontal: 16,
     paddingVertical: 14,
-    borderTopColor: theme.colors.black[100],
+    borderTopColor: theme.colors.ink[100],
   },
   iconWrap: {
     width: 36,
@@ -238,7 +242,7 @@ const styles = {
     alignItems: "center" as const,
     justifyContent: "center" as const,
   },
-  rowLabel: { fontSize: 15, fontWeight: "600" as const, color: theme.colors.black[900] },
-  rowDescription: { fontSize: 12, color: theme.colors.black[400], marginTop: 2 },
-  version: { fontSize: 12, color: theme.colors.black[400], textAlign: "center" as const },
-};
+  rowLabel: { fontSize: 15, fontWeight: "600" as const, color: theme.colors.ink[900] },
+  rowDescription: { fontSize: 12, color: theme.colors.ink[400], marginTop: 2 },
+  version: { fontSize: 12, color: theme.colors.ink[400], textAlign: "center" as const },
+});

@@ -10,9 +10,10 @@ import { FileSignature } from "lucide-react-native";
 
 import { fetchAgreement } from "../../lib/api";
 import { hasApiConfig } from "../../lib/env";
-import { theme } from "../../theme";
+import { useTheme } from "../../theme";
 
 export function AgreementReminder() {
+  const theme = useTheme();
   const [pending, setPending] = useState(false);
 
   useEffect(() => {
@@ -39,15 +40,15 @@ export function AgreementReminder() {
         flexDirection: "row",
         alignItems: "center",
         gap: 8,
-        backgroundColor: theme.colors.primary[50],
+        backgroundColor: theme.colors.leaf[50],
         borderBottomWidth: 1,
-        borderBottomColor: theme.colors.primary[100],
+        borderBottomColor: theme.colors.leaf[100],
         paddingHorizontal: 16,
         paddingVertical: 10,
       }}
     >
-      <FileSignature size={15} color={theme.colors.brandDark} strokeWidth={2.5} />
-      <Text style={{ flex: 1, fontSize: 13, color: theme.colors.brandDark }}>
+      <FileSignature size={15} color={theme.colors.leaf[900]} strokeWidth={2.5} />
+      <Text style={{ flex: 1, fontSize: 13, color: theme.colors.leaf[900] }}>
         <Text style={{ fontWeight: "700" }}>Your Merchant Agreement is ready to sign</Text>
         {" — review in Settings →"}
       </Text>

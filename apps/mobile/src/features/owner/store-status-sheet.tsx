@@ -15,7 +15,7 @@ import { Power } from "lucide-react-native";
 import { nextOpenLabel, type OpeningHours } from "@foodo/utils";
 
 import { getSupabase } from "../../lib/supabase";
-import { theme } from "../../theme";
+import { useTheme, type AppTheme } from "../../theme";
 
 const SUGGESTIONS = [
   "We're taking a short break — back soon!",
@@ -48,6 +48,8 @@ export function StoreStatusSheet({
   initialHistory: string[];
   onAcceptsOrdersChange: (next: boolean, closureMessage: string | null, history: string[]) => void;
 }) {
+  const theme = useTheme();
+  const styles = stylesFor(theme);
   const [message, setMessage] = useState(initialClosureMessage ?? "");
   const [history, setHistory] = useState<string[]>(initialHistory);
   const [saving, setSaving] = useState(false);
@@ -95,10 +97,10 @@ export function StoreStatusSheet({
   }
 
   const tone = effectiveOpen
-    ? { bg: theme.colors.viridian[100], fg: theme.colors.viridian[500] }
+    ? { bg: theme.colors.success[100], fg: theme.colors.success[700] }
     : scheduleClosed
-      ? { bg: theme.colors.dixie[100], fg: theme.colors.black[900] }
-      : { bg: theme.colors.cinnabar[100], fg: theme.colors.cinnabar[500] };
+      ? { bg: theme.colors.saffron[100], fg: theme.colors.ink[900] }
+      : { bg: theme.colors.pepper[100], fg: theme.colors.pepper[500] };
 
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
@@ -132,14 +134,14 @@ export function StoreStatusSheet({
           {acceptsOrders ? (
             <ActionButton
               label={saving ? "Closing…" : "Close store"}
-              color={theme.colors.cinnabar[500]}
+              color={theme.colors.pepper[500]}
               disabled={saving}
               onPress={() => void persist(false, message)}
             />
           ) : (
             <ActionButton
               label={saving ? "Opening…" : "Open store"}
-              color={theme.colors.viridian[500]}
+              color={theme.colors.success[500]}
               disabled={saving}
               onPress={() => void persist(true, "")}
             />
@@ -154,7 +156,7 @@ export function StoreStatusSheet({
                 multiline
                 maxLength={200}
                 placeholder="Shown to customers while you're closed (optional)"
-                placeholderTextColor={theme.colors.black[400]}
+                placeholderTextColor={theme.colors.ink[400]}
                 style={styles.input}
               />
             </View>
@@ -182,7 +184,7 @@ export function StoreStatusSheet({
             {!acceptsOrders && (
               <ActionButton
                 label={saving ? "Saving…" : "Save message"}
-                color={theme.colors.brand}
+                color={theme.colors.leaf[700]}
                 disabled={saving}
                 onPress={() => void persist(false, message)}
               />
@@ -207,6 +209,8 @@ function ActionButton({
   disabled?: boolean;
   onPress: () => void;
 }) {
+  const theme = useTheme();
+  const styles = stylesFor(theme);
   return (
     <Pressable
       onPress={onPress}
@@ -222,15 +226,17 @@ function ActionButton({
 }
 
 function MessageChip({ text, active, onPress }: { text: string; active: boolean; onPress: () => void }) {
+  const theme = useTheme();
+  const styles = stylesFor(theme);
   return (
     <Pressable
       onPress={onPress}
       style={[
         styles.chip,
-        active && { borderColor: theme.colors.primary[200], backgroundColor: theme.colors.primary[50] },
+        active && { borderColor: theme.colors.leaf[200], backgroundColor: theme.colors.leaf[50] },
       ]}
     >
-      <Text style={[styles.chipText, active && { color: theme.colors.brandDark }]}>
+      <Text style={[styles.chipText, active && { color: theme.colors.leaf[900] }]}>
         {active ? "✓ " : ""}
         {text}
       </Text>
@@ -238,10 +244,10 @@ function MessageChip({ text, active, onPress }: { text: string; active: boolean;
   );
 }
 
-const styles = {
+const stylesFor = (theme: AppTheme) => ({
   backdrop: { flex: 1, backgroundColor: "rgba(0,0,0,0.4)", justifyContent: "flex-end" as const },
   sheet: {
-    backgroundColor: theme.colors.white,
+    backgroundColor: theme.colors.surface,
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
     padding: 20,
@@ -253,7 +259,7 @@ const styles = {
     width: 36,
     height: 4,
     borderRadius: 2,
-    backgroundColor: theme.colors.black[200],
+    backgroundColor: theme.colors.ink[200],
     marginBottom: 2,
   },
   iconTile: {
@@ -263,41 +269,41 @@ const styles = {
     alignItems: "center" as const,
     justifyContent: "center" as const,
   },
-  title: { fontSize: 16, fontWeight: "700" as const, color: theme.colors.black[900] },
-  sub: { fontSize: 12, color: theme.colors.black[400], marginTop: 1 },
+  title: { fontSize: 16, fontWeight: "700" as const, color: theme.colors.ink[900] },
+  sub: { fontSize: 12, color: theme.colors.ink[400], marginTop: 1 },
   scheduleNote: {
     fontSize: 12,
     lineHeight: 17,
-    color: theme.colors.black[900],
-    backgroundColor: theme.colors.dixie[100],
+    color: theme.colors.ink[900],
+    backgroundColor: theme.colors.saffron[100],
     borderRadius: 10,
     paddingHorizontal: 12,
     paddingVertical: 8,
   },
   actionBtn: { borderRadius: 12, paddingVertical: 14, alignItems: "center" as const },
   actionText: { color: theme.colors.white, fontWeight: "700" as const, fontSize: 15 },
-  overline: { fontSize: 11, fontWeight: "700" as const, color: theme.colors.black[400], letterSpacing: 0.5 },
+  overline: { fontSize: 11, fontWeight: "700" as const, color: theme.colors.ink[400], letterSpacing: 0.5 },
   input: {
     borderWidth: 1,
-    borderColor: theme.colors.black[200],
+    borderColor: theme.colors.ink[200],
     borderRadius: 12,
     paddingHorizontal: 14,
     paddingVertical: 10,
     fontSize: 14,
     minHeight: 64,
     textAlignVertical: "top" as const,
-    color: theme.colors.black[900],
+    color: theme.colors.ink[900],
   },
-  chipHeading: { fontSize: 12, fontWeight: "600" as const, color: theme.colors.black[400] },
+  chipHeading: { fontSize: 12, fontWeight: "600" as const, color: theme.colors.ink[400] },
   chipWrap: { flexDirection: "row" as const, flexWrap: "wrap" as const, gap: 6 },
   chip: {
     borderWidth: 1,
-    borderColor: theme.colors.black[200],
+    borderColor: theme.colors.ink[200],
     borderRadius: 10,
     paddingHorizontal: 10,
     paddingVertical: 7,
     maxWidth: "100%" as const,
   },
-  chipText: { fontSize: 12, color: theme.colors.black[500] },
-  error: { fontSize: 12, color: theme.colors.cinnabar[500] },
-};
+  chipText: { fontSize: 12, color: theme.colors.ink[500] },
+  error: { fontSize: 12, color: theme.colors.pepper[500] },
+});

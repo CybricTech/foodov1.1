@@ -22,7 +22,7 @@ import { formatKobo } from "@foodo/utils";
 import type { MenuCategory } from "@foodo/database";
 
 import { getSupabase } from "../../lib/supabase";
-import { theme } from "../../theme";
+import { useTheme } from "../../theme";
 
 interface MenuItem {
   id: string;
@@ -42,6 +42,7 @@ interface MenuScreenProps {
 }
 
 export function MenuScreen({ restaurantId, accountName, onOpenAccount }: MenuScreenProps) {
+  const theme = useTheme();
   const supabase = getSupabase();
   const [loading, setLoading] = useState(true);
   const [categories, setCategories] = useState<MenuCategory[]>([]);
@@ -115,19 +116,19 @@ export function MenuScreen({ restaurantId, accountName, onOpenAccount }: MenuScr
   if (loading) {
     return (
       <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
-        <ActivityIndicator color={theme.colors.brand} size="large" />
+        <ActivityIndicator color={theme.colors.leaf[700]} size="large" />
       </View>
     );
   }
 
   return (
-    <View style={{ flex: 1, backgroundColor: theme.colors.black[50] }}>
+    <View style={{ flex: 1, backgroundColor: theme.colors.canvas }}>
       {/* Header */}
       <View
         style={{
-          backgroundColor: theme.colors.white,
+          backgroundColor: theme.colors.surface,
           borderBottomWidth: 1,
-          borderBottomColor: theme.colors.black[100],
+          borderBottomColor: theme.colors.ink[100],
           paddingHorizontal: 16,
           paddingTop: 12,
           paddingBottom: 12,
@@ -135,10 +136,10 @@ export function MenuScreen({ restaurantId, accountName, onOpenAccount }: MenuScr
       >
         <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start" }}>
           <View>
-            <Text style={{ fontSize: 19, fontWeight: "800", color: theme.colors.black[900] }}>
+            <Text style={{ fontSize: 19, fontWeight: "800", color: theme.colors.ink[900] }}>
               Menu
             </Text>
-            <Text style={{ fontSize: 12, color: theme.colors.black[400], marginTop: 2 }}>
+            <Text style={{ fontSize: 12, color: theme.colors.ink[400], marginTop: 2 }}>
               {availableCount} available · {unavailableCount} unavailable
             </Text>
           </View>
@@ -150,18 +151,18 @@ export function MenuScreen({ restaurantId, accountName, onOpenAccount }: MenuScr
                 paddingVertical: 8,
                 borderRadius: 10,
                 borderWidth: 1,
-                borderColor: theme.colors.black[200],
+                borderColor: theme.colors.ink[200],
                 opacity: pressed ? 0.7 : 1,
               })}
             >
-              <Text style={{ fontSize: 12, fontWeight: "700", color: theme.colors.black[500] }}>
+              <Text style={{ fontSize: 12, fontWeight: "700", color: theme.colors.ink[500] }}>
                 Account
               </Text>
             </Pressable>
           )}
         </View>
         {!!accountName && (
-          <Text style={{ fontSize: 11, color: theme.colors.black[400], marginTop: 4 }}>
+          <Text style={{ fontSize: 11, color: theme.colors.ink[400], marginTop: 4 }}>
             Signed in as {accountName}
           </Text>
         )}
@@ -172,9 +173,9 @@ export function MenuScreen({ restaurantId, accountName, onOpenAccount }: MenuScr
             marginTop: 12,
             flexDirection: "row",
             alignItems: "center",
-            backgroundColor: theme.colors.black[50],
+            backgroundColor: theme.colors.ink[50],
             borderWidth: 1,
-            borderColor: theme.colors.black[200],
+            borderColor: theme.colors.ink[200],
             borderRadius: 12,
             paddingHorizontal: 12,
           }}
@@ -183,12 +184,12 @@ export function MenuScreen({ restaurantId, accountName, onOpenAccount }: MenuScr
             value={search}
             onChangeText={setSearch}
             placeholder="Search menu items…"
-            placeholderTextColor={theme.colors.black[400]}
-            style={{ flex: 1, paddingVertical: 10, fontSize: 14, color: theme.colors.black[900] }}
+            placeholderTextColor={theme.colors.ink[400]}
+            style={{ flex: 1, paddingVertical: 10, fontSize: 14, color: theme.colors.ink[900] }}
           />
           {!!search && (
             <Pressable onPress={() => setSearch("")} hitSlop={8}>
-              <Text style={{ fontSize: 16, color: theme.colors.black[400] }}>✕</Text>
+              <Text style={{ fontSize: 16, color: theme.colors.ink[400] }}>✕</Text>
             </Pressable>
           )}
         </View>
@@ -224,13 +225,13 @@ export function MenuScreen({ restaurantId, accountName, onOpenAccount }: MenuScr
         contentContainerStyle={{ padding: 16 }}
         ListEmptyComponent={
           <View style={{ alignItems: "center", paddingVertical: 64 }}>
-            <Text style={{ fontSize: 14, fontWeight: "600", color: theme.colors.black[500] }}>
+            <Text style={{ fontSize: 14, fontWeight: "600", color: theme.colors.ink[500] }}>
               {search ? "No items match your search" : "No menu items yet"}
             </Text>
           </View>
         }
         ItemSeparatorComponent={() => (
-          <View style={{ height: 1, backgroundColor: theme.colors.black[100] }} />
+          <View style={{ height: 1, backgroundColor: theme.colors.ink[100] }} />
         )}
         renderItem={({ item }) => {
           const categoryName =
@@ -242,7 +243,7 @@ export function MenuScreen({ restaurantId, accountName, onOpenAccount }: MenuScr
                 alignItems: "center",
                 gap: 12,
                 paddingVertical: 12,
-                backgroundColor: theme.colors.white,
+                backgroundColor: theme.colors.surface,
                 opacity: item.is_available ? 1 : 0.6,
               }}
             >
@@ -254,20 +255,20 @@ export function MenuScreen({ restaurantId, accountName, onOpenAccount }: MenuScr
                       fontSize: 14,
                       fontWeight: "700",
                       color: item.is_available
-                        ? theme.colors.black[900]
-                        : theme.colors.black[400],
+                        ? theme.colors.ink[900]
+                        : theme.colors.ink[400],
                       flexShrink: 1,
                     }}
                   >
                     {item.name}
                   </Text>
                   {item.is_featured && (
-                    <Text style={{ fontSize: 12, color: theme.colors.gold }}>★</Text>
+                    <Text style={{ fontSize: 12, color: theme.colors.accent }}>★</Text>
                   )}
                   {!item.is_available && (
                     <View
                       style={{
-                        backgroundColor: theme.colors.cinnabar[100],
+                        backgroundColor: theme.colors.pepper[100],
                         borderRadius: 999,
                         paddingHorizontal: 6,
                         paddingVertical: 1,
@@ -277,7 +278,7 @@ export function MenuScreen({ restaurantId, accountName, onOpenAccount }: MenuScr
                         style={{
                           fontSize: 10,
                           fontWeight: "700",
-                          color: theme.colors.cinnabar[500],
+                          color: theme.colors.pepper[500],
                         }}
                       >
                         Unavailable
@@ -285,7 +286,7 @@ export function MenuScreen({ restaurantId, accountName, onOpenAccount }: MenuScr
                     </View>
                   )}
                 </View>
-                <Text style={{ fontSize: 12, color: theme.colors.black[500], marginTop: 2 }}>
+                <Text style={{ fontSize: 12, color: theme.colors.ink[500], marginTop: 2 }}>
                   {item.price_kobo === 0 ? "Multiple sizes" : formatKobo(item.price_kobo)}
                   {categoryName ? `  ·  ${categoryName}` : ""}
                 </Text>
@@ -294,7 +295,7 @@ export function MenuScreen({ restaurantId, accountName, onOpenAccount }: MenuScr
                 value={item.is_available}
                 disabled={toggling === item.id}
                 onValueChange={() => toggleAvailability(item.id, item.is_available)}
-                trackColor={{ false: theme.colors.black[200], true: theme.colors.viridian[500] }}
+                trackColor={{ false: theme.colors.ink[200], true: theme.colors.success[500] }}
                 thumbColor={theme.colors.white}
               />
             </View>
@@ -314,6 +315,7 @@ function Pill({
   active: boolean;
   onPress: () => void;
 }) {
+  const theme = useTheme();
   return (
     <Pressable
       onPress={onPress}
@@ -321,14 +323,14 @@ function Pill({
         paddingHorizontal: 14,
         paddingVertical: 7,
         borderRadius: 999,
-        backgroundColor: active ? theme.colors.brand : theme.colors.black[100],
+        backgroundColor: active ? theme.colors.brand : theme.colors.ink[100],
       }}
     >
       <Text
         style={{
           fontSize: 12,
           fontWeight: "700",
-          color: active ? "#fff" : theme.colors.black[500],
+          color: active ? "#fff" : theme.colors.ink[500],
         }}
       >
         {label}

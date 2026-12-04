@@ -8,7 +8,7 @@
 import { useState } from "react";
 import { Modal, Pressable, Text, TextInput, View } from "react-native";
 
-import { theme } from "../../theme";
+import { useTheme, type AppTheme } from "../../theme";
 
 interface RenameCategoryModalProps {
   initialName: string;
@@ -21,6 +21,8 @@ export function RenameCategoryModal({
   onClose,
   onSubmit,
 }: RenameCategoryModalProps) {
+  const theme = useTheme();
+  const styles = stylesFor(theme);
   const [value, setValue] = useState(initialName);
 
   return (
@@ -39,7 +41,7 @@ export function RenameCategoryModal({
               onChangeText={setValue}
               autoFocus
               selectTextOnFocus
-              placeholderTextColor={theme.colors.black[400]}
+              placeholderTextColor={theme.colors.ink[400]}
               style={styles.input}
             />
             <Pressable onPress={() => onSubmit(value)} style={styles.primaryBtn}>
@@ -52,14 +54,14 @@ export function RenameCategoryModal({
   );
 }
 
-const styles = {
+const stylesFor = (theme: AppTheme) => ({
   backdrop: {
     flex: 1,
     backgroundColor: "rgba(17,17,17,0.5)",
     justifyContent: "flex-end" as const,
   },
   sheet: {
-    backgroundColor: theme.colors.white,
+    backgroundColor: theme.colors.surface,
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
   },
@@ -70,18 +72,18 @@ const styles = {
     paddingHorizontal: 20,
     paddingVertical: 16,
     borderBottomWidth: 1,
-    borderBottomColor: theme.colors.black[100],
+    borderBottomColor: theme.colors.ink[100],
   },
-  title: { fontSize: 16, fontWeight: "800" as const, color: theme.colors.black[900] },
-  close: { fontSize: 16, color: theme.colors.black[400] },
+  title: { fontSize: 16, fontWeight: "800" as const, color: theme.colors.ink[900] },
+  close: { fontSize: 16, color: theme.colors.ink[400] },
   input: {
     borderWidth: 1,
-    borderColor: theme.colors.black[200],
+    borderColor: theme.colors.ink[200],
     borderRadius: 12,
     paddingHorizontal: 14,
     paddingVertical: 11,
     fontSize: 14,
-    color: theme.colors.black[900],
+    color: theme.colors.ink[900],
   },
   primaryBtn: {
     backgroundColor: theme.colors.brand,
@@ -90,4 +92,4 @@ const styles = {
     alignItems: "center" as const,
   },
   primaryBtnText: { fontSize: 15, fontWeight: "700" as const, color: theme.colors.white },
-};
+});

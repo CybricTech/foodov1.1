@@ -18,7 +18,7 @@ import {
 import type { Discount } from "@foodo/database";
 
 import { getSupabase } from "../../lib/supabase";
-import { theme } from "../../theme";
+import { useTheme, type AppTheme } from "../../theme";
 import { Field, Input, ErrorText } from "../settings/ui";
 
 function generateCode(): string {
@@ -36,6 +36,8 @@ interface DiscountFormProps {
 }
 
 export function DiscountForm({ restaurantId, discount, onClose, onSaved }: DiscountFormProps) {
+  const theme = useTheme();
+  const styles = stylesFor(theme);
   const supabase = getSupabase();
   const isEdit = !!discount;
 
@@ -145,7 +147,7 @@ export function DiscountForm({ restaurantId, discount, onClose, onSaved }: Disco
           <View style={styles.sheetHeader}>
             <Text style={styles.sheetTitle}>{isEdit ? "Edit offer" : "New offer"}</Text>
             <Pressable onPress={onClose} hitSlop={8}>
-              <Text style={{ fontSize: 16, color: theme.colors.black[400] }}>✕</Text>
+              <Text style={{ fontSize: 16, color: theme.colors.ink[400] }}>✕</Text>
             </Pressable>
           </View>
 
@@ -263,7 +265,7 @@ export function DiscountForm({ restaurantId, discount, onClose, onSaved }: Disco
                           styles.fulfillChip,
                           fulfillment === opt.value && {
                             borderColor: theme.colors.brand,
-                            backgroundColor: theme.colors.primary[50],
+                            backgroundColor: theme.colors.leaf[50],
                           },
                         ]}
                       >
@@ -274,7 +276,7 @@ export function DiscountForm({ restaurantId, discount, onClose, onSaved }: Disco
                             color:
                               fulfillment === opt.value
                                 ? theme.colors.brand
-                                : theme.colors.black[500],
+                                : theme.colors.ink[500],
                           }}
                         >
                           {opt.label}
@@ -343,19 +345,21 @@ function SegBtn({
   onPress: () => void;
   small?: boolean;
 }) {
+  const theme = useTheme();
+  const styles = stylesFor(theme);
   return (
     <Pressable
       onPress={onPress}
       style={[
         styles.seg,
-        active && { borderColor: theme.colors.brand, backgroundColor: theme.colors.primary[50] },
+        active && { borderColor: theme.colors.brand, backgroundColor: theme.colors.leaf[50] },
       ]}
     >
       <Text
         style={{
           fontSize: small ? 11 : 13,
           fontWeight: active ? "700" : "600",
-          color: active ? theme.colors.brand : theme.colors.black[500],
+          color: active ? theme.colors.brand : theme.colors.ink[500],
           textAlign: "center",
         }}
       >
@@ -365,10 +369,10 @@ function SegBtn({
   );
 }
 
-const styles = {
+const stylesFor = (theme: AppTheme) => ({
   backdrop: { flex: 1, backgroundColor: "rgba(17,17,17,0.5)", justifyContent: "flex-end" as const },
   sheet: {
-    backgroundColor: theme.colors.white,
+    backgroundColor: theme.colors.surface,
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
     maxHeight: "92%" as const,
@@ -381,13 +385,13 @@ const styles = {
     paddingHorizontal: 20,
     paddingVertical: 16,
     borderBottomWidth: 1,
-    borderBottomColor: theme.colors.black[100],
+    borderBottomColor: theme.colors.ink[100],
   },
-  sheetTitle: { fontSize: 16, fontWeight: "800" as const, color: theme.colors.black[900] },
+  sheetTitle: { fontSize: 16, fontWeight: "800" as const, color: theme.colors.ink[900] },
   seg: {
     flex: 1,
     borderWidth: 1,
-    borderColor: theme.colors.black[200],
+    borderColor: theme.colors.ink[200],
     borderRadius: 12,
     paddingVertical: 10,
     paddingHorizontal: 6,
@@ -401,10 +405,10 @@ const styles = {
     paddingHorizontal: 14,
     justifyContent: "center" as const,
   },
-  generateText: { fontSize: 13, fontWeight: "600" as const, color: theme.colors.brand },
+  generateText: { fontSize: 13, fontWeight: "600" as const, color: theme.colors.leaf[700] },
   fulfillChip: {
     borderWidth: 1,
-    borderColor: theme.colors.black[200],
+    borderColor: theme.colors.ink[200],
     borderRadius: 10,
     paddingVertical: 8,
     paddingHorizontal: 12,
@@ -412,8 +416,8 @@ const styles = {
   },
   note: {
     fontSize: 12,
-    color: theme.colors.black[500],
-    backgroundColor: theme.colors.black[50],
+    color: theme.colors.ink[500],
+    backgroundColor: theme.colors.ink[50],
     borderRadius: 12,
     paddingHorizontal: 14,
     paddingVertical: 10,
@@ -425,18 +429,18 @@ const styles = {
     paddingHorizontal: 20,
     paddingVertical: 14,
     borderTopWidth: 1,
-    borderTopColor: theme.colors.black[100],
-    backgroundColor: theme.colors.white,
+    borderTopColor: theme.colors.ink[100],
+    backgroundColor: theme.colors.surface,
   },
   cancelBtn: {
     flex: 1,
     borderWidth: 1,
-    borderColor: theme.colors.black[200],
+    borderColor: theme.colors.ink[200],
     borderRadius: 12,
     paddingVertical: 13,
     alignItems: "center" as const,
   },
-  cancelText: { fontSize: 14, fontWeight: "600" as const, color: theme.colors.black[500] },
+  cancelText: { fontSize: 14, fontWeight: "600" as const, color: theme.colors.ink[500] },
   saveBtn: {
     flex: 1,
     backgroundColor: theme.colors.brand,
@@ -445,4 +449,4 @@ const styles = {
     alignItems: "center" as const,
   },
   saveText: { fontSize: 14, fontWeight: "700" as const, color: theme.colors.white },
-};
+});
