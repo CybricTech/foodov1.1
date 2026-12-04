@@ -3,6 +3,7 @@ import { getDashboardUser } from "@/lib/supabase/cached-queries";
 import { redirect } from "next/navigation";
 import { resolveDeliveryCommissionPct } from "@foodo/utils";
 import { WalletClient } from "@/components/dashboard/wallet-client";
+import { nextPayoutRun } from "@/lib/wallet/payout-schedule";
 
 export const dynamic = "force-dynamic";
 
@@ -31,7 +32,7 @@ export default async function WalletPage() {
     { data: platformSettings },
     { data: restaurant },
     { data: wallet },
-    { count: processedOrderCount },
+    { data: payoutControls },
   ] = await Promise.all([
     // Activity tab: recent wallet transactions
     supabase
@@ -84,10 +85,18 @@ export default async function WalletPage() {
     // commission override (null = platform default)
     supabase
       .from("restaurants")
-      .select("logistics_default, delivery_commission_pct" as never)
+      .select(
+        "logistics_default, delivery_commission_pct, bank_account_name, bank_account_number, auto_payout_enabled" as never
+      )
       .eq("id", session.restaurantId)
       .single() as unknown as Promise<{
-        data: { logistics_default: string | null; delivery_commission_pct: number | null } | null;
+        data: {
+          logistics_default: string | null;
+          delivery_commission_pct: number | null;
+          bank_account_name: string | null;
+          bank_account_number: string | null;
+          auto_payout_enabled: boolean | null;
+        } | null;
       }>,
 
     // Authoritative pending balance — recomputed above over ALL orders.
@@ -97,14 +106,41 @@ export default async function WalletPage() {
       .eq("restaurant_id", session.restaurantId)
       .maybeSingle(),
 
-    // True lifetime count of billable (non-cancelled/pending) orders.
+    // Whether the payout engine is live (not off, not shadow) and its hold.
     serviceClient
-      .from("orders")
-      .select("id", { count: "exact", head: true })
-      .eq("restaurant_id", session.restaurantId)
-      .neq("status", "cancelled")
-      .neq("status", "pending"),
+      .from("platform_settings")
+      .select("auto_payout_enabled, auto_payout_shadow, settlement_hold_hours" as never)
+      .single() as unknown as Promise<{
+        data: {
+          auto_payout_enabled: boolean | null;
+          auto_payout_shadow: boolean | null;
+          settlement_hold_hours: number | null;
+        } | null;
+      }>,
   ]);
+
+  // A payout date is a promise, so show one only when this merchant really is
+  // paid automatically: engine on, out of shadow, merchant opted in, account saved.
+  const bankAccount = restaurant?.bank_account_number
+    ? {
+        name: restaurant.bank_account_name ?? null,
+        last4: restaurant.bank_account_number.slice(-4),
+      }
+    : null;
+  const now = Date.now();
+  const automatic =
+    payoutControls?.auto_payout_enabled === true &&
+    payoutControls.auto_payout_shadow === false &&
+    restaurant?.auto_payout_enabled === true &&
+    bankAccount !== null;
+  const nextRun = nextPayoutRun(now);
+  const schedule = automatic
+    ? {
+        nextRun,
+        followingRun: nextPayoutRun(nextRun),
+        holdHours: Number(payoutControls?.settlement_hold_hours ?? 24),
+      }
+    : null;
 
   // Resolve dispatch_type with same priority as admin settlement detail
   const normalizedOrders = (orders ?? []).map((o: Record<string, unknown>) => {
@@ -140,7 +176,9 @@ export default async function WalletPage() {
       settlements={settlements ?? []}
       orders={normalizedOrders}
       pendingBalanceKobo={wallet?.pending_balance_kobo ?? 0}
-      processedOrderCount={processedOrderCount ?? normalizedOrders.length}
+      bankAccount={bankAccount}
+      schedule={schedule}
+      now={now}
       platformSettings={{
         merchantChargePct: platformSettings?.merchant_charge_pct ?? 0.01,
         // Merchant-effective rate (their override, else the platform default) —

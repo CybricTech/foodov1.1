@@ -185,7 +185,7 @@ function BankAccountSection({ restaurantId, initialData }: {
   }
 
   return (
-    <Section title="Bank account">
+    <Section title="Bank account" id="bank-account">
       {saved?.bank_account_name ? (
         <div className="space-y-3">
           <div className="bg-ink-50 rounded-xl px-4 py-3">
@@ -2189,9 +2189,9 @@ function StaffManagementSection({ restaurantId: _restaurantId }: { restaurantId:
   );
 }
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+function Section({ title, id, children }: { title: string; id?: string; children: React.ReactNode }) {
   return (
-    <div className="bg-surface rounded-2xl border border-ink-100 overflow-hidden">
+    <div id={id} className="bg-surface rounded-2xl border border-ink-100 overflow-hidden scroll-mt-6">
       <div className="px-4 py-3 border-b border-ink-100">
         <h2 className="font-semibold text-ink-900 text-sm">{title}</h2>
       </div>

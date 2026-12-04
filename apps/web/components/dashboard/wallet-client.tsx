@@ -1,8 +1,32 @@
 "use client";
 
-import { useState, useMemo } from "react";
-import { formatKobo, computeOrderNet, computePendingPayoutBreakdown } from "@foodo/utils";
-import { Clock, X, ChevronRight, Hourglass } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import {
+  AlertCircle,
+  ArrowDownLeft,
+  ArrowUpRight,
+  CalendarClock,
+  Check,
+  ChevronRight,
+  Copy,
+  Download,
+  Landmark,
+  ReceiptText,
+  X,
+} from "lucide-react";
+import { cn } from "@foodo/ui";
+import {
+  formatKobo,
+  computeOrderNet,
+  computePendingPayoutBreakdown,
+  type PendingPayoutBreakdown,
+} from "@foodo/utils";
+import {
+  payoutDayLabel,
+  payoutDayShort,
+  splitPendingPayout,
+} from "@/lib/wallet/payout-schedule";
 
 /* ------------------------------------------------------------------ */
 /*  Types                                                               */
@@ -61,7 +85,7 @@ type OrderRow = {
   loyalty_redeemed?: boolean;
 };
 
-type ActiveTab = "activity" | "payouts";
+type Fees = { merchantChargePct: number; deliveryCommissionPct: number };
 
 interface WalletClientProps {
   restaurantId: string;
@@ -70,488 +94,639 @@ interface WalletClientProps {
   orders: OrderRow[];
   /** Authoritative pending payout, recomputed server-side over ALL orders. */
   pendingBalanceKobo: number;
-  /** True lifetime count of billable orders (not capped to the loaded list). */
-  processedOrderCount: number;
-  platformSettings: { merchantChargePct: number; deliveryCommissionPct: number };
+  /** Where payouts go; null when no account is saved yet. */
+  bankAccount: { name: string | null; last4: string } | null;
+  /** Set only when this merchant is paid automatically, so the date is a real promise. */
+  schedule: { nextRun: number; followingRun: number; holdHours: number } | null;
+  /** Server time, so dates read the same on server and client. */
+  now: number;
+  platformSettings: Fees;
 }
+
+const BANK_SETTINGS = "/dashboard/settings#bank-account";
 
 /* ------------------------------------------------------------------ */
 /*  Helpers                                                             */
 /* ------------------------------------------------------------------ */
 
-function formatDateGroup(dateStr: string): string {
-  const date = new Date(dateStr);
-  const now = new Date();
-  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  const yesterday = new Date(today);
-  yesterday.setDate(today.getDate() - 1);
-  const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
-  if (d.getTime() === today.getTime()) return "Today";
-  if (d.getTime() === yesterday.getTime()) return "Yesterday";
-  return date.toLocaleDateString("en-NG", { day: "numeric", month: "short", year: "numeric" });
+const LAGOS = "Africa/Lagos";
+
+function lagosDayKey(ms: number): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: LAGOS }).format(new Date(ms));
 }
 
-function groupByDate<T extends { created_at: string }>(items: T[]): Array<{ label: string; items: T[] }> {
-  const groups: Map<string, T[]> = new Map();
+/** "Today", "Yesterday" or "Wed 2 Dec". */
+function dayLabel(iso: string, now: number): string {
+  const ms = new Date(iso).getTime();
+  const key = lagosDayKey(ms);
+  if (key === lagosDayKey(now)) return "Today";
+  if (key === lagosDayKey(now - 86_400_000)) return "Yesterday";
+  return shortDate(iso);
+}
+
+/** "Thu 3 Dec", the way Home writes dates. */
+function shortDate(iso: string): string {
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: LAGOS,
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+  }).formatToParts(new Date(iso));
+  const get = (t: string) => parts.find((p) => p.type === t)?.value ?? "";
+  return `${get("weekday")} ${get("day")} ${get("month")}`;
+}
+
+function timeOf(iso: string): string {
+  return new Date(iso).toLocaleTimeString("en-GB", {
+    timeZone: LAGOS,
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true,
+  });
+}
+
+function groupBy<T>(items: T[], key: (t: T) => string): Array<{ label: string; items: T[] }> {
+  const groups = new Map<string, T[]>();
   for (const item of items) {
-    const label = formatDateGroup(item.created_at);
-    const existing = groups.get(label);
-    if (existing) existing.push(item);
-    else groups.set(label, [item]);
+    const k = key(item);
+    const list = groups.get(k);
+    if (list) list.push(item);
+    else groups.set(k, [item]);
   }
-  return Array.from(groups.entries()).map(([label, items]) => ({ label, items }));
+  return Array.from(groups, ([label, items]) => ({ label, items }));
 }
 
-function extractOrderNumber(description: string | null, fallback: string | null): string {
-  if (description) {
-    const match = description.match(/#([A-Z0-9-]+)/);
-    if (match) return `Order #${match[1]}`;
-  }
+function orderLabel(description: string | null, fallback: string | null): string {
+  const match = description?.match(/#([A-Z0-9-]+)/);
+  if (match) return `Order #${match[1]}`;
   if (fallback) return `Order #${fallback}`;
   return "Order";
 }
 
-function extractBankRef(bankRef: string | null, paystackRef: string | null): string | null {
-  return bankRef ?? paystackRef ?? null;
+/** A provider's reason as one sentence, with exactly one full stop. */
+function sentence(text: string): string {
+  return `${text.trim().replace(/[.\s]+$/, "")}.`;
 }
+
+function payoutReference(s: SettlementRow): string | null {
+  return s.bank_reference ?? s.monnify_disbursement_reference ?? s.paystack_transfer_ref ?? null;
+}
+
+function payoutDate(s: SettlementRow): string {
+  return s.paid_at ?? s.initiated_at ?? s.created_at;
+}
+
+/** Plain-language payout status. */
+const PAYOUT_STATUS: Record<string, { label: string; tone: string }> = {
+  paid: { label: "Paid", tone: "text-leaf-700" },
+  processing: { label: "On the way", tone: "text-saffron-700" },
+  pending: { label: "On the way", tone: "text-saffron-700" },
+  failed: { label: "Didn’t go through", tone: "text-pepper-600" },
+};
+
+/** Plain-language status for one order's earnings. */
+const EARNING_STATUS: Record<string, string> = {
+  pending: "On hold",
+  available: "In next payout",
+  settled: "Paid",
+};
 
 /* ------------------------------------------------------------------ */
 /*  Main component                                                      */
 /* ------------------------------------------------------------------ */
 
+type Entry =
+  | { kind: "payout"; at: string; payout: SettlementRow }
+  | { kind: "earning"; at: string; earning: TxnRow };
+
+type Filter = "all" | "orders" | "payouts";
+
 export function WalletClient({
-  restaurantId: _restaurantId,
   transactions,
   settlements,
   orders,
   pendingBalanceKobo,
-  processedOrderCount,
+  bankAccount,
+  schedule,
+  now,
   platformSettings,
 }: WalletClientProps) {
-  const [activeTab, setActiveTab] = useState<ActiveTab>("activity");
-  const [exporting, setExporting] = useState(false);
-  const [selectedSettlement, setSelectedSettlement] = useState<SettlementRow | null>(null);
-  const [showPendingDetail, setShowPendingDetail] = useState(false);
+  const [filter, setFilter] = useState<Filter>("all");
+  const [openPayout, setOpenPayout] = useState<SettlementRow | null>(null);
+  const [showPending, setShowPending] = useState(false);
 
-  const { merchantChargePct, deliveryCommissionPct } = platformSettings;
+  const fees = platformSettings;
 
-  // Monetary stats — all from a single source of truth:
-  //   • Pending ("Expected Payout") = the authoritative server-recomputed balance
-  //     over ALL of the merchant's orders (canonical dispatch-aware formula). Not
-  //     re-summed from the capped order list, so it never undercounts.
-  //   • Total Paid Out = Σ paid settlements (the actual cash transferred).
-  //   • Settled payout rows show the ACTUAL amount transferred, never re-derived —
-  //     history is frozen and always matches the admin's payout records.
-  const { totalWithdrawn, avgOrderNet } = useMemo(() => {
-    const fees = { merchantChargePct, deliveryCommissionPct };
-    let totalEarned = 0;
-    for (const o of orders) {
-      totalEarned += computeOrderNet(o, fees).net;
-    }
+  const paid = useMemo(() => settlements.filter((s) => s.status === "paid"), [settlements]);
+  const paidToDate = paid.reduce((sum, s) => sum + s.amount_kobo, 0);
+  const lastPaid = paid[0] ?? null;
+  const firstPaid = paid[paid.length - 1] ?? null;
 
-    const totalWithdrawn = settlements
-      .filter((s) => s.status === "paid")
-      .reduce((sum, s) => sum + s.amount_kobo, 0);
-
-    const avgOrderNet = orders.length > 0 ? Math.round(totalEarned / orders.length) : 0;
-    return { totalWithdrawn, avgOrderNet };
-  }, [orders, settlements, merchantChargePct, deliveryCommissionPct]);
-
-  const pendingBalance = pendingBalanceKobo;
-  const totalOrders = processedOrderCount;
-
-  // Pending payout — every billable order not yet attached to a settlement. The
-  // headline figure stays the authoritative server-recomputed balance; this
-  // breakdown itemises the loaded un-settled orders so the merchant sees, before
-  // they're paid, what they've earned and exactly what Foodo takes.
-  const pendingOrders = useMemo(
-    () => orders.filter((o) => !o.settlement_id),
-    [orders]
-  );
+  // Every billable order not yet attached to a payout. The headline stays the
+  // authoritative server balance; these itemise it.
+  const pendingOrders = useMemo(() => orders.filter((o) => !o.settlement_id), [orders]);
   const pendingBreakdown = useMemo(
-    () => computePendingPayoutBreakdown(pendingOrders, { merchantChargePct, deliveryCommissionPct }),
-    [pendingOrders, merchantChargePct, deliveryCommissionPct]
+    () => computePendingPayoutBreakdown(pendingOrders, fees),
+    [pendingOrders, fees],
   );
 
-  // Group orders by settlement_id for the detail modal
+  const split = useMemo(() => {
+    if (!schedule) return null;
+    return splitPendingPayout(
+      pendingOrders.map((o) => ({
+        createdAt: new Date(o.created_at).getTime(),
+        netKobo: computeOrderNet(o, fees).net,
+      })),
+      pendingBalanceKobo,
+      schedule.nextRun,
+      schedule.holdHours,
+    );
+  }, [schedule, pendingOrders, pendingBalanceKobo, fees]);
+
   const ordersBySettlement = useMemo(() => {
     const map: Record<string, OrderRow[]> = {};
     for (const o of orders) {
       if (!o.settlement_id) continue;
-      if (!map[o.settlement_id]) map[o.settlement_id] = [];
-      map[o.settlement_id].push(o);
+      (map[o.settlement_id] ??= []).push(o);
     }
-    for (const id of Object.keys(map)) {
-      map[id].sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+    for (const list of Object.values(map)) {
+      list.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
     }
     return map;
   }, [orders]);
 
-  const activityItems = transactions.filter((t) => t.type === "order_credit");
-  const activityGroups = groupByDate(activityItems);
-  const payoutGroups = groupByDate(settlements);
+  // One statement, newest first: money in from orders, money out to the bank.
+  const entries = useMemo<Entry[]>(() => {
+    const list: Entry[] = [
+      ...settlements.map((s) => ({ kind: "payout" as const, at: payoutDate(s), payout: s })),
+      ...transactions
+        .filter((t) => t.type === "order_credit")
+        .map((t) => ({ kind: "earning" as const, at: t.created_at, earning: t })),
+    ];
+    return list.sort((a, b) => new Date(b.at).getTime() - new Date(a.at).getTime());
+  }, [settlements, transactions]);
+  const shown = entries.filter(
+    (e) => filter === "all" || (filter === "orders" ? e.kind === "earning" : e.kind === "payout"),
+  );
 
-  async function handleExport() {
-    setExporting(true);
-    try {
-      const rows = [
-        ["Date", "Order", "Amount", "Status"],
-        ...activityItems.map((t) => [
-          new Date(t.created_at).toLocaleDateString("en-NG"),
-          extractOrderNumber(t.description, t.order_id),
-          (t.amount_kobo / 100).toFixed(2),
-          t.status,
-        ]),
-      ];
-      const csv = rows.map((r) => r.map((c) => `"${c}"`).join(",")).join("\n");
-      const blob = new Blob([csv], { type: "text/csv" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `wallet-activity-${Date.now()}.csv`;
-      a.click();
-      URL.revokeObjectURL(url);
-    } finally {
-      setExporting(false);
-    }
-  }
+  // Only the latest payout matters for the alert: a later success means it's sorted.
+  const latest = settlements[0];
+  const lastFailed = latest?.status === "failed" ? latest : null;
 
   return (
-    <div className="md:p-6 pb-24">
-      <style>{`
-        @keyframes walletFadeUp {
-          from { opacity: 0; transform: translateY(16px); }
-          to   { opacity: 1; transform: translateY(0); }
-        }
-        @keyframes blobFloat {
-          0%, 100% { transform: translate(0px, 0px) scale(1); }
-          50%       { transform: translate(-10px, -12px) scale(1.04); }
-        }
-        @keyframes blobFloat2 {
-          0%, 100% { transform: translate(0px, 0px) scale(1); }
-          50%       { transform: translate(8px, -8px) scale(1.06); }
-        }
-        @keyframes statFadeUp {
-          from { opacity: 0; transform: translateY(8px); }
-          to   { opacity: 1; transform: translateY(0); }
-        }
-      `}</style>
+    <div className="min-h-screen bg-canvas pb-28 md:pb-12">
+      <div className="mx-auto max-w-5xl px-4 md:px-8">
+        <header className="pt-5 pb-4 md:pt-8">
+          <h1 className="font-display text-[28px] font-extrabold leading-[34px] tracking-[-0.02em] text-ink-900 md:text-[34px] md:leading-10">
+            Wallet
+          </h1>
+        </header>
 
-      {/* Page label */}
-      <div className="px-4 md:px-0 pt-4 md:pt-0 mb-3">
-        <p className="text-xs font-semibold text-ink-400 uppercase tracking-widest">Wallet</p>
-      </div>
-
-      {/* Balance card — full-bleed on mobile, rounded on desktop */}
-      <div
-        className="mx-4 md:mx-0 mb-4 rounded-3xl overflow-hidden relative"
-        style={{
-          background: "linear-gradient(140deg, #0A3D2E 0%, #0D5C45 55%, #1F8A66 100%)",
-          animation: "walletFadeUp 0.45s cubic-bezier(0.22,1,0.36,1) both",
-        }}
-      >
-        {/* Decorative blobs */}
-        <div
-          className="absolute -top-12 -right-12 w-52 h-52 rounded-full pointer-events-none"
-          style={{ background: "rgba(255,255,255,0.06)", animation: "blobFloat 7s ease-in-out infinite" }}
-        />
-        <div
-          className="absolute -bottom-14 -right-8 w-60 h-60 rounded-full pointer-events-none"
-          style={{ background: "rgba(255,255,255,0.04)", animation: "blobFloat2 9s ease-in-out infinite" }}
-        />
-        <div
-          className="absolute top-1/2 -left-16 w-36 h-36 rounded-full pointer-events-none"
-          style={{ background: "rgba(255,255,255,0.03)", animation: "blobFloat 11s ease-in-out infinite reverse" }}
-        />
-
-        <div className="relative px-6 pt-8 pb-7">
-          {/* Label */}
-          <p className="text-[11px] font-semibold uppercase tracking-[0.15em] mb-3" style={{ color: "rgba(255,255,255,0.45)" }}>
-            Expected Payout
-          </p>
-
-          {/* Balance — hero */}
-          <p className="text-5xl font-black text-white tracking-tight leading-none">
-            {formatKobo(pendingBalance)}
-          </p>
-          <p className="text-xs mt-2.5" style={{ color: "rgba(255,255,255,0.38)" }}>
-            Earnings awaiting your next settlement
-          </p>
-
-          {/* Footer row */}
-          <div
-            className="mt-7 pt-4 flex items-center justify-between"
-            style={{ borderTop: "1px solid rgba(255,255,255,0.1)" }}
-          >
-            <div className="flex items-center gap-1.5">
-              <Clock className="w-3 h-3 flex-shrink-0" style={{ color: "rgba(255,255,255,0.35)" }} />
-              <span className="text-[11px]" style={{ color: "rgba(255,255,255,0.35)" }}>
-                {totalOrders.toLocaleString()} orders processed
-              </span>
-            </div>
-            <span className="text-[11px] font-semibold" style={{ color: "rgba(255,255,255,0.25)" }}>
-              Foodo
-            </span>
-          </div>
-        </div>
-      </div>
-
-      {/* Secondary stats — 3 equal columns */}
-      <div className="grid grid-cols-3 gap-2.5 px-4 md:px-0 mb-6">
-        {[
-          { label: "Total Paid Out", value: formatKobo(totalWithdrawn), sub: "Lifetime" },
-          { label: "Total Orders",   value: totalOrders.toLocaleString(), sub: "All time" },
-          { label: "Avg Order",      value: formatKobo(avgOrderNet),      sub: "Net per order" },
-        ].map(({ label, value, sub }, i) => (
-          <div
-            key={label}
-            className="bg-surface rounded-2xl border border-ink-100 px-3 py-3 text-center"
-            style={{ animation: `statFadeUp 0.35s cubic-bezier(0.22,1,0.36,1) ${0.1 + i * 0.06}s both` }}
-          >
-            <p className="text-[10px] font-semibold text-ink-400 uppercase tracking-wide leading-none mb-1.5 truncate">
-              {label}
-            </p>
-            <p className="text-sm font-extrabold text-ink-900 leading-none truncate">{value}</p>
-            <p className="text-[10px] text-ink-400 mt-1 truncate">{sub}</p>
-          </div>
-        ))}
-      </div>
-
-      {/* Tabs + content */}
-      <div className="px-4 md:px-0">
-        <div className="flex gap-1 bg-ink-100 rounded-xl p-1 w-fit mb-4">
-          {(["activity", "payouts"] as const).map((tab) => (
-            <button
-              key={tab}
-              onClick={() => setActiveTab(tab)}
-              className={`px-4 py-1.5 text-sm font-medium rounded-lg transition-colors capitalize ${
-                activeTab === tab
-                  ? "bg-surface text-ink-900 shadow-sm"
-                  : "text-ink-500 hover:text-ink-700"
-              }`}
-            >
-              {tab === "activity" ? "Activity" : "Payouts"}
-            </button>
-          ))}
-        </div>
-
-        {/* Activity tab */}
-        {activeTab === "activity" && (
-          <>
-            <div className="flex items-center justify-end mb-3">
-              <button
-                onClick={handleExport}
-                disabled={exporting}
-                className="text-sm text-leaf-500 border border-leaf-500 px-4 py-1.5 rounded-xl hover:bg-leaf-50 disabled:opacity-60 transition-colors font-medium"
-              >
-                {exporting ? "Exporting…" : "Export CSV"}
-              </button>
-            </div>
-            <div className="bg-surface rounded-2xl border border-ink-100 overflow-hidden">
-              {activityItems.length === 0 ? (
-                <p className="text-ink-400 text-sm text-center py-10">No earnings yet</p>
-              ) : (
-                <div>
-                  {activityGroups.map(({ label, items }) => (
-                    <div key={label}>
-                      <div className="px-4 py-2 bg-ink-50 border-b border-ink-100">
-                        <p className="text-xs font-semibold text-ink-400 uppercase tracking-wide">{label}</p>
-                      </div>
-                      <div className="divide-y divide-ink-100">
-                        {items.map((t) => <ActivityRow key={t.id} txn={t} />)}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          </>
-        )}
-
-        {/* Payouts tab — pending payout first, then settled history */}
-        {activeTab === "payouts" && (
-          <>
-            {pendingOrders.length > 0 && (
-              <button
-                onClick={() => setShowPendingDetail(true)}
-                className="w-full mb-3 flex items-center gap-3 px-4 py-3.5 text-left bg-surface rounded-2xl border border-saffron-200 hover:border-saffron-300 transition-colors"
-              >
-                <div className="w-9 h-9 rounded-full bg-saffron-100 flex items-center justify-center flex-shrink-0">
-                  <Hourglass size={16} className="text-saffron-600" />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm font-semibold text-ink-900">Pending payout</p>
-                  <p className="text-xs text-ink-400 mt-0.5">
-                    {pendingBreakdown.orderCount} order{pendingBreakdown.orderCount === 1 ? "" : "s"} awaiting settlement
-                  </p>
-                </div>
-                <div className="text-right flex-shrink-0 space-y-1">
-                  <p className="text-sm font-bold text-ink-900">{formatKobo(pendingBalance)}</p>
-                  <span className="inline-block text-xs font-medium px-2 py-0.5 rounded-full bg-saffron-100 text-saffron-600">
-                    Pending
-                  </span>
-                </div>
-                <ChevronRight size={16} className="text-ink-300 flex-shrink-0" />
-              </button>
-            )}
-            <div className="bg-surface rounded-2xl border border-ink-100 overflow-hidden">
-            {settlements.length === 0 ? (
-              <p className="text-ink-400 text-sm text-center py-10">No payouts yet</p>
+        <div className="grid gap-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] md:items-start md:gap-6">
+          <div className="grid gap-3 md:sticky md:top-6">
+            {!bankAccount ? (
+              <Alert
+                title="Add your bank account to get paid."
+                body="We send your money there once it’s saved."
+                action="Add bank account"
+              />
             ) : (
-              <div>
-                {payoutGroups.map(({ label, items }) => (
-                  <div key={label}>
-                    <div className="px-4 py-2 bg-ink-50 border-b border-ink-100">
-                      <p className="text-xs font-semibold text-ink-400 uppercase tracking-wide">{label}</p>
-                    </div>
-                    <div className="divide-y divide-ink-100">
-                      {items.map((s) => (
-                        <SettlementPayoutRow
-                          key={s.id}
-                          settlement={s}
-                          computedNet={s.amount_kobo}
-                          onClick={() => setSelectedSettlement(s)}
-                        />
-                      ))}
-                    </div>
-                  </div>
+              lastFailed && (
+                <Alert
+                  title={`Your payout on ${shortDate(payoutDate(lastFailed))} didn’t go through.`}
+                  body={
+                    lastFailed.failure_reason
+                      ? `${sentence(lastFailed.failure_reason)} We’ll try again with your next payout.`
+                      : "We’ll try again with your next payout."
+                  }
+                  action="Check bank details"
+                />
+              )
+            )}
+
+            <BalanceCard
+              balanceKobo={pendingBalanceKobo}
+              bankAccount={bankAccount}
+              schedule={schedule}
+              split={split}
+              now={now}
+            />
+
+            <QuickActions
+              onBreakdown={pendingOrders.length > 0 ? () => setShowPending(true) : undefined}
+              onExport={shown.length > 0 ? () => exportStatement(shown) : undefined}
+            />
+
+            <dl className="grid grid-cols-2 gap-3">
+              <Stat
+                label="Last payout"
+                value={lastPaid ? <Amount kobo={lastPaid.amount_kobo} /> : "—"}
+                hint={lastPaid ? `Paid ${shortDate(payoutDate(lastPaid))}` : "None yet"}
+              />
+              <Stat
+                label="Paid out so far"
+                value={<Amount kobo={paidToDate} />}
+                hint={firstPaid ? `Since ${shortDate(payoutDate(firstPaid)).replace(/^\w+ /, "")}` : "None yet"}
+              />
+            </dl>
+          </div>
+
+          <section aria-labelledby="statement-title">
+            <div className="mb-3 flex items-center justify-between gap-3">
+              <h2 id="statement-title" className="text-[17px] font-bold text-ink-900">
+                Transactions
+              </h2>
+              <div role="tablist" aria-label="Show" className="flex gap-1.5">
+                {(
+                  [
+                    ["all", "All"],
+                    ["orders", "Orders"],
+                    ["payouts", "Payouts"],
+                  ] as const
+                ).map(([key, label]) => (
+                  <button
+                    key={key}
+                    role="tab"
+                    aria-selected={filter === key}
+                    onClick={() => setFilter(key)}
+                    className={cn(
+                      "h-8 rounded-full px-3.5 text-[13px] font-semibold transition-colors cursor-pointer",
+                      filter === key
+                        ? "bg-ink-900 text-canvas"
+                        : "bg-surface text-ink-600 ring-1 ring-inset ring-ink-200 hover:bg-ink-50",
+                    )}
+                  >
+                    {label}
+                  </button>
                 ))}
               </div>
-            )}
             </div>
-          </>
+
+            <Statement entries={shown} now={now} bankAccount={bankAccount} onOpen={setOpenPayout} />
+          </section>
+        </div>
+      </div>
+
+      {openPayout && (
+        <PayoutSheet
+          settlement={openPayout}
+          orders={ordersBySettlement[openPayout.id] ?? []}
+          fees={fees}
+          bankAccount={bankAccount}
+          onClose={() => setOpenPayout(null)}
+        />
+      )}
+      {showPending && (
+        <PendingSheet
+          breakdown={pendingBreakdown}
+          balanceKobo={pendingBalanceKobo}
+          orders={pendingOrders}
+          fees={fees}
+          onClose={() => setShowPending(false)}
+        />
+      )}
+    </div>
+  );
+}
+
+/** Naira with the kobo set smaller, the way banking apps write a balance. */
+function Amount({ kobo, koboClassName = "text-[0.6em]" }: { kobo: number; koboClassName?: string }) {
+  const [whole, fraction] = formatKobo(kobo).split(".");
+  return (
+    <>
+      {whole}
+      {fraction && <span className={koboClassName}>.{fraction}</span>}
+    </>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/*  Balance                                                             */
+/* ------------------------------------------------------------------ */
+
+function BalanceCard({
+  balanceKobo,
+  bankAccount,
+  schedule,
+  split,
+  now,
+}: {
+  balanceKobo: number;
+  bankAccount: WalletClientProps["bankAccount"];
+  schedule: WalletClientProps["schedule"];
+  split: { nextKobo: number; laterKobo: number } | null;
+  now: number;
+}) {
+  // If everything is still in the hold, the next run pays nothing: lead with the one after.
+  const allHeld = split !== null && split.nextKobo === 0 && split.laterKobo > 0;
+  const showSplit = split !== null && split.nextKobo > 0 && split.laterKobo > 0;
+  const nextPct = showSplit ? Math.max(4, Math.round((split.nextKobo / balanceKobo) * 100)) : 100;
+
+  return (
+    <section
+      className="relative overflow-hidden rounded-3xl bg-brand p-5 text-on-brand shadow-[0_12px_32px_-12px_rgba(13,92,69,0.55)] md:p-6"
+      style={{
+        backgroundImage:
+          "radial-gradient(120% 90% at 100% 0%, rgba(255,255,255,0.16), transparent 55%), radial-gradient(80% 70% at 0% 100%, rgba(0,0,0,0.18), transparent 60%)",
+      }}
+    >
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="text-[14px] font-medium text-white/75">Outstanding payout</h2>
+        {bankAccount && (
+          <span className="flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-1 text-[12px] font-medium text-white/85">
+            <Landmark size={13} /> ••{bankAccount.last4}
+          </span>
         )}
       </div>
 
-      {selectedSettlement && (
-        <PayoutDetailModal
-          settlement={selectedSettlement}
-          computedNet={selectedSettlement.amount_kobo}
-          orders={ordersBySettlement[selectedSettlement.id] ?? []}
-          merchantChargePct={merchantChargePct}
-          deliveryCommissionPct={deliveryCommissionPct}
-          onClose={() => setSelectedSettlement(null)}
-        />
+      <p className="mt-2 font-display text-[42px] font-extrabold leading-[46px] tracking-[-0.025em] tabular-nums">
+        <Amount kobo={balanceKobo} koboClassName="text-[26px] tracking-normal text-white/80" />
+      </p>
+
+      {balanceKobo <= 0 ? (
+        <p className="mt-1 text-[14px] text-white/75">New sales will show up here.</p>
+      ) : schedule ? (
+        <p className="mt-1 flex items-center gap-1.5 text-[14px] font-medium text-white/90">
+          <CalendarClock size={16} />
+          Next payout {payoutDayLabel(allHeld ? schedule.followingRun : schedule.nextRun, now)}
+        </p>
+      ) : (
+        <p className="mt-1 text-[14px] text-white/75">Earned from paid orders, not yet sent to your bank.</p>
       )}
 
-      {showPendingDetail && (
-        <PendingPayoutModal
-          breakdown={pendingBreakdown}
-          netKobo={pendingBalance}
-          orders={pendingOrders}
-          merchantChargePct={merchantChargePct}
-          deliveryCommissionPct={deliveryCommissionPct}
-          onClose={() => setShowPendingDetail(false)}
-        />
+      {showSplit && schedule && (
+        <div className="mt-5">
+          <div className="flex h-1.5 overflow-hidden rounded-full bg-white/20" aria-hidden="true">
+            <span className="h-full rounded-full bg-white" style={{ width: `${nextPct}%` }} />
+          </div>
+          <dl className="mt-3 grid grid-cols-2 gap-3">
+            <div>
+              <dt className="flex items-center gap-1.5 text-[12px] text-white/70">
+                <span className="size-1.5 rounded-full bg-white" />
+                {payoutDayShort(schedule.nextRun, now)}
+              </dt>
+              <dd className="mt-0.5 text-[15px] font-semibold tabular-nums">
+                <Amount kobo={split.nextKobo} />
+              </dd>
+            </div>
+            <div>
+              <dt className="flex items-center gap-1.5 text-[12px] text-white/70">
+                <span className="size-1.5 rounded-full bg-white/40" />
+                {payoutDayShort(schedule.followingRun, now)}
+              </dt>
+              <dd className="mt-0.5 text-[15px] font-semibold tabular-nums">
+                <Amount kobo={split.laterKobo} />
+              </dd>
+            </div>
+          </dl>
+          <p className="mt-3 text-[12px] leading-snug text-white/65">
+            Orders join a payout once they’re {schedule.holdHours} hours old.
+          </p>
+        </div>
       )}
-    </div>
+    </section>
   );
 }
 
-/* ------------------------------------------------------------------ */
-/*  Row components                                                      */
-/* ------------------------------------------------------------------ */
-
-function ActivityRow({ txn }: { txn: TxnRow }) {
-  const orderLabel = extractOrderNumber(txn.description, txn.order_id);
-  const date = new Date(txn.created_at).toLocaleDateString("en-NG", {
-    day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit",
-  });
+function QuickActions({ onBreakdown, onExport }: { onBreakdown?: () => void; onExport?: () => void }) {
+  const actions = [
+    { label: "Breakdown", Icon: ReceiptText, onClick: onBreakdown },
+    { label: "Bank account", Icon: Landmark, href: BANK_SETTINGS },
+    { label: "Statement", Icon: Download, onClick: onExport },
+  ];
+  const tile =
+    "flex flex-col items-center gap-1.5 rounded-2xl bg-surface py-3 text-[13px] font-semibold text-ink-800 ring-1 ring-inset ring-ink-200/70 transition-colors";
+  const icon = (Icon: typeof Landmark) => (
+    <span className="flex size-10 items-center justify-center rounded-full bg-leaf-50 text-leaf-700">
+      <Icon size={19} />
+    </span>
+  );
   return (
-    <div className="flex items-center gap-3 px-4 py-3">
-      <div className="w-9 h-9 rounded-full bg-success-50 flex items-center justify-center flex-shrink-0">
-        <span className="text-success-600 text-sm font-bold">₦</span>
-      </div>
-      <div className="flex-1 min-w-0">
-        <p className="text-sm font-semibold text-ink-900">{orderLabel}</p>
-        <p className="text-xs text-ink-400 mt-0.5">{date}</p>
-      </div>
-      <div className="text-right flex-shrink-0 space-y-1">
-        <p className="text-sm font-bold text-success-600">+{formatKobo(txn.amount_kobo)}</p>
-        <TxnStatusBadge status={txn.status} />
+    <div className="grid grid-cols-3 gap-3">
+      {actions.map(({ label, Icon, onClick, href }) =>
+        href ? (
+          <Link key={label} href={href} className={cn(tile, "hover:bg-ink-25")}>
+            {icon(Icon)}
+            {label}
+          </Link>
+        ) : (
+          <button
+            key={label}
+            onClick={onClick}
+            disabled={!onClick}
+            className={cn(tile, "hover:bg-ink-25 cursor-pointer disabled:cursor-default disabled:opacity-45 disabled:hover:bg-surface")}
+          >
+            {icon(Icon)}
+            {label}
+          </button>
+        ),
+      )}
+    </div>
+  );
+}
+
+function Stat({ label, value, hint }: { label: string; value: React.ReactNode; hint: string }) {
+  return (
+    <div className="rounded-2xl bg-surface px-4 py-3 ring-1 ring-inset ring-ink-200/70">
+      <dt className="text-[13px] text-ink-500">{label}</dt>
+      <dd className="mt-0.5 truncate font-display text-[19px] font-bold tabular-nums text-ink-900">{value}</dd>
+      <dd className="text-[12px] text-ink-500">{hint}</dd>
+    </div>
+  );
+}
+
+function Alert({ title, body, action }: { title: string; body: string; action: string }) {
+  return (
+    <div role="alert" className="flex gap-3 rounded-2xl bg-pepper-50 px-4 py-3.5 ring-1 ring-inset ring-pepper-100">
+      <AlertCircle size={20} className="mt-0.5 flex-shrink-0 text-pepper-600" />
+      <div className="min-w-0 flex-1">
+        <p className="text-[15px] font-semibold text-ink-900">{title}</p>
+        <p className="mt-0.5 text-[13px] leading-snug text-ink-600">{body}</p>
+        <Link
+          href={BANK_SETTINGS}
+          className="mt-2 inline-flex items-center gap-0.5 text-[14px] font-semibold text-pepper-700 hover:underline underline-offset-4"
+        >
+          {action} <ChevronRight size={16} />
+        </Link>
       </div>
     </div>
   );
 }
 
-function SettlementPayoutRow({
-  settlement,
-  computedNet,
-  onClick,
-}: {
-  settlement: SettlementRow;
-  computedNet: number;
-  onClick?: () => void;
-}) {
-  const ref = extractBankRef(
-    settlement.bank_reference,
-    settlement.monnify_disbursement_reference ?? settlement.paystack_transfer_ref
-  );
-  const date = new Date(settlement.initiated_at || settlement.created_at).toLocaleDateString("en-NG", {
-    day: "numeric", month: "short", year: "numeric",
-  });
+/* ------------------------------------------------------------------ */
+/*  Statement                                                           */
+/* ------------------------------------------------------------------ */
 
+function Statement({
+  entries,
+  now,
+  bankAccount,
+  onOpen,
+}: {
+  entries: Entry[];
+  now: number;
+  bankAccount: WalletClientProps["bankAccount"];
+  onOpen: (s: SettlementRow) => void;
+}) {
+  if (entries.length === 0) {
+    return (
+      <div className="rounded-3xl border border-ink-200/70 bg-surface px-6 py-12 text-center">
+        <p className="text-[15px] font-semibold text-ink-900">Nothing here yet</p>
+        <p className="mt-1 text-[14px] text-ink-500">Paid orders and payouts will show up here.</p>
+      </div>
+    );
+  }
+  return (
+    <div className="grid gap-4">
+      {groupBy(entries, (e) => dayLabel(e.at, now)).map(({ label, items }) => (
+        <div key={label}>
+          <h3 className="mb-1.5 px-1 text-[13px] font-semibold text-ink-500">{label}</h3>
+          <ul className="overflow-hidden rounded-3xl border border-ink-200/70 bg-surface divide-y divide-ink-100">
+            {items.map((e) =>
+              e.kind === "payout" ? (
+                <li key={e.payout.id}>
+                  <PayoutRow payout={e.payout} bankAccount={bankAccount} onOpen={onOpen} />
+                </li>
+              ) : (
+                <li key={e.earning.id}>
+                  <EarningRow earning={e.earning} />
+                </li>
+              ),
+            )}
+          </ul>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function PayoutRow({
+  payout,
+  bankAccount,
+  onOpen,
+}: {
+  payout: SettlementRow;
+  bankAccount: WalletClientProps["bankAccount"];
+  onOpen: (s: SettlementRow) => void;
+}) {
+  const status = PAYOUT_STATUS[payout.status] ?? { label: payout.status, tone: "text-ink-500" };
   return (
     <button
-      onClick={onClick}
-      className="w-full flex items-center gap-3 px-4 py-3 text-left hover:bg-ink-25 transition-colors"
+      onClick={() => onOpen(payout)}
+      className="flex min-h-[64px] w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-ink-25 cursor-pointer"
     >
-      <div className="w-9 h-9 rounded-full bg-leaf-50 flex items-center justify-center flex-shrink-0">
-        <BankIcon />
-      </div>
-      <div className="flex-1 min-w-0">
-        <p className="text-sm font-semibold text-ink-900">Payout</p>
-        <p className="text-xs text-ink-400 mt-0.5">
-          {date}
-          {settlement.order_count ? ` · ${settlement.order_count} orders` : ""}
-          {settlement.period_date ? ` · ${settlement.period_date}` : ""}
-          {ref ? ` · ${ref}` : ""}
-        </p>
-        {settlement.failure_reason && (
-          <p className="text-xs text-pepper-500 mt-0.5">{settlement.failure_reason}</p>
+      <span
+        className={cn(
+          "flex size-10 flex-shrink-0 items-center justify-center rounded-full",
+          payout.status === "failed" ? "bg-pepper-50 text-pepper-600" : "bg-ink-50 text-ink-700",
         )}
-      </div>
-      <div className="text-right flex-shrink-0 space-y-1">
-        <p className="text-sm font-bold text-ink-900">-{formatKobo(computedNet)}</p>
-        <SettlementStatusBadge status={settlement.status} />
-      </div>
-      <ChevronRight size={16} className="text-ink-300 flex-shrink-0" />
+      >
+        <ArrowUpRight size={18} />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-[15px] font-semibold text-ink-900">
+          Payout to {bankAccount ? `••${bankAccount.last4}` : "your bank"}
+        </span>
+        <span className="block text-[13px] text-ink-500">
+          {payout.order_count} {payout.order_count === 1 ? "order" : "orders"}
+        </span>
+      </span>
+      <span className="text-right">
+        <span className="block text-[15px] font-bold tabular-nums text-ink-900">
+          <Amount kobo={payout.amount_kobo} koboClassName="text-[0.8em]" />
+        </span>
+        <span className={cn("block text-[12px] font-medium", payout.status === "paid" ? "text-ink-500" : status.tone)}>
+          {status.label}
+        </span>
+      </span>
+      <ChevronRight size={16} className="flex-shrink-0 text-ink-300" />
     </button>
   );
 }
 
-/* ------------------------------------------------------------------ */
-/*  Merchant-centric payout breakdown                                   */
-/* ------------------------------------------------------------------ */
+function EarningRow({ earning }: { earning: TxnRow }) {
+  return (
+    <div className="flex min-h-[64px] items-center gap-3 px-4 py-3">
+      <span className="flex size-10 flex-shrink-0 items-center justify-center rounded-full bg-leaf-50 text-leaf-700">
+        <ArrowDownLeft size={18} />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-[15px] font-semibold text-ink-900">
+          {orderLabel(earning.description, earning.order_id)}
+        </span>
+        <span className="block text-[13px] text-ink-500">{timeOf(earning.created_at)}</span>
+      </span>
+      <span className="text-right">
+        <span className="block text-[15px] font-bold tabular-nums text-leaf-700">
+          +<Amount kobo={earning.amount_kobo} koboClassName="text-[0.8em]" />
+        </span>
+        <span className="block text-[12px] font-medium text-ink-500">
+          {EARNING_STATUS[earning.status] ?? earning.status}
+        </span>
+      </span>
+      {/* Keeps amounts aligned with payout rows, which carry a chevron. */}
+      <span className="w-4 flex-shrink-0" aria-hidden="true" />
+    </div>
+  );
+}
 
-const IN_HOUSE_DISPATCH = new Set(["own_rider", "third_party"]);
+/** Download what's on screen as a CSV statement. */
+function exportStatement(entries: Entry[]) {
+  const rows = [
+    ["Date", "Type", "Description", "Amount (NGN)", "Status"],
+    ...entries.map((e) =>
+      e.kind === "payout"
+        ? [
+            new Date(e.at).toLocaleDateString("en-NG"),
+            "Payout",
+            `${e.payout.order_count} orders${payoutReference(e.payout) ? ` · ${payoutReference(e.payout)}` : ""}`,
+            (-e.payout.amount_kobo / 100).toFixed(2),
+            PAYOUT_STATUS[e.payout.status]?.label ?? e.payout.status,
+          ]
+        : [
+            new Date(e.at).toLocaleDateString("en-NG"),
+            "Order",
+            orderLabel(e.earning.description, e.earning.order_id),
+            (e.earning.amount_kobo / 100).toFixed(2),
+            EARNING_STATUS[e.earning.status] ?? e.earning.status,
+          ],
+    ),
+  ];
+  const csv = rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\n");
+  const url = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `foodo-statement-${new Date().toISOString().slice(0, 10)}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+/* ------------------------------------------------------------------ */
+/*  Breakdown                                                           */
+/* ------------------------------------------------------------------ */
 
 type PayoutBreakdown = {
-  /** Pre-discount food + VAT — the menu value of what was sold. */
+  /** Pre-discount food + VAT: the menu value of what was sold. */
   foodKobo: number;
-  /** Promos the merchant funded (code/automatic discounts). */
+  /** Promos the merchant funded. */
   discountKobo: number;
-  /** Loyalty rewards the merchant funded (free items / stamp-card rewards). */
+  /** Loyalty rewards the merchant funded. */
   loyaltyKobo: number;
   /** What the merchant keeps on deliveries their own team handled (after our cut). */
   ownDeliveryKobo: number;
   /** Payment-processing fee. */
   merchantChargeKobo: number;
-  /** Sum of per-order net — equals the payout when the order list is complete. */
+  /** Sum of per-order net: equals the payout when the order list is complete. */
   netKobo: number;
 };
 
 /**
- * Decompose a payout into the figures the MERCHANT cares about. Foodo-rider
- * (platform) delivery fees and our delivery commission are deliberately not
- * surfaced: for a platform delivery the fee is entirely ours, so it cancels out
- * of net and has no place in the merchant's payout. The remaining lines always
- * sum to net:  food − discount + in-house-delivery-kept − merchant charge.
+ * Decompose a payout into the figures the merchant cares about. Foodo-rider
+ * delivery fees and our delivery commission are left out: for a Foodo delivery
+ * the fee is entirely ours, so it cancels out of net. The lines always sum to
+ * net: food − promos − loyalty + own-delivery-kept − payment processing.
  */
-function computeMerchantBreakdown(
-  orders: OrderRow[],
-  settings: { merchantChargePct: number; deliveryCommissionPct: number }
-): PayoutBreakdown {
+function computeMerchantBreakdown(orders: OrderRow[], fees: Fees): PayoutBreakdown {
   const b: PayoutBreakdown = {
     foodKobo: 0,
     discountKobo: 0,
@@ -561,19 +736,13 @@ function computeMerchantBreakdown(
     netKobo: 0,
   };
   for (const o of orders) {
-    const n = computeOrderNet(o, settings);
+    const n = computeOrderNet(o, fees);
     const fee = o.delivery_fee_kobo ?? 0;
     const discount = o.discount_kobo ?? 0;
-    // gross = food_post + delivery_fee ⇒ post-discount food (+VAT) = gross − fee.
-    const foodPost = n.gross - fee;
-    b.foodKobo += foodPost + discount; // show the menu value…
-    // …then the reduction the merchant funded, split by source: a loyalty reward
-    // (loyalty_redeemed) vs a promo. Both are deducted from the payout the same
-    // way (via total_kobo); we just label them separately.
+    // gross = food_post + delivery_fee, so post-discount food (+VAT) = gross − fee.
+    b.foodKobo += n.gross - fee + discount;
     if (o.loyalty_redeemed) b.loyaltyKobo += discount;
     else b.discountKobo += discount;
-    // Anything that isn't a Foodo rider is delivery the merchant keeps, after
-    // our commission. Platform-rider fees are ours and excluded entirely.
     if (o.dispatch_type !== "platform_rider" && fee > 0) {
       b.ownDeliveryKobo += fee - n.deliveryCommission;
     }
@@ -583,7 +752,9 @@ function computeMerchantBreakdown(
   return b;
 }
 
-/** Plain-language label for how an order was fulfilled (no fees exposed). */
+const IN_HOUSE_DISPATCH = new Set(["own_rider", "third_party"]);
+
+/** How an order was fulfilled, in plain words. */
 function dispatchLabel(o: OrderRow): string {
   if (o.fulfillment_type === "pickup") return "Pickup";
   if (o.dispatch_type === "platform_rider") return "Foodo delivery";
@@ -591,411 +762,241 @@ function dispatchLabel(o: OrderRow): string {
   return "Delivery";
 }
 
-/** One line of the payout breakdown, with an optional plain-language hint. */
-function BreakdownRow({
-  label,
-  hint,
-  amountKobo,
-  negative,
-}: {
-  label: string;
-  hint?: string;
-  amountKobo: number;
-  negative?: boolean;
-}) {
+function Line({ label, amountKobo, minus }: { label: string; amountKobo: number; minus?: boolean }) {
   return (
-    <div className="flex justify-between items-start gap-3">
-      <div className="min-w-0">
-        <p className={negative ? "text-leaf-600" : "text-ink-700"}>
-          {negative ? "− " : ""}
-          {label}
-        </p>
-        {hint && <p className="text-[11px] leading-tight text-ink-400 mt-0.5">{hint}</p>}
-      </div>
-      <span
-        className={
-          negative
-            ? "tabular-nums text-leaf-600 flex-shrink-0"
-            : "tabular-nums font-medium text-ink-700 flex-shrink-0"
-        }
-      >
-        {negative ? `(${formatKobo(amountKobo)})` : formatKobo(amountKobo)}
+    <div className="flex items-baseline justify-between gap-3 py-1.5 text-[14px]">
+      <span className="text-ink-700">{label}</span>
+      <span className="tabular-nums text-ink-900">
+        {minus ? "− " : ""}
+        {formatKobo(amountKobo)}
       </span>
     </div>
   );
 }
 
+function Total({ label, amountKobo }: { label: string; amountKobo: number }) {
+  return (
+    <div className="mt-1.5 flex items-baseline justify-between gap-3 border-t border-ink-200 pt-2.5 text-[15px] font-bold text-ink-900">
+      <span>{label}</span>
+      <span className="tabular-nums">{formatKobo(amountKobo)}</span>
+    </div>
+  );
+}
+
 /* ------------------------------------------------------------------ */
-/*  Payout Detail Modal                                                 */
+/*  Sheets                                                              */
 /* ------------------------------------------------------------------ */
 
-function PayoutDetailModal({
+function Sheet({
+  title,
+  subtitle,
+  onClose,
+  children,
+}: {
+  title: string;
+  subtitle?: string;
+  onClose: () => void;
+  children: React.ReactNode;
+}) {
+  // Escape closes, like every other sheet in the dashboard.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-end justify-center bg-scrim/40 backdrop-blur-sm md:items-center"
+      onClick={onClose}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
+        onClick={(e) => e.stopPropagation()}
+        className="flex max-h-[88dvh] w-full flex-col rounded-t-3xl bg-elevated shadow-overlay md:max-w-lg md:rounded-3xl"
+      >
+        <header className="flex items-start justify-between gap-3 px-5 pt-5 pb-3">
+          <div className="min-w-0">
+            <h2 className="font-display text-xl font-bold text-ink-900">{title}</h2>
+            {subtitle && <p className="mt-0.5 text-[14px] text-ink-500">{subtitle}</p>}
+          </div>
+          <button
+            onClick={onClose}
+            aria-label="Close"
+            className="flex size-9 flex-shrink-0 items-center justify-center rounded-full bg-ink-50 text-ink-500 hover:bg-ink-100 cursor-pointer"
+          >
+            <X size={18} />
+          </button>
+        </header>
+        <div className="overflow-y-auto px-5 pb-8">{children}</div>
+      </div>
+    </div>
+  );
+}
+
+function OrderLines({ title, orders, fees }: { title: string; orders: OrderRow[]; fees: Fees }) {
+  return (
+    <div className="mt-6">
+      <h3 className="mb-1 text-[13px] font-semibold text-ink-500">{title}</h3>
+      {orders.length === 0 ? (
+        <p className="text-[14px] text-ink-500">Orders from older payouts aren’t listed here.</p>
+      ) : (
+        <ul className="divide-y divide-ink-100">
+          {orders.map((o) => (
+            <li key={o.id} className="flex items-center justify-between gap-3 py-2.5">
+              <span className="min-w-0">
+                <span className="block text-[14px] font-semibold text-ink-900">#{o.order_number}</span>
+                <span className="block text-[12px] text-ink-500">
+                  {shortDate(o.created_at)}, {timeOf(o.created_at)} · {dispatchLabel(o)}
+                </span>
+              </span>
+              <span className="text-[14px] font-semibold tabular-nums text-ink-900">
+                {formatKobo(computeOrderNet(o, fees).net)}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+function CopyReference({ value }: { value: string }) {
+  const [copied, setCopied] = useState(false);
+  return (
+    <div className="mt-4 flex items-center justify-between gap-3 rounded-2xl bg-ink-50 px-4 py-3">
+      <span className="min-w-0">
+        <span className="block text-[12px] text-ink-500">Bank reference</span>
+        <span className="block truncate font-mono text-[13px] text-ink-900">{value}</span>
+      </span>
+      <button
+        onClick={() => {
+          void navigator.clipboard?.writeText(value).then(() => {
+            setCopied(true);
+            setTimeout(() => setCopied(false), 1600);
+          });
+        }}
+        aria-label="Copy bank reference"
+        className="flex size-9 flex-shrink-0 items-center justify-center rounded-full text-ink-600 ring-1 ring-inset ring-ink-200 transition-colors hover:bg-surface cursor-pointer"
+      >
+        {copied ? <Check size={16} className="text-leaf-700" /> : <Copy size={16} />}
+      </button>
+    </div>
+  );
+}
+
+function PayoutSheet({
   settlement,
-  computedNet,
   orders,
-  merchantChargePct,
-  deliveryCommissionPct,
+  fees,
+  bankAccount,
   onClose,
 }: {
   settlement: SettlementRow;
-  computedNet: number;
   orders: OrderRow[];
-  merchantChargePct: number;
-  deliveryCommissionPct: number;
+  fees: Fees;
+  bankAccount: WalletClientProps["bankAccount"];
   onClose: () => void;
 }) {
-  // Merchant-centric breakdown derived from this payout's orders. We only show
-  // it when every order for the payout is loaded AND the derived net matches the
-  // amount actually paid — so the itemised lines always sum to the figure shown.
-  const breakdown = computeMerchantBreakdown(orders, {
-    merchantChargePct,
-    deliveryCommissionPct,
-  });
-  const ordersComplete = orders.length > 0 && orders.length === settlement.order_count;
-  const showBreakdown = ordersComplete && breakdown.netKobo === computedNet;
-
-  const dateLabel = new Date(settlement.created_at).toLocaleDateString("en-NG", {
-    weekday: "short", day: "numeric", month: "short", year: "numeric",
-  });
+  const status = PAYOUT_STATUS[settlement.status] ?? { label: settlement.status, tone: "text-ink-500" };
+  // Itemise only when every order is loaded and the lines add up to what was
+  // actually paid, so the breakdown can never disagree with the payout.
+  const b = computeMerchantBreakdown(orders, fees);
+  const showBreakdown =
+    orders.length > 0 && orders.length === settlement.order_count && b.netKobo === settlement.amount_kobo;
+  const reference = payoutReference(settlement);
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-end md:items-center justify-center bg-black/40 backdrop-blur-sm"
-      onClick={onClose}
-    >
-      <div
-        className="bg-surface rounded-t-2xl md:rounded-2xl border border-ink-200 w-full md:max-w-lg md:mx-4 max-h-[85vh] flex flex-col shadow-xl"
-        onClick={(e) => e.stopPropagation()}
-      >
-        {/* Header */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-ink-100 flex-shrink-0">
-          <div>
-            <h3 className="font-bold text-ink-900">Payout Details</h3>
-            <p className="text-xs text-ink-400 mt-0.5">{dateLabel}</p>
-          </div>
-          <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-ink-100 transition-colors">
-            <X size={18} className="text-ink-400" />
-          </button>
+    <Sheet title="Payout" subtitle={shortDate(payoutDate(settlement))} onClose={onClose}>
+      <p className="font-display text-[34px] font-extrabold leading-10 tracking-[-0.02em] text-ink-900 tabular-nums">
+        {formatKobo(settlement.amount_kobo)}
+      </p>
+      <p className={cn("mt-1 text-[14px] font-semibold", status.tone)}>
+        {status.label}
+        {settlement.status === "paid" && bankAccount && (
+          <span className="font-normal text-ink-500"> · into ••{bankAccount.last4}</span>
+        )}
+      </p>
+
+      {settlement.status === "failed" && (
+        <p className="mt-3 rounded-2xl bg-pepper-50 px-4 py-3 text-[13px] leading-snug text-ink-700">
+          {settlement.failure_reason ? `${sentence(settlement.failure_reason)} ` : ""}
+          These orders will be paid with your next payout.
+        </p>
+      )}
+
+      {showBreakdown && (
+        <div className="mt-5 rounded-2xl bg-ink-50 px-4 py-2.5">
+          <Line label="Your food sales" amountKobo={b.foodKobo} />
+          {b.discountKobo > 0 && <Line label="Promos you ran" amountKobo={b.discountKobo} minus />}
+          {b.loyaltyKobo > 0 && <Line label="Loyalty rewards" amountKobo={b.loyaltyKobo} minus />}
+          {b.ownDeliveryKobo > 0 && <Line label="Delivery by your riders" amountKobo={b.ownDeliveryKobo} />}
+          <Line label="Payment processing" amountKobo={b.merchantChargeKobo} minus />
+          <Total label="Paid to you" amountKobo={settlement.amount_kobo} />
         </div>
+      )}
 
-        {/* Scrollable body */}
-        <div className="overflow-y-auto px-5 py-4 space-y-5">
-          {/* Amount + status */}
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-xs text-ink-400">Net Payout</p>
-              <p className="text-2xl font-extrabold text-ink-900">{formatKobo(computedNet)}</p>
-            </div>
-            <SettlementStatusBadge status={settlement.status} />
-          </div>
+      {reference && <CopyReference value={reference} />}
 
-          {/* Breakdown — what made up this payout, merchant's view */}
-          {showBreakdown && (
-            <div className="bg-ink-50 rounded-xl px-4 py-3 space-y-2.5 text-sm">
-              <BreakdownRow
-                label="Food sales"
-                hint={breakdown.discountKobo > 0 ? "Your menu items, before promos" : "Your menu items"}
-                amountKobo={breakdown.foodKobo}
-              />
-              {breakdown.discountKobo > 0 && (
-                <BreakdownRow
-                  label="Promo discount"
-                  hint="Promotions you ran"
-                  amountKobo={breakdown.discountKobo}
-                  negative
-                />
-              )}
-              {breakdown.loyaltyKobo > 0 && (
-                <BreakdownRow
-                  label="Loyalty rewards"
-                  hint="Free items / rewards you funded"
-                  amountKobo={breakdown.loyaltyKobo}
-                  negative
-                />
-              )}
-              {breakdown.ownDeliveryKobo > 0 && (
-                <BreakdownRow
-                  label="Delivery (your riders)"
-                  hint="Delivery you earned on orders your team handled"
-                  amountKobo={breakdown.ownDeliveryKobo}
-                />
-              )}
-              <BreakdownRow
-                label="Merchant charge"
-                hint="Payment processing fee"
-                amountKobo={breakdown.merchantChargeKobo}
-                negative
-              />
-              <div className="border-t border-ink-200 pt-2 flex justify-between font-bold text-ink-900">
-                <span>= Net Payout</span>
-                <span className="tabular-nums">{formatKobo(computedNet)}</span>
-              </div>
-            </div>
-          )}
-
-          {/* Reference */}
-          {(settlement.bank_reference || settlement.monnify_disbursement_reference || settlement.paystack_transfer_ref) && (
-            <div className="text-sm text-ink-500">
-              Ref: <span className="font-medium text-ink-700">{settlement.bank_reference ?? settlement.monnify_disbursement_reference ?? settlement.paystack_transfer_ref}</span>
-            </div>
-          )}
-
-          {/* Orders list */}
-          <div>
-            <p className="text-xs font-semibold text-ink-400 uppercase tracking-wide mb-2">
-              Orders in this payout ({orders.length})
-            </p>
-            {orders.length === 0 ? (
-              <p className="text-sm text-ink-400">No order details available.</p>
-            ) : (
-              <div className="space-y-2">
-                {orders.map((o) => {
-                  const { net: oNet } = computeOrderNet(o, {
-                    merchantChargePct,
-                    deliveryCommissionPct,
-                  });
-                  return (
-                    <div
-                      key={o.id}
-                      className="flex items-center justify-between bg-surface border border-ink-100 rounded-xl px-3 py-2.5"
-                    >
-                      <div className="min-w-0">
-                        <p className="text-sm font-semibold text-ink-900">{o.order_number}</p>
-                        <p className="text-xs text-ink-400">
-                          {new Date(o.created_at).toLocaleDateString("en-NG", {
-                            day: "numeric", month: "short",
-                            hour: "2-digit", minute: "2-digit",
-                          })}
-                          {" · "}
-                          {dispatchLabel(o)}
-                        </p>
-                      </div>
-                      <div className="text-right flex-shrink-0">
-                        <p className="text-sm font-bold text-ink-900">{formatKobo(oNet)}</p>
-                        <p className="text-[10px] text-ink-400">you earned</p>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-        </div>
-      </div>
-    </div>
+      <OrderLines
+        title={`${settlement.order_count} ${settlement.order_count === 1 ? "order" : "orders"} in this payout`}
+        orders={orders}
+        fees={fees}
+      />
+    </Sheet>
   );
 }
 
-/* ------------------------------------------------------------------ */
-/*  Pending Payout Modal — what the merchant has earned but not yet     */
-/*  been paid, with Foodo's cut shown explicitly.                     */
-/* ------------------------------------------------------------------ */
-
-function PendingPayoutModal({
+function PendingSheet({
   breakdown,
-  netKobo,
+  balanceKobo,
   orders,
-  merchantChargePct,
-  deliveryCommissionPct,
+  fees,
   onClose,
 }: {
-  breakdown: import("@foodo/utils").PendingPayoutBreakdown;
-  netKobo: number;
+  breakdown: PendingPayoutBreakdown;
+  balanceKobo: number;
   orders: OrderRow[];
-  merchantChargePct: number;
-  deliveryCommissionPct: number;
+  fees: Fees;
   onClose: () => void;
 }) {
-  // The headline uses the authoritative server balance; the itemised lines come
-  // from the loaded un-settled orders. They match unless the order list was
-  // capped, so we only show the "= Expected payout" reconcile line when they do.
-  const reconciles = breakdown.netKobo === netKobo;
+  // The headline is the authoritative balance; the lines come from the loaded
+  // orders. Show the total line only when they agree.
+  const reconciles = breakdown.netKobo === balanceKobo;
+  const cut =
+    breakdown.platformRiderFeesKobo + breakdown.deliveryCommissionKobo + breakdown.merchantChargeKobo;
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-end md:items-center justify-center bg-black/40 backdrop-blur-sm"
-      onClick={onClose}
+    <Sheet
+      title="How it adds up"
+      subtitle={`${breakdown.orderCount} ${breakdown.orderCount === 1 ? "order" : "orders"} not paid yet`}
+      onClose={onClose}
     >
-      <div
-        className="bg-surface rounded-t-2xl md:rounded-2xl border border-ink-200 w-full md:max-w-lg md:mx-4 max-h-[85vh] flex flex-col shadow-xl"
-        onClick={(e) => e.stopPropagation()}
-      >
-        {/* Header */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-ink-100 flex-shrink-0">
-          <div>
-            <h3 className="font-bold text-ink-900">Pending Payout</h3>
-            <p className="text-xs text-ink-400 mt-0.5">
-              {breakdown.orderCount} order{breakdown.orderCount === 1 ? "" : "s"} awaiting settlement
-            </p>
-          </div>
-          <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-ink-100 transition-colors">
-            <X size={18} className="text-ink-400" />
-          </button>
-        </div>
+      <div className="rounded-2xl bg-ink-50 px-4 py-2.5">
+        <Line label="Your food sales" amountKobo={breakdown.foodKobo} />
+        {breakdown.deliveryFeesKobo > 0 && <Line label="Delivery fees paid by customers" amountKobo={breakdown.deliveryFeesKobo} />}
 
-        {/* Scrollable body */}
-        <div className="overflow-y-auto px-5 py-4 space-y-5">
-          {/* Amount + status */}
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-xs text-ink-400">Expected Payout</p>
-              <p className="text-2xl font-extrabold text-ink-900">{formatKobo(netKobo)}</p>
-            </div>
-            <span className="inline-block text-xs font-medium px-2 py-0.5 rounded-full bg-saffron-100 text-saffron-600">
-              Pending
-            </span>
-          </div>
+        <p className="mt-2 border-t border-ink-200 pt-2.5 text-[13px] font-semibold text-ink-500">
+          Foodo’s cut · {formatKobo(cut)}
+        </p>
+        {breakdown.platformRiderFeesKobo > 0 && (
+          <Line
+            label={`Foodo riders · ${breakdown.platformRiderCount} ${breakdown.platformRiderCount === 1 ? "delivery" : "deliveries"}`}
+            amountKobo={breakdown.platformRiderFeesKobo}
+            minus
+          />
+        )}
+        {breakdown.deliveryCommissionKobo > 0 && (
+          <Line label="Commission on your deliveries" amountKobo={breakdown.deliveryCommissionKobo} minus />
+        )}
+        <Line label="Payment processing" amountKobo={breakdown.merchantChargeKobo} minus />
 
-          {/* Breakdown — what you earned, then what Foodo takes */}
-          <div className="bg-ink-50 rounded-xl px-4 py-3 space-y-2.5 text-sm">
-            <BreakdownRow
-              label="Food sales"
-              hint="Your menu items, after any promos"
-              amountKobo={breakdown.foodKobo}
-            />
-            {breakdown.deliveryFeesKobo > 0 && (
-              <BreakdownRow
-                label="Delivery fees collected"
-                hint="Across all your delivery orders"
-                amountKobo={breakdown.deliveryFeesKobo}
-              />
-            )}
-
-            <div className="border-t border-ink-200 pt-2.5 space-y-2.5">
-              <p className="text-[11px] font-semibold text-ink-400 uppercase tracking-wide">
-                Foodo&rsquo;s cut
-              </p>
-              {breakdown.platformRiderFeesKobo > 0 && (
-                <BreakdownRow
-                  label={`Deliveries we handled · ${breakdown.platformRiderCount} ${breakdown.platformRiderCount === 1 ? "ride" : "rides"}`}
-                  hint="Orders our riders delivered for you"
-                  amountKobo={breakdown.platformRiderFeesKobo}
-                  negative
-                />
-              )}
-              {breakdown.deliveryCommissionKobo > 0 && (
-                <BreakdownRow
-                  label="Delivery commission"
-                  hint="Our share of deliveries your team handled"
-                  amountKobo={breakdown.deliveryCommissionKobo}
-                  negative
-                />
-              )}
-              <BreakdownRow
-                label="Merchant charge"
-                hint="Payment processing fee"
-                amountKobo={breakdown.merchantChargeKobo}
-                negative
-              />
-            </div>
-
-            {reconciles && (
-              <div className="border-t border-ink-200 pt-2 flex justify-between font-bold text-ink-900">
-                <span>= Expected Payout</span>
-                <span className="tabular-nums">{formatKobo(netKobo)}</span>
-              </div>
-            )}
-          </div>
-
-          {/* Orders list */}
-          <div>
-            <p className="text-xs font-semibold text-ink-400 uppercase tracking-wide mb-2">
-              Orders awaiting payout ({orders.length})
-            </p>
-            {orders.length === 0 ? (
-              <p className="text-sm text-ink-400">No order details available.</p>
-            ) : (
-              <div className="space-y-2">
-                {orders.map((o) => {
-                  const { net: oNet } = computeOrderNet(o, { merchantChargePct, deliveryCommissionPct });
-                  return (
-                    <div
-                      key={o.id}
-                      className="flex items-center justify-between bg-surface border border-ink-100 rounded-xl px-3 py-2.5"
-                    >
-                      <div className="min-w-0">
-                        <p className="text-sm font-semibold text-ink-900">{o.order_number}</p>
-                        <p className="text-xs text-ink-400">
-                          {new Date(o.created_at).toLocaleDateString("en-NG", {
-                            day: "numeric", month: "short",
-                            hour: "2-digit", minute: "2-digit",
-                          })}
-                          {" · "}
-                          {dispatchLabel(o)}
-                        </p>
-                      </div>
-                      <div className="text-right flex-shrink-0">
-                        <p className="text-sm font-bold text-ink-900">{formatKobo(oNet)}</p>
-                        <p className="text-[10px] text-ink-400">you earn</p>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-        </div>
+        {reconciles && <Total label="On its way to you" amountKobo={balanceKobo} />}
       </div>
-    </div>
-  );
-}
 
-/* ------------------------------------------------------------------ */
-/*  Sub-components                                                      */
-/* ------------------------------------------------------------------ */
-
-function TxnStatusBadge({ status }: { status: string }) {
-  const styles: Record<string, string> = {
-    pending: "bg-saffron-100 text-saffron-600",
-    available: "bg-success-100 text-success-600",
-    settled: "bg-ink-100 text-ink-400",
-  };
-  const labels: Record<string, string> = { pending: "Pending", available: "Available", settled: "Paid" };
-  return (
-    <span className={`inline-block text-xs font-medium px-2 py-0.5 rounded-full ${styles[status] ?? "bg-ink-100 text-ink-400"}`}>
-      {labels[status] ?? status}
-    </span>
-  );
-}
-
-function SettlementStatusBadge({ status }: { status: string }) {
-  const styles: Record<string, string> = {
-    pending: "bg-saffron-100 text-saffron-600",
-    processing: "bg-leaf-100 text-leaf-600",
-    paid: "bg-success-100 text-success-600",
-    failed: "bg-pepper-100 text-pepper-500",
-  };
-  const labels: Record<string, string> = {
-    pending: "Pending", processing: "Processing", paid: "Paid", failed: "Failed",
-  };
-  return (
-    <span className={`inline-block text-xs font-medium px-2 py-0.5 rounded-full capitalize ${styles[status] ?? "bg-ink-100 text-ink-400"}`}>
-      {labels[status] ?? status}
-    </span>
-  );
-}
-
-function BankIcon() {
-  return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      width="16"
-      height="16"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className="text-leaf-500"
-      aria-hidden="true"
-    >
-      <line x1="3" y1="22" x2="21" y2="22" />
-      <line x1="6" y1="18" x2="6" y2="11" />
-      <line x1="10" y1="18" x2="10" y2="11" />
-      <line x1="14" y1="18" x2="14" y2="11" />
-      <line x1="18" y1="18" x2="18" y2="11" />
-      <polygon points="12 2 20 7 4 7" />
-    </svg>
+      <OrderLines title="Orders not paid yet" orders={orders} fees={fees} />
+    </Sheet>
   );
 }
