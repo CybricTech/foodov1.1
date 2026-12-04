@@ -23,6 +23,16 @@ const config: Config = {
         primary: "var(--brand-color, #0D5C45)",
         "primary-foreground": "#ffffff",
       },
+      keyframes: {
+        "ticket-in": {
+          from: { opacity: "0", transform: "translateY(6px) scale(0.99)" },
+          to: { opacity: "1", transform: "none" },
+        },
+      },
+      animation: {
+        // A card arriving in its new lane: the motion confirms the tap.
+        "ticket-in": "ticket-in 220ms cubic-bezier(0.22, 1, 0.36, 1)",
+      },
     },
   },
   plugins: [],
