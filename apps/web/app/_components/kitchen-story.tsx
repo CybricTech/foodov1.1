@@ -8,7 +8,6 @@ import {
   Check,
   ChevronLeft,
   ChevronRight,
-  MapPin,
   PackageCheck,
   Store,
   Utensils,
@@ -432,10 +431,6 @@ export function KitchenStory() {
         <div className="hero-cover" ref={cover}>
           <div className="hero">
             <div className="hero-copy" ref={copy}>
-              <p className="kicker">
-                <span className="status-light" /> Online ordering for
-                restaurants in Nigeria
-              </p>
               <h1>
                 Sell your food online.
                 <br />
@@ -488,9 +483,6 @@ export function KitchenStory() {
             </p>
           </div>
           <div className="street">
-            <div className="street-top">
-              <MapPin size={13} /> Wuse 2, Abuja
-            </div>
             <canvas
               ref={art}
               role="img"
