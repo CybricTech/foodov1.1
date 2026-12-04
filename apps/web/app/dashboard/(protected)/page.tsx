@@ -2,7 +2,8 @@ import { redirect } from "next/navigation";
 import { getDashboardUser } from "@/lib/supabase/cached-queries";
 import { createServerClient, createServiceClient } from "@/lib/supabase/server";
 import { HomeClient, type NeedsYou } from "@/components/dashboard/home/home-client";
-import { todayPace } from "@/lib/home/today-pace";
+import { lagosHour, todayHourly, todayPace } from "@/lib/home/today-pace";
+import { getCachedRatingSummary, withFallback } from "@/lib/supabase/storefront-cache";
 import { laneFor } from "@/lib/orders/board-logic";
 import { storefrontHost, storefrontUrl } from "@/lib/site";
 import type { OpeningHours, WrappedEdition } from "@foodo/utils";
@@ -25,7 +26,7 @@ export default async function DashboardHomePage() {
   // Today plus the last four same weekdays, with a day to spare.
   const since = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
 
-  const [restaurantRes, changelogRes, profileRes, wrappedRes, paidRes, liveRes, walletRes] = await Promise.all([
+  const [restaurantRes, changelogRes, profileRes, wrappedRes, paidRes, liveRes, walletRes, rating] = await Promise.all([
     supabase
       .from("restaurants")
       .select("id, name, slug, accepts_orders, closure_message, closure_message_history, opening_hours")
@@ -66,6 +67,7 @@ export default async function DashboardHomePage() {
       .limit(300),
     // Wallets and Bolt rides are admin-only under RLS: read scoped to this restaurant.
     service.from("restaurant_wallets").select("pending_balance_kobo").eq("restaurant_id", restaurantId).maybeSingle(),
+    withFallback(getCachedRatingSummary(restaurantId), { average: 0, count: 0 }, "home:rating"),
   ]);
 
   const restaurant = restaurantRes.data;
@@ -83,8 +85,10 @@ export default async function DashboardHomePage() {
 
   const now = Date.now();
   const needs: NeedsYou = { newCount: 0, missedCount: 0, riderAtCounter: [], noRider: [] };
+  const liveNow = { new: 0, preparing: 0, ready: 0, out: 0 };
   for (const o of live) {
     const lane = laneFor(o, now);
+    if (lane === "new" || lane === "preparing" || lane === "ready" || lane === "out") liveNow[lane] += 1;
     if (lane === "new") needs.newCount += 1;
     else if (lane === "missed") needs.missedCount += 1;
     if (o.dispatch_state === "failed" && lane !== "missed") needs.noRider.push(o.order_number);
@@ -116,6 +120,10 @@ export default async function DashboardHomePage() {
       }}
       storefront={{ host: storefrontHost(restaurant.slug), url: storefrontUrl(restaurant.slug) }}
       pace={todayPace(paidRes.data ?? [], now)}
+      hourly={todayHourly(paidRes.data ?? [], now)}
+      nowHour={lagosHour(now)}
+      live={liveNow}
+      rating={rating}
       needs={needs}
       expectedPayoutKobo={(walletRes.data as { pending_balance_kobo: number } | null)?.pending_balance_kobo ?? 0}
       changelog={{ entries: changelogRes.data ?? [], lastSeenAt: profileRes.data?.last_seen_changelog_at ?? null }}

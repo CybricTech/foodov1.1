@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Check } from "lucide-react";
+import { Check, ChevronDown, X } from "lucide-react";
 import { cn } from "@foodo/ui";
 import { isWithinOpeningHours, nextOpenLabel, type OpeningHours } from "@foodo/utils";
 import { createBrowserClient } from "@/lib/supabase/client";
@@ -15,9 +15,9 @@ const SUGGESTIONS = [
 const MAX_HISTORY = 6;
 
 /**
- * Open or closed, as one switch. Turning it off asks for the message
- * customers will see (one tap from recent ones and suggestions), then closes.
- * Turning it on opens straight away.
+ * Open or closed, as a status pill in the Home header. Tapping it opens a
+ * small panel: pause orders with the message customers will see (one tap from
+ * recent ones and suggestions), or open again.
  *
  * Writes go through the merchant client under restaurants_merchant_update.
  */
@@ -36,7 +36,7 @@ export function StoreSwitch({
 }) {
   const [supabase] = useState(() => createBrowserClient());
   const [acceptsOrders, setAcceptsOrders] = useState(initialAcceptsOrders);
-  const [closing, setClosing] = useState(false);
+  const [panel, setPanel] = useState(false);
   const [message, setMessage] = useState(initialClosureMessage ?? "");
   const [history, setHistory] = useState<string[]>(initialHistory ?? []);
   const [saving, setSaving] = useState(false);
@@ -71,110 +71,123 @@ export function StoreSwitch({
     }
     setHistory(nextHistory);
     setAcceptsOrders(nextOpen);
-    setClosing(false);
+    setPanel(false);
   }
 
-  const title = open ? "You're open" : outsideHours ? "Closed for now" : "You're closed";
+  const label = open ? "Open" : outsideHours ? "Closed for now" : "Closed";
+  const title = open ? "You’re open" : outsideHours ? "Closed for now" : "You’re closed";
   const subtitle = open
     ? "Customers can order now."
     : outsideHours
       ? (nextOpenLabel(openingHours) ?? "Outside your opening hours.")
       : message.trim()
         ? `Customers see: “${message.trim()}”`
-        : "Customers can't order until you open.";
+        : "Customers can’t order until you open.";
 
   const chips = [...history, ...SUGGESTIONS.filter((s) => !history.includes(s))].slice(0, 6);
+  const dot = open ? "bg-leaf-500" : outsideHours ? "bg-saffron-500" : "bg-pepper-500";
 
   return (
-    <section className="rounded-2xl border border-ink-200/70 bg-surface p-5">
-      <div className="flex items-center gap-4">
-        <span
-          aria-hidden
-          className={cn(
-            "relative flex size-3 flex-shrink-0 rounded-full",
-            open ? "bg-leaf-500" : outsideHours ? "bg-saffron-500" : "bg-pepper-500",
-          )}
-        >
-          {open && <span className="absolute inset-0 animate-ping rounded-full bg-leaf-500 opacity-50" />}
+    <div className="relative">
+      <button
+        onClick={() => setPanel((p) => !p)}
+        aria-expanded={panel}
+        aria-haspopup="dialog"
+        className={cn(
+          "flex h-9 items-center gap-2 rounded-full pl-3 pr-2.5 text-[14px] font-semibold ring-1 ring-inset transition-colors cursor-pointer",
+          open
+            ? "bg-leaf-50 text-leaf-800 ring-leaf-200 hover:bg-leaf-100"
+            : outsideHours
+              ? "bg-saffron-50 text-ink-900 ring-saffron-200 hover:bg-saffron-100"
+              : "bg-pepper-50 text-pepper-700 ring-pepper-200 hover:bg-pepper-100",
+        )}
+      >
+        <span aria-hidden className={cn("relative flex size-2 rounded-full", dot)}>
+          {open && <span className="absolute inset-0 animate-ping rounded-full bg-leaf-500 opacity-60" />}
         </span>
-        <div className="min-w-0 flex-1">
-          <h2 className="font-display text-[22px] font-bold leading-7 tracking-[-0.01em] text-ink-900">{title}</h2>
-          <p className="mt-0.5 text-[15px] leading-5 text-ink-500">{subtitle}</p>
-        </div>
-        <button
-          role="switch"
-          aria-checked={acceptsOrders}
-          aria-label={acceptsOrders ? "Close store" : "Open store"}
-          disabled={saving}
-          onClick={() => (acceptsOrders ? setClosing((c) => !c) : persist(true, ""))}
-          className={cn(
-            "relative h-[34px] w-[58px] flex-shrink-0 rounded-full transition-colors duration-200 ease-out disabled:opacity-60 cursor-pointer",
-            acceptsOrders ? "bg-brand" : "bg-ink-200",
-          )}
-        >
-          <span
-            className={cn(
-              "absolute top-[3px] left-[3px] size-7 rounded-full bg-white shadow-[0_1px_3px_rgb(0_0_0/0.25)] transition-transform duration-200 ease-out",
-              acceptsOrders && "translate-x-6",
-            )}
-          />
-        </button>
-      </div>
+        {label}
+        <ChevronDown size={15} className={cn("transition-transform duration-200", panel && "rotate-180")} />
+      </button>
 
-      {outsideHours && (
-        <p className="mt-4 rounded-xl bg-saffron-50 px-3.5 py-2.5 text-sm leading-5 text-ink-700">
-          You&rsquo;re set to take orders, but it&rsquo;s outside your opening hours. Change them in Settings.
-        </p>
-      )}
-
-      {closing && (
-        <div className="mt-5 space-y-3 border-t border-ink-100 pt-4">
-          <p className="text-[15px] font-semibold text-ink-900">What should customers see?</p>
-          <div className="flex flex-wrap gap-2">
-            {chips.map((c) => (
+      {panel && (
+        <>
+          <div className="fixed inset-0 z-40" onClick={() => setPanel(false)} aria-hidden />
+          <div
+            role="dialog"
+            aria-label="Your store"
+            className="absolute right-0 top-full z-50 mt-2 w-[min(calc(100vw-2rem),380px)] rounded-2xl border border-ink-100 bg-surface p-4 shadow-overlay animate-fade-in"
+          >
+            <div className="flex items-start gap-3">
+              <span aria-hidden className={cn("mt-2 size-2.5 flex-shrink-0 rounded-full", dot)} />
+              <div className="min-w-0 flex-1">
+                <h2 className="font-display text-[19px] font-bold leading-6 text-ink-900">{title}</h2>
+                <p className="mt-0.5 text-[14px] leading-5 text-ink-500">{subtitle}</p>
+              </div>
               <button
-                key={c}
-                onClick={() => setMessage(c)}
-                className={cn(
-                  "flex min-h-10 items-center gap-1.5 rounded-full px-3.5 text-left text-sm transition-colors cursor-pointer",
-                  message.trim() === c
-                    ? "bg-inverse text-on-inverse"
-                    : "bg-ink-50 text-ink-700 ring-1 ring-inset ring-ink-100 hover:bg-ink-100",
-                )}
+                onClick={() => setPanel(false)}
+                aria-label="Close"
+                className="-mr-1 -mt-1 flex size-9 items-center justify-center rounded-full text-ink-500 hover:bg-ink-50 cursor-pointer"
               >
-                {message.trim() === c && <Check size={14} />}
-                {c}
+                <X size={18} />
               </button>
-            ))}
-          </div>
-          <textarea
-            value={message}
-            onChange={(e) => setMessage(e.target.value)}
-            rows={2}
-            maxLength={200}
-            placeholder="Or write your own (optional)"
-            className="w-full resize-none rounded-xl px-3.5 py-2.5 text-[15px] text-ink-900 ring-1 ring-inset ring-ink-200 placeholder:text-ink-400 focus:outline-none focus:ring-2 focus:ring-focus"
-          />
-          <div className="flex gap-2">
-            <button
-              onClick={() => persist(false, message)}
-              disabled={saving}
-              className="flex h-12 flex-1 items-center justify-center rounded-xl bg-danger text-[15px] font-semibold text-on-danger hover:bg-danger-hover disabled:bg-ink-100 disabled:text-ink-400 cursor-pointer"
-            >
-              {saving ? "Closing…" : "Close store"}
-            </button>
-            <button
-              onClick={() => setClosing(false)}
-              disabled={saving}
-              className="h-12 rounded-xl px-5 text-[15px] font-semibold text-leaf-700 ring-1 ring-inset ring-leaf-700/80 hover:bg-leaf-50 cursor-pointer"
-            >
-              Stay open
-            </button>
-          </div>
-        </div>
-      )}
+            </div>
 
-      {error && <p className="mt-3 text-sm text-pepper-600">{error}</p>}
-    </section>
+            {outsideHours && (
+              <p className="mt-3 rounded-xl bg-saffron-50 px-3.5 py-2.5 text-sm leading-5 text-ink-700">
+                You&rsquo;re set to take orders, but it&rsquo;s outside your opening hours. Change them in Settings.
+              </p>
+            )}
+
+            {acceptsOrders ? (
+              <div className="mt-4 space-y-3 border-t border-ink-100 pt-4">
+                <p className="text-[15px] font-semibold text-ink-900">Pause orders? Tell customers why.</p>
+                <div className="flex flex-wrap gap-2">
+                  {chips.map((c) => (
+                    <button
+                      key={c}
+                      onClick={() => setMessage(c)}
+                      className={cn(
+                        "flex min-h-10 items-center gap-1.5 rounded-full px-3.5 text-left text-sm transition-colors cursor-pointer",
+                        message.trim() === c
+                          ? "bg-inverse text-on-inverse"
+                          : "bg-ink-50 text-ink-700 ring-1 ring-inset ring-ink-100 hover:bg-ink-100",
+                      )}
+                    >
+                      {message.trim() === c && <Check size={14} />}
+                      {c}
+                    </button>
+                  ))}
+                </div>
+                <textarea
+                  value={message}
+                  onChange={(e) => setMessage(e.target.value)}
+                  rows={2}
+                  maxLength={200}
+                  placeholder="Or write your own (optional)"
+                  className="w-full resize-none rounded-xl px-3.5 py-2.5 text-[15px] text-ink-900 ring-1 ring-inset ring-ink-200 placeholder:text-ink-400 focus:outline-none focus:ring-2 focus:ring-focus"
+                />
+                <button
+                  onClick={() => persist(false, message)}
+                  disabled={saving}
+                  className="flex h-12 w-full items-center justify-center rounded-xl bg-danger text-[15px] font-semibold text-on-danger hover:bg-danger-hover disabled:bg-ink-100 disabled:text-ink-400 cursor-pointer"
+                >
+                  {saving ? "Pausing…" : "Pause orders"}
+                </button>
+              </div>
+            ) : (
+              <button
+                onClick={() => persist(true, "")}
+                disabled={saving}
+                className="mt-4 flex h-12 w-full items-center justify-center rounded-xl bg-brand text-[15px] font-semibold text-on-brand hover:bg-brand-hover disabled:opacity-60 cursor-pointer"
+              >
+                {saving ? "Opening…" : "Open and take orders"}
+              </button>
+            )}
+
+            {error && <p className="mt-3 text-sm text-pepper-600">{error}</p>}
+          </div>
+        </>
+      )}
+    </div>
   );
 }

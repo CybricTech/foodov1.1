@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { paceLine, todayPace } from "@/lib/home/today-pace";
+import { lagosHour, paceDeltaLine, paceLine, todayHourly, todayPace } from "@/lib/home/today-pace";
 
 // Thursday 4 Dec 2026, 1pm in Lagos (12:00 UTC).
 const NOW = new Date("2026-12-04T13:00:00+01:00").getTime();
@@ -47,5 +47,38 @@ describe("todayPace", () => {
     const p = todayPace([...many(2, 0, "10:00"), ...many(1, 7, "10:00"), ...many(1, 14, "10:00")], NOW);
     expect(p.usualCount).toBe(1);
     expect(p.verdict).toBeNull();
+  });
+});
+
+describe("paceDeltaLine", () => {
+  const base = { todayKobo: 0, weekday: "Friday" };
+  it("says how much busier, in plain words", () => {
+    expect(paceDeltaLine({ ...base, todayCount: 47, usualCount: 39.8, verdict: "busier" })).toBe(
+      "18% more orders than your usual Friday",
+    );
+  });
+  it("says how much quieter, so far", () => {
+    expect(paceDeltaLine({ ...base, todayCount: 6, usualCount: 10, verdict: "quieter" })).toBe(
+      "40% fewer orders than your usual Friday so far",
+    );
+  });
+  it("stays silent without enough history", () => {
+    expect(paceDeltaLine({ ...base, todayCount: 6, usualCount: null, verdict: null })).toBeNull();
+  });
+});
+
+describe("todayHourly", () => {
+  it("buckets today's sales by Lagos hour and ignores other days", () => {
+    const hours = todayHourly(
+      [at(0, "09:15", 300_000), at(0, "09:50", 200_000), at(0, "12:05", 100_000), at(1, "09:30")],
+      NOW,
+    );
+    expect(hours).toHaveLength(24);
+    expect(hours[9]).toBe(500_000);
+    expect(hours[12]).toBe(100_000);
+    expect(hours.reduce((a, b) => a + b, 0)).toBe(600_000);
+  });
+  it("knows the hour in Lagos", () => {
+    expect(lagosHour(NOW)).toBe(13);
   });
 });

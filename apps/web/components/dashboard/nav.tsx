@@ -164,16 +164,6 @@ export function DashboardNav({ restaurantId: _restaurantId, userName, role: _rol
         })}
       </nav>
 
-      {/* ── Settings — home page only, mobile only ──────────────────────── */}
-      {pathname === "/dashboard" && (
-        <Link
-          href="/dashboard/settings"
-          className="md:hidden fixed bottom-[76px] right-4 z-40 flex size-11 items-center justify-center rounded-full border border-ink-100 bg-surface shadow-overlay transition-transform active:scale-95"
-          aria-label="Settings"
-        >
-          <Settings size={20} strokeWidth={1.75} className="text-ink-600" />
-        </Link>
-      )}
     </>
   );
 }

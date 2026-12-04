@@ -85,3 +85,39 @@ export function paceLine(p: TodayPace): string | null {
   if (p.verdict === "quieter") return `Quieter than your usual ${p.weekday} so far.`;
   return `About your usual ${p.weekday}.`;
 }
+
+/**
+ * How today compares, as a whole percentage of orders against the usual
+ * weekday by this time. Null when there's nothing true to say.
+ */
+export function paceDelta(p: TodayPace): number | null {
+  if (!p.verdict || !p.usualCount) return null;
+  return Math.round((p.todayCount / p.usualCount - 1) * 100);
+}
+
+/** The comparison under today's sales, e.g. "18% more orders than your usual Friday". */
+export function paceDeltaLine(p: TodayPace): string | null {
+  const delta = paceDelta(p);
+  if (delta === null) return null;
+  if (p.verdict === "usual" || delta === 0) return `About your usual ${p.weekday}`;
+  return delta > 0
+    ? `${delta}% more orders than your usual ${p.weekday}`
+    : `${-delta}% fewer orders than your usual ${p.weekday} so far`;
+}
+
+/** The hour of the day in Lagos (0–23). */
+export function lagosHour(ms: number): number {
+  return Math.floor(((ms - lagosDayStart(ms)) % DAY) / (60 * 60 * 1000));
+}
+
+/** Today's paid sales in each Lagos hour, in kobo (index 0 is midnight). */
+export function todayHourly(orders: PaceOrder[], now: number = Date.now()): number[] {
+  const start = lagosDayStart(now);
+  const hours = new Array<number>(24).fill(0);
+  for (const o of orders) {
+    const t = new Date(o.created_at).getTime();
+    if (t < start || t > now) continue;
+    hours[Math.min(23, Math.floor((t - start) / (60 * 60 * 1000)))] += o.total_kobo ?? 0;
+  }
+  return hours;
+}
