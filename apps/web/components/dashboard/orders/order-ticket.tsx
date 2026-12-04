@@ -367,7 +367,7 @@ function NextStep({
     if (policyShowsDispatchPicker(dispatchPolicy)) {
       return (
         <div className="space-y-2">
-          <p className="text-[15px] text-ink-600">Who's delivering it?</p>
+          <p className="text-[15px] text-ink-600">Who’s delivering it?</p>
           <div className="flex gap-2">
             <button onClick={() => actions.dispatch(order.id, "platform_rider")} disabled={loading} className={PRIMARY}>
               {busy("Foodo rider")}
@@ -394,7 +394,7 @@ function NextStep({
   }
 
   if (lane === "out") {
-    if (riderEngaged) return <p className="text-sm text-ink-500">We'll mark it delivered when the customer has it.</p>;
+    if (riderEngaged) return <p className="text-sm text-ink-500">We’ll mark it delivered when the customer has it.</p>;
     return (
       <div className="flex">
         <button onClick={() => actions.markHandedOver(order.id)} disabled={loading} className={PRIMARY}>
