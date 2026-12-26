@@ -19,7 +19,7 @@ import {
   useRef,
   useState,
 } from "react";
-import type { Session } from "@supabase/supabase-js";
+import { isAuthRetryableFetchError, type Session } from "@supabase/supabase-js";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
 import { getSupabase, isSupabaseConfigured } from "./supabase";
@@ -65,14 +65,15 @@ const AuthContext = createContext<AuthContextValue | null>(null);
  * session itself stays in the secure store, and every query is still enforced
  * by RLS on the server, so a stale cache can't widen access.
  */
-const PROFILE_CACHE_KEY = "kitchyn.profile.v1";
+const PROFILE_CACHE_KEY = "foodo.profile.v1";
 
-async function readCachedProfile(userId: string): Promise<MerchantProfile | null> {
+/** Pass null to accept whoever was last signed in (offline, before a refresh). */
+async function readCachedProfile(userId: string | null): Promise<MerchantProfile | null> {
   try {
     const raw = await AsyncStorage.getItem(PROFILE_CACHE_KEY);
     if (!raw) return null;
     const cached = JSON.parse(raw) as MerchantProfile;
-    return cached.userId === userId ? cached : null;
+    return userId === null || cached.userId === userId ? cached : null;
   } catch {
     return null;
   }
@@ -119,9 +120,9 @@ async function fetchProfile(userId: string, email: string): Promise<ProfileResul
   };
 }
 
-async function loadProfile(userId: string, email: string): Promise<MerchantProfile | null> {
-  return (await fetchProfile(userId, email)).profile;
-}
+const OFFLINE = "We can’t reach Foodo. Check your connection and try again.";
+/** How long signing out waits for the server to drop this device's alerts. */
+const UNREGISTER_WAIT_MS = 3000;
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [loading, setLoading] = useState(true);
@@ -133,6 +134,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   // INITIAL_SESSION event (which supabase-js fires on subscribe, on top of the
   // boot read) don't each trigger another profile round trip.
   const profileUserRef = useRef<string | null>(null);
+  const sessionRef = useRef<Session | null>(null);
+  sessionRef.current = session;
+  // While true, auth events can't sign the outgoing user back in.
+  const signingOutRef = useRef(false);
 
   const applyProfile = useCallback((next: MerchantProfile | null) => {
     profileUserRef.current = next?.userId ?? null;
@@ -145,7 +150,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const revalidateProfile = useCallback(
     async (userId: string, email: string) => {
       const { profile: fresh, definitive } = await fetchProfile(userId, email);
-      if (!mounted.current || !definitive) return;
+      if (!mounted.current || !definitive || signingOutRef.current) return;
       // Session changed hands while we were waiting: drop the stale answer.
       if (profileUserRef.current !== null && profileUserRef.current !== userId) return;
       applyProfile(fresh);
@@ -165,11 +170,23 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     (async () => {
       // Local reads only: the stored session and the cached profile. No
       // network on the path to the first screen.
-      const { data } = await supabase.auth.getSession();
+      const { data, error } = await supabase.auth.getSession();
       const next = data.session ?? null;
       if (!mounted.current) return;
       setSession(next);
       if (!next?.user) {
+        // An expired token can't be refreshed offline, but the session is still
+        // stored and refreshes itself when the network returns. Don't make a
+        // signed-in merchant log in again for that.
+        const offline =
+          error && isAuthRetryableFetchError(error) ? await readCachedProfile(null) : null;
+        if (!mounted.current) return;
+        if (offline) {
+          profileUserRef.current = offline.userId;
+          setProfile(offline);
+          setLoading(false);
+          return;
+        }
         applyProfile(null);
         setLoading(false);
         return;
@@ -187,9 +204,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       // we wait for the server before routing.
       await revalidateProfile(next.user.id, next.user.email ?? "");
       if (mounted.current) setLoading(false);
-    })();
+    })().catch((e) => {
+      // Storage unreadable: show the login screen rather than load forever.
+      console.warn("[auth] could not restore the session:", e);
+      if (mounted.current) setLoading(false);
+    });
 
     const { data: sub } = supabase.auth.onAuthStateChange((event, next) => {
+      if (signingOutRef.current) return;
       setSession(next ?? null);
       if (!next?.user) {
         if (event === "SIGNED_OUT") applyProfile(null);
@@ -213,23 +235,32 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (!supabase) {
         return { error: "App is not configured. Contact support." };
       }
+      // A sign-out still finishing would otherwise end the new session.
+      while (signingOutRef.current) await new Promise((resolve) => setTimeout(resolve, 100));
       const trimmed = email.trim();
       const { data, error } = await supabase.auth.signInWithPassword({
         email: trimmed,
         password,
       });
       if (error) {
-        return { error: error.message };
+        if (isAuthRetryableFetchError(error)) return { error: OFFLINE };
+        return {
+          error: /invalid login credentials/i.test(error.message)
+            ? "That email or password isn’t right. Check them and try again."
+            : error.message,
+        };
       }
       // Eagerly resolve the profile so routing has it immediately, and reject
       // accounts that aren't merchants (mirrors web's restaurant_id gate).
-      const loaded = data.session?.user
-        ? await loadProfile(data.session.user.id, data.session.user.email ?? "")
-        : null;
+      const { profile: loaded, definitive } = data.session?.user
+        ? await fetchProfile(data.session.user.id, data.session.user.email ?? "")
+        : { profile: null, definitive: true };
       if (!loaded) {
-        await supabase.auth.signOut();
+        await supabase.auth.signOut({ scope: "local" });
         return {
-          error: "This account isn't linked to a restaurant. Contact support.",
+          error: definitive
+            ? "This account isn’t linked to a restaurant. Contact support."
+            : OFFLINE,
         };
       }
       setSession(data.session ?? null);
@@ -247,24 +278,27 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const signOut = useCallback(async () => {
     const supabase = getSupabase();
     capture("merchant_logout");
-    // Best-effort: stop THIS device from receiving this account's order pushes.
-    // Fire-and-forget — we never await it, so a slow network can't stall logout.
-    // It only removes one device_tokens row (re-created on next login); the push
-    // system itself is untouched. It reads the still-valid session token at call
-    // time, so racing the sign-out below is fine (a 401 just no-ops).
-    void unregisterForPushNotifications().catch(() => undefined);
-    // Clear local auth state FIRST so the UI redirects to /login immediately,
-    // independent of any network round-trip.
+    const accessToken = sessionRef.current?.access_token;
+    // Clear local state FIRST so the UI goes to /login at once, whatever the
+    // network is doing.
+    signingOutRef.current = true;
     setSession(null);
     applyProfile(null);
-    // Server sign-out with LOCAL scope: clears the on-device session WITHOUT a
-    // network call to the auth server, so a slow/unreachable Supabase can never
-    // hang logout (the default 'global' scope does a network request that can
-    // stall in React Native — the actual cause of the dead sign-out button).
     try {
+      // Stop order alerts reaching this device. This has to finish before the
+      // session is revoked, but a slow network must not hold up signing out.
+      if (accessToken) {
+        await Promise.race([
+          unregisterForPushNotifications(accessToken),
+          new Promise((resolve) => setTimeout(resolve, UNREGISTER_WAIT_MS)),
+        ]);
+      }
+      // Local scope: ends this device's session only.
       await supabase?.auth.signOut({ scope: "local" });
     } catch {
       /* state already cleared above */
+    } finally {
+      signingOutRef.current = false;
     }
   }, [applyProfile]);
 

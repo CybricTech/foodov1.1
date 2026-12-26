@@ -56,9 +56,9 @@ function resolveUrl(path: string): string {
   return `${base.replace(/\/$/, "")}${path}`;
 }
 
-async function apiPost<T>(path: string, body: unknown): Promise<T> {
+async function apiPost<T>(path: string, body: unknown, accessToken?: string): Promise<T> {
   const url = resolveUrl(path);
-  const token = await getAccessToken();
+  const token = accessToken ?? (await getAccessToken());
 
   let res: Response;
   try {
@@ -71,7 +71,7 @@ async function apiPost<T>(path: string, body: unknown): Promise<T> {
       body: JSON.stringify(body),
     });
   } catch {
-    throw new ApiError("Network error. Check your connection and try again.", 0);
+    throw new ApiError("You’re offline. Check your connection and try again.", 0);
   }
 
   const payload = (await res.json().catch(() => ({}))) as {
@@ -79,7 +79,7 @@ async function apiPost<T>(path: string, body: unknown): Promise<T> {
   } & T;
 
   if (!res.ok) {
-    throw new ApiError(payload.error || "Request failed", res.status);
+    throw new ApiError(payload.error || "Something went wrong. Please try again.", res.status);
   }
   return payload as T;
 }
@@ -95,7 +95,7 @@ async function apiGet<T>(path: string): Promise<T> {
       headers: { Authorization: `Bearer ${token}` },
     });
   } catch {
-    throw new ApiError("Network error. Check your connection and try again.", 0);
+    throw new ApiError("You’re offline. Check your connection and try again.", 0);
   }
 
   const payload = (await res.json().catch(() => ({}))) as {
@@ -103,7 +103,7 @@ async function apiGet<T>(path: string): Promise<T> {
   } & T;
 
   if (!res.ok) {
-    throw new ApiError(payload.error || "Request failed", res.status);
+    throw new ApiError(payload.error || "Something went wrong. Please try again.", res.status);
   }
   return payload as T;
 }
@@ -132,7 +132,7 @@ async function apiSend<T>(
       body: body !== undefined ? JSON.stringify(body) : undefined,
     });
   } catch {
-    throw new ApiError("Network error. Check your connection and try again.", 0);
+    throw new ApiError("You’re offline. Check your connection and try again.", 0);
   }
 
   const payload = (await res.json().catch(() => ({}))) as {
@@ -140,7 +140,7 @@ async function apiSend<T>(
   } & T;
 
   if (!res.ok) {
-    throw new ApiError(payload.error || "Request failed", res.status);
+    throw new ApiError(payload.error || "Something went wrong. Please try again.", res.status);
   }
   return payload as T;
 }
@@ -218,7 +218,8 @@ export interface CustomerOrderItem {
   quantity: number;
   item_price_kobo: number;
   line_total_kobo: number;
-  selected_options: Record<string, string> | null;
+  /** Shown with optionsLabel() from @foodo/utils. */
+  selected_options: unknown;
 }
 
 /** One order in a customer's history (shape returned by the dashboard route). */
@@ -423,8 +424,12 @@ export function registerPushToken(
 }
 
 /** POST /api/merchant/notifications/unregister — drop this device's token. */
-export function unregisterPushToken(token: string): Promise<{ success: true }> {
-  return apiPost("/api/merchant/notifications/unregister", { token });
+export function unregisterPushToken(
+  token: string,
+  accessToken: string
+): Promise<{ success: true }> {
+  // Runs while signing out, so it carries the outgoing session's own token.
+  return apiPost("/api/merchant/notifications/unregister", { token }, accessToken);
 }
 
 /* ───────────────────────── Account ──────────────────────────────── */

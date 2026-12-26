@@ -21,6 +21,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
+  KeyboardAvoidingView,
   Pressable,
   ScrollView,
   Text,
@@ -43,6 +44,7 @@ import { router } from "expo-router";
 
 import { getSupabase } from "../../lib/supabase";
 import { useTheme, type AppTheme } from "../../theme";
+import { LoadError } from "../../components/load-error";
 import { ScreenHeader } from "../../components/screen-header";
 import { DiscountForm } from "./discount-form";
 import { LoyaltyConfig } from "./loyalty-config";
@@ -70,8 +72,8 @@ const STATUS_LABELS: Record<DiscountStatus, string> = {
 const STATUS_COLORSFor = (theme: AppTheme): Record<DiscountStatus, { bg: string; fg: string }> => ({
   active: { bg: theme.colors.success[100], fg: theme.colors.success[700] },
   paused: { bg: theme.colors.ink[100], fg: theme.colors.ink[500] },
-  scheduled: { bg: theme.colors.leaf[50], fg: theme.colors.brand },
-  expired: { bg: theme.colors.pepper[100], fg: theme.colors.pepper[500] },
+  scheduled: { bg: theme.colors.leaf[50], fg: theme.colors.leaf[700] },
+  expired: { bg: theme.colors.pepper[100], fg: theme.colors.pepper[700] },
   used_up: { bg: theme.colors.saffron[100], fg: theme.colors.saffron[700] },
   archived: { bg: theme.colors.ink[100], fg: theme.colors.ink[400] },
 });
@@ -121,7 +123,7 @@ export function MarketingScreen({ restaurantId }: MarketingScreenProps) {
       .eq("restaurant_id", restaurantId)
       .order("created_at", { ascending: false });
     if (error) {
-      setLoadError(error.message);
+      setLoadError("failed");
       setLoading(false);
       return;
     }
@@ -143,6 +145,10 @@ export function MarketingScreen({ restaurantId }: MarketingScreenProps) {
       .eq("id", d.id);
     if (error) {
       setDiscounts((prev) => prev.map((x) => (x.id === d.id ? { ...x, is_active: d.is_active } : x)));
+      Alert.alert(
+        d.is_active ? "We couldn’t pause that offer" : "We couldn’t restart that offer",
+        d.is_active ? "Customers can still use it. Check your connection and try again." : "Check your connection and try again."
+      );
     }
     setBusyId(null);
   }
@@ -150,10 +156,10 @@ export function MarketingScreen({ restaurantId }: MarketingScreenProps) {
   // Archive = soft delete (preserve history + orders), matching web exactly.
   function archive(d: Discount) {
     Alert.alert(
-      "Archive offer",
-      `Archive "${d.name}"? Customers can no longer use it, but its history and the orders that used it stay on record.`,
+      `Archive ${d.name}?`,
+      "Customers won’t be able to use it. Past orders keep their record of it.",
       [
-        { text: "Cancel", style: "cancel" },
+        { text: "Keep it", style: "cancel" },
         {
           text: "Archive",
           style: "destructive",
@@ -176,7 +182,7 @@ export function MarketingScreen({ restaurantId }: MarketingScreenProps) {
                   x.id === d.id ? { ...x, archived_at: null, is_active: d.is_active } : x
                 )
               );
-              Alert.alert("Archive failed", error.message);
+              Alert.alert("We couldn’t archive that offer", "Check your connection and try again.");
             }
             setBusyId(null);
           },
@@ -200,7 +206,7 @@ export function MarketingScreen({ restaurantId }: MarketingScreenProps) {
   );
 
   return (
-    <View style={{ flex: 1, backgroundColor: theme.colors.canvas }}>
+    <KeyboardAvoidingView behavior="padding" style={{ flex: 1, backgroundColor: theme.colors.canvas }}>
       <ScreenHeader
         title="Marketing"
         subtitle={
@@ -234,20 +240,19 @@ export function MarketingScreen({ restaurantId }: MarketingScreenProps) {
             <ActivityIndicator color={theme.colors.leaf[700]} size="large" />
           </View>
         ) : loadError ? (
-          <View style={{ flex: 1, alignItems: "center", justifyContent: "center", padding: 24 }}>
-            <Text style={{ fontSize: 14, color: theme.colors.pepper[500], textAlign: "center" }}>
-              {loadError}
-            </Text>
-            <Pressable onPress={() => { setLoading(true); void load(); }} style={styles.retryBtn}>
-              <Text style={styles.retryText}>Retry</Text>
-            </Pressable>
-          </View>
+          <LoadError
+            what="your offers"
+            onRetry={() => {
+              setLoading(true);
+              void load();
+            }}
+          />
         ) : discounts.length === 0 ? (
           <View style={styles.empty}>
             <Sparkles size={30} color={theme.colors.leaf[700]} strokeWidth={1.75} />
             <Text style={styles.emptyTitle}>No offers yet</Text>
             <Text style={styles.emptySub}>
-              Create a promo code or a time-based discount to bring customers back and grow orders.
+              Bring customers back with a promo code or a discount that applies by itself.
             </Text>
             <Pressable
               onPress={() => setCreating(true)}
@@ -296,7 +301,7 @@ export function MarketingScreen({ restaurantId }: MarketingScreenProps) {
                       <Chip text="Automatic" />
                     )}
                     {d.min_order_kobo > 0 && <Chip text={`Min ${formatKobo(d.min_order_kobo)}`} />}
-                    {d.fulfillment_type && <Chip text={`${d.fulfillment_type} only`} />}
+                    {d.fulfillment_type && <Chip text={d.fulfillment_type === "delivery" ? "Delivery only" : "Pickup only"} />}
                   </View>
 
                   <Text style={styles.usage}>
@@ -332,8 +337,8 @@ export function MarketingScreen({ restaurantId }: MarketingScreenProps) {
                         disabled={busyId === d.id}
                         style={[styles.actionBtn, styles.actionBtnRow]}
                       >
-                        <Trash2 size={13} color={theme.colors.pepper[500]} strokeWidth={2.25} />
-                        <Text style={[styles.actionText, { color: theme.colors.pepper[500] }]}>
+                        <Trash2 size={13} color={theme.colors.pepper[700]} strokeWidth={2.25} />
+                        <Text style={[styles.actionText, { color: theme.colors.pepper[700] }]}>
                           Archive
                         </Text>
                       </Pressable>
@@ -359,7 +364,7 @@ export function MarketingScreen({ restaurantId }: MarketingScreenProps) {
           onSaved={handleSaved}
         />
       )}
-    </View>
+    </KeyboardAvoidingView>
   );
 }
 
@@ -415,15 +420,6 @@ const stylesFor = (theme: AppTheme) => ({
   tabActive: { borderBottomColor: theme.colors.brand },
   tabText: { fontSize: 14, fontWeight: "600" as const, color: theme.colors.ink[400] },
   tabTextActive: { color: theme.colors.leaf[700] },
-  retryBtn: {
-    marginTop: 16,
-    borderWidth: 1,
-    borderColor: theme.colors.ink[200],
-    borderRadius: 10,
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-  },
-  retryText: { fontSize: 13, fontWeight: "700" as const, color: theme.colors.ink[500] },
   empty: { flex: 1, alignItems: "center" as const, justifyContent: "center" as const, padding: 32, gap: 8 },
   emptyTitle: { fontSize: 16, fontWeight: "800" as const, color: theme.colors.ink[900], marginTop: 6 },
   emptySub: { fontSize: 13, color: theme.colors.ink[400], textAlign: "center" as const, lineHeight: 18 },

@@ -21,6 +21,8 @@ import { Stamp, Gift, Check } from "lucide-react-native";
 import { formatLoyaltyReward } from "@foodo/utils";
 import type { LoyaltyProgram } from "@foodo/database";
 
+import { LoadError } from "../../components/load-error";
+import { nairaToKobo } from "../../lib/money";
 import { getSupabase } from "../../lib/supabase";
 import { useTheme, type AppTheme } from "../../theme";
 
@@ -64,6 +66,7 @@ export function LoyaltyConfig({ restaurantId }: { restaurantId: string }) {
   const [loading, setLoading] = useState(true);
   const [program, setProgram] = useState<LoyaltyProgram | null>(null);
   const [form, setForm] = useState<FormState>(toForm(null));
+  const [failed, setFailed] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [justSaved, setJustSaved] = useState(false);
@@ -72,11 +75,18 @@ export function LoyaltyConfig({ restaurantId }: { restaurantId: string }) {
 
   const load = useCallback(async () => {
     if (!supabase) return;
-    const { data } = await supabase
+    const { data, error: loadError } = await supabase
       .from("loyalty_programs")
       .select("*")
       .eq("restaurant_id", restaurantId)
       .maybeSingle();
+    // An empty form here could be saved over the real card.
+    if (loadError) {
+      setFailed(true);
+      setLoading(false);
+      return;
+    }
+    setFailed(false);
     const p = (data as LoyaltyProgram | null) ?? null;
     setProgram(p);
     setForm(toForm(p));
@@ -93,7 +103,7 @@ export function LoyaltyConfig({ restaurantId }: { restaurantId: string }) {
         reward_type: form.reward_type,
         reward_value:
           form.reward_type === "fixed"
-            ? Math.round((parseFloat(form.reward_value) || 0) * 100)
+            ? nairaToKobo(form.reward_value) ?? 0
             : parseInt(form.reward_value, 10) || 0,
         reward_label: form.reward_label || null,
       }),
@@ -109,18 +119,26 @@ export function LoyaltyConfig({ restaurantId }: { restaurantId: string }) {
     setError("");
     const stamps = parseInt(form.stamps_required, 10);
     if (!stamps || stamps < 2 || stamps > 100) {
-      setError("Stamps must be between 2 and 100.");
+      setError("Choose between 2 and 100 stamps.");
       return;
     }
     if (form.reward_type === "percentage") {
       const v = parseInt(form.reward_value, 10);
       if (!v || v < 1 || v > 100) {
-        setError("Percentage must be 1–100.");
+        setError("Enter a percentage between 1 and 100.");
         return;
       }
     }
-    if (form.reward_type === "fixed" && !(parseFloat(form.reward_value) > 0)) {
-      setError("Enter a valid amount off.");
+    if (form.reward_type === "fixed" && !nairaToKobo(form.reward_value)) {
+      setError("Enter how much comes off, like 1000.");
+      return;
+    }
+    if (form.earn_min_order_naira.trim() && nairaToKobo(form.earn_min_order_naira) === null) {
+      setError("Enter the minimum order as an amount, like 2000.");
+      return;
+    }
+    if (form.reward_type === "free_item" && !form.reward_label.trim()) {
+      setError("Say what the free item is.");
       return;
     }
     if (!supabase) return;
@@ -129,17 +147,16 @@ export function LoyaltyConfig({ restaurantId }: { restaurantId: string }) {
       restaurant_id: restaurantId,
       is_active: form.is_active,
       stamps_required: stamps,
-      earn_min_order_kobo: form.earn_min_order_naira
-        ? Math.round(parseFloat(form.earn_min_order_naira) * 100) || 0
-        : 0,
+      earn_min_order_kobo: nairaToKobo(form.earn_min_order_naira) ?? 0,
       reward_type: form.reward_type,
       reward_value:
         form.reward_type === "percentage"
           ? parseInt(form.reward_value, 10)
           : form.reward_type === "fixed"
-          ? Math.round(parseFloat(form.reward_value) * 100)
+          ? nairaToKobo(form.reward_value)
           : null,
-      reward_max_discount_kobo: null,
+      // Set on the web; keep it unless the kind of reward changed.
+      ...(program?.reward_type === form.reward_type ? {} : { reward_max_discount_kobo: null }),
       reward_label: form.reward_label.trim() || null,
     };
 
@@ -151,7 +168,7 @@ export function LoyaltyConfig({ restaurantId }: { restaurantId: string }) {
       .single();
     setSaving(false);
     if (e) {
-      setError(e.message);
+      setError("We couldn’t save your card. Check your connection and try again.");
       return;
     }
     const p = data as LoyaltyProgram;
@@ -168,10 +185,22 @@ export function LoyaltyConfig({ restaurantId }: { restaurantId: string }) {
     );
   }
 
+  if (failed) {
+    return (
+      <LoadError
+        what="your loyalty card"
+        onRetry={() => {
+          setLoading(true);
+          void load();
+        }}
+      />
+    );
+  }
+
   const dotCount = Math.min(parseInt(form.stamps_required, 10) || 0, 20);
 
   return (
-    <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 48, gap: 16 }}>
+    <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 16, paddingBottom: 48, gap: 16 }}>
       {/* Preview card */}
       <LinearGradient
         colors={["#0A3D2E", "#0D5C45", "#1F8A66"]}
@@ -197,7 +226,7 @@ export function LoyaltyConfig({ restaurantId }: { restaurantId: string }) {
               style={{
                 fontSize: 11,
                 fontWeight: "700",
-                color: form.is_active ? theme.colors.success[500] : "rgba(255,255,255,0.7)",
+                color: form.is_active ? theme.colors.success[700] : "rgba(255,255,255,0.7)",
               }}
             >
               {form.is_active ? "Active" : "Off"}
@@ -238,7 +267,7 @@ export function LoyaltyConfig({ restaurantId }: { restaurantId: string }) {
             padding: 12,
           }}
         >
-          <Text style={{ color: theme.colors.pepper[500], fontSize: 13 }}>{error}</Text>
+          <Text style={{ color: theme.colors.pepper[700], fontSize: 13 }}>{error}</Text>
         </View>
       ) : null}
 
@@ -256,10 +285,10 @@ export function LoyaltyConfig({ restaurantId }: { restaurantId: string }) {
         <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
           <View style={{ flex: 1 }}>
             <Text style={{ fontSize: 14, fontWeight: "600", color: theme.colors.ink[900] }}>
-              Enable loyalty program
+              Loyalty card
             </Text>
             <Text style={{ fontSize: 12, color: theme.colors.ink[400], marginTop: 2 }}>
-              Customers earn stamps on every paid order.
+              Customers collect a stamp with every paid order.
             </Text>
           </View>
           <Switch
@@ -278,6 +307,7 @@ export function LoyaltyConfig({ restaurantId }: { restaurantId: string }) {
               keyboardType="numeric"
               placeholder="10"
               placeholderTextColor={theme.colors.ink[400]}
+              keyboardAppearance={theme.keyboard}
               style={inputStyle}
             />
           </Field>
@@ -288,6 +318,7 @@ export function LoyaltyConfig({ restaurantId }: { restaurantId: string }) {
               keyboardType="numeric"
               placeholder="Any"
               placeholderTextColor={theme.colors.ink[400]}
+              keyboardAppearance={theme.keyboard}
               style={inputStyle}
             />
           </Field>
@@ -334,6 +365,7 @@ export function LoyaltyConfig({ restaurantId }: { restaurantId: string }) {
               keyboardType="numeric"
               placeholder={form.reward_type === "percentage" ? "20" : "1000"}
               placeholderTextColor={theme.colors.ink[400]}
+              keyboardAppearance={theme.keyboard}
               style={inputStyle}
             />
           </Field>
@@ -345,6 +377,7 @@ export function LoyaltyConfig({ restaurantId }: { restaurantId: string }) {
             onChangeText={(t) => set("reward_label", t)}
             placeholder={form.reward_type === "free_item" ? "e.g. Free regular meal" : "Shown to customers"}
             placeholderTextColor={theme.colors.ink[400]}
+              keyboardAppearance={theme.keyboard}
             style={inputStyle}
           />
         </Field>
@@ -362,7 +395,7 @@ export function LoyaltyConfig({ restaurantId }: { restaurantId: string }) {
             }}
           >
             <Text style={{ color: theme.colors.white, fontSize: 14, fontWeight: "700" }}>
-              {saving ? "Saving…" : program ? "Save changes" : "Create program"}
+              {saving ? "Saving…" : program ? "Save changes" : "Create card"}
             </Text>
           </Pressable>
           {justSaved ? (
@@ -375,8 +408,7 @@ export function LoyaltyConfig({ restaurantId }: { restaurantId: string }) {
       </View>
 
       <Text style={{ fontSize: 12, color: theme.colors.ink[400], paddingHorizontal: 4 }}>
-        Customers earn stamps automatically on paid orders (by phone). Redemption at checkout and
-        reminders come next.
+        Stamps are added by phone number, so there’s nothing for customers to carry.
       </Text>
     </ScrollView>
   );
@@ -394,11 +426,9 @@ const inputStyleFor = (theme: AppTheme) => ({
 } as const);
 
 const labelStyleFor = (theme: AppTheme) => ({
-  fontSize: 11,
-  fontWeight: "700",
+  fontSize: 13,
+  fontWeight: "600",
   color: theme.colors.ink[500],
-  textTransform: "uppercase",
-  letterSpacing: 0.5,
 } as const);
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {

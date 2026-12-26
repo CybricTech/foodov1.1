@@ -1,6 +1,6 @@
 /**
- * Merchant login — branded email/password form mirroring the web login copy
- * ("Merchant Login" / "Sign in to manage your restaurant"). On success the auth
+ * Merchant login — branded email/password form ("Welcome back" /
+ * "Sign in to manage your restaurant"). On success the auth
  * context resolves the merchant profile; a successful sign-in flips `profile`,
  * and the effect below sends the user to "/" so index.tsx performs the single,
  * role-based redirect (owner → dashboard, staff → frontline). PostHog
@@ -11,7 +11,6 @@ import {
   ActivityIndicator,
   Image,
   KeyboardAvoidingView,
-  Platform,
   Pressable,
   ScrollView,
   Text,
@@ -42,6 +41,11 @@ export default function LoginScreen() {
   }, [profile]);
 
   async function handleLogin() {
+    if (loading) return;
+    if (!email.trim() || !password) {
+      setError("Enter your email and password.");
+      return;
+    }
     setLoading(true);
     setError("");
     const { error: signInError } = await signIn(email, password);
@@ -57,7 +61,7 @@ export default function LoginScreen() {
   return (
     <KeyboardAvoidingView
       style={{ flex: 1, backgroundColor: theme.colors.canvas }}
-      behavior={Platform.OS === "ios" ? "padding" : undefined}
+      behavior="padding"
     >
       <ScrollView
         contentContainerStyle={{ flexGrow: 1, justifyContent: "center", padding: 24 }}
@@ -71,7 +75,7 @@ export default function LoginScreen() {
             accessibilityLabel="Foodo"
           />
           <Text style={{ fontSize: 22, fontWeight: "800", color: theme.colors.ink[900], marginTop: 16 }}>
-            Merchant Login
+            Welcome back
           </Text>
           <Text style={{ fontSize: 14, color: theme.colors.ink[400], marginTop: 4 }}>
             Sign in to manage your restaurant
@@ -98,7 +102,10 @@ export default function LoginScreen() {
               autoCapitalize="none"
               autoCorrect={false}
               keyboardType="email-address"
-              textContentType="emailAddress"
+              textContentType="username"
+              autoComplete="email"
+              returnKeyType="next"
+              keyboardAppearance={theme.keyboard}
               placeholder="you@restaurant.com"
               placeholderTextColor={theme.colors.ink[400]}
               style={inputStyle}
@@ -114,6 +121,9 @@ export default function LoginScreen() {
               onChangeText={setPassword}
               secureTextEntry
               textContentType="password"
+              autoComplete="current-password"
+              returnKeyType="go"
+              keyboardAppearance={theme.keyboard}
               placeholder="••••••••"
               placeholderTextColor={theme.colors.ink[400]}
               style={inputStyle}
@@ -130,7 +140,7 @@ export default function LoginScreen() {
                 paddingVertical: 10,
               }}
             >
-              <Text style={{ fontSize: 13, color: theme.colors.pepper[500] }}>{error}</Text>
+              <Text style={{ fontSize: 13, color: theme.colors.pepper[700] }}>{error}</Text>
             </View>
           )}
 

@@ -12,22 +12,25 @@ import { useTheme, type AppTheme } from "../theme";
 
 const STATUS_CONFIGFor = (theme: AppTheme): Record<
   ConnectionStatus,
-  { bg: string; text: string; sub: string }
+  { bg: string; fg: string; text: string; sub: string }
 > => ({
   offline: {
-    bg: theme.colors.pepper[500],
-    text: "No internet connection",
-    sub: "Trying to reconnect…",
+    bg: theme.colors.danger,
+    fg: theme.colors.onDanger,
+    text: "You’re offline",
+    sub: "New orders won’t show until you’re back",
   },
   reconnecting: {
-    bg: theme.colors.saffron[500],
-    text: "Reconnecting to server",
-    sub: "Updates may be delayed",
+    bg: theme.colors.accent,
+    fg: theme.colors.onAccent,
+    text: "Reconnecting",
+    sub: "New orders may be late",
   },
   online: {
-    bg: theme.colors.success[500],
+    bg: theme.colors.brand,
+    fg: theme.colors.onBrand,
     text: "Back online",
-    sub: "All updates synced",
+    sub: "You’re up to date",
   },
 });
 
@@ -65,10 +68,10 @@ export function ConnectionBanner() {
         gap: 8,
       }}
     >
-      <Text style={{ color: "#fff", fontSize: 14, fontWeight: "700" }}>
+      <Text style={{ color: config.fg, fontSize: 14, fontWeight: "700" }}>
         {config.text}
       </Text>
-      <Text style={{ color: "rgba(255,255,255,0.85)", fontSize: 12 }}>
+      <Text style={{ color: config.fg, fontSize: 12, flexShrink: 1 }}>
         · {config.sub}
       </Text>
     </View>

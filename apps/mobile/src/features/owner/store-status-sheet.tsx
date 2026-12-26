@@ -9,17 +9,18 @@
  * restaurants.closure_message_history.
  */
 import { useEffect, useState } from "react";
-import { Modal, Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { Power } from "lucide-react-native";
 
 import { nextOpenLabel, type OpeningHours } from "@foodo/utils";
 
+import { Sheet } from "../../components/sheet";
 import { getSupabase } from "../../lib/supabase";
 import { useTheme, type AppTheme } from "../../theme";
 
 const SUGGESTIONS = [
-  "We're taking a short break — back soon!",
-  "Closed for today — see you tomorrow!",
+  "We're taking a short break. Back soon!",
+  "Closed for today. See you tomorrow!",
   "Fully booked right now, back in about an hour.",
   "Kitchen's on a quick break, back shortly.",
   "Closed for a public holiday. Thanks for your patience!",
@@ -77,18 +78,23 @@ export function StoreStatusSheet({
         ? [trimmed, ...history.filter((m) => m !== trimmed)].slice(0, MAX_HISTORY)
         : history;
 
-    const { error: e } = await supabase
+    const { data: saved, error: e } = await supabase
       .from("restaurants")
       .update({
         accepts_orders: nextOpen,
         closure_message: trimmed || null,
         closure_message_history: nextHistory,
       })
-      .eq("id", restaurantId);
+      .eq("id", restaurantId)
+      .select("id");
 
     setSaving(false);
-    if (e) {
-      setError(e.message);
+    if (e || !saved?.length) {
+      setError(
+        nextOpen
+          ? "We couldn’t open your store. Check your connection and try again."
+          : "We couldn’t save that. Your store hasn’t changed. Check your connection and try again."
+      );
       return;
     }
     setHistory(nextHistory);
@@ -100,12 +106,10 @@ export function StoreStatusSheet({
     ? { bg: theme.colors.success[100], fg: theme.colors.success[700] }
     : scheduleClosed
       ? { bg: theme.colors.saffron[100], fg: theme.colors.ink[900] }
-      : { bg: theme.colors.pepper[100], fg: theme.colors.pepper[500] };
+      : { bg: theme.colors.pepper[100], fg: theme.colors.pepper[700] };
 
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <Pressable onPress={onClose} style={styles.backdrop}>
-        <Pressable onPress={() => {}} style={styles.sheet}>
+    <Sheet visible={visible} onClose={onClose} style={styles.sheet}>
           <View style={styles.grabber} />
 
           <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
@@ -127,29 +131,29 @@ export function StoreStatusSheet({
           {scheduleClosed && (
             <Text style={styles.scheduleNote}>
               You&rsquo;re set to accept orders, but customers can&rsquo;t order outside your opening
-              hours. Change them in Settings → Operating hours.
+              hours. Change them in Settings, under Opening hours.
             </Text>
           )}
 
           {acceptsOrders ? (
             <ActionButton
               label={saving ? "Closing…" : "Close store"}
-              color={theme.colors.pepper[500]}
+              color={theme.colors.danger}
               disabled={saving}
               onPress={() => void persist(false, message)}
             />
           ) : (
             <ActionButton
               label={saving ? "Opening…" : "Open store"}
-              color={theme.colors.success[500]}
+              color={theme.colors.brand}
               disabled={saving}
               onPress={() => void persist(true, "")}
             />
           )}
 
-          <ScrollView style={{ maxHeight: 340 }} contentContainerStyle={{ gap: 12 }} keyboardShouldPersistTaps="handled">
+          <ScrollView style={{ maxHeight: 340, flexShrink: 1 }} contentContainerStyle={{ gap: 12 }} keyboardShouldPersistTaps="handled">
             <View style={{ gap: 6 }}>
-              <Text style={styles.overline}>CLOSURE MESSAGE</Text>
+              <Text style={styles.overline}>Message for customers</Text>
               <TextInput
                 value={message}
                 onChangeText={setMessage}
@@ -157,6 +161,7 @@ export function StoreStatusSheet({
                 maxLength={200}
                 placeholder="Shown to customers while you're closed (optional)"
                 placeholderTextColor={theme.colors.ink[400]}
+                keyboardAppearance={theme.keyboard}
                 style={styles.input}
               />
             </View>
@@ -184,7 +189,7 @@ export function StoreStatusSheet({
             {!acceptsOrders && (
               <ActionButton
                 label={saving ? "Saving…" : "Save message"}
-                color={theme.colors.leaf[700]}
+                color={theme.colors.brand}
                 disabled={saving}
                 onPress={() => void persist(false, message)}
               />
@@ -192,9 +197,7 @@ export function StoreStatusSheet({
 
             {error ? <Text style={styles.error}>{error}</Text> : null}
           </ScrollView>
-        </Pressable>
-      </Pressable>
-    </Modal>
+    </Sheet>
   );
 }
 
@@ -245,13 +248,8 @@ function MessageChip({ text, active, onPress }: { text: string; active: boolean;
 }
 
 const stylesFor = (theme: AppTheme) => ({
-  backdrop: { flex: 1, backgroundColor: "rgba(0,0,0,0.4)", justifyContent: "flex-end" as const },
   sheet: {
-    backgroundColor: theme.colors.surface,
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
     padding: 20,
-    paddingBottom: 32,
     gap: 14,
   },
   grabber: {
@@ -305,5 +303,5 @@ const stylesFor = (theme: AppTheme) => ({
     maxWidth: "100%" as const,
   },
   chipText: { fontSize: 12, color: theme.colors.ink[500] },
-  error: { fontSize: 12, color: theme.colors.pepper[500] },
+  error: { fontSize: 12, color: theme.colors.pepper[700] },
 });

@@ -1,757 +1,991 @@
 /**
- * Owner Analytics — RN port of the web `AnalyticsClient`.
- *
- * Parity (ported from web):
- *   - Same Supabase reads (orders, customers, order_items) per time range, plus
- *     the previous-period orders read for the "vs last period" KPI deltas.
- *   - KPIs: Revenue, Orders, Avg Order, New Customers (with % change).
- *   - Charts: Revenue Trend (line/area), Orders by Day (bars), Peak Hours
- *     (orders by hour, bars), Order Status (pie). Same buckets + brand colors.
- *
- * Charts use `react-native-gifted-charts` (Expo-SDK-54 friendly, light, no
- * native build step beyond react-native-svg). READ-ONLY; money via formatKobo.
+ * Analytics: what sold, why it moved, and what's worth doing next. The same
+ * cards, words and sums as the web dashboard, laid out for a phone.
  */
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   ActivityIndicator,
-  Dimensions,
   Pressable,
+  RefreshControl,
   ScrollView,
   Text,
+  TextInput,
   View,
+  type GestureResponderEvent,
 } from "react-native";
-import { BarChart, LineChart, PieChart } from "react-native-gifted-charts";
+import { router } from "expo-router";
+import Svg, { Path } from "react-native-svg";
 import {
-  TrendingUp,
-  ShoppingBag,
-  CreditCard,
-  Users,
-  BarChart2,
-  Clock,
-  PieChart as PieChartIcon,
-  Package,
+  ArrowDownRight,
+  ArrowUpRight,
+  ChevronDown,
+  ChevronRight,
+  Download,
+  MessageCircle,
+  Target,
 } from "lucide-react-native";
 
-import { formatKobo } from "@foodo/utils";
+import {
+  PERIOD_LABELS,
+  hourLabel,
+  lagosDateKey,
+  percentChange,
+  sinceLabel,
+  type PeriodKey,
+  type SalesPoint,
+  type SalesTotals,
+} from "@foodo/utils";
+import {
+  analyticsCsv,
+  goalProgress,
+  naira,
+  unfinishedMessage,
+  type AnalyticsData,
+  type Busy,
+  type UnfinishedCheckout,
+} from "@foodo/utils/src/insights";
 
+import { LoadError } from "../../components/load-error";
+import { Sheet } from "../../components/sheet";
+import { useConnection } from "../../lib/connection";
+import { storefrontUrl } from "../../lib/links";
+import { shareCsv } from "../../lib/share-csv";
 import { getSupabase } from "../../lib/supabase";
-import { useTheme, type AppTheme } from "../../theme";
+import { openWhatsApp } from "../../lib/whatsapp";
+import { useTheme } from "../../theme";
+import { loadAnalytics, type AnalyticsView } from "./analytics-data";
 
-/* ---- Types ---- */
-type TimeFilter =
-  | "today"
-  | "yesterday"
-  | "last_7days"
-  | "last_30days"
-  | "this_month"
-  | "last_month";
+const count = (n: number) => n.toLocaleString("en-NG");
+const plural = (n: number, one: string, many = `${one}s`) => `${count(n)} ${n === 1 ? one : many}`;
 
-interface AnalyticsOrder {
-  id: string;
-  total_kobo: number;
-  status: string;
-  fulfillment_type: string;
-  payment_status: string;
-  created_at: string;
-  subtotal_kobo: number;
-  delivery_fee_kobo: number;
-}
-
-interface AnalyticsCustomer {
-  id: string;
-  first_order_at: string | null;
-}
-
-interface PeriodMetrics {
-  revenue: number;
-  orders: number;
-  aov: number;
-  newCustomers: number;
-}
-
-/* ---- Constants (ported from web) ---- */
-const FILTER_LABELS: Record<TimeFilter, string> = {
-  today: "Today",
-  yesterday: "Yesterday",
-  last_7days: "Last 7 days",
-  last_30days: "Last 30 days",
-  this_month: "This month",
-  last_month: "Last month",
-};
-const FILTER_ORDER: TimeFilter[] = [
-  "today",
-  "yesterday",
-  "last_7days",
-  "last_30days",
-  "this_month",
-  "last_month",
-];
-
-const STATUS_COLORSFor = (theme: AppTheme): Record<string, string> => ({
-  pending: theme.colors.saffron[500],
-  confirmed: theme.colors.leaf[300],
-  preparing: theme.colors.leaf[400],
-  ready_for_pickup: theme.colors.leaf[500],
-  assigned_to_rider: theme.colors.info[400],
-  in_transit: theme.colors.info[500],
-  delivered: theme.colors.leaf[700],
-  cancelled: theme.colors.pepper[500],
-});
-const STATUS_LABELS: Record<string, string> = {
-  pending: "Pending",
-  confirmed: "Confirmed",
-  preparing: "Preparing",
-  ready_for_pickup: "Ready",
-  assigned_to_rider: "Assigned",
-  in_transit: "In Transit",
-  delivered: "Delivered",
-  cancelled: "Cancelled",
-};
-
-/* ---- Helpers (ported 1:1 from web) ---- */
-function getRange(filter: TimeFilter) {
-  const now = new Date();
-  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  switch (filter) {
-    case "today":
-      return { from: today, to: new Date(today.getTime() + 86400000) };
-    case "yesterday": {
-      const yest = new Date(today.getTime() - 86400000);
-      return { from: yest, to: today };
-    }
-    case "last_7days":
-      return {
-        from: new Date(today.getTime() - 7 * 86400000),
-        to: new Date(today.getTime() + 86400000),
-      };
-    case "last_30days":
-      return {
-        from: new Date(today.getTime() - 30 * 86400000),
-        to: new Date(today.getTime() + 86400000),
-      };
-    case "this_month":
-      return {
-        from: new Date(now.getFullYear(), now.getMonth(), 1),
-        to: new Date(now.getFullYear(), now.getMonth() + 1, 1),
-      };
-    case "last_month":
-      return {
-        from: new Date(now.getFullYear(), now.getMonth() - 1, 1),
-        to: new Date(now.getFullYear(), now.getMonth(), 1),
-      };
-  }
-}
-
-function getPreviousPeriodRange(from: Date, to: Date) {
-  const duration = to.getTime() - from.getTime();
-  return { from: new Date(from.getTime() - duration), to: from };
-}
-
-function formatChartCurrency(kobo: number): string {
-  const ngn = kobo / 100;
-  if (ngn >= 1_000_000) return `₦${(ngn / 1_000_000).toFixed(1)}M`;
-  if (ngn >= 1_000) return `₦${(ngn / 1_000).toFixed(0)}K`;
-  return `₦${ngn.toFixed(0)}`;
-}
-
-function formatDateLabel(dateStr: string, filter: TimeFilter): string {
-  const d = new Date(dateStr);
-  if (filter === "today" || filter === "yesterday") {
-    return d.toLocaleTimeString("en-NG", { hour: "2-digit", minute: "2-digit" });
-  }
-  if (filter === "last_7days") {
-    return d.toLocaleDateString("en-NG", { weekday: "short" });
-  }
-  return d.toLocaleDateString("en-NG", { day: "numeric", month: "short" });
-}
-
-interface DailyData {
-  date: string;
-  displayDate: string;
-  revenue: number;
-  orders: number;
-}
-
-function buildDailyData(
-  orders: AnalyticsOrder[],
-  rangeFrom: Date,
-  rangeTo: Date,
-  filter: TimeFilter
-): DailyData[] {
-  const days: Record<string, DailyData> = {};
-  for (let d = new Date(rangeFrom); d < rangeTo; d.setDate(d.getDate() + 1)) {
-    const key = d.toISOString().split("T")[0];
-    days[key] = {
-      date: key,
-      displayDate: formatDateLabel(key, filter),
-      revenue: 0,
-      orders: 0,
-    };
-  }
-  orders.forEach((o) => {
-    const key = o.created_at.split("T")[0];
-    if (days[key]) {
-      days[key].revenue += o.total_kobo ?? 0;
-      days[key].orders += 1;
-    }
-  });
-  return Object.values(days).sort((a, b) => a.date.localeCompare(b.date));
-}
-
-function buildHourlyData(orders: AnalyticsOrder[]) {
-  const hours = Array.from({ length: 24 }, (_, i) => ({ hour: i, orders: 0 }));
-  orders.forEach((o) => {
-    const h = new Date(o.created_at).getHours();
-    hours[h].orders += 1;
-  });
-  return hours;
-}
-
-function buildStatusData(orders: AnalyticsOrder[], theme: AppTheme) {
-  const STATUS_COLORS = STATUS_COLORSFor(theme);
-  const counts: Record<string, number> = {};
-  orders.forEach((o) => {
-    counts[o.status] = (counts[o.status] ?? 0) + 1;
-  });
-  return Object.entries(counts)
-    .map(([status, value]) => ({
-      name: STATUS_LABELS[status] ?? status,
-      value,
-      color: STATUS_COLORS[status] ?? theme.colors.ink[400],
-    }))
-    .sort((a, b) => b.value - a.value);
-}
-
-function computeMetrics(
-  orders: AnalyticsOrder[],
-  customers: AnalyticsCustomer[]
-): PeriodMetrics {
-  const valid = orders.filter((o) => o.status !== "cancelled");
-  const revenue = valid.reduce((s, o) => s + (o.total_kobo ?? 0), 0);
-  const orderCount = valid.length;
-  const aov = orderCount > 0 ? Math.round(revenue / orderCount) : 0;
-  return { revenue, orders: orderCount, aov, newCustomers: customers.length };
-}
-
-function computeComparison(current: number, previous: number): number {
-  if (previous === 0) return current > 0 ? 100 : 0;
-  return Math.round(((current - previous) / previous) * 100);
-}
-
-/* ---- Sub-components ---- */
-function KpiCard({
-  label,
-  value,
-  iconBg,
-  icon,
-  change,
-}: {
-  label: string;
-  value: string;
-  iconBg: string;
-  icon: React.ReactNode;
-  change: number;
-}) {
-  const theme = useTheme();
-  const neutral = change === 0;
-  const positive = change > 0;
-  const color = neutral
-    ? theme.colors.ink[400]
-    : positive
-      ? theme.colors.success[500]
-      : theme.colors.pepper[500];
-  return (
-    <View
-      style={{
-        width: "48%",
-        backgroundColor: theme.colors.surface,
-        borderRadius: 16,
-        borderWidth: 1,
-        borderColor: theme.colors.ink[100],
-        padding: 14,
-        gap: 10,
-      }}
-    >
-      <View
-        style={{
-          width: 32,
-          height: 32,
-          borderRadius: 10,
-          backgroundColor: iconBg,
-          alignItems: "center",
-          justifyContent: "center",
-        }}
-      >
-        {icon}
-      </View>
-      <View>
-        <Text style={{ fontSize: 11, color: theme.colors.ink[400], fontWeight: "500" }}>
-          {label}
-        </Text>
-        <Text
-          style={{
-            fontSize: 20,
-            fontWeight: "800",
-            color: theme.colors.ink[900],
-            marginTop: 2,
-          }}
-          numberOfLines={1}
-        >
-          {value}
-        </Text>
-        <View style={{ flexDirection: "row", alignItems: "center", gap: 4, marginTop: 4 }}>
-          <Text style={{ fontSize: 11, fontWeight: "600", color }}>
-            {neutral ? "No change" : `${positive ? "▲" : "▼"} ${Math.abs(change)}%`}
-          </Text>
-          <Text style={{ fontSize: 10, color: theme.colors.ink[400] }}>vs last period</Text>
-        </View>
-      </View>
-    </View>
-  );
-}
-
-function ChartCard({
-  title,
-  subtitle,
-  icon,
-  children,
-}: {
-  title: string;
-  subtitle?: string;
-  icon?: React.ReactNode;
-  children: React.ReactNode;
-}) {
-  const theme = useTheme();
-  return (
-    <View
-      style={{
-        backgroundColor: theme.colors.surface,
-        borderRadius: 16,
-        borderWidth: 1,
-        borderColor: theme.colors.ink[100],
-        overflow: "hidden",
-      }}
-    >
-      <View
-        style={{
-          paddingHorizontal: 16,
-          paddingVertical: 12,
-          borderBottomWidth: 1,
-          borderBottomColor: theme.colors.ink[100],
-        }}
-      >
-        <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-          {icon}
-          <Text style={{ fontSize: 14, fontWeight: "700", color: theme.colors.ink[900] }}>
-            {title}
-          </Text>
-        </View>
-        {subtitle && (
-          <Text style={{ fontSize: 12, color: theme.colors.ink[400], marginTop: 2 }}>
-            {subtitle}
-          </Text>
-        )}
-      </View>
-      <View style={{ padding: 16 }}>{children}</View>
-    </View>
-  );
-}
-
-function EmptyChart({ message }: { message: string }) {
-  const theme = useTheme();
-  return (
-    <View style={{ paddingVertical: 40, alignItems: "center", gap: 8 }}>
-      <Package size={26} color={theme.colors.ink[200]} strokeWidth={1.5} />
-      <Text style={{ fontSize: 14, color: theme.colors.ink[400] }}>{message}</Text>
-    </View>
-  );
-}
-
-interface AnalyticsScreenProps {
-  restaurantId: string;
-}
-
-export function AnalyticsScreen({ restaurantId }: AnalyticsScreenProps) {
+export function AnalyticsScreen({ restaurantId }: { restaurantId: string }) {
   const theme = useTheme();
   const supabase = getSupabase();
-  const chartWidth = Dimensions.get("window").width - 32 - 32; // screen − page pad − card pad
+  const { onReconnect } = useConnection();
 
-  const [timeFilter, setTimeFilter] = useState<TimeFilter>("last_30days");
-  const [filterOpen, setFilterOpen] = useState(false);
-  const [loading, setLoading] = useState(true);
-  const [orders, setOrders] = useState<AnalyticsOrder[]>([]);
-  const [customers, setCustomers] = useState<AnalyticsCustomer[]>([]);
-  const [prevOrders, setPrevOrders] = useState<AnalyticsOrder[]>([]);
+  const [key, setKey] = useState<PeriodKey>("30d");
+  const [view, setView] = useState<AnalyticsView | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [busy, setBusy] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+
+  // Only the newest request may answer: tapping 7 days then 90 must end on 90.
+  const latest = useRef(0);
+  const load = useCallback(async () => {
+    if (!supabase) return;
+    const id = ++latest.current;
+    setBusy(true);
+    try {
+      const next = await loadAnalytics(supabase, restaurantId, key);
+      if (id !== latest.current) return;
+      setView(next);
+      setFailed(false);
+    } catch (e) {
+      if (id !== latest.current) return;
+      console.warn("[analytics] load failed:", e);
+      setFailed(true);
+    }
+    setBusy(false);
+  }, [supabase, restaurantId, key]);
 
   useEffect(() => {
-    let cancelled = false;
-    async function fetchData() {
-      if (!supabase) return;
-      setLoading(true);
-      const range = getRange(timeFilter);
-      const { from, to } = range;
-      const { from: prevFrom, to: prevTo } = getPreviousPeriodRange(from, to);
+    void load();
+  }, [load]);
+  useEffect(() => onReconnect(load), [onReconnect, load]);
 
-      const [{ data: currentOrders }, { data: currentCustomers }, { data: previousOrders }] =
-        await Promise.all([
-          supabase
-            .from("orders")
-            .select(
-              "id, total_kobo, status, fulfillment_type, payment_status, created_at, subtotal_kobo, delivery_fee_kobo"
-            )
-            .eq("restaurant_id", restaurantId)
-            .gte("created_at", from.toISOString())
-            .lt("created_at", to.toISOString())
-            .order("created_at", { ascending: true }),
-          supabase
-            .from("customers")
-            .select("id, first_order_at")
-            .eq("restaurant_id", restaurantId)
-            .gte("first_order_at", from.toISOString())
-            .lt("first_order_at", to.toISOString()),
-          supabase
-            .from("orders")
-            .select("total_kobo, status, created_at")
-            .eq("restaurant_id", restaurantId)
-            .gte("created_at", prevFrom.toISOString())
-            .lt("created_at", prevTo.toISOString()),
-        ]);
+  const refresh = async () => {
+    setRefreshing(true);
+    await load();
+    setRefreshing(false);
+  };
 
-      if (cancelled) return;
-      setOrders((currentOrders as unknown as AnalyticsOrder[]) ?? []);
-      setCustomers((currentCustomers as AnalyticsCustomer[]) ?? []);
-      setPrevOrders((previousOrders as unknown as AnalyticsOrder[]) ?? []);
-      setLoading(false);
-    }
-    fetchData();
-    return () => {
-      cancelled = true;
-    };
-  }, [supabase, restaurantId, timeFilter]);
-
-  const currentMetrics = useMemo(
-    () => computeMetrics(orders, customers),
-    [orders, customers]
-  );
-  const prevMetrics = useMemo(() => computeMetrics(prevOrders, []), [prevOrders]);
-
-  const revenueChange = computeComparison(currentMetrics.revenue, prevMetrics.revenue);
-  const ordersChange = computeComparison(currentMetrics.orders, prevMetrics.orders);
-  const aovChange = computeComparison(currentMetrics.aov, prevMetrics.aov);
-  const customersChange = computeComparison(
-    currentMetrics.newCustomers,
-    prevMetrics.newCustomers
-  );
-
-  const range = useMemo(() => getRange(timeFilter), [timeFilter]);
-  const dailyData = useMemo(
-    () =>
-      buildDailyData(
-        orders.filter((o) => o.status !== "cancelled"),
-        range.from,
-        range.to,
-        timeFilter
-      ),
-    [orders, range, timeFilter]
-  );
-  const hourlyData = useMemo(() => buildHourlyData(orders), [orders]);
-  const statusData = useMemo(() => buildStatusData(orders, theme), [orders, theme]);
-
-  const hasData = orders.length > 0;
-
-  // Map to gifted-charts data shapes. We thin x-axis labels so they don't
-  // overlap on a narrow screen (every Nth point keeps a label).
-  const labelEvery = Math.max(1, Math.ceil(dailyData.length / 6));
-  const revenueLine = dailyData.map((d, i) => ({
-    value: d.revenue / 100, // naira so axis labels stay small
-    label: i % labelEvery === 0 ? d.displayDate : undefined,
-  }));
-  const ordersBars = dailyData.map((d, i) => ({
-    value: d.orders,
-    label: i % labelEvery === 0 ? d.displayDate : undefined,
-    frontColor: theme.colors.success[500],
-  }));
-  const hourlyBars = hourlyData.map((h) => ({
-    value: h.orders,
-    label: h.hour % 6 === 0 ? `${h.hour}` : undefined,
-    frontColor: theme.colors.saffron[500],
-  }));
-  const pieData = statusData.map((s) => ({ value: s.value, color: s.color }));
+  const data = view?.data ?? null;
+  // Never show one period's numbers under another period's name.
+  const stale = failed && data !== null && data.period.key !== key;
+  const empty = data?.totals.orders === 0;
 
   return (
-    <ScrollView
-      style={{ flex: 1, backgroundColor: theme.colors.canvas }}
-      contentContainerStyle={{ paddingBottom: 32 }}
-    >
-      {/* Header */}
-      <View
-        style={{
-          backgroundColor: theme.colors.surface,
-          borderBottomWidth: 1,
-          borderBottomColor: theme.colors.ink[100],
-          paddingHorizontal: 16,
-          paddingTop: 16,
-          paddingBottom: 14,
-        }}
+    <View style={{ flex: 1, backgroundColor: theme.colors.canvas }}>
+      <ScrollView
+        contentContainerStyle={{ padding: 16, paddingBottom: 40, gap: 14, flexGrow: 1 }}
+        keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={refresh}
+            colors={[theme.colors.brand]}
+            tintColor={theme.colors.leaf[700]}
+          />
+        }
       >
-        <Text style={{ fontSize: 20, fontWeight: "800", color: theme.colors.ink[900] }}>
-          Analytics
-        </Text>
-        <Text style={{ fontSize: 13, color: theme.colors.ink[400], marginTop: 2 }}>
-          Insights to help you grow your business
-        </Text>
-        <Pressable
-          onPress={() => setFilterOpen((o) => !o)}
-          style={{
-            marginTop: 12,
-            alignSelf: "flex-start",
-            backgroundColor: filterOpen ? theme.colors.brand : theme.colors.leaf[50],
-            borderRadius: 12,
-            paddingHorizontal: 12,
-            paddingVertical: 9,
-          }}
-        >
-          <Text
-            style={{
-              fontSize: 13,
-              fontWeight: "700",
-              color: filterOpen ? "#fff" : theme.colors.brand,
-            }}
-          >
-            {FILTER_LABELS[timeFilter]} ▾
+        <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", minHeight: 44 }}>
+          <Text accessibilityRole="header" style={{ fontSize: 28, fontWeight: "800", color: theme.colors.ink[900], letterSpacing: -0.6 }}>
+            Analytics
           </Text>
-        </Pressable>
-        {filterOpen && (
-          <View
-            style={{
-              marginTop: 8,
-              backgroundColor: theme.colors.surface,
-              borderWidth: 1,
-              borderColor: theme.colors.ink[100],
-              borderRadius: 16,
-              overflow: "hidden",
-            }}
-          >
-            {FILTER_ORDER.map((f) => (
-              <Pressable
-                key={f}
-                onPress={() => {
-                  setTimeFilter(f);
-                  setFilterOpen(false);
-                }}
-                style={{
-                  paddingHorizontal: 16,
-                  paddingVertical: 12,
-                  backgroundColor:
-                    timeFilter === f ? theme.colors.leaf[50] : "transparent",
-                }}
-              >
-                <Text
-                  style={{
-                    fontSize: 14,
-                    fontWeight: timeFilter === f ? "700" : "500",
-                    color: timeFilter === f ? theme.colors.brand : theme.colors.ink[900],
-                  }}
-                >
-                  {FILTER_LABELS[f]}
-                </Text>
-              </Pressable>
-            ))}
-          </View>
-        )}
-      </View>
+          {data && !empty && !stale && (
+            <Pressable
+              onPress={() =>
+                shareCsv(
+                  `foodo-sales-${lagosDateKey(data.period.from)}-to-${lagosDateKey(data.period.to - 1)}.csv`,
+                  analyticsCsv(data),
+                  "Sales spreadsheet"
+                )
+              }
+              accessibilityRole="button"
+              accessibilityLabel="Share as a spreadsheet"
+              style={({ pressed }) => ({
+                width: 44,
+                height: 44,
+                borderRadius: 22,
+                borderWidth: 1,
+                borderColor: theme.colors.ink[200],
+                alignItems: "center",
+                justifyContent: "center",
+                opacity: pressed ? 0.6 : 1,
+              })}
+            >
+              <Download size={18} color={theme.colors.ink[700]} />
+            </Pressable>
+          )}
+        </View>
 
-      <View style={{ padding: 16, gap: 16 }}>
-        {loading ? (
-          <View style={{ paddingVertical: 64, alignItems: "center" }}>
+        <PeriodPicker value={key} busy={busy && !refreshing && view !== null} onChange={setKey} />
+
+        {(failed && !data) || stale ? (
+          <LoadError what="your numbers" onRetry={load} />
+        ) : !view || !data ? (
+          <View style={{ flex: 1, alignItems: "center", justifyContent: "center", paddingVertical: 80 }}>
             <ActivityIndicator color={theme.colors.leaf[700]} size="large" />
           </View>
         ) : (
-          <>
-            {/* KPI cards */}
-            <View
+          <View
+            pointerEvents={busy && !refreshing ? "none" : "auto"}
+            style={{ gap: 14, opacity: busy && !refreshing ? 0.5 : 1 }}
+          >
+            {failed && (
+              <Text accessibilityRole="alert" style={{ fontSize: 13, color: theme.colors.saffron[700] }}>
+                We couldn’t update this just now. Pull down to try again.
+              </Text>
+            )}
+            <SalesCard data={data} />
+            {view.goal && <GoalCard restaurantId={restaurantId} goal={view.goal} now={view.now} onSaved={load} />}
+            <WorthDoing data={data} />
+            {view.unfinished.length > 0 && <Unfinished list={view.unfinished} restaurant={view.restaurant} now={view.now} />}
+            {!empty && (
+              <>
+                <CustomersCard c={data.customers} />
+                <MenuCard menu={data.menu} />
+                <BusyCard busy={data.busy} />
+                {data.pairs.length > 0 && (
+                  <Card title="Often ordered together">
+                    <View style={{ gap: 12 }}>
+                      {data.pairs.map((p) => (
+                        <Row key={`${p.a}|${p.b}`} left={`${p.a} + ${p.b}`} right={plural(p.count, "order")} />
+                      ))}
+                    </View>
+                  </Card>
+                )}
+                {data.areas.length > 0 && (
+                  <Card title="Where deliveries go">
+                    <View style={{ gap: 14 }}>
+                      {data.areas.map((a) => (
+                        <View key={a.name}>
+                          <Row left={a.name} right={`${plural(a.orders, "order")} · ${naira(a.sales)}`} />
+                          <Bar pct={(a.orders / data.areas[0].orders) * 100} />
+                        </View>
+                      ))}
+                    </View>
+                  </Card>
+                )}
+              </>
+            )}
+            {data.lost.orders > 0 && <LostCard lost={data.lost} />}
+          </View>
+        )}
+      </ScrollView>
+    </View>
+  );
+}
+
+/* ---- Pieces ---- */
+
+function Card({ title, note, children }: { title: string; note?: string; children: ReactNode }) {
+  const theme = useTheme();
+  return (
+    <View
+      style={{
+        backgroundColor: theme.colors.surface,
+        borderRadius: 24,
+        borderWidth: 1,
+        borderColor: theme.colors.ink[100],
+        padding: 18,
+        overflow: "hidden",
+      }}
+    >
+      <Text accessibilityRole="header" style={{ fontSize: 16, fontWeight: "600", color: theme.colors.ink[900] }}>
+        {title}
+      </Text>
+      {note && <Text style={{ fontSize: 13, lineHeight: 18, color: theme.colors.ink[500], marginTop: 2 }}>{note}</Text>}
+      <View style={{ marginTop: 14 }}>{children}</View>
+    </View>
+  );
+}
+
+function Row({ left, right }: { left: string; right: string }) {
+  const theme = useTheme();
+  return (
+    <View style={{ flexDirection: "row", justifyContent: "space-between", gap: 12 }}>
+      <Text style={{ flex: 1, fontSize: 15, lineHeight: 20, color: theme.colors.ink[900] }}>{left}</Text>
+      <Text style={{ fontSize: 13, lineHeight: 20, color: theme.colors.ink[500], fontVariant: ["tabular-nums"] }}>{right}</Text>
+    </View>
+  );
+}
+
+function Bar({ pct, height = 6 }: { pct: number; height?: number }) {
+  const theme = useTheme();
+  return (
+    <View style={{ marginTop: 6, height, borderRadius: height, backgroundColor: theme.colors.ink[100], overflow: "hidden" }}>
+      <View style={{ width: `${Math.max(0, Math.min(100, pct))}%`, height: "100%", borderRadius: height, backgroundColor: theme.colors.leaf[500] }} />
+    </View>
+  );
+}
+
+/* ---- Period ---- */
+
+const QUICK: Array<[PeriodKey, string]> = [
+  ["7d", "7 days"],
+  ["30d", "30 days"],
+  ["90d", "90 days"],
+];
+const MORE: PeriodKey[] = ["today", "yesterday", "this_month", "last_month"];
+
+function PeriodPicker({ value, busy, onChange }: { value: PeriodKey; busy: boolean; onChange: (key: PeriodKey) => void }) {
+  const theme = useTheme();
+  const [open, setOpen] = useState(false);
+  const inMore = MORE.includes(value);
+  const chip = (on: boolean) => ({
+    flexDirection: "row" as const,
+    alignItems: "center" as const,
+    gap: 4,
+    minHeight: 40,
+    paddingHorizontal: 13,
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: on ? theme.colors.inverse : theme.colors.ink[200],
+    backgroundColor: on ? theme.colors.inverse : theme.colors.surface,
+  });
+  const label = (on: boolean) => ({
+    fontSize: 14,
+    fontWeight: "600" as const,
+    color: on ? theme.colors.onInverse : theme.colors.ink[700],
+  });
+  return (
+    <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 6 }}>
+      {QUICK.map(([k, text]) => (
+        <Pressable
+          key={k}
+          onPress={() => onChange(k)}
+          accessibilityRole="button"
+          accessibilityState={{ selected: value === k }}
+          style={chip(value === k)}
+        >
+          <Text style={label(value === k)}>{text}</Text>
+        </Pressable>
+      ))}
+      <Pressable
+        onPress={() => setOpen(true)}
+        accessibilityRole="button"
+        accessibilityLabel={inMore ? `${PERIOD_LABELS[value]}. Change period` : "More periods"}
+        style={chip(inMore)}
+      >
+        <Text style={label(inMore)}>{inMore ? PERIOD_LABELS[value] : "More"}</Text>
+        <ChevronDown size={15} color={inMore ? theme.colors.onInverse : theme.colors.ink[700]} />
+      </Pressable>
+      {busy && <ActivityIndicator size="small" color={theme.colors.ink[400]} />}
+
+      <Sheet visible={open} onClose={() => setOpen(false)} style={{ padding: 12 }}>
+        {MORE.map((k) => (
+          <Pressable
+            key={k}
+            onPress={() => {
+              setOpen(false);
+              onChange(k);
+            }}
+            accessibilityRole="button"
+            accessibilityState={{ selected: value === k }}
+            style={({ pressed }) => ({
+              minHeight: 52,
+              justifyContent: "center",
+              paddingHorizontal: 14,
+              borderRadius: 14,
+              backgroundColor: pressed ? theme.colors.ink[50] : "transparent",
+            })}
+          >
+            <Text
               style={{
-                flexDirection: "row",
-                flexWrap: "wrap",
-                justifyContent: "space-between",
-                gap: 12,
+                fontSize: 16,
+                fontWeight: value === k ? "600" : "400",
+                color: value === k ? theme.colors.leaf[700] : theme.colors.ink[900],
               }}
             >
-              <KpiCard
-                label="Revenue"
-                value={formatKobo(currentMetrics.revenue)}
-                iconBg={theme.colors.leaf[100]}
-                icon={<TrendingUp size={16} color={theme.colors.leaf[600]} strokeWidth={2.5} />}
-                change={revenueChange}
-              />
-              <KpiCard
-                label="Orders"
-                value={currentMetrics.orders.toLocaleString()}
-                iconBg={theme.colors.success[100]}
-                icon={<ShoppingBag size={16} color={theme.colors.success[500]} strokeWidth={2.5} />}
-                change={ordersChange}
-              />
-              <KpiCard
-                label="Avg Order"
-                value={formatKobo(currentMetrics.aov)}
-                iconBg={theme.colors.saffron[100]}
-                icon={<CreditCard size={16} color={theme.colors.saffron[700]} strokeWidth={2.5} />}
-                change={aovChange}
-              />
-              <KpiCard
-                label="New Customers"
-                value={currentMetrics.newCustomers.toLocaleString()}
-                iconBg={theme.colors.info[50]}
-                icon={<Users size={16} color={theme.colors.info[600]} strokeWidth={2.5} />}
-                change={customersChange}
-              />
+              {PERIOD_LABELS[k]}
+            </Text>
+          </Pressable>
+        ))}
+      </Sheet>
+    </View>
+  );
+}
+
+/* ---- Sales ---- */
+
+type Metric = keyof SalesTotals;
+const METRICS: Array<[Metric, string]> = [
+  ["sales", "Sales"],
+  ["orders", "Orders"],
+  ["average", "Average"],
+];
+const show = (metric: Metric, n: number) => (metric === "orders" ? count(n) : naira(n));
+
+function SalesCard({ data }: { data: AnalyticsData }) {
+  const theme = useTheme();
+  const [metric, setMetric] = useState<Metric>("sales");
+  const { totals, previous, period } = data;
+  const pct = previous ? percentChange(totals[metric], previous[metric]) : null;
+  const orders = data.split.delivery + data.split.pickup;
+  const tone = pct === null || pct === 0 ? theme.colors.ink[700] : pct > 0 ? theme.colors.success[700] : theme.colors.pepper[700];
+  const Arrow = pct !== null && pct > 0 ? ArrowUpRight : ArrowDownRight;
+
+  return (
+    <View
+      style={{
+        backgroundColor: theme.colors.surface,
+        borderRadius: 24,
+        borderWidth: 1,
+        borderColor: theme.colors.ink[100],
+        padding: 18,
+      }}
+    >
+      <Text style={{ fontSize: 14, color: theme.colors.ink[500] }}>
+        {metric === "average" ? "Average order" : METRICS.find(([k]) => k === metric)?.[1]}, {period.label.toLowerCase()}
+      </Text>
+      <Text
+        numberOfLines={1}
+        adjustsFontSizeToFit
+        minimumFontScale={0.6}
+        style={{ fontSize: 36, lineHeight: 44, fontWeight: "800", letterSpacing: -0.8, color: theme.colors.ink[900], fontVariant: ["tabular-nums"] }}
+      >
+        {show(metric, totals[metric])}
+      </Text>
+      {pct !== null ? (
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 3, marginTop: 2 }}>
+          {pct !== 0 && <Arrow size={15} strokeWidth={2.5} color={tone} />}
+          <Text style={{ flex: 1, fontSize: 13, lineHeight: 18, color: theme.colors.ink[500] }}>
+            <Text style={{ fontWeight: "600", color: tone }}>
+              {pct === 0 ? "No change" : `${Math.abs(pct)}% ${pct > 0 ? "up" : "down"}`}
+            </Text>
+            {` on ${period.compareLabel}`}
+          </Text>
+        </View>
+      ) : totals.orders > 0 ? (
+        <Text style={{ fontSize: 13, lineHeight: 18, color: theme.colors.ink[500], marginTop: 2 }}>{data.compareNote}</Text>
+      ) : null}
+
+      {totals.orders === 0 ? (
+        <View style={{ marginTop: 16, borderRadius: 16, backgroundColor: theme.colors.ink[50], paddingHorizontal: 18, paddingVertical: 32 }}>
+          <Text style={{ fontSize: 15, fontWeight: "600", color: theme.colors.ink[900], textAlign: "center" }}>
+            No orders in this period
+          </Text>
+          <Text style={{ fontSize: 14, lineHeight: 20, color: theme.colors.ink[500], textAlign: "center", marginTop: 4 }}>
+            Try a longer one, or share your ordering link to get things moving.
+          </Text>
+        </View>
+      ) : (
+        <>
+          <View style={{ flexDirection: "row", marginTop: 16, padding: 4, borderRadius: 999, backgroundColor: theme.colors.ink[50] }}>
+            {METRICS.map(([k, text]) => {
+              const on = metric === k;
+              return (
+                <Pressable
+                  key={k}
+                  onPress={() => setMetric(k)}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: on }}
+                  hitSlop={{ top: 6, bottom: 6 }}
+                  style={{
+                    flex: 1,
+                    minHeight: 34,
+                    alignItems: "center",
+                    justifyContent: "center",
+                    borderRadius: 999,
+                    borderWidth: 1,
+                    borderColor: on ? theme.colors.ink[200] : "transparent",
+                    backgroundColor: on ? theme.colors.surface : "transparent",
+                  }}
+                >
+                  <Text style={{ fontSize: 13, fontWeight: "600", color: on ? theme.colors.ink[900] : theme.colors.ink[500] }}>{text}</Text>
+                </Pressable>
+              );
+            })}
+          </View>
+
+          <SalesChart points={data.series} metric={metric} compare={previous !== null} hourly={period.bucket === "hour"} />
+
+          <View style={{ marginTop: 16, paddingTop: 14, borderTopWidth: 1, borderTopColor: theme.colors.ink[100], gap: 6 }}>
+            {data.why && <Text style={{ fontSize: 15, lineHeight: 21, color: theme.colors.ink[900] }}>{data.why}</Text>}
+            <Text style={{ fontSize: 14, lineHeight: 20, color: theme.colors.ink[500] }}>
+              {plural(data.split.delivery, "delivery", "deliveries")} and {plural(data.split.pickup, "pickup")}
+              {orders >= 5 ? `. ${Math.round((data.split.delivery / orders) * 100)}% of orders are delivered.` : ""}
+            </Text>
+          </View>
+        </>
+      )}
+    </View>
+  );
+}
+
+const CHART_H = 160;
+
+function SalesChart({
+  points: all,
+  metric,
+  compare,
+  hourly,
+}: {
+  points: SalesPoint[];
+  metric: Metric;
+  compare: boolean;
+  hourly: boolean;
+}) {
+  const theme = useTheme();
+  const [width, setWidth] = useState(0);
+  const [picked, setPicked] = useState<number | null>(null);
+
+  // By the hour, start at 7am unless someone ordered earlier.
+  const points = useMemo(() => {
+    if (!hourly) return all;
+    const first = all.findIndex((p) => p.totals.orders > 0 || (compare && p.previous.orders > 0));
+    return all.slice(Math.min(7, first === -1 ? 7 : first));
+  }, [all, compare, hourly]);
+  useEffect(() => setPicked(null), [points]);
+
+  const n = points.length;
+  const values = points.map((p) => p.totals[metric]);
+  const prior = points.map((p) => p.previous[metric]);
+  const highest = Math.max(...values);
+  const max = Math.max(highest, ...(compare ? prior : []), 1);
+  const every = Math.max(1, Math.ceil(n / (n > 7 ? 5 : 7)));
+  const slot = width / Math.max(n, 1);
+  const at = picked === null ? null : points[picked];
+  const line = prior
+    .map((v, i) => `${i === 0 ? "M" : "L"}${(i + 0.5) * slot},${CHART_H - (v / max) * CHART_H}`)
+    .join(" ");
+
+  const track = (e: GestureResponderEvent) => {
+    if (slot > 0) setPicked(Math.max(0, Math.min(n - 1, Math.floor(e.nativeEvent.locationX / slot))));
+  };
+
+  return (
+    <View style={{ marginTop: 16 }}>
+      <View style={{ flexDirection: "row", justifyContent: "space-between", gap: 12, minHeight: 38 }}>
+        <Text style={{ flex: 1, fontSize: 13, lineHeight: 19, color: theme.colors.ink[500] }}>
+          <Text style={{ fontWeight: "600", color: theme.colors.ink[900] }}>
+            {at ? at.label : `Highest ${show(metric, highest)}`}
+          </Text>
+          {"\n"}
+          {at
+            ? `${metric === "orders" ? plural(at.totals.orders, "order") : show(metric, at.totals[metric])}${
+                compare ? ` · ${show(metric, at.previous[metric])} before` : ""
+              }`
+            : points[values.indexOf(highest)]?.label}
+        </Text>
+        {compare && (
+          <View style={{ gap: 4 }}>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+              <View style={{ width: 10, height: 10, borderRadius: 3, backgroundColor: theme.colors.leaf[500] }} />
+              <Text style={{ fontSize: 12, color: theme.colors.ink[500] }}>This period</Text>
             </View>
-
-            {/* Revenue Trend */}
-            <ChartCard
-              title="Revenue Trend"
-              icon={<TrendingUp size={18} color={theme.colors.leaf[700]} strokeWidth={2.5} />}
-              subtitle={
-                hasData
-                  ? `${dailyData.length} day${dailyData.length !== 1 ? "s" : ""} · ${formatKobo(currentMetrics.revenue)} total`
-                  : "No data for selected period"
-              }
-            >
-              {!hasData ? (
-                <EmptyChart message="No orders in this period" />
-              ) : (
-                <LineChart
-                  data={revenueLine}
-                  width={chartWidth - 40}
-                  height={200}
-                  areaChart
-                  curved
-                  color={theme.colors.leaf[700]}
-                  startFillColor={theme.colors.brand}
-                  endFillColor={theme.colors.white}
-                  startOpacity={0.18}
-                  endOpacity={0.02}
-                  thickness={2}
-                  hideDataPoints
-                  yAxisColor={theme.colors.ink[200]}
-                  xAxisColor={theme.colors.ink[200]}
-                  rulesColor={theme.colors.ink[100]}
-                  yAxisTextStyle={{ fontSize: 10, color: theme.colors.ink[400] }}
-                  xAxisLabelTextStyle={{ fontSize: 9, color: theme.colors.ink[400] }}
-                  formatYLabel={(v: string) => formatChartCurrency(Number(v) * 100)}
-                  noOfSections={4}
-                />
-              )}
-            </ChartCard>
-
-            {/* Orders by Day */}
-            <ChartCard
-              title="Orders by Day"
-              icon={<BarChart2 size={18} color={theme.colors.leaf[700]} strokeWidth={2.5} />}
-              subtitle={
-                hasData ? `${currentMetrics.orders} total orders` : "No data for selected period"
-              }
-            >
-              {!hasData ? (
-                <EmptyChart message="No orders in this period" />
-              ) : (
-                <BarChart
-                  data={ordersBars}
-                  width={chartWidth - 40}
-                  height={200}
-                  barWidth={Math.max(6, (chartWidth - 60) / (ordersBars.length * 1.6))}
-                  spacing={6}
-                  roundedTop
-                  frontColor={theme.colors.success[500]}
-                  yAxisColor={theme.colors.ink[200]}
-                  xAxisColor={theme.colors.ink[200]}
-                  rulesColor={theme.colors.ink[100]}
-                  yAxisTextStyle={{ fontSize: 10, color: theme.colors.ink[400] }}
-                  xAxisLabelTextStyle={{ fontSize: 9, color: theme.colors.ink[400] }}
-                  noOfSections={4}
-                />
-              )}
-            </ChartCard>
-
-            {/* Peak Hours */}
-            <ChartCard
-              title="Peak Hours"
-              icon={<Clock size={18} color={theme.colors.leaf[700]} strokeWidth={2.5} />}
-              subtitle={hasData ? "Orders by hour of day" : "No data"}
-            >
-              {!hasData ? (
-                <EmptyChart message="No orders to analyze" />
-              ) : (
-                <BarChart
-                  data={hourlyBars}
-                  width={chartWidth - 40}
-                  height={180}
-                  barWidth={Math.max(4, (chartWidth - 60) / (24 * 1.6))}
-                  spacing={3}
-                  roundedTop
-                  frontColor={theme.colors.saffron[500]}
-                  yAxisColor={theme.colors.ink[200]}
-                  xAxisColor={theme.colors.ink[200]}
-                  rulesColor={theme.colors.ink[100]}
-                  yAxisTextStyle={{ fontSize: 10, color: theme.colors.ink[400] }}
-                  xAxisLabelTextStyle={{ fontSize: 9, color: theme.colors.ink[400] }}
-                  noOfSections={3}
-                />
-              )}
-            </ChartCard>
-
-            {/* Order Status */}
-            <ChartCard
-              title="Order Status"
-              icon={<PieChartIcon size={18} color={theme.colors.leaf[700]} strokeWidth={2.5} />}
-              subtitle={hasData ? `${orders.length} orders total` : "No data"}
-            >
-              {!hasData ? (
-                <EmptyChart message="No orders to analyze" />
-              ) : (
-                <View style={{ flexDirection: "row", alignItems: "center", gap: 20 }}>
-                  <PieChart
-                    data={pieData}
-                    donut
-                    radius={80}
-                    innerRadius={50}
-                    innerCircleColor={theme.colors.white}
-                  />
-                  <View style={{ flex: 1, gap: 8 }}>
-                    {statusData.map((s) => (
-                      <View
-                        key={s.name}
-                        style={{ flexDirection: "row", alignItems: "center", gap: 8 }}
-                      >
-                        <View
-                          style={{
-                            width: 10,
-                            height: 10,
-                            borderRadius: 5,
-                            backgroundColor: s.color,
-                          }}
-                        />
-                        <Text style={{ fontSize: 12, color: theme.colors.ink[500], flex: 1 }}>
-                          {s.name}
-                        </Text>
-                        <Text
-                          style={{
-                            fontSize: 12,
-                            fontWeight: "700",
-                            color: theme.colors.ink[900],
-                          }}
-                        >
-                          {s.value}
-                        </Text>
-                      </View>
-                    ))}
-                  </View>
-                </View>
-              )}
-            </ChartCard>
-          </>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+              <View style={{ width: 10, height: 2, backgroundColor: theme.colors.ink[400] }} />
+              <Text style={{ fontSize: 12, color: theme.colors.ink[500] }}>Before</Text>
+            </View>
+          </View>
         )}
       </View>
-    </ScrollView>
+
+      <View
+        onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
+        accessible
+        accessibilityLabel={`Chart. Highest ${show(metric, highest)}, ${points[values.indexOf(highest)]?.label ?? ""}`}
+        // Touch a bar, or slide along them. Up-and-down still scrolls the page.
+        onStartShouldSetResponder={() => true}
+        onMoveShouldSetResponder={() => false}
+        onResponderTerminationRequest={() => true}
+        onResponderGrant={track}
+        onResponderMove={track}
+        style={{ height: CHART_H, marginTop: 10 }}
+      >
+        <View pointerEvents="none" style={{ position: "absolute", top: 0, right: 0, bottom: 0, left: 0, justifyContent: "space-between" }}>
+          {[0, 1, 2].map((i) => (
+            <View key={i} style={{ height: 1, backgroundColor: i === 2 ? theme.colors.ink[200] : theme.colors.ink[100] }} />
+          ))}
+        </View>
+        <View pointerEvents="none" style={{ flex: 1, flexDirection: "row", alignItems: "flex-end" }}>
+          {points.map((p, i) => (
+            <View key={p.start} style={{ flex: 1, alignItems: "center", paddingHorizontal: 1 }}>
+              <View
+                style={{
+                  width: "100%",
+                  maxWidth: 36,
+                  height: values[i] > 0 ? Math.max(3, (values[i] / max) * CHART_H) : 0,
+                  borderTopLeftRadius: 4,
+                  borderTopRightRadius: 4,
+                  backgroundColor:
+                    picked === null ? theme.colors.leaf[500] : picked === i ? theme.colors.leaf[700] : theme.colors.leaf[300],
+                }}
+              />
+            </View>
+          ))}
+        </View>
+        {compare && width > 0 && (
+          <View pointerEvents="none" style={{ position: "absolute", top: 0, left: 0 }}>
+            <Svg width={width} height={CHART_H}>
+              <Path d={line} fill="none" stroke={theme.colors.ink[400]} strokeWidth={2} strokeDasharray="4 4" strokeLinejoin="round" />
+            </Svg>
+          </View>
+        )}
+      </View>
+
+      <View style={{ height: 18, marginTop: 6 }} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+        {width > 0 &&
+          points.map((p, i) =>
+            i % every === 0 ? (
+              <Text
+                key={p.start}
+                numberOfLines={1}
+                style={{
+                  position: "absolute",
+                  width: 56,
+                  left: Math.max(-6, Math.min(width - 50, (i + 0.5) * slot - 28)),
+                  textAlign: "center",
+                  fontSize: 11,
+                  color: theme.colors.ink[500],
+                }}
+              >
+                {p.tick}
+              </Text>
+            ) : null
+          )}
+      </View>
+    </View>
+  );
+}
+
+/* ---- Goal ---- */
+
+function GoalCard({
+  restaurantId,
+  goal,
+  now,
+  onSaved,
+}: {
+  restaurantId: string;
+  goal: NonNullable<AnalyticsView["goal"]>;
+  now: number;
+  onSaved: () => void;
+}) {
+  const theme = useTheme();
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  const g = goal.monthlyKobo ? goalProgress(goal.monthlyKobo, goal.soldKobo, now) : null;
+
+  const edit = () => {
+    setDraft(goal.monthlyKobo ? count(goal.monthlyKobo / 100) : "");
+    setError("");
+    setEditing(true);
+  };
+
+  async function save() {
+    const amount = Number(draft.replace(/[^\d]/g, ""));
+    if (!amount) return setError("Enter how much you want to sell this month.");
+    if (amount > 1_000_000_000) return setError("Enter an amount up to ₦1 billion.");
+    const supabase = getSupabase();
+    if (!supabase) return;
+    setSaving(true);
+    const { error: e } = await supabase
+      .from("restaurant_sales_goals")
+      .upsert({ restaurant_id: restaurantId, monthly_kobo: amount * 100, updated_at: new Date().toISOString() });
+    setSaving(false);
+    if (e) return setError("We couldn’t save your goal. Check your connection and try again.");
+    setEditing(false);
+    onSaved();
+  }
+
+  return (
+    <>
+      {g ? (
+        <Pressable onPress={edit} accessibilityRole="button" accessibilityLabel="Change your monthly goal">
+          <Card title="This month’s goal">
+            <Text style={{ fontSize: 14, color: theme.colors.ink[500], marginTop: -8 }}>
+              <Text style={{ fontSize: 20, fontWeight: "700", color: theme.colors.ink[900] }}>{naira(g.soldKobo)}</Text>
+              {` of ${naira(g.goalKobo)}`}
+            </Text>
+            <Bar pct={g.pct} height={10} />
+            <Text style={{ fontSize: 14, lineHeight: 20, color: theme.colors.ink[700], marginTop: 10 }}>{g.line}</Text>
+          </Card>
+        </Pressable>
+      ) : (
+        <Pressable
+          onPress={edit}
+          accessibilityRole="button"
+          style={{
+            flexDirection: "row",
+            alignItems: "center",
+            gap: 12,
+            padding: 16,
+            borderRadius: 24,
+            borderWidth: 1,
+            borderColor: theme.colors.ink[100],
+            backgroundColor: theme.colors.surface,
+          }}
+        >
+          <View style={{ width: 40, height: 40, borderRadius: 14, alignItems: "center", justifyContent: "center", backgroundColor: theme.colors.leaf[50] }}>
+            <Target size={19} color={theme.colors.leaf[700]} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={{ fontSize: 15, fontWeight: "600", color: theme.colors.ink[900] }}>Set a monthly goal</Text>
+            <Text style={{ fontSize: 13, color: theme.colors.ink[500], marginTop: 1 }}>
+              You’ve sold {naira(goal.soldKobo)} so far this month.
+            </Text>
+          </View>
+          <ChevronRight size={18} color={theme.colors.ink[400]} />
+        </Pressable>
+      )}
+
+      <Sheet visible={editing} onClose={() => setEditing(false)} style={{ padding: 20, gap: 14 }}>
+        <Text style={{ fontSize: 18, fontWeight: "700", color: theme.colors.ink[900] }}>How much do you want to sell each month?</Text>
+        <View
+          style={{
+            flexDirection: "row",
+            alignItems: "center",
+            gap: 6,
+            borderWidth: 1,
+            borderColor: error ? theme.colors.danger : theme.colors.ink[200],
+            borderRadius: 14,
+            paddingHorizontal: 14,
+          }}
+        >
+          <Text style={{ fontSize: 18, color: theme.colors.ink[500] }}>₦</Text>
+          <TextInput
+            autoFocus
+            keyboardType="number-pad"
+            keyboardAppearance={theme.keyboard}
+            accessibilityLabel="Monthly goal in naira"
+            value={draft}
+            onChangeText={(t) => {
+              const digits = t.replace(/[^\d]/g, "");
+              setDraft(digits ? count(Number(digits)) : "");
+            }}
+            placeholder="1,000,000"
+            placeholderTextColor={theme.colors.ink[400]}
+            style={{ flex: 1, minHeight: 52, fontSize: 18, color: theme.colors.ink[900] }}
+          />
+        </View>
+        {!!error && <Text accessibilityRole="alert" style={{ fontSize: 13, color: theme.colors.pepper[700] }}>{error}</Text>}
+        <Pressable
+          onPress={save}
+          disabled={saving}
+          accessibilityRole="button"
+          style={{ minHeight: 50, borderRadius: 999, alignItems: "center", justifyContent: "center", backgroundColor: theme.colors.brand, opacity: saving ? 0.6 : 1 }}
+        >
+          <Text style={{ fontSize: 16, fontWeight: "600", color: theme.colors.onBrand }}>{saving ? "Saving…" : "Save"}</Text>
+        </Pressable>
+      </Sheet>
+    </>
+  );
+}
+
+/* ---- Worth doing ---- */
+
+/** The web page each suggestion opens, as an app screen. */
+function openSuggestion(href: string) {
+  if (href.startsWith("/dashboard/menu")) router.push("/(owner)/menu");
+  else if (href.startsWith("/dashboard/customers")) router.push({ pathname: "/(owner)/customers", params: { group: "lapsed" } });
+  else if (href.startsWith("/dashboard/marketing")) router.push("/(owner)/marketing");
+  else router.push("/(owner)/(tabs)/orders");
+}
+
+function WorthDoing({ data }: { data: AnalyticsData }) {
+  const theme = useTheme();
+  if (data.suggestions.length === 0) return null;
+  return (
+    <Card title="Worth doing">
+      <View style={{ marginHorizontal: -18, marginBottom: -18, marginTop: -4 }}>
+        {data.suggestions.map((s) => (
+          <Pressable
+            key={s.key}
+            onPress={() => openSuggestion(s.href)}
+            accessibilityRole="button"
+            accessibilityHint={s.action}
+            style={({ pressed }) => ({
+              flexDirection: "row",
+              alignItems: "center",
+              gap: 10,
+              paddingHorizontal: 18,
+              paddingVertical: 14,
+              borderTopWidth: 1,
+              borderTopColor: theme.colors.ink[100],
+              backgroundColor: pressed ? theme.colors.ink[50] : "transparent",
+            })}
+          >
+            <View style={{ flex: 1 }}>
+              <Text style={{ fontSize: 15, lineHeight: 20, fontWeight: "600", color: theme.colors.ink[900] }}>{s.text}</Text>
+              <Text style={{ fontSize: 13, lineHeight: 18, color: theme.colors.ink[500], marginTop: 2 }}>{s.detail}</Text>
+              <Text style={{ fontSize: 14, fontWeight: "600", color: theme.colors.leaf[700], marginTop: 6 }}>{s.action}</Text>
+            </View>
+            <ChevronRight size={18} color={theme.colors.ink[400]} />
+          </Pressable>
+        ))}
+      </View>
+    </Card>
+  );
+}
+
+/* ---- Almost ordered ---- */
+
+function Unfinished({ list, restaurant, now }: { list: UnfinishedCheckout[]; restaurant: AnalyticsView["restaurant"]; now: number }) {
+  const theme = useTheme();
+  const [all, setAll] = useState(false);
+  const total = list.reduce((n, c) => n + c.kobo, 0);
+  return (
+    <Card
+      title="Almost ordered"
+      note={`${plural(list.length, "person", "people")} reached payment in the last 7 days but didn’t pay. Worth ${naira(total)}.`}
+    >
+      <View style={{ marginHorizontal: -18, marginBottom: list.length > 3 ? 0 : -18 }}>
+        {(all ? list : list.slice(0, 3)).map((c) => (
+          <View
+            key={c.id}
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+              gap: 12,
+              paddingHorizontal: 18,
+              paddingVertical: 12,
+              borderTopWidth: 1,
+              borderTopColor: theme.colors.ink[100],
+            }}
+          >
+            <View style={{ flex: 1 }}>
+              <Text numberOfLines={1} style={{ fontSize: 15, fontWeight: "600", color: theme.colors.ink[900] }}>
+                {c.name ?? c.phone}
+              </Text>
+              <Text numberOfLines={2} style={{ fontSize: 13, lineHeight: 18, color: theme.colors.ink[500], marginTop: 1 }}>
+                {naira(c.kobo)} · {sinceLabel(c.at, now)}
+                {c.basket ? ` · ${c.basket}` : ""}
+              </Text>
+            </View>
+            {c.whatsapp && (
+              <Pressable
+                onPress={() => openWhatsApp(c.whatsapp!, unfinishedMessage(c.name, restaurant.name, storefrontUrl(restaurant.slug)))}
+                accessibilityRole="button"
+                accessibilityLabel={`Message ${c.name ?? c.phone} on WhatsApp`}
+                style={({ pressed }) => ({
+                  width: 44,
+                  height: 44,
+                  borderRadius: 22,
+                  borderWidth: 1,
+                  borderColor: theme.colors.ink[200],
+                  alignItems: "center",
+                  justifyContent: "center",
+                  opacity: pressed ? 0.6 : 1,
+                })}
+              >
+                <MessageCircle size={18} color={theme.colors.ink[900]} />
+              </Pressable>
+            )}
+          </View>
+        ))}
+      </View>
+      {list.length > 3 && (
+        <Pressable onPress={() => setAll((v) => !v)} accessibilityRole="button" style={{ minHeight: 44, justifyContent: "center", marginBottom: -10 }}>
+          <Text style={{ fontSize: 14, fontWeight: "600", color: theme.colors.leaf[700] }}>
+            {all ? "Show fewer" : `Show all ${list.length}`}
+          </Text>
+        </Pressable>
+      )}
+    </Card>
+  );
+}
+
+/* ---- Customers, menu, busy times, lost sales ---- */
+
+function CustomersCard({ c }: { c: AnalyticsData["customers"] }) {
+  const theme = useTheme();
+  const parts: Array<[string, number, string]> = [
+    ["New", c.new, theme.colors.leaf[300]],
+    ["Came back", c.returning, theme.colors.leaf[700]],
+  ];
+  return (
+    <Card title="Customers">
+      <View style={{ flexDirection: "row", gap: 16 }}>
+        {parts.map(([label, n, colour]) => (
+          <View key={label} style={{ flex: 1 }}>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+              <View style={{ width: 10, height: 10, borderRadius: 3, backgroundColor: colour }} />
+              <Text style={{ fontSize: 13, color: theme.colors.ink[500] }}>{label}</Text>
+            </View>
+            <Text style={{ fontSize: 24, fontWeight: "700", color: theme.colors.ink[900], marginTop: 2 }}>{count(n)}</Text>
+          </View>
+        ))}
+      </View>
+      <View style={{ flexDirection: "row", gap: 2, height: 10, borderRadius: 5, overflow: "hidden", marginTop: 12 }}>
+        {parts.map(([label, n, colour]) => (n > 0 ? <View key={label} style={{ flex: n, backgroundColor: colour }} /> : null))}
+      </View>
+      {c.repeatPct !== null && (
+        <Text style={{ fontSize: 14, lineHeight: 20, color: theme.colors.ink[700], marginTop: 14 }}>
+          <Text style={{ fontWeight: "600", color: theme.colors.ink[900] }}>{c.repeatPct}%</Text> of everyone who has ever ordered
+          from you has ordered again.
+        </Text>
+      )}
+    </Card>
+  );
+}
+
+function MenuCard({ menu }: { menu: AnalyticsData["menu"] }) {
+  const theme = useTheme();
+  const [open, setOpen] = useState(false);
+  const most = menu.top[0]?.quantity ?? 1;
+  return (
+    <Card title="Best sellers">
+      <View style={{ gap: 14 }}>
+        {menu.top.map((d, i) => (
+          <View key={d.key} style={{ flexDirection: "row", gap: 10 }}>
+            <Text style={{ width: 18, fontSize: 14, lineHeight: 20, fontWeight: "600", color: theme.colors.ink[400] }}>{i + 1}</Text>
+            <View style={{ flex: 1 }}>
+              <View style={{ flexDirection: "row", justifyContent: "space-between", gap: 12 }}>
+                <Text numberOfLines={1} style={{ flex: 1, fontSize: 15, lineHeight: 20, fontWeight: "500", color: theme.colors.ink[900] }}>
+                  {d.name}
+                </Text>
+                <Text style={{ fontSize: 14, lineHeight: 20, fontWeight: "600", color: theme.colors.ink[900] }}>{count(d.quantity)} sold</Text>
+              </View>
+              <Bar pct={(d.quantity / most) * 100} />
+              <View style={{ flexDirection: "row", justifyContent: "space-between", marginTop: 4 }}>
+                <Text style={{ fontSize: 13, color: theme.colors.ink[500] }}>{naira(d.sales)}</Text>
+                {d.trend && (
+                  <Text style={{ fontSize: 13, fontWeight: "500", color: d.trend === "up" ? theme.colors.success[700] : theme.colors.pepper[700] }}>
+                    {d.trend === "up" ? "↗ Selling more" : "↘ Selling less"}
+                  </Text>
+                )}
+              </View>
+            </View>
+          </View>
+        ))}
+      </View>
+      {menu.notSelling.length > 0 && (
+        <View style={{ marginTop: 14, paddingTop: 6, borderTopWidth: 1, borderTopColor: theme.colors.ink[100] }}>
+          <Pressable
+            onPress={() => setOpen((v) => !v)}
+            accessibilityRole="button"
+            accessibilityState={{ expanded: open }}
+            style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", minHeight: 44 }}
+          >
+            <Text style={{ fontSize: 14, fontWeight: "600", color: theme.colors.ink[900] }}>
+              {plural(menu.notSelling.length, "dish", "dishes")} with no orders
+            </Text>
+            <View style={{ transform: [{ rotate: open ? "180deg" : "0deg" }] }}>
+              <ChevronDown size={17} color={theme.colors.ink[400]} />
+            </View>
+          </Pressable>
+          {open && <Text style={{ fontSize: 14, lineHeight: 21, color: theme.colors.ink[500] }}>{menu.notSelling.join(", ")}</Text>}
+        </View>
+      )}
+    </Card>
+  );
+}
+
+const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+
+function BusyCard({ busy }: { busy: Busy | null }) {
+  const theme = useTheme();
+  const [at, setAt] = useState<[number, number] | null>(null);
+  useEffect(() => setAt(null), [busy]);
+  if (!busy) {
+    return (
+      <Card title="When people order">
+        <Text style={{ fontSize: 14, lineHeight: 20, color: theme.colors.ink[500] }}>
+          Once this period has 20 orders, you’ll see your busiest days and times here.
+        </Text>
+      </Card>
+    );
+  }
+  const span = (b: number) => `${hourLabel(busy.blocks[b])} to ${hourLabel(busy.blocks[b] + 2)}`;
+  return (
+    <Card title="When people order">
+      <Text style={{ fontSize: 13, color: theme.colors.ink[500], marginTop: -10, marginBottom: 12 }}>
+        {at ? "" : "Busiest: "}
+        <Text style={{ fontWeight: "600", color: theme.colors.ink[900] }}>
+          {at ? plural(busy.grid[at[0]][at[1]], "order") : busy.peak}
+        </Text>
+        {at ? `, ${DAYS[at[0]]} ${span(at[1])}` : ""}
+      </Text>
+      <View style={{ gap: 2 }}>
+        {busy.grid.map((row, d) => (
+          <View key={DAYS[d]} style={{ flexDirection: "row", alignItems: "center", gap: 2 }}>
+            <Text style={{ width: 32, fontSize: 12, color: theme.colors.ink[500] }}>{DAYS[d]}</Text>
+            {row.map((n, b) => (
+              <Pressable
+                key={b}
+                onPress={() => setAt([d, b])}
+                accessibilityRole="button"
+                accessibilityLabel={`${DAYS[d]} ${span(b)}: ${plural(n, "order")}`}
+                style={{
+                  flex: 1,
+                  height: 30,
+                  borderRadius: 5,
+                  overflow: "hidden",
+                  borderWidth: at?.[0] === d && at[1] === b ? 2 : 0,
+                  borderColor: theme.colors.ink[900],
+                  backgroundColor: n === 0 ? theme.colors.ink[50] : "transparent",
+                }}
+              >
+                {n > 0 && <View style={{ flex: 1, backgroundColor: theme.colors.leaf[600], opacity: 0.18 + (n / busy.max) * 0.82 }} />}
+              </Pressable>
+            ))}
+          </View>
+        ))}
+        <View style={{ flexDirection: "row", gap: 2, paddingTop: 4 }}>
+          <View style={{ width: 32 }} />
+          {busy.blocks.map((h, i) => (
+            <View key={h} style={{ flex: 1, height: 14 }}>
+              {i % 2 === 0 && (
+                <Text numberOfLines={1} style={{ position: "absolute", width: 40, fontSize: 11, color: theme.colors.ink[500] }}>
+                  {h === 0 ? "12am" : hourLabel(h)}
+                </Text>
+              )}
+            </View>
+          ))}
+        </View>
+      </View>
+      <Text style={{ fontSize: 12, color: theme.colors.ink[500], marginTop: 10 }}>The stronger the colour, the more orders.</Text>
+    </Card>
+  );
+}
+
+function LostCard({ lost }: { lost: AnalyticsData["lost"] }) {
+  const theme = useTheme();
+  return (
+    <Card title="Lost sales" note="Orders that were paid for, then cancelled.">
+      <Text style={{ fontSize: 24, fontWeight: "700", color: theme.colors.ink[900] }}>{naira(lost.kobo)}</Text>
+      <Text style={{ fontSize: 13, color: theme.colors.ink[500] }}>{plural(lost.orders, "order")}</Text>
+      <View style={{ gap: 8, marginTop: 12 }}>
+        {lost.reasons.slice(0, 4).map((r) => (
+          <Row key={r.label} left={r.label} right={count(r.count)} />
+        ))}
+      </View>
+    </Card>
   );
 }

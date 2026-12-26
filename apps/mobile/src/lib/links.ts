@@ -9,6 +9,8 @@ import { Linking } from "react-native";
 // the dashboard — is served on the dashboard subdomain.
 export const MARKETING_URL = "https://www.foodo.ng";
 export const APP_ORIGIN = "https://dashboard.foodo.ng";
+/** A restaurant's own ordering page. */
+export const storefrontUrl = (slug: string) => `https://${slug}.foodo.ng`;
 export const PRIVACY_URL = `${APP_ORIGIN}/privacy`;
 export const TERMS_URL = `${APP_ORIGIN}/terms`;
 export const SUPPORT_URL = `${APP_ORIGIN}/support`;

@@ -11,6 +11,7 @@
  *          online (both healthy).
  *
  * `onReconnect` registers a callback fired on the rising edge back to healthy,
+ * and whenever the app returns from the background,
  * so the orders screen can refetch (active orders + the newest page of
  * completed ones) to fill the gap that Realtime does NOT replay. Identical
  * semantics to web.
@@ -24,6 +25,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { AppState } from "react-native";
 import NetInfo from "@react-native-community/netinfo";
 
 export type ConnectionStatus = "online" | "offline" | "reconnecting";
@@ -62,6 +64,32 @@ export function ConnectionProvider({ children }: { children: React.ReactNode }) 
     return unsubscribe;
   }, []);
 
+  const catchUp = useCallback(() => {
+    callbacksRef.current.forEach((cb) => {
+      try {
+        const result = cb();
+        if (result instanceof Promise) result.catch(console.error);
+      } catch (err) {
+        console.error("[connection] catch-up error:", err);
+      }
+    });
+  }, []);
+
+  // Phones pause sockets in the background without reporting a disconnect, and
+  // Realtime never replays what was missed. So coming back always catches up.
+  useEffect(() => {
+    let leftAt: number | null = null;
+    const sub = AppState.addEventListener("change", (state) => {
+      if (state === "background") leftAt = Date.now();
+      else if (state === "active" && leftAt !== null) {
+        const away = Date.now() - leftAt;
+        leftAt = null;
+        if (away > 3000) catchUp();
+      }
+    });
+    return () => sub.remove();
+  }, [catchUp]);
+
   const status: ConnectionStatus = !isNetworkOnline
     ? "offline"
     : !isRealtimeHealthy
@@ -74,16 +102,9 @@ export function ConnectionProvider({ children }: { children: React.ReactNode }) 
       wasDisconnectedRef.current = true;
     } else if (wasDisconnectedRef.current) {
       wasDisconnectedRef.current = false;
-      callbacksRef.current.forEach((cb) => {
-        try {
-          const result = cb();
-          if (result instanceof Promise) result.catch(console.error);
-        } catch (err) {
-          console.error("[connection] reconnect callback error:", err);
-        }
-      });
+      catchUp();
     }
-  }, [isNetworkOnline, isRealtimeHealthy]);
+  }, [isNetworkOnline, isRealtimeHealthy, catchUp]);
 
   const reportRealtimeStatus = useCallback((healthy: boolean) => {
     setIsRealtimeHealthy(healthy);

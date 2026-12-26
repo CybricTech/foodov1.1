@@ -9,7 +9,7 @@
  * platform-rider "Foodo rider handling" lock state.
  */
 import { memo, useMemo, useState } from "react";
-import { Modal, Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
 
 import {
   formatKobo,
@@ -23,7 +23,10 @@ import {
   type SchedulingSettings,
 } from "@foodo/utils";
 
+import { MapPin, Phone, StickyNote } from "lucide-react-native";
+
 import { useTheme } from "../../theme";
+import { Sheet } from "../../components/sheet";
 import { callCustomer, openInMaps } from "../../lib/intents";
 import { TimeAgo } from "./time-ago";
 import {
@@ -90,7 +93,7 @@ export const OrderCard = memo(function OrderCard({
           ? theme.colors.saffron[100]
           : isScheduled
             ? theme.colors.leaf[50]
-            : theme.colors.white,
+            : theme.colors.surface,
         borderRadius: 16,
         borderWidth: 1,
         borderColor: isNew
@@ -105,7 +108,7 @@ export const OrderCard = memo(function OrderCard({
       <View style={{ paddingHorizontal: 14, paddingTop: 12, paddingBottom: 4 }}>
         <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
           <View style={{ flex: 1, paddingRight: 8 }}>
-            <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+            <View style={{ flexWrap: "wrap", flexDirection: "row", alignItems: "center", gap: 8 }}>
               <Text
                 style={{
                   fontWeight: "800",
@@ -126,7 +129,7 @@ export const OrderCard = memo(function OrderCard({
                 marginTop: 3,
               }}
             >
-              {order.customer_name}
+              {order.customer_name ?? "Customer"}
               <Text style={{ color: theme.colors.ink[400] }}>
                 {"  ·  "}
                 <TimeAgo iso={order.created_at} />
@@ -166,7 +169,7 @@ export const OrderCard = memo(function OrderCard({
             📅 {formatLagosSlotLabel(new Date(order.scheduled_for))}
           </Text>
           <Text style={{ fontSize: 11, color: theme.colors.ink[500], marginTop: 2 }}>
-            Paid in full — enters the live queue automatically at this time.
+            Paid in full. It joins your queue at this time.
           </Text>
         </View>
       )}
@@ -178,8 +181,7 @@ export const OrderCard = memo(function OrderCard({
       {isScheduled ? (
         <View style={{ paddingHorizontal: 14, paddingTop: 10, paddingBottom: 12, gap: 8 }}>
           <PrimaryButton
-            label={loading ? "Starting…" : "⚡ Start now"}
-            color={theme.colors.leaf[700]}
+            label={loading ? "Starting…" : "Start now"}
             disabled={loading}
             onPress={() => onActivateNow(order.id)}
           />
@@ -191,7 +193,7 @@ export const OrderCard = memo(function OrderCard({
             />
             <SecondaryButton
               label="Decline"
-              color={theme.colors.pepper[500]}
+              color={theme.colors.pepper[700]}
               borderColor={theme.colors.pepper[100]}
               disabled={loading}
               onPress={() => setShowDecline(true)}
@@ -221,7 +223,7 @@ export const OrderCard = memo(function OrderCard({
             <View style={{ flex: 0.45 }}>
               <SecondaryButton
                 label="Cancel"
-                color={theme.colors.pepper[500]}
+                color={theme.colors.pepper[700]}
                 borderColor={theme.colors.pepper[100]}
                 disabled={loading}
                 onPress={() => setShowCancel(true)}
@@ -261,7 +263,7 @@ export const OrderCard = memo(function OrderCard({
           order={order}
           loading={loading}
           title={`Cancel order #${order.order_number}?`}
-          subtitle="The order is removed from your queue. Use this only before you start preparing it."
+          subtitle="It leaves your queue and we text the customer that it’s cancelled."
           placeholder="Reason for cancellation…"
           confirmLabel="Confirm cancel"
           busyLabel="Cancelling…"
@@ -305,7 +307,8 @@ function AcceptOrderModal({
   onConfirm: (minutes: number) => void;
 }) {
   const theme = useTheme();
-  const [minutes, setMinutes] = useState<number>(20);
+  // Null while the box is empty, so it can be cleared and retyped.
+  const [minutes, setMinutes] = useState<number | null>(20);
 
   // Seed with the order's default (longest item prep time) each time it opens.
   function handleShow() {
@@ -313,27 +316,15 @@ function AcceptOrderModal({
   }
 
   return (
-    <Modal
+    <Sheet
       visible={visible}
-      transparent
-      animationType="slide"
       onShow={handleShow}
-      onRequestClose={onClose}
-    >
-      <Pressable
-        onPress={onClose}
-        style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.4)", justifyContent: "flex-end" }}
-      >
-        <Pressable
-          onPress={() => {}}
-          style={{
-            backgroundColor: theme.colors.surface,
-            borderTopLeftRadius: 20,
-            borderTopRightRadius: 20,
+      onClose={onClose}
+      style={{
             padding: 20,
             gap: 16,
-          }}
-        >
+      }}
+    >
           <View>
             <Text style={{ fontSize: 16, fontWeight: "700", color: theme.colors.ink[900] }}>
               Accept order #{order.order_number}
@@ -354,21 +345,24 @@ function AcceptOrderModal({
             <StepperButton
               label="−"
               disabled={loading}
-              onPress={() => setMinutes((m) => Math.max(1, m - 5))}
+              onPress={() => setMinutes((m) => Math.max(5, (m ?? 0) - 5))}
             />
             <View style={{ flexDirection: "row", alignItems: "baseline", gap: 6, minWidth: 120, justifyContent: "center" }}>
               <TextInput
-                value={String(minutes)}
+                value={minutes === null ? "" : String(minutes)}
+                accessibilityLabel="Minutes until ready"
+                selectTextOnFocus
+                keyboardAppearance={theme.keyboard}
                 onChangeText={(t) => {
                   const v = parseInt(t, 10);
-                  setMinutes(Number.isFinite(v) ? Math.min(240, Math.max(1, v)) : 1);
+                  setMinutes(Number.isFinite(v) && v > 0 ? Math.min(240, v) : null);
                 }}
-                keyboardType="numeric"
+                keyboardType="number-pad"
                 style={{
                   fontSize: 32,
                   fontWeight: "800",
                   color: theme.colors.ink[900],
-                  minWidth: 56,
+                  width: 84,
                   textAlign: "center",
                   padding: 0,
                 }}
@@ -378,7 +372,7 @@ function AcceptOrderModal({
             <StepperButton
               label="+"
               disabled={loading}
-              onPress={() => setMinutes((m) => Math.min(240, m + 5))}
+              onPress={() => setMinutes((m) => Math.min(240, (m ?? 0) + 5))}
             />
           </View>
 
@@ -404,25 +398,23 @@ function AcceptOrderModal({
               </Text>
             </Pressable>
             <Pressable
-              onPress={() => onConfirm(minutes)}
-              disabled={loading}
+              onPress={() => minutes && onConfirm(minutes)}
+              disabled={loading || !minutes}
               style={{
                 flex: 1,
                 paddingVertical: 14,
                 borderRadius: 12,
                 backgroundColor: theme.colors.brand,
-                opacity: loading ? 0.6 : 1,
+                opacity: loading || !minutes ? 0.5 : 1,
                 alignItems: "center",
               }}
             >
               <Text style={{ fontSize: 14, fontWeight: "700", color: theme.colors.white }}>
-                {loading ? "Accepting…" : "Accept Order"}
+                {loading ? "Accepting…" : "Accept order"}
               </Text>
             </Pressable>
           </View>
-        </Pressable>
-      </Pressable>
-    </Modal>
+    </Sheet>
   );
 }
 
@@ -480,35 +472,23 @@ function RescheduleModal({
   const activeDay = days.find((d) => d.key === activeDayKey) ?? days[0] ?? null;
 
   return (
-    <Modal
+    <Sheet
       visible={visible}
-      transparent
-      animationType="slide"
       onShow={handleShow}
-      onRequestClose={onClose}
-    >
-      <Pressable
-        onPress={onClose}
-        style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.4)", justifyContent: "flex-end" }}
-      >
-        <Pressable
-          onPress={() => {}}
-          style={{
-            backgroundColor: theme.colors.surface,
-            borderTopLeftRadius: 20,
-            borderTopRightRadius: 20,
+      onClose={onClose}
+      style={{
             padding: 20,
             gap: 14,
             maxHeight: "75%",
-          }}
-        >
+      }}
+    >
           <Text style={{ fontSize: 16, fontWeight: "700", color: theme.colors.ink[900] }}>
             Reschedule order #{order.order_number}
           </Text>
 
           {days.length === 0 ? (
             <Text style={{ fontSize: 13, color: theme.colors.ink[400] }}>
-              No bookable times right now — please check back later.
+              No times are free right now. Check your opening hours and pre-order settings.
             </Text>
           ) : (
             <>
@@ -557,14 +537,14 @@ function RescheduleModal({
                           borderRadius: 12,
                           borderWidth: 1,
                           borderColor: selected ? theme.colors.brand : theme.colors.ink[200],
-                          backgroundColor: selected ? theme.colors.leaf[50] : theme.colors.white,
+                          backgroundColor: selected ? theme.colors.leaf[50] : theme.colors.surface,
                         }}
                       >
                         <Text
                           style={{
                             fontSize: 13,
                             fontWeight: "700",
-                            color: selected ? theme.colors.brand : theme.colors.ink[900],
+                            color: selected ? theme.colors.leaf[700] : theme.colors.ink[900],
                           }}
                         >
                           {formatLagosTime(slot)}
@@ -609,9 +589,7 @@ function RescheduleModal({
               </Text>
             </Pressable>
           </View>
-        </Pressable>
-      </Pressable>
-    </Modal>
+    </Sheet>
   );
 }
 
@@ -624,7 +602,7 @@ function DeclineModal({
   order,
   loading,
   title,
-  subtitle = "The customer will be notified by SMS and a refund processed manually.",
+  subtitle = "We’ll text the customer that it’s cancelled.",
   placeholder = "Reason (shown to the customer)…",
   confirmLabel = "Confirm decline",
   busyLabel = "Declining…",
@@ -646,27 +624,15 @@ function DeclineModal({
   const [reason, setReason] = useState("");
 
   return (
-    <Modal
+    <Sheet
       visible={visible}
-      transparent
-      animationType="slide"
       onShow={() => setReason("")}
-      onRequestClose={onClose}
-    >
-      <Pressable
-        onPress={onClose}
-        style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.4)", justifyContent: "flex-end" }}
-      >
-        <Pressable
-          onPress={() => {}}
-          style={{
-            backgroundColor: theme.colors.surface,
-            borderTopLeftRadius: 20,
-            borderTopRightRadius: 20,
+      onClose={onClose}
+      style={{
             padding: 20,
             gap: 14,
-          }}
-        >
+      }}
+    >
           <View>
             <Text style={{ fontSize: 16, fontWeight: "700", color: theme.colors.ink[900] }}>
               {title ?? `Decline order #${order.order_number}?`}
@@ -680,6 +646,9 @@ function DeclineModal({
             value={reason}
             onChangeText={setReason}
             placeholder={placeholder}
+            placeholderTextColor={theme.colors.ink[400]}
+            keyboardAppearance={theme.keyboard}
+            maxLength={200}
             style={{
               borderWidth: 1,
               borderColor: theme.colors.ink[200],
@@ -724,9 +693,7 @@ function DeclineModal({
               </Text>
             </Pressable>
           </View>
-        </Pressable>
-      </Pressable>
-    </Modal>
+    </Sheet>
   );
 }
 
@@ -791,7 +758,8 @@ function ActionButton({
     return (
       <PrimaryButton
         label={loading ? "Updating…" : "Accept"}
-        color={theme.colors.saffron[700]}
+        color={theme.colors.accent}
+        textColor={theme.colors.onAccent}
         disabled={loading}
         onPress={onAccept}
       />
@@ -801,15 +769,13 @@ function ActionButton({
   if (column === "in_progress") {
     return order.fulfillment_type === "delivery" ? (
       <PrimaryButton
-        label={loading ? "Updating…" : "Ready → Dispatch"}
-        color={theme.colors.success[500]}
+        label={loading ? "Updating…" : "Ready for delivery"}
         disabled={loading}
         onPress={() => onDispatchReady(order)}
       />
     ) : (
       <PrimaryButton
-        label={loading ? "Updating…" : "Ready"}
-        color={theme.colors.success[500]}
+        label={loading ? "Updating…" : "Ready for pickup"}
         disabled={loading}
         onPress={() => onUpdateStatus(order.id, "ready_for_pickup")}
       />
@@ -826,8 +792,7 @@ function ActionButton({
     ) {
       return (
         <PrimaryButton
-          label="Assign Rider"
-          color={theme.colors.leaf[700]}
+          label="Assign a rider"
           disabled={loading}
           onPress={() => onDispatchReady(order)}
         />
@@ -836,8 +801,7 @@ function ActionButton({
     if (order.status === "ready_for_pickup" && order.fulfillment_type === "pickup") {
       return (
         <PrimaryButton
-          label={loading ? "Updating…" : "Mark Collected"}
-          color={theme.colors.success[500]}
+          label={loading ? "Updating…" : "Mark collected"}
           disabled={loading}
           onPress={() => onUpdateStatus(order.id, "delivered")}
         />
@@ -846,8 +810,7 @@ function ActionButton({
     if (order.status === "in_transit" && !riderEngaged) {
       return (
         <PrimaryButton
-          label={loading ? "Updating…" : "Mark Delivered"}
-          color={theme.colors.success[500]}
+          label={loading ? "Updating…" : "Mark delivered"}
           disabled={loading}
           onPress={() => onUpdateStatus(order.id, "delivered")}
         />
@@ -882,28 +845,32 @@ function ActionButton({
 function PrimaryButton({
   label,
   color,
+  textColor,
   disabled,
   onPress,
 }: {
   label: string;
-  color: string;
+  color?: string;
+  textColor?: string;
   disabled?: boolean;
   onPress: () => void;
 }) {
+  const theme = useTheme();
   return (
     <Pressable
       onPress={onPress}
       disabled={disabled}
+      accessibilityRole="button"
       style={({ pressed }) => ({
         flex: 1,
-        backgroundColor: color,
+        backgroundColor: color ?? theme.colors.brand,
         opacity: disabled ? 0.6 : pressed ? 0.85 : 1,
         paddingVertical: 13,
         borderRadius: 12,
         alignItems: "center",
       })}
     >
-      <Text style={{ color: "#fff", fontWeight: "700", fontSize: 14 }}>{label}</Text>
+      <Text style={{ color: textColor ?? theme.colors.onBrand, fontWeight: "700", fontSize: 14 }}>{label}</Text>
     </Pressable>
   );
 }
@@ -977,9 +944,16 @@ function OrderDetails({ order }: { order: OrderRow }) {
         }}
       >
         {!!order.customer_phone && (
-          <Pressable onPress={() => callCustomer(order.customer_phone)}>
+          <Pressable
+            onPress={() => callCustomer(order.customer_phone)}
+            hitSlop={8}
+            accessibilityRole="button"
+            accessibilityLabel={`Call ${order.customer_phone}`}
+            style={{ flexDirection: "row", alignItems: "center", gap: 6 }}
+          >
+            <Phone size={14} color={theme.colors.leaf[700]} />
             <Text style={{ fontSize: 13, fontWeight: "700", color: theme.colors.leaf[700] }}>
-              📞 {order.customer_phone}
+              {order.customer_phone}
             </Text>
           </Pressable>
         )}
@@ -995,7 +969,7 @@ function OrderDetails({ order }: { order: OrderRow }) {
             style={{
               fontSize: 11,
               fontWeight: "700",
-              color: paid ? theme.colors.success[500] : theme.colors.saffron[500],
+              color: paid ? theme.colors.success[700] : theme.colors.saffron[700],
             }}
           >
             {paid ? "Paid" : order.payment_status ?? "Unpaid"}
@@ -1115,9 +1089,12 @@ function OrderDetails({ order }: { order: OrderRow }) {
               paddingVertical: 8,
             }}
           >
-            <Text style={{ fontSize: 12, color: theme.colors.saffron[700] }}>
-              📝 {order.special_instructions}
-            </Text>
+            <View style={{ flexDirection: "row", gap: 6 }}>
+              <StickyNote size={14} color={theme.colors.saffron[700]} style={{ marginTop: 1 }} />
+              <Text style={{ flex: 1, fontSize: 12, color: theme.colors.saffron[700] }}>
+                {order.special_instructions}
+              </Text>
+            </View>
           </View>
         </View>
       )}
@@ -1126,10 +1103,12 @@ function OrderDetails({ order }: { order: OrderRow }) {
       {order.fulfillment_type === "delivery" && !!order.delivery_address && (
         <Pressable
           onPress={() => openInMaps(order.delivery_address)}
-          style={{ paddingHorizontal: 14, paddingBottom: 10 }}
+          accessibilityRole="link"
+          style={{ flexDirection: "row", gap: 6, paddingHorizontal: 14, paddingBottom: 10 }}
         >
-          <Text style={{ fontSize: 12, color: theme.colors.leaf[700] }}>
-            📍 {order.delivery_address}
+          <MapPin size={14} color={theme.colors.leaf[700]} style={{ marginTop: 1 }} />
+          <Text style={{ flex: 1, fontSize: 12, color: theme.colors.leaf[700] }}>
+            {order.delivery_address}
           </Text>
         </Pressable>
       )}
@@ -1191,7 +1170,7 @@ function PriceRow({
   highlight?: boolean;
 }) {
   const theme = useTheme();
-  const color = highlight ? theme.colors.brand : theme.colors.ink[500];
+  const color = highlight ? theme.colors.leaf[700] : theme.colors.ink[500];
   return (
     <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
       <Text style={{ fontSize: 12, color, fontWeight: highlight ? "600" : "400" }}>
@@ -1220,7 +1199,7 @@ function FulfillmentBadge({ type }: { type: string | null }) {
         style={{
           fontSize: 10,
           fontWeight: "700",
-          color: delivery ? theme.colors.brand : theme.colors.ink[500],
+          color: delivery ? theme.colors.leaf[700] : theme.colors.ink[500],
         }}
       >
         {delivery ? "Delivery" : "Pickup"}

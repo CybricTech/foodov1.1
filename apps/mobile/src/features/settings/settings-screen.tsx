@@ -26,12 +26,12 @@
  * Money fields are entered/stored in naira → kobo with the same `* 100` web
  * uses; no kobo math is hand-rolled beyond that.
  */
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState, useRef } from "react";
 import {
   Dimensions,
   ActivityIndicator,
-  Alert,
   Image,
+  KeyboardAvoidingView,
   Pressable,
   ScrollView,
   Switch,
@@ -63,6 +63,8 @@ import {
 } from "@foodo/utils";
 
 import { getSupabase } from "../../lib/supabase";
+import { LoadError } from "../../components/load-error";
+import { nairaToKobo } from "../../lib/money";
 import { ScreenHeader } from "../../components/screen-header";
 import { saveDeliveryPricing, ApiError } from "../../lib/api";
 import { useTheme, type AppTheme } from "../../theme";
@@ -95,12 +97,12 @@ const DISPATCH_POLICY_OPTIONS: { value: DispatchPolicy; label: string; hint: str
   {
     value: "in_house",
     label: "I use my own riders",
-    hint: "Your own riders take every delivery. We never send you one, and you won't be asked who's delivering.",
+    hint: "Your own riders take every delivery. We never send one.",
   },
   {
     value: "hybrid",
-    label: "Both — I choose per order",
-    hint: "You pick who delivers each order when you mark it ready — your rider, or one of ours.",
+    label: "Both. I choose for each order",
+    hint: "You pick who delivers each order when you mark it ready: your rider or one of ours.",
   },
 ];
 
@@ -120,6 +122,20 @@ const DAYS = [
 const DEFAULT_HOURS: OpeningHours = Object.fromEntries(
   DAYS.map(({ key }) => [key, { enabled: true, open: "09:00", close: "22:00" }])
 );
+
+/** "9:00", "9", "9am" and "21.30" all become the "HH:MM" customers' hours use. */
+function toClock(text: string): string | null {
+  const m = text.trim().toLowerCase().match(/^(\d{1,2})(?:[:.](\d{2}))?\s*(am|pm)?$/);
+  if (!m) return null;
+  let h = Number(m[1]);
+  const min = Number(m[2] ?? 0);
+  if (m[3]) {
+    if (h < 1 || h > 12) return null;
+    h = (h % 12) + (m[3] === "pm" ? 12 : 0);
+  }
+  if (h > 23 || min > 59) return null;
+  return `${String(h).padStart(2, "0")}:${String(min).padStart(2, "0")}`;
+}
 
 const WHATSAPP_RE = /^\+[0-9]{9,14}$/;
 
@@ -178,6 +194,9 @@ export function SettingsScreen({ restaurantId }: { restaurantId: string }) {
   const [perKmNgn, setPerKmNgn] = useState("");
   const [maxFeeNgn, setMaxFeeNgn] = useState("");
   const [pricingRadius, setPricingRadius] = useState("");
+  // The distance as last saved: the address route writes it too, and must not
+  // put an old one back.
+  const [savedRadius, setSavedRadius] = useState<number | null>(null);
   const [pricingSaving, setPricingSaving] = useState(false);
   const [pricingSaved, setPricingSaved] = useState(false);
   const [pricingError, setPricingError] = useState("");
@@ -212,7 +231,7 @@ export function SettingsScreen({ restaurantId }: { restaurantId: string }) {
       .eq("id", restaurantId)
       .single();
     if (err || !data) {
-      setLoadError(err?.message ?? "Could not load your settings.");
+      setLoadError("failed");
       setLoading(false);
       return;
     }
@@ -256,6 +275,7 @@ export function SettingsScreen({ restaurantId }: { restaurantId: string }) {
     setBaseFeeNgn(toNgn(row.restaurant_base_fee_kobo));
     setPerKmNgn(toNgn(row.restaurant_per_km_rate_kobo));
     setMaxFeeNgn(toNgn(row.restaurant_max_fee_kobo));
+    setSavedRadius(row.max_delivery_radius_km ?? null);
     setPricingRadius(row.max_delivery_radius_km != null ? String(row.max_delivery_radius_km) : "");
 
     setLocationVerified(Boolean(row.location_verified_at));
@@ -276,8 +296,8 @@ export function SettingsScreen({ restaurantId }: { restaurantId: string }) {
     let picked;
     try {
       picked = await pickMenuImage();
-    } catch (e) {
-      setImageError((e as Error).message ?? "Could not open the photo library.");
+    } catch {
+      setImageError("We couldn’t open your photos. Try again.");
       return;
     }
     if (!picked) return;
@@ -306,14 +326,14 @@ export function SettingsScreen({ restaurantId }: { restaurantId: string }) {
         .update(update)
         .eq("id", restaurantId);
       if (dbErr) {
-        setImageError(dbErr.message);
+        setImageError("We couldn’t save that. Check your connection and try again.");
       } else if (kind === "logo") {
         setLogoUrl(url);
       } else {
         setBannerUrl(url);
       }
-    } catch (e) {
-      setImageError((e as Error).message ?? "Upload failed.");
+    } catch {
+      setImageError("We couldn’t upload that photo. Check your connection and try again.");
     } finally {
       setUploading(false);
     }
@@ -326,70 +346,129 @@ export function SettingsScreen({ restaurantId }: { restaurantId: string }) {
       .from("restaurants")
       .update({ [column]: null })
       .eq("id", restaurantId);
-    if (dbErr) setImageError(dbErr.message);
+    if (dbErr) setImageError("We couldn’t save that. Check your connection and try again.");
     else if (kind === "logo") setLogoUrl("");
     else setBannerUrl("");
   }
 
   // ── Save the profile (one restaurants update, same columns as web) ───────────
+  /** The form as it would be saved. */
+  function profileFields(): Record<string, unknown> {
+    return {
+      name: name.trim(),
+      description: description.trim() || null,
+      phone: phone.trim() || null,
+      // address is owned by LocationSection / /api/merchant/location, which
+      // writes it atomically with the coordinates it was resolved from.
+      city: city.trim() || null,
+      state: stateField.trim() || null,
+      primary_color: primaryColor.trim(),
+      min_order_amount: minOrderNgn.trim() ? nairaToKobo(minOrderNgn) : null,
+      vat_percentage: vatPercentage.trim() ? Number(vatPercentage) : null,
+      // A locked policy is left out so the save can't trip the server guard.
+      ...(dispatchPolicyLocked ? {} : { dispatch_policy: dispatchPolicy }),
+      accepts_orders: acceptsOrders,
+      accepts_delivery: acceptsDelivery,
+      accepts_pickup: acceptsPickup,
+      closure_message: closureMessage.trim() || null,
+      opening_hours: openingHours,
+      scheduling_settings: schedulingSettings,
+      instagram_url: instagramUrl.trim() || null,
+      facebook_url: facebookUrl.trim() || null,
+      twitter_url: twitterUrl.trim() || null,
+      youtube_url: youtubeUrl.trim() || null,
+      whatsapp_number: whatsappNumber.trim() || null,
+      notification_email: notificationEmail.trim() || null,
+    };
+  }
+
+  // What was loaded. Only fields that differ are written, so saving a new phone
+  // number can't undo something changed elsewhere since: reopening a store you
+  // just closed from Home, for one.
+  const loadedFields = useRef<Record<string, unknown>>({});
+  useEffect(() => {
+    // No hours stored yet: the ones on screen still need saving.
+    if (r) loadedFields.current = { ...profileFields(), ...(r.opening_hours ? {} : { opening_hours: null }) };
+    // Every field is set in the same update as `r`.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [r]);
+
+  function problem(): string | null {
+    if (!name.trim()) return "Your restaurant needs a name.";
+    if (!/^#[0-9A-Fa-f]{6}$/.test(primaryColor.trim())) return "Enter your brand colour like #1F8A66.";
+    if (minOrderNgn.trim() && nairaToKobo(minOrderNgn) === null) return "Enter the minimum order as an amount, like 2000.";
+    const vat = Number(vatPercentage);
+    if (vatPercentage.trim() && !(vat >= 0 && vat <= 100)) return "VAT should be between 0 and 100.";
+    if (whatsappNumber.trim() && !WHATSAPP_RE.test(whatsappNumber.trim())) return "Check your WhatsApp number. It should look like +2348012345678.";
+    if (notificationEmail.trim() && !/^\S+@\S+\.\S+$/.test(notificationEmail.trim())) return "Check the email for order alerts.";
+    for (const { key, label } of DAYS) {
+      const day = openingHours[key];
+      if (day?.enabled && (!toClock(day.open) || !toClock(day.close))) return `Check your hours for ${label}. Use times like 09:00 or 9pm.`;
+    }
+    return null;
+  }
+
   async function handleSave() {
     if (!supabase) return;
-    setSaving(true);
-    setError("");
-    const { error: updateErr } = await supabase
-      .from("restaurants")
-      .update({
-        name,
-        description: description || null,
-        phone: phone || null,
-        // address is owned by LocationSection / /api/merchant/location, which
-        // writes it atomically with the coordinates it was resolved from.
-        city: city || null,
-        state: stateField || null,
-        primary_color: primaryColor,
-        min_order_amount: minOrderNgn ? Math.round(parseFloat(minOrderNgn) * 100) : null,
-        vat_percentage: vatPercentage ? parseFloat(vatPercentage) : null,
-        // A locked policy is left out so the save can't trip the server guard.
-        ...(dispatchPolicyLocked ? {} : { dispatch_policy: dispatchPolicy }),
-        accepts_orders: acceptsOrders,
-        accepts_delivery: acceptsDelivery,
-        accepts_pickup: acceptsPickup,
-        closure_message: closureMessage || null,
-        opening_hours: openingHours,
-        scheduling_settings: schedulingSettings,
-        instagram_url: instagramUrl || null,
-        facebook_url: facebookUrl || null,
-        twitter_url: twitterUrl || null,
-        youtube_url: youtubeUrl || null,
-        whatsapp_number: whatsappNumber || null,
-        notification_email: notificationEmail || null,
-        logo_url: logoUrl || null,
-        banner_url: bannerUrl || null,
-      })
-      .eq("id", restaurantId);
-    setSaving(false);
-    if (updateErr) {
-      setError(updateErr.message);
-    } else {
-      setSaved(true);
-      setTimeout(() => setSaved(false), 3000);
+    const issue = problem();
+    setError(issue ?? "");
+    if (issue) return;
+    const hours = Object.fromEntries(
+      Object.entries(openingHours).map(([key, d]) => [
+        key,
+        { ...d, open: toClock(d.open) ?? d.open, close: toClock(d.close) ?? d.close },
+      ])
+    );
+    setOpeningHours(hours);
+    const next: Record<string, unknown> = { ...profileFields(), opening_hours: hours };
+    const changed = Object.fromEntries(
+      Object.entries(next).filter(([k, v]) => JSON.stringify(v) !== JSON.stringify(loadedFields.current[k]))
+    );
+    if (Object.keys(changed).length > 0) {
+      setSaving(true);
+      const { data, error: updateErr } = await supabase
+        .from("restaurants")
+        .update(changed as never)
+        .eq("id", restaurantId)
+        .select("id");
+      setSaving(false);
+      if (updateErr || !data?.length) {
+        console.warn("[settings] save failed:", updateErr?.message ?? "no row changed");
+        setError("We couldn’t save your changes. Check your connection and try again.");
+        return;
+      }
+      loadedFields.current = next;
     }
+    setSaved(true);
+    setTimeout(() => setSaved(false), 3000);
   }
 
   async function handleSavePricing() {
+    const amounts = [baseFeeNgn, perKmNgn, maxFeeNgn];
+    if (amounts.some((a) => a.trim() && nairaToKobo(a) === null)) {
+      setPricingError("Enter amounts as numbers, like 1500.");
+      return;
+    }
+    if (pricingRadius.trim() && !(Number(pricingRadius) > 0)) {
+      setPricingError("Enter how far you deliver in kilometres, like 10.");
+      return;
+    }
     setPricingSaving(true);
     setPricingError("");
+    const radius = pricingRadius.trim() ? Math.max(1, Math.round(Number(pricingRadius))) : null;
     try {
       await saveDeliveryPricing({
-        restaurant_base_fee_kobo: baseFeeNgn ? Math.round(parseFloat(baseFeeNgn) * 100) : null,
-        restaurant_per_km_rate_kobo: perKmNgn ? Math.round(parseFloat(perKmNgn) * 100) : null,
-        restaurant_max_fee_kobo: maxFeeNgn ? Math.round(parseFloat(maxFeeNgn) * 100) : null,
-        max_delivery_radius_km: pricingRadius ? parseInt(pricingRadius, 10) : null,
+        restaurant_base_fee_kobo: baseFeeNgn.trim() ? nairaToKobo(baseFeeNgn) : null,
+        restaurant_per_km_rate_kobo: perKmNgn.trim() ? nairaToKobo(perKmNgn) : null,
+        restaurant_max_fee_kobo: maxFeeNgn.trim() ? nairaToKobo(maxFeeNgn) : null,
+        max_delivery_radius_km: radius,
       });
+      setSavedRadius(radius);
+      setPricingRadius(radius != null ? String(radius) : "");
       setPricingSaved(true);
       setTimeout(() => setPricingSaved(false), 3000);
     } catch (e) {
-      setPricingError(e instanceof ApiError ? e.message : "Failed to save delivery pricing.");
+      setPricingError(e instanceof ApiError ? e.message : "We couldn’t save your delivery prices. Try again.");
     } finally {
       setPricingSaving(false);
     }
@@ -398,11 +477,11 @@ export function SettingsScreen({ restaurantId }: { restaurantId: string }) {
   async function handleChangePassword() {
     if (!supabase) return;
     if (pw1.length < 8) {
-      setPwError("Password must be at least 8 characters.");
+      setPwError("Use at least 8 characters.");
       return;
     }
     if (pw1 !== pw2) {
-      setPwError("Passwords do not match.");
+      setPwError("Those passwords don’t match.");
       return;
     }
     setPwSaving(true);
@@ -411,9 +490,15 @@ export function SettingsScreen({ restaurantId }: { restaurantId: string }) {
     const { error: pwErr } = await supabase.auth.updateUser({ password: pw1 });
     setPwSaving(false);
     if (pwErr) {
-      setPwError(pwErr.message);
+      setPwError(
+        /different from the old/i.test(pwErr.message)
+          ? "Choose a password you haven’t used before."
+          : /weak|pwned|easy to guess/i.test(pwErr.message)
+            ? "That password is easy to guess. Try a longer one."
+            : "We couldn’t change your password. Check your connection and try again."
+      );
     } else {
-      setPwSuccess("Password updated successfully.");
+      setPwSuccess("Your password is changed.");
       setPw1("");
       setPw2("");
       setTimeout(() => setPwSuccess(""), 4000);
@@ -421,9 +506,9 @@ export function SettingsScreen({ restaurantId }: { restaurantId: string }) {
   }
 
   const pricingPreview = useMemo(() => {
-    const base = parseFloat(baseFeeNgn) || 0;
-    const rate = parseFloat(perKmNgn) || 0;
-    const cap = parseFloat(maxFeeNgn) || 999999;
+    const base = (nairaToKobo(baseFeeNgn) ?? 0) / 100 || 0;
+    const rate = (nairaToKobo(perKmNgn) ?? 0) / 100 || 0;
+    const cap = (nairaToKobo(maxFeeNgn) ?? 0) / 100 || 999999;
     const fee = (km: number) => Math.round(Math.min(base + km * rate, cap));
     return `3km → ₦${fee(3).toLocaleString()}  ·  7km → ₦${fee(7).toLocaleString()}  ·  15km → ₦${fee(15).toLocaleString()}`;
   }, [baseFeeNgn, perKmNgn, maxFeeNgn]);
@@ -438,19 +523,15 @@ export function SettingsScreen({ restaurantId }: { restaurantId: string }) {
 
   if (loadError || !r) {
     return (
-      <View style={{ flex: 1, alignItems: "center", justifyContent: "center", padding: 24 }}>
-        <Text style={{ fontSize: 14, color: theme.colors.pepper[500], textAlign: "center" }}>
-          {loadError ?? "Could not load your settings."}
-        </Text>
-        <Pressable
-          onPress={() => {
+      <View style={{ flex: 1, backgroundColor: theme.colors.canvas }}>
+        <ScreenHeader title="Settings" onBack={() => router.back()} />
+        <LoadError
+          what="your settings"
+          onRetry={() => {
             setLoading(true);
             void load();
           }}
-          style={styles.retryBtn}
-        >
-          <Text style={styles.retryText}>Retry</Text>
-        </Pressable>
+        />
       </View>
     );
   }
@@ -458,7 +539,7 @@ export function SettingsScreen({ restaurantId }: { restaurantId: string }) {
   const whatsappValid = !whatsappNumber || WHATSAPP_RE.test(whatsappNumber);
 
   return (
-    <View style={{ flex: 1, backgroundColor: theme.colors.canvas }}>
+    <KeyboardAvoidingView behavior="padding" style={{ flex: 1, backgroundColor: theme.colors.canvas }}>
       <ScreenHeader title="Settings" onBack={() => router.back()} />
 
       <ScrollView
@@ -594,17 +675,17 @@ export function SettingsScreen({ restaurantId }: { restaurantId: string }) {
           </Field>
           <Field
             label="WhatsApp alert number"
-            hint="International format, e.g. +2348012345678. Leave blank to receive alerts via SMS."
+            hint="International format, e.g. +2348012345678. Leave blank to get alerts by SMS."
           >
             <Input
               value={whatsappNumber}
               onChangeText={setWhatsappNumber}
               keyboardType="phone-pad"
               placeholder="+2348012345678"
-              style={!whatsappValid ? { borderColor: theme.colors.pepper[500] } : undefined}
+              style={!whatsappValid ? { borderColor: theme.colors.pepper[700] } : undefined}
             />
             {!whatsappValid && (
-              <ErrorText>Invalid format — start with + then 10-15 digits.</ErrorText>
+              <ErrorText>Start with + and your country code, like +2348012345678.</ErrorText>
             )}
           </Field>
         </Section>
@@ -662,9 +743,9 @@ export function SettingsScreen({ restaurantId }: { restaurantId: string }) {
 
         {/* Fulfillment methods */}
         <Section
-          title="Fulfillment methods"
+          title="Delivery and pickup"
           icon={<Bike size={18} color={theme.colors.leaf[700]} strokeWidth={2.25} />}
-          subtitle="Choose how customers can receive orders. At least one method must stay on."
+          subtitle="How customers can get their food. Keep at least one on."
         >
           <View style={styles.toggleRow}>
             <View style={{ flex: 1 }}>
@@ -675,7 +756,7 @@ export function SettingsScreen({ restaurantId }: { restaurantId: string }) {
               value={acceptsDelivery}
               onValueChange={(v) => {
                 if (!v && !acceptsPickup) {
-                  setFulfillmentHint("At least one method must stay on");
+                  setFulfillmentHint("Keep delivery or pickup on.");
                   return;
                 }
                 setFulfillmentHint("");
@@ -694,7 +775,7 @@ export function SettingsScreen({ restaurantId }: { restaurantId: string }) {
               value={acceptsPickup}
               onValueChange={(v) => {
                 if (!v && !acceptsDelivery) {
-                  setFulfillmentHint("At least one method must stay on");
+                  setFulfillmentHint("Keep delivery or pickup on.");
                   return;
                 }
                 setFulfillmentHint("");
@@ -711,12 +792,12 @@ export function SettingsScreen({ restaurantId }: { restaurantId: string }) {
         <Section
           title="Close store"
           icon={<Power size={18} color={theme.colors.leaf[700]} strokeWidth={2.25} />}
-          subtitle="Manually close the store at any time — separate from operating hours. Use it for unexpected closures, breaks or holidays."
+          subtitle="For breaks, holidays and surprises. Your usual hours stay the same."
         >
           <View style={styles.toggleRow}>
             <View style={{ flex: 1 }}>
               <Text style={styles.toggleTitle}>Store is open</Text>
-              <Text style={styles.toggleSub}>Toggle off to close the store immediately</Text>
+              <Text style={styles.toggleSub}>Turn off and save to stop new orders</Text>
             </View>
             <Switch
               value={acceptsOrders}
@@ -731,16 +812,16 @@ export function SettingsScreen({ restaurantId }: { restaurantId: string }) {
               onChangeText={setClosureMessage}
               multiline
               maxLength={200}
-              placeholder="e.g. We're taking a short break — back tomorrow at noon!"
+              placeholder="e.g. We're taking a short break. Back tomorrow at noon!"
             />
           </Field>
         </Section>
 
-        {/* Operating hours */}
+        {/* Opening hours */}
         <Section
-          title="Operating hours"
+          title="Opening hours"
           icon={<Clock size={18} color={theme.colors.leaf[700]} strokeWidth={2.25} />}
-          subtitle="Customers see a closed notice outside these hours. Disabled days are closed all day."
+          subtitle="Customers can’t order outside these hours."
         >
           {DAYS.map(({ key, label }) => {
             const day = openingHours[key] ?? { enabled: true, open: "09:00", close: "22:00" };
@@ -751,6 +832,7 @@ export function SettingsScreen({ restaurantId }: { restaurantId: string }) {
                   onValueChange={(v) =>
                     setOpeningHours((prev) => ({ ...prev, [key]: { ...day, enabled: v } }))
                   }
+                  accessibilityLabel={`Open on ${label}`}
                   trackColor={{ false: theme.colors.ink[200], true: theme.colors.brand }}
                   thumbColor={theme.colors.white}
                 />
@@ -770,7 +852,7 @@ export function SettingsScreen({ restaurantId }: { restaurantId: string }) {
                         setOpeningHours((prev) => ({ ...prev, [key]: { ...day, open: t } }))
                       }
                       placeholder="09:00"
-                      style={{ flex: 1, paddingVertical: 8, textAlign: "center" }}
+                      style={{ flex: 1, minWidth: 0, paddingVertical: 8, paddingHorizontal: 4, textAlign: "center" }}
                     />
                     <Text style={{ fontSize: 12, color: theme.colors.ink[400] }}>to</Text>
                     <Input
@@ -779,7 +861,7 @@ export function SettingsScreen({ restaurantId }: { restaurantId: string }) {
                         setOpeningHours((prev) => ({ ...prev, [key]: { ...day, close: t } }))
                       }
                       placeholder="22:00"
-                      style={{ flex: 1, paddingVertical: 8, textAlign: "center" }}
+                      style={{ flex: 1, minWidth: 0, paddingVertical: 8, paddingHorizontal: 4, textAlign: "center" }}
                     />
                   </View>
                 ) : (
@@ -797,7 +879,7 @@ export function SettingsScreen({ restaurantId }: { restaurantId: string }) {
 
         {/* Save profile */}
         <PrimaryButton
-          label={saved ? "✓ Saved!" : "Save changes"}
+          label={saved ? "Saved" : "Save changes"}
           onPress={handleSave}
           busy={saving}
         />
@@ -813,7 +895,7 @@ export function SettingsScreen({ restaurantId }: { restaurantId: string }) {
         <Section
           title="Delivery pricing"
           icon={<Banknote size={18} color={theme.colors.leaf[700]} strokeWidth={2.25} />}
-          subtitle="Leave blank to use the platform default. Formula: base fee + (distance × per-km rate), capped at the max fee."
+          subtitle="What customers pay: the base fee plus the distance, up to your highest fee. Leave blank to use ours."
         >
           <View style={{ flexDirection: "row", gap: 12 }}>
             <View style={{ flex: 1 }}>
@@ -829,12 +911,12 @@ export function SettingsScreen({ restaurantId }: { restaurantId: string }) {
           </View>
           <View style={{ flexDirection: "row", gap: 12 }}>
             <View style={{ flex: 1 }}>
-              <Field label="Max fee cap (₦)">
+              <Field label="Highest fee (₦)">
                 <Input value={maxFeeNgn} onChangeText={setMaxFeeNgn} keyboardType="numeric" placeholder="Default" />
               </Field>
             </View>
             <View style={{ flex: 1 }}>
-              <Field label="Max radius (km)">
+              <Field label="Deliver up to (km)">
                 <Input value={pricingRadius} onChangeText={setPricingRadius} keyboardType="numeric" placeholder="Default" />
               </Field>
             </View>
@@ -846,7 +928,7 @@ export function SettingsScreen({ restaurantId }: { restaurantId: string }) {
           ) : null}
           {pricingError ? <ErrorText>{pricingError}</ErrorText> : null}
           <PrimaryButton
-            label={pricingSaved ? "Saved!" : "Save delivery pricing"}
+            label={pricingSaved ? "Saved" : "Save delivery pricing"}
             onPress={handleSavePricing}
             busy={pricingSaving}
           />
@@ -858,7 +940,7 @@ export function SettingsScreen({ restaurantId }: { restaurantId: string }) {
           initialLat={r.latitude ?? null}
           initialLng={r.longitude ?? null}
           initialVerified={locationVerified}
-          initialMaxRadius={r.max_delivery_radius_km ?? null}
+          maxRadiusKm={savedRadius}
           onSaved={() => {
             // The DB trigger clears the pickup point when the address moves.
             setLocationVerified(true);
@@ -893,16 +975,16 @@ export function SettingsScreen({ restaurantId }: { restaurantId: string }) {
             </View>
           ) : null}
           <Field label="New password">
-            <Input value={pw1} onChangeText={setPw1} secureTextEntry autoCapitalize="none" placeholder="Minimum 8 characters" />
+            <Input value={pw1} onChangeText={setPw1} secureTextEntry autoCapitalize="none" placeholder="At least 8 characters" />
           </Field>
-          <Field label="Confirm new password">
-            <Input value={pw2} onChangeText={setPw2} secureTextEntry autoCapitalize="none" placeholder="Re-enter password" />
+          <Field label="Type it again">
+            <Input value={pw2} onChangeText={setPw2} secureTextEntry autoCapitalize="none" placeholder="The same password" />
           </Field>
           {pwError ? <ErrorText>{pwError}</ErrorText> : null}
           <PrimaryButton label="Update password" onPress={handleChangePassword} busy={pwSaving} />
         </Section>
       </ScrollView>
-    </View>
+    </KeyboardAvoidingView>
   );
 }
 
@@ -936,15 +1018,6 @@ function RadioRow({
 }
 
 const stylesFor = (theme: AppTheme) => ({
-  retryBtn: {
-    marginTop: 16,
-    borderWidth: 1,
-    borderColor: theme.colors.ink[200],
-    borderRadius: 10,
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-  },
-  retryText: { fontSize: 13, fontWeight: "700" as const, color: theme.colors.ink[500] },
   uploadBox: {
     borderWidth: 2,
     borderColor: theme.colors.ink[200],

@@ -49,8 +49,8 @@ export function AgreementReminder() {
     >
       <FileSignature size={15} color={theme.colors.leaf[900]} strokeWidth={2.5} />
       <Text style={{ flex: 1, fontSize: 13, color: theme.colors.leaf[900] }}>
-        <Text style={{ fontWeight: "700" }}>Your Merchant Agreement is ready to sign</Text>
-        {" — review in Settings →"}
+        <Text style={{ fontWeight: "700" }}>Your agreement is ready to sign.</Text>
+        {" Open Settings"}
       </Text>
     </Pressable>
   );

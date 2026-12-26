@@ -97,7 +97,7 @@ export function RiderContactSection({ whatsappNumber }: { whatsappNumber: string
       setSaved(true);
       setTimeout(() => setSaved(false), 3000);
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "Couldn't save your rider contact.");
+      setError(e instanceof ApiError ? e.message : "We couldn’t save that number. Try again.");
     } finally {
       setSaving(false);
     }
@@ -115,7 +115,7 @@ export function RiderContactSection({ whatsappNumber }: { whatsappNumber: string
         <Text
           style={[
             styles.pillText,
-            { color: status.live ? theme.colors.success[500] : theme.colors.ink[500] },
+            { color: status.live ? theme.colors.success[700] : theme.colors.ink[500] },
           ]}
         >
           {status.live ? "Active" : "Coming soon"}
@@ -203,7 +203,7 @@ export function RiderContactSection({ whatsappNumber }: { whatsappNumber: string
 
       {error ? <ErrorText>{error}</ErrorText> : null}
       <PrimaryButton
-        label={saved ? "Saved!" : "Save rider contact"}
+        label={saved ? "Saved" : "Save rider contact"}
         onPress={handleSave}
         busy={saving}
         disabled={!dirty}
@@ -248,7 +248,7 @@ function OptionCard({
           style={[
             styles.optionSub,
             subtitleTone === "mono" && { color: theme.colors.ink[500], fontVariant: ["tabular-nums"] },
-            subtitleTone === "error" && { color: theme.colors.pepper[500] },
+            subtitleTone === "error" && { color: theme.colors.pepper[700] },
           ]}
         >
           {subtitle}

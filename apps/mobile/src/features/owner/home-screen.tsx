@@ -31,8 +31,23 @@ import {
   UtensilsCrossed,
 } from "lucide-react-native";
 
-import { formatKobo, isWithinOpeningHours, type OpeningHours } from "@foodo/utils";
+import {
+  DAY_MS,
+  fetchAllRows,
+  formatKobo,
+  getFrontlineColumn,
+  inWindow,
+  isSale,
+  isWithinOpeningHours,
+  lagosDayStart,
+  salesTotals,
+  type OpeningHours,
+} from "@foodo/utils";
+import { naira } from "@foodo/utils/src/insights";
 
+import { router } from "expo-router";
+
+import { LoadError } from "../../components/load-error";
 import { getSupabase } from "../../lib/supabase";
 import { useConnection } from "../../lib/connection";
 import { useTheme, type AppTheme } from "../../theme";
@@ -59,6 +74,9 @@ interface HomeOrder {
   customer_name: string | null;
   special_instructions: string | null;
   total_kobo: number;
+  service_fee_kobo: number;
+  scheduled_for: string | null;
+  activated_at: string | null;
   created_at: string;
 }
 
@@ -72,41 +90,27 @@ interface Restaurant {
   closure_message_history: string[] | null;
 }
 
-/* ---- Helpers (ported 1:1 from web) ---- */
-function getFromDate(filter: TimeFilter): Date {
-  const now = new Date();
+/* ---- Helpers ---- */
+/** Lagos days, whatever the phone's clock is set to. */
+function windowFor(filter: TimeFilter, now: number): { from: number; to: number } {
+  const today = lagosDayStart(now);
+  // A minute's grace: a phone clock running slow mustn't hide a new order.
+  const to = now + 60_000;
   switch (filter) {
     case "today":
-      return new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    case "yesterday": {
-      const d = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-      d.setDate(d.getDate() - 1);
-      return d;
-    }
+      return { from: today, to };
+    case "yesterday":
+      return { from: today - DAY_MS, to: today };
     case "last_30min":
-      return new Date(now.getTime() - 30 * 60 * 1000);
+      return { from: now - 30 * 60_000, to };
     case "last_12h":
-      return new Date(now.getTime() - 12 * 60 * 60 * 1000);
+      return { from: now - DAY_MS / 2, to };
+    // Same days as Analytics: today and the ones before it.
     case "last_7days":
-      return new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+      return { from: today - 6 * DAY_MS, to };
     case "last_30days":
-      return new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+      return { from: today - 29 * DAY_MS, to };
   }
-}
-
-function getToDate(filter: TimeFilter): Date | null {
-  if (filter === "yesterday") {
-    const now = new Date();
-    return new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  }
-  return null;
-}
-
-function abbreviateKobo(kobo: number): string {
-  const naira = kobo / 100;
-  if (naira >= 1_000_000) return `₦${(naira / 1_000_000).toFixed(1)}M`;
-  if (naira >= 1_000) return `₦${(naira / 1_000).toFixed(1)}K`;
-  return `₦${naira.toFixed(0)}`;
 }
 
 function timeAgo(dateStr: string): string {
@@ -125,6 +129,7 @@ function formatHeaderDate(date: Date): string {
     weekday: "long",
     month: "long",
     day: "numeric",
+    timeZone: "Africa/Lagos",
   });
 }
 
@@ -145,16 +150,16 @@ const FILTER_ORDER: TimeFilter[] = [
   "last_30days",
 ];
 
-const ACTIVE_STATUSES = ["confirmed", "preparing", "ready_for_pickup"];
+const ACTIVE_STATUSES = ["pending", "confirmed", "preparing", "ready_for_pickup"];
 
 const STATUS_BADGEFor = (theme: AppTheme): Record<string, { label: string; bg: string; fg: string }> => ({
   pending: { label: "Pending", bg: theme.colors.ink[100], fg: theme.colors.ink[500] },
   confirmed: { label: "Confirmed", bg: theme.colors.info[50], fg: theme.colors.info[700] },
   preparing: { label: "Preparing", bg: theme.colors.saffron[100], fg: theme.colors.saffron[700] },
-  ready_for_pickup: { label: "Ready", bg: theme.colors.leaf[50], fg: theme.colors.brand },
-  in_transit: { label: "In Transit", bg: theme.colors.leaf[50], fg: theme.colors.brand },
+  ready_for_pickup: { label: "Ready", bg: theme.colors.leaf[50], fg: theme.colors.leaf[700] },
+  in_transit: { label: "On the way", bg: theme.colors.leaf[50], fg: theme.colors.leaf[700] },
   delivered: { label: "Delivered", bg: theme.colors.success[100], fg: theme.colors.success[700] },
-  cancelled: { label: "Cancelled", bg: theme.colors.pepper[100], fg: theme.colors.pepper[500] },
+  cancelled: { label: "Cancelled", bg: theme.colors.pepper[100], fg: theme.colors.pepper[700] },
 });
 
 function StatusBadge({ status }: { status: string }) {
@@ -227,6 +232,8 @@ function KpiCard({
             marginTop: 2,
           }}
           numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.6}
         >
           {value}
         </Text>
@@ -250,7 +257,10 @@ export function HomeScreen({ restaurantId, userId }: HomeScreenProps) {
   const [wrappedBusy, setWrappedBusy] = useState(true);
   const [acceptsOrders, setAcceptsOrders] = useState(false);
   const [orders, setOrders] = useState<HomeOrder[]>([]);
+  const ordersRef = useRef(orders);
+  ordersRef.current = orders;
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [activeFilter, setActiveFilter] = useState<TimeFilter>("today");
   const [filterOpen, setFilterOpen] = useState(false);
@@ -258,35 +268,42 @@ export function HomeScreen({ restaurantId, userId }: HomeScreenProps) {
   const [, setTick] = useState(0);
 
   const ORDERS_SELECT =
-    "id, order_number, status, payment_status, fulfillment_type, customer_name, special_instructions, total_kobo, created_at";
+    "id, order_number, status, payment_status, fulfillment_type, customer_name, special_instructions, total_kobo, service_fee_kobo, scheduled_for, activated_at, created_at";
 
   const fetchData = useCallback(async () => {
     if (!supabase) return;
-    const thirtyDaysAgo = new Date(
-      Date.now() - 30 * 24 * 60 * 60 * 1000
-    ).toISOString();
-
-    const [{ data: rest }, { data: ord }] = await Promise.all([
-      supabase
-        .from("restaurants")
-        .select("id, name, slug, accepts_orders, opening_hours, closure_message, closure_message_history")
-        .eq("id", restaurantId)
-        .single(),
-      supabase
-        .from("orders")
-        .select(ORDERS_SELECT)
-        .eq("restaurant_id", restaurantId)
-        .neq("status", "cancelled")
-        .eq("payment_status", "paid")
-        .gte("created_at", thirtyDaysAgo)
-        .order("created_at", { ascending: false }),
-    ]);
-
-    if (rest) {
-      setRestaurant(rest as unknown as Restaurant);
-      setAcceptsOrders((rest as unknown as Restaurant).accepts_orders);
+    const since = new Date(lagosDayStart(Date.now()) - 29 * DAY_MS).toISOString();
+    try {
+      const [rest, ord] = await Promise.all([
+        supabase
+          .from("restaurants")
+          .select("id, name, slug, accepts_orders, opening_hours, closure_message, closure_message_history")
+          .eq("id", restaurantId)
+          .single(),
+        // Every order, not the first 1,000: these get added up.
+        fetchAllRows<HomeOrder>((from, to) =>
+          supabase
+            .from("orders")
+            .select(ORDERS_SELECT, { count: "exact" })
+            .eq("restaurant_id", restaurantId)
+            .neq("status", "cancelled")
+            .eq("payment_status", "paid")
+            .gte("created_at", since)
+            .order("created_at", { ascending: false })
+            .order("id")
+            .range(from, to)
+        ),
+      ]);
+      if (rest.error) throw new Error(rest.error.message);
+      setRestaurant(rest.data as unknown as Restaurant);
+      setAcceptsOrders((rest.data as unknown as Restaurant).accepts_orders);
+      setOrders([...new Map(ord.map((o) => [o.id, o])).values()]);
+      setFailed(false);
+    } catch (e) {
+      // Keep whatever is on screen; a wrong ₦0 is worse than a few minutes old.
+      console.warn("[home] load failed:", e);
+      setFailed(true);
     }
-    if (ord) setOrders(ord as unknown as HomeOrder[]);
   }, [restaurantId, supabase]);
 
   useEffect(() => {
@@ -318,18 +335,26 @@ export function HomeScreen({ restaurantId, userId }: HomeScreenProps) {
           table: "orders",
           filter: `restaurant_id=eq.${restaurantId}`,
         },
-        (payload) => {
-          if (payload.eventType === "INSERT") {
-            setOrders((prev) => [payload.new as HomeOrder, ...prev]);
-          } else if (payload.eventType === "UPDATE") {
-            setOrders((prev) =>
-              prev.map((o) =>
-                o.id === (payload.new as HomeOrder).id
-                  ? { ...o, ...(payload.new as HomeOrder) }
-                  : o
-              )
-            );
+        async (payload) => {
+          if (payload.eventType === "DELETE") return;
+          const change = payload.new as Partial<HomeOrder> & { id: string };
+          if (ordersRef.current.some((o) => o.id === change.id)) {
+            setOrders((prev) => prev.map((o) => (o.id === change.id ? { ...o, ...change } : o)));
+            return;
           }
+          // Live updates leave out the name, note and fee, so read the order.
+          const { data } = await supabase
+            .from("orders")
+            .select(ORDERS_SELECT)
+            .eq("id", change.id)
+            .maybeSingle();
+          if (!data) return;
+          const order = data as unknown as HomeOrder;
+          setOrders((prev) =>
+            prev.some((o) => o.id === order.id)
+              ? prev
+              : [order, ...prev].sort((x, y) => Date.parse(y.created_at) - Date.parse(x.created_at))
+          );
         }
       )
       .on(
@@ -362,23 +387,18 @@ export function HomeScreen({ restaurantId, userId }: HomeScreenProps) {
   }, [restaurantId, supabase, reportRealtimeStatus]);
 
   /* ---- Derived ---- */
-  const filteredOrders = useMemo(() => {
-    const from = getFromDate(activeFilter);
-    const to = getToDate(activeFilter);
-    return orders.filter((o) => {
-      const created = new Date(o.created_at);
-      return created >= from && (to === null || created < to);
-    });
-  }, [orders, activeFilter]);
+  const now = Date.now();
+  const view = windowFor(activeFilter, now);
+  // The same rule as Analytics and the web dashboard: paid, not cancelled,
+  // without Foodo's service fee.
+  const filteredOrders = orders.filter((o) => isSale(o) && inWindow(o.created_at, view));
+  const { sales: revenue, orders: orderCount, average: avgOrderValue } = salesTotals(filteredOrders);
 
+  // Pre-orders booked for later don't need anyone yet.
   const activeOrders = useMemo(
-    () => orders.filter((o) => ACTIVE_STATUSES.includes(o.status)),
+    () => orders.filter((o) => ACTIVE_STATUSES.includes(o.status) && getFrontlineColumn(o) !== "scheduled"),
     [orders]
   );
-
-  const revenue = filteredOrders.reduce((s, o) => s + (o.total_kobo ?? 0), 0);
-  const orderCount = filteredOrders.length;
-  const avgOrderValue = orderCount > 0 ? Math.round(revenue / orderCount) : 0;
 
   // EFFECTIVE store status — matches the storefront: accepting orders AND within
   // opening hours. The minute tick above re-renders so this flips on schedule.
@@ -401,9 +421,36 @@ export function HomeScreen({ restaurantId, userId }: HomeScreenProps) {
     );
   }
 
+  if (failed && !restaurant) {
+    return (
+      <LoadError
+        what="your restaurant"
+        onRetry={async () => {
+          setLoading(true);
+          await fetchData();
+          setLoading(false);
+        }}
+      />
+    );
+  }
+
   return (
     <View style={{ flex: 1, backgroundColor: theme.colors.canvas }}>
       <AgreementReminder />
+      {failed && (
+        <Text
+          accessibilityRole="alert"
+          style={{
+            backgroundColor: theme.colors.saffron[100],
+            color: theme.colors.ink[900],
+            fontSize: 13,
+            paddingHorizontal: 16,
+            paddingVertical: 9,
+          }}
+        >
+          We couldn’t update this just now. Pull down to try again.
+        </Text>
+      )}
       {/* Header */}
       <View
         style={{
@@ -452,7 +499,7 @@ export function HomeScreen({ restaurantId, userId }: HomeScreenProps) {
               style={{
                 fontSize: 13,
                 fontWeight: "700",
-                color: filterOpen ? "#fff" : theme.colors.brand,
+                color: filterOpen ? theme.colors.onBrand : theme.colors.leaf[700],
               }}
             >
               {FILTER_LABELS[activeFilter]} ▾
@@ -488,7 +535,7 @@ export function HomeScreen({ restaurantId, userId }: HomeScreenProps) {
                     ? theme.colors.success[500]
                     : scheduleClosed
                       ? theme.colors.saffron[500]
-                      : theme.colors.pepper[500],
+                      : theme.colors.pepper[700],
                 }}
               />
               <Text
@@ -496,10 +543,10 @@ export function HomeScreen({ restaurantId, userId }: HomeScreenProps) {
                   fontSize: 13,
                   fontWeight: "700",
                   color: effectiveOpen
-                    ? theme.colors.success[500]
+                    ? theme.colors.success[700]
                     : scheduleClosed
-                      ? theme.colors.saffron[500]
-                      : theme.colors.pepper[500],
+                      ? theme.colors.saffron[700]
+                      : theme.colors.pepper[700],
                 }}
               >
                 {effectiveOpen ? "Open" : "Closed"} ▾
@@ -538,7 +585,7 @@ export function HomeScreen({ restaurantId, userId }: HomeScreenProps) {
                     fontSize: 14,
                     fontWeight: activeFilter === f ? "700" : "500",
                     color:
-                      activeFilter === f ? theme.colors.brand : theme.colors.ink[900],
+                      activeFilter === f ? theme.colors.leaf[700] : theme.colors.ink[900],
                   }}
                 >
                   {FILTER_LABELS[f]}
@@ -566,8 +613,8 @@ export function HomeScreen({ restaurantId, userId }: HomeScreenProps) {
             {/* KPI cards */}
             <View style={{ flexDirection: "row", gap: 12 }}>
               <KpiCard
-                label="Revenue"
-                value={abbreviateKobo(revenue)}
+                label="Sales"
+                value={naira(revenue)}
                 iconBg={theme.colors.leaf[100]}
                 icon={<TrendingUp size={16} color={theme.colors.leaf[600]} strokeWidth={2.5} />}
               />
@@ -578,8 +625,8 @@ export function HomeScreen({ restaurantId, userId }: HomeScreenProps) {
                 icon={<ShoppingBag size={16} color={theme.colors.success[500]} strokeWidth={2.5} />}
               />
               <KpiCard
-                label="Avg Order"
-                value={abbreviateKobo(avgOrderValue)}
+                label="Average"
+                value={naira(avgOrderValue)}
                 iconBg={theme.colors.saffron[100]}
                 icon={<BarChart2 size={16} color={theme.colors.saffron[700]} strokeWidth={2.5} />}
               />
@@ -618,13 +665,15 @@ export function HomeScreen({ restaurantId, userId }: HomeScreenProps) {
                   <Text
                     style={{ fontSize: 14, fontWeight: "700", color: theme.colors.saffron[700] }}
                   >
-                    {activeOrders.length} order{activeOrders.length !== 1 ? "s" : ""} need
-                    attention
+                    {activeOrders.length === 1 ? "1 order to handle" : `${activeOrders.length} orders to handle`}
                   </Text>
                 </View>
-                {activeOrders.map((order) => (
-                  <View
+                {activeOrders.slice(0, 5).map((order) => (
+                  <Pressable
                     key={order.id}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Order ${order.order_number}. Open orders`}
+                    onPress={() => router.push("/(owner)/(tabs)/orders")}
                     style={{
                       flexDirection: "row",
                       alignItems: "center",
@@ -666,14 +715,14 @@ export function HomeScreen({ restaurantId, userId }: HomeScreenProps) {
                         style={{ fontSize: 12, color: theme.colors.ink[500], marginTop: 2 }}
                         numberOfLines={1}
                       >
-                        {order.customer_name ?? "—"}
+                        {order.customer_name ?? "Customer"}
                       </Text>
                       {!!order.special_instructions && (
                         <Text
                           style={{ fontSize: 11, color: theme.colors.ink[500], marginTop: 2 }}
                           numberOfLines={2}
                         >
-                          📝 {order.special_instructions}
+                          Note: {order.special_instructions}
                         </Text>
                       )}
                     </View>
@@ -682,8 +731,19 @@ export function HomeScreen({ restaurantId, userId }: HomeScreenProps) {
                     >
                       {formatKobo(order.total_kobo)}
                     </Text>
-                  </View>
+                  </Pressable>
                 ))}
+                {activeOrders.length > 5 && (
+                  <Pressable
+                    accessibilityRole="button"
+                    onPress={() => router.push("/(owner)/(tabs)/orders")}
+                    style={{ paddingHorizontal: 16, paddingVertical: 13 }}
+                  >
+                    <Text style={{ fontSize: 14, fontWeight: "600", color: theme.colors.saffron[700] }}>
+                      See all {activeOrders.length}
+                    </Text>
+                  </Pressable>
+                )}
               </View>
             )}
 
@@ -694,7 +754,7 @@ export function HomeScreen({ restaurantId, userId }: HomeScreenProps) {
                 color: theme.colors.ink[900],
               }}
             >
-              Recent Orders
+              Recent orders
             </Text>
           </View>
         }
@@ -726,7 +786,7 @@ export function HomeScreen({ restaurantId, userId }: HomeScreenProps) {
               No orders yet
             </Text>
             <Text style={{ fontSize: 12, color: theme.colors.ink[400], marginTop: 4 }}>
-              Orders for this period will appear here
+              They’ll show here as they come in
             </Text>
           </View>
         }
@@ -758,14 +818,14 @@ export function HomeScreen({ restaurantId, userId }: HomeScreenProps) {
                 style={{ fontSize: 12, color: theme.colors.ink[400], marginTop: 2 }}
                 numberOfLines={1}
               >
-                {order.customer_name ?? "—"}
+                {order.customer_name ?? "Customer"}
               </Text>
               {!!order.special_instructions && (
                 <Text
                   style={{ fontSize: 11, color: theme.colors.ink[500], marginTop: 2 }}
                   numberOfLines={2}
                 >
-                  📝 {order.special_instructions}
+                  Note: {order.special_instructions}
                 </Text>
               )}
             </View>

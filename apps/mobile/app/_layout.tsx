@@ -23,14 +23,13 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { initObservability } from "../src/lib/observability";
 import { initPushHandlers } from "../src/lib/push";
+import { PushTapRouter } from "../src/components/push-tap-router";
 import { AuthProvider } from "../src/lib/auth";
 import { ConnectionProvider } from "../src/lib/connection";
 import { useBrandFonts, applyBrandFontPatch } from "../src/lib/fonts";
 import { useTheme, restoreAppearance } from "../src/theme";
 
-// Patch RN's <Text>/<TextInput> defaults once at module eval so the brand
-// fontFamily is injected globally based on each element's fontWeight. Idempotent
-// + crash-guarded (see src/lib/fonts.ts).
+// Give every <Text>/<TextInput> the brand font for its weight (src/lib/fonts.ts).
 applyBrandFontPatch();
 
 // Apply the saved Auto / Light / Dark choice as early as possible; it resolves
@@ -53,7 +52,7 @@ export default function RootLayout() {
 
   useEffect(() => {
     initObservability();
-    // Mount the notification presentation + tap-response handlers once. No-ops
+    // Mount the notification presentation handler once. No-ops
     // safely when the notifications module is unavailable (e.g. web).
     initPushHandlers();
     // App-wide default = portrait. app.config sets orientation:"default" so the
@@ -94,6 +93,7 @@ export default function RootLayout() {
                   contentStyle: { backgroundColor: theme.colors.canvas },
                 }}
               />
+              <PushTapRouter />
             </ConnectionProvider>
           </>
         ) : (

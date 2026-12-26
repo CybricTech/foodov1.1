@@ -21,6 +21,7 @@ export function BankSection({ restaurantId }: { restaurantId: string }) {
   const styles = stylesFor(theme);
   const [saved, setSaved] = useState<BankingInfo | null>(null);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     let alive = true;
@@ -29,7 +30,8 @@ export function BankSection({ restaurantId }: { restaurantId: string }) {
         const data = await fetchBanking(restaurantId);
         if (alive) setSaved(data);
       } catch {
-        // Non-fatal: fall through to the "no account" state.
+        // Never tell someone their account is missing because a request failed.
+        if (alive) setFailed(true);
       } finally {
         if (alive) setLoading(false);
       }
@@ -52,10 +54,14 @@ export function BankSection({ restaurantId }: { restaurantId: string }) {
           <ReadonlyRow label="Account number" value={saved.bank_account_number ?? ""} />
           {(saved.paystack_recipient_code || saved.monnify_bank_verified_at) && (
             <Text style={{ fontSize: 12, color: theme.colors.success[600] }}>
-              Verified — ready for automatic settlement
+              Verified. Payouts go here.
             </Text>
           )}
         </View>
+      ) : failed ? (
+        <Text style={{ fontSize: 13, color: theme.colors.ink[500] }}>
+          We couldn’t check your account just now. Nothing has changed.
+        </Text>
       ) : (
         <Text style={{ fontSize: 13, color: theme.colors.ink[500] }}>
           No payout account added yet.

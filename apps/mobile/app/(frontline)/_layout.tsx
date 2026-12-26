@@ -14,7 +14,7 @@
  */
 import { Redirect, router, Tabs } from "expo-router";
 import { Pressable, Text, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { ClipboardList, UtensilsCrossed } from "lucide-react-native";
 
 import { useAuth } from "../../src/lib/auth";
@@ -23,6 +23,7 @@ import { useTheme } from "../../src/theme";
 
 export default function FrontlineLayout() {
   const theme = useTheme();
+  const insets = useSafeAreaInsets();
   const { loading, profile } = useAuth();
 
   if (loading) return null;
@@ -56,13 +57,15 @@ export default function FrontlineLayout() {
         <Tabs
           screenOptions={{
             headerShown: false,
-            tabBarActiveTintColor: theme.colors.brand,
+            tabBarActiveTintColor: theme.colors.leaf[700],
             tabBarInactiveTintColor: theme.colors.ink[400],
             tabBarStyle: {
+              // The default 49pt clips the labels on phones without a home indicator.
+              height: 58 + insets.bottom,
               backgroundColor: theme.colors.surface,
               borderTopColor: theme.colors.ink[100],
             },
-            tabBarLabelStyle: { fontSize: 12, fontWeight: "700" },
+            tabBarLabelStyle: { fontSize: 11, lineHeight: 14, fontWeight: "700" },
           }}
         >
           <Tabs.Screen

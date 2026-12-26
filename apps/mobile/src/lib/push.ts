@@ -7,8 +7,8 @@
  *      (`/api/merchant/notifications/register`) so the backend can fan new-order
  *      alerts to this device via Expo. On logout we unregister.
  *   2. `initPushHandlers()` (called once from the root layout) sets the
- *      foreground presentation behavior (banner + sound) and wires a tap handler
- *      that routes to the orders queue.
+ *      foreground presentation behavior (banner + sound). Taps are routed by
+ *      <PushTapRouter/>, once we know who is signed in.
  *
  * EXPO GO SAFETY: every native call here is wrapped. In Expo Go (SDK 53+) the
  * remote push token API is unavailable and `getExpoPushTokenAsync` throws — we
@@ -19,7 +19,6 @@ import { Alert, Platform } from "react-native";
 import Constants from "expo-constants";
 import * as Device from "expo-device";
 import * as Notifications from "expo-notifications";
-import { router } from "expo-router";
 
 import { registerPushToken, unregisterPushToken } from "./api";
 
@@ -27,7 +26,8 @@ const ANDROID_CHANNEL_ID = "orders";
 
 /** Foreground notifications show a banner + play sound (set once at init). */
 let _handlerSet = false;
-let _responseSub: Notifications.Subscription | null = null;
+/** This device's token, kept so signing out needs no extra round trip. */
+let _pushToken: string | null = null;
 
 /**
  * Resolve the EAS projectId — required by getExpoPushTokenAsync. Comes from
@@ -109,6 +109,7 @@ export async function registerForPushNotifications(): Promise<string | null> {
     const tokenResponse = await Notifications.getExpoPushTokenAsync({ projectId });
     const token = tokenResponse.data;
     if (!token) return null;
+    _pushToken = token;
 
     try {
       await registerPushToken(token, Platform.OS);
@@ -126,47 +127,29 @@ export async function registerForPushNotifications(): Promise<string | null> {
 }
 
 /**
- * Unregister this device's token from the backend (called on logout, BEFORE the
- * session is cleared so the Bearer token is still valid). Best-effort.
+ * Stop this device receiving the account's order alerts. Called on sign-out
+ * with the outgoing access token, because by the time a request is sent the
+ * stored session is already gone. Best-effort.
  */
-export async function unregisterForPushNotifications(): Promise<void> {
+export async function unregisterForPushNotifications(accessToken: string): Promise<void> {
   try {
     if (!Device.isDevice) return;
-    const projectId = getProjectId();
-    if (!projectId) return;
-    const tokenResponse = await Notifications.getExpoPushTokenAsync({ projectId });
-    const token = tokenResponse.data;
+    let token = _pushToken;
+    if (!token) {
+      const projectId = getProjectId();
+      if (!projectId) return;
+      token = (await Notifications.getExpoPushTokenAsync({ projectId })).data;
+    }
     if (!token) return;
-    await unregisterPushToken(token).catch((e) =>
-      console.warn("[push] backend unregister failed:", e)
-    );
+    await unregisterPushToken(token, accessToken);
+    _pushToken = null;
   } catch (e) {
-    console.warn("[push] unregisterForPushNotifications unavailable:", e);
+    console.warn("[push] unregister failed:", e);
   }
 }
 
 /**
- * Route to the orders queue when a notification carrying an orderId is tapped.
- * Owner + staff both land on an "orders" route; expo-router resolves the right
- * group from the current auth-gated stack.
- */
-function handleNotificationResponse(
-  response: Notifications.NotificationResponse
-): void {
-  const data = response.notification.request.content.data as
-    | { orderId?: string }
-    | undefined;
-  if (!data?.orderId) return;
-  try {
-    // Both the owner tabs and the frontline group expose an "orders" screen.
-    router.push("/orders" as never);
-  } catch (e) {
-    console.warn("[push] navigation on tap failed:", e);
-  }
-}
-
-/**
- * Mount the foreground handler + tap-response listener once. Call from the root
+ * Mount the foreground handler once. Call from the root
  * layout. No-ops safely if the notifications module is unavailable.
  */
 export function initPushHandlers(): void {
@@ -181,18 +164,8 @@ export function initPushHandlers(): void {
       }),
     });
 
-    _responseSub = Notifications.addNotificationResponseReceivedListener(
-      handleNotificationResponse
-    );
     _handlerSet = true;
   } catch (e) {
     console.warn("[push] initPushHandlers unavailable:", e);
   }
-}
-
-/** Tear down the response listener (optional — app lifetime usually keeps it). */
-export function teardownPushHandlers(): void {
-  _responseSub?.remove();
-  _responseSub = null;
-  _handlerSet = false;
 }

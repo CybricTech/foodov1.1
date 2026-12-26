@@ -21,10 +21,8 @@ export default function OwnerMoreRoute() {
       onOpenSettings={() => router.push("/(owner)/settings")}
       onEnterFrontline={() => router.push("/(frontline)/orders")}
       onOpenAccount={() => router.push("/account")}
-      onSignOut={async () => {
-        await signOut();
-        router.replace("/login");
-      }}
+      // The (owner) layout sends signed-out users to /login.
+      onSignOut={() => void signOut()}
     />
   );
 }

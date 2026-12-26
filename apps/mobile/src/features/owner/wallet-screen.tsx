@@ -1,25 +1,14 @@
 /**
- * Owner Wallet — RN port of the web `WalletClient` (READ-ONLY).
+ * Owner Wallet: what you're owed, what has been paid, and every order behind
+ * it. Read-only. The balance is the stored one the payout engine keeps up to
+ * date; all fee sums come from @foodo/utils, never worked out here.
  *
- * Parity (ported from web), with the one mobile difference noted:
- *   - Reads (via Supabase RLS, replicating the web server component):
- *       • wallet_transactions (latest 50)         → Activity tab
- *       • settlements (all)                        → Payouts tab + Total Paid Out
- *       • orders (latest 200, billable)            → avg order net (computeOrderNet)
- *       • platform_settings (fee pct)             → net formula inputs
- *       • restaurant_wallets.pending_balance_kobo → "Expected Payout" headline
- *   - "Expected Payout" uses the stored pending_balance_kobo. The WEB page first
- *     re-derives it via a SERVICE-ROLE rpc (recompute_restaurant_wallet) the
- *     merchant role can't call; mobile reads the value the cron/triggers keep
- *     current (same field the web mobile-view reads). Read-only money — no
- *     mutations, no recompute, no CSV export (export is Phase 2b).
- *
- * ALL money via formatKobo / computeOrderNet from @foodo/utils — no kobo math here.
+ * No payout date: the settings that decide it are private to Foodo's servers,
+ * and a date the app can't check is a promise it can't make.
  */
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
-  Modal,
   Pressable,
   RefreshControl,
   ScrollView,
@@ -28,7 +17,6 @@ import {
 } from "react-native";
 
 import {
-  Wallet,
   Banknote,
   ArrowDownToLine,
   Hourglass,
@@ -38,12 +26,18 @@ import {
 
 import {
   formatKobo,
+  DAY_MS,
   computeOrderNet,
+  fetchAllRows,
+  lagosDayStart,
   computePendingPayoutBreakdown,
   resolveDeliveryCommissionPct,
 } from "@foodo/utils";
 import type { PendingPayoutBreakdown } from "@foodo/utils";
 
+import { LoadError } from "../../components/load-error";
+import { Sheet } from "../../components/sheet";
+import { useConnection } from "../../lib/connection";
 import { getSupabase } from "../../lib/supabase";
 import { useTheme, type AppTheme } from "../../theme";
 
@@ -92,23 +86,24 @@ type OrderRow = {
   created_at: string;
 };
 
+type Assignment = { dispatch_type: string | null };
+type RawOrder = OrderRow & { delivery_assignments: Assignment[] | Assignment | null };
+
 type ActiveTab = "activity" | "payouts";
 
 /* ---- Helpers (ported from web) ---- */
-function formatDateGroup(dateStr: string): string {
-  const date = new Date(dateStr);
-  const now = new Date();
-  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  const yesterday = new Date(today);
-  yesterday.setDate(today.getDate() - 1);
-  const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
-  if (d.getTime() === today.getTime()) return "Today";
-  if (d.getTime() === yesterday.getTime()) return "Yesterday";
-  return date.toLocaleDateString("en-NG", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
+const LAGOS = "Africa/Lagos";
+const dayLabel = (iso: string) =>
+  new Date(iso).toLocaleDateString("en-NG", { day: "numeric", month: "short", year: "numeric", timeZone: LAGOS });
+const timeLabel = (iso: string) =>
+  new Date(iso).toLocaleTimeString("en-NG", { hour: "numeric", minute: "2-digit", timeZone: LAGOS });
+
+function formatDateGroup(iso: string): string {
+  const today = lagosDayStart(Date.now());
+  const day = lagosDayStart(Date.parse(iso));
+  if (day === today) return "Today";
+  if (day === today - DAY_MS) return "Yesterday";
+  return dayLabel(iso);
 }
 
 function groupByDate<T extends { created_at: string }>(
@@ -124,13 +119,9 @@ function groupByDate<T extends { created_at: string }>(
   return Array.from(groups.entries()).map(([label, items]) => ({ label, items }));
 }
 
-function extractOrderNumber(description: string | null, fallback: string | null): string {
-  if (description) {
-    const match = description.match(/#([A-Z0-9-]+)/);
-    if (match) return `Order #${match[1]}`;
-  }
-  if (fallback) return `Order #${fallback}`;
-  return "Order";
+function extractOrderNumber(description: string | null): string {
+  const match = description?.match(/#([A-Z0-9-]+)/);
+  return match ? `Order #${match[1]}` : "Order";
 }
 
 function extractBankRef(bankRef: string | null, altRef: string | null): string | null {
@@ -138,15 +129,15 @@ function extractBankRef(bankRef: string | null, altRef: string | null): string |
 }
 
 const SETTLEMENT_BADGEFor = (theme: AppTheme): Record<string, { label: string; bg: string; fg: string }> => ({
-  pending: { label: "Pending", bg: theme.colors.saffron[100], fg: theme.colors.saffron[700] },
-  processing: { label: "Processing", bg: theme.colors.leaf[50], fg: theme.colors.brand },
+  pending: { label: "Waiting", bg: theme.colors.saffron[100], fg: theme.colors.saffron[700] },
+  processing: { label: "On its way", bg: theme.colors.leaf[50], fg: theme.colors.leaf[700] },
   paid: { label: "Paid", bg: theme.colors.success[100], fg: theme.colors.success[700] },
-  failed: { label: "Failed", bg: theme.colors.pepper[100], fg: theme.colors.pepper[500] },
+  failed: { label: "Didn’t go through", bg: theme.colors.pepper[100], fg: theme.colors.pepper[700] },
 });
 const TXN_BADGEFor = (theme: AppTheme): Record<string, { label: string; bg: string; fg: string }> => ({
-  pending: { label: "Pending", bg: theme.colors.saffron[100], fg: theme.colors.saffron[700] },
-  available: { label: "Available", bg: theme.colors.success[100], fg: theme.colors.success[700] },
-  settled: { label: "Paid", bg: theme.colors.ink[100], fg: theme.colors.ink[400] },
+  pending: { label: "Waiting", bg: theme.colors.saffron[100], fg: theme.colors.saffron[700] },
+  available: { label: "In next payout", bg: theme.colors.success[100], fg: theme.colors.success[700] },
+  settled: { label: "Paid", bg: theme.colors.ink[100], fg: theme.colors.ink[500] },
 });
 
 function Badge({ map, status }: { map: ReturnType<typeof TXN_BADGEFor>; status: string }) {
@@ -174,8 +165,11 @@ export function WalletScreen({ restaurantId }: WalletScreenProps) {
   const SETTLEMENT_BADGE = SETTLEMENT_BADGEFor(theme);
   const TXN_BADGE = TXN_BADGEFor(theme);
   const supabase = getSupabase();
+  const { onReconnect } = useConnection();
 
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
+  const loadedOnce = useRef(false);
   const [refreshing, setRefreshing] = useState(false);
   const [activeTab, setActiveTab] = useState<ActiveTab>("activity");
   const [selected, setSelected] = useState<SettlementRow | null>(null);
@@ -190,69 +184,91 @@ export function WalletScreen({ restaurantId }: WalletScreenProps) {
 
   const fetchData = useCallback(async () => {
     if (!supabase) return;
-    const [
-      { data: txns },
-      { data: setts },
-      { data: ords },
-      { data: platformSettings },
-      { data: restaurantRates },
-      { data: wallet },
-      { count: orderCount },
-    ] = await Promise.all([
-      supabase
-        .from("wallet_transactions")
-        .select(
-          "id, type, direction, amount_kobo, status, description, available_at, created_at, order_id"
-        )
-        .eq("restaurant_id", restaurantId)
-        .order("created_at", { ascending: false })
-        .limit(50),
-      supabase
-        .from("settlements")
-        .select(
-          "id, amount_kobo, status, settlement_type, bank_reference, period_date, order_count, paystack_transfer_ref, monnify_disbursement_reference, failure_reason, initiated_at, paid_at, created_at"
-        )
-        .eq("restaurant_id", restaurantId)
-        .order("created_at", { ascending: false }),
+    const ORDER_SELECT =
+      "id, order_number, subtotal_kobo, discount_kobo, delivery_fee_kobo, service_fee_kobo, vat_kobo, total_kobo, settlement_id, dispatch_type, fulfillment_type, status, created_at, delivery_assignments (dispatch_type)";
+    const orderRows = () =>
       supabase
         .from("orders")
-        .select(
-          "id, order_number, subtotal_kobo, discount_kobo, delivery_fee_kobo, service_fee_kobo, vat_kobo, total_kobo, settlement_id, dispatch_type, fulfillment_type, status, created_at"
-        )
+        .select(ORDER_SELECT, { count: "exact" })
         .eq("restaurant_id", restaurantId)
         .neq("status", "cancelled")
-        .neq("status", "pending")
-        .order("created_at", { ascending: false })
-        .limit(200),
-      supabase
-        .from("platform_settings")
-        .select("merchant_charge_pct, delivery_commission_pct")
-        .single(),
-      supabase
-        .from("restaurants")
-        .select("delivery_commission_pct")
-        .eq("id", restaurantId)
-        .single(),
-      supabase
-        .from("restaurant_wallets")
-        .select("pending_balance_kobo")
-        .eq("restaurant_id", restaurantId)
-        .maybeSingle(),
-      supabase
-        .from("orders")
-        .select("id", { count: "exact", head: true })
-        .eq("restaurant_id", restaurantId)
-        .neq("status", "cancelled")
-        .neq("status", "pending"),
-    ]);
+        .neq("status", "pending");
 
-    setTransactions((txns as unknown as TxnRow[]) ?? []);
-    setSettlements((setts as unknown as SettlementRow[]) ?? []);
-    setOrders((ords as unknown as OrderRow[]) ?? []);
+    let loaded;
+    try {
+      loaded = await Promise.all([
+        supabase
+          .from("wallet_transactions")
+          .select(
+            "id, type, direction, amount_kobo, status, description, available_at, created_at, order_id"
+          )
+          .eq("restaurant_id", restaurantId)
+          .order("created_at", { ascending: false })
+          .limit(50),
+        fetchAllRows<SettlementRow>((from, to) =>
+          supabase
+            .from("settlements")
+            .select(
+              "id, amount_kobo, status, settlement_type, bank_reference, period_date, order_count, paystack_transfer_ref, monnify_disbursement_reference, failure_reason, initiated_at, paid_at, created_at",
+              { count: "exact" }
+            )
+            .eq("restaurant_id", restaurantId)
+            .order("created_at", { ascending: false })
+            .order("id")
+            .range(from, to)
+        ),
+        orderRows().order("created_at", { ascending: false }).limit(200),
+        // Everything not paid out yet, however far back it goes.
+        fetchAllRows<RawOrder>((from, to) => orderRows().is("settlement_id", null).order("id").range(from, to)),
+        supabase
+          .from("restaurant_wallets")
+          .select("pending_balance_kobo")
+          .eq("restaurant_id", restaurantId)
+          .maybeSingle(),
+        supabase
+          .from("restaurants")
+          .select("delivery_commission_pct, logistics_default")
+          .eq("id", restaurantId)
+          .single(),
+        // Not readable by every role; the standard rates stand in when it isn't.
+        supabase
+          .from("platform_settings")
+          .select("merchant_charge_pct, delivery_commission_pct")
+          .maybeSingle(),
+      ]);
+      const [t, , o, , w, rest] = loaded;
+      const problem = t.error ?? o.error ?? w.error ?? rest.error;
+      if (problem) throw new Error(problem.message);
+    } catch (e) {
+      // Never let a failed read look like a ₦0 balance.
+      console.warn("[wallet] load failed:", e);
+      setFailed(true);
+      return;
+    }
+    setFailed(false);
+    loadedOnce.current = true;
+    const [txns, setts, recent, unpaid, wallet, rates, settings] = loaded;
+    const fallbackRider = (rates.data as { logistics_default?: string | null } | null)?.logistics_default ?? null;
+    // Who delivered decides the fee, resolved the same way as the web wallet.
+    const byId = new Map<string, OrderRow>();
+    for (const raw of [...((recent.data ?? []) as unknown as RawOrder[]), ...unpaid]) {
+      const { delivery_assignments, ...order } = raw;
+      const assigned = Array.isArray(delivery_assignments) ? delivery_assignments[0] : delivery_assignments;
+      byId.set(order.id, {
+        ...order,
+        dispatch_type: order.dispatch_type ?? assigned?.dispatch_type ?? fallbackRider,
+      });
+    }
+
+    setTransactions((txns.data as unknown as TxnRow[]) ?? []);
+    setSettlements(setts);
+    setOrders([...byId.values()].sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at)));
     setPendingBalanceKobo(
-      (wallet as { pending_balance_kobo?: number } | null)?.pending_balance_kobo ?? 0
+      (wallet.data as { pending_balance_kobo?: number } | null)?.pending_balance_kobo ?? 0
     );
-    setProcessedOrderCount(orderCount ?? (ords?.length ?? 0));
+    setProcessedOrderCount(recent.count ?? byId.size);
+    const platformSettings = settings.data;
+    const restaurantRates = rates.data;
     if (platformSettings) {
       const ps = platformSettings as {
         merchant_charge_pct: number | null;
@@ -278,6 +294,8 @@ export function WalletScreen({ restaurantId }: WalletScreenProps) {
     })();
   }, [fetchData]);
 
+  useEffect(() => onReconnect(fetchData), [onReconnect, fetchData]);
+
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
     await fetchData();
@@ -295,7 +313,7 @@ export function WalletScreen({ restaurantId }: WalletScreenProps) {
     return { totalWithdrawn, avgOrderNet };
   }, [orders, settlements, fees]);
 
-  // Pending payout — billable orders not yet attached to a settlement. Headline
+  // Outstanding payout — billable orders not yet attached to a settlement. Headline
   // uses the authoritative pending balance; breakdown itemises loaded orders.
   const pendingOrders = useMemo(() => orders.filter((o) => !o.settlement_id), [orders]);
   const pendingBreakdown = useMemo(
@@ -327,6 +345,19 @@ export function WalletScreen({ restaurantId }: WalletScreenProps) {
     );
   }
 
+  if (failed && !loadedOnce.current) {
+    return (
+      <LoadError
+        what="your wallet"
+        onRetry={async () => {
+          setLoading(true);
+          await fetchData();
+          setLoading(false);
+        }}
+      />
+    );
+  }
+
   return (
     <ScrollView
       style={{ flex: 1, backgroundColor: theme.colors.canvas }}
@@ -340,86 +371,66 @@ export function WalletScreen({ restaurantId }: WalletScreenProps) {
         />
       }
     >
-      <View
+      <Text
+        accessibilityRole="header"
         style={{
           paddingHorizontal: 16,
           paddingTop: 16,
-          flexDirection: "row",
-          alignItems: "center",
-          gap: 6,
+          fontSize: 28,
+          fontWeight: "800",
+          letterSpacing: -0.6,
+          color: theme.colors.ink[900],
         }}
       >
-        <Wallet size={14} color={theme.colors.ink[400]} strokeWidth={2.5} />
-        <Text
-          style={{
-            fontSize: 11,
-            fontWeight: "700",
-            color: theme.colors.ink[400],
-            letterSpacing: 1.5,
-            textTransform: "uppercase",
-          }}
-        >
-          Wallet
+        Wallet
+      </Text>
+      {failed && (
+        <Text accessibilityRole="alert" style={{ paddingHorizontal: 16, paddingTop: 6, fontSize: 13, color: theme.colors.saffron[700] }}>
+          We couldn’t update this just now. Pull down to try again.
         </Text>
-      </View>
+      )}
 
-      {/* Balance card */}
-      <View
+      {/* What you're owed */}
+      <Pressable
+        onPress={() => setShowPending(true)}
+        disabled={pendingOrders.length === 0}
+        accessibilityRole="button"
+        accessibilityHint="Shows how this is worked out"
         style={{
           marginHorizontal: 16,
-          marginTop: 12,
+          marginTop: 14,
           borderRadius: 24,
-          overflow: "hidden",
-          backgroundColor: theme.colors.leaf[700],
-          paddingHorizontal: 24,
-          paddingTop: 28,
-          paddingBottom: 24,
+          backgroundColor: theme.colors.brand,
+          padding: 22,
         }}
       >
-        <Text
-          style={{
-            fontSize: 11,
-            fontWeight: "600",
-            letterSpacing: 1.5,
-            color: "rgba(255,255,255,0.45)",
-            textTransform: "uppercase",
-            marginBottom: 12,
-          }}
-        >
-          Expected Payout
+        <Text style={{ fontSize: 14, fontWeight: "500", color: theme.colors.onBrand, opacity: 0.8 }}>
+          Outstanding payout
         </Text>
-        <Text style={{ fontSize: 40, fontWeight: "900", color: "#fff", letterSpacing: -1 }}>
+        <Text
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.6}
+          style={{ fontSize: 40, lineHeight: 50, fontWeight: "800", color: theme.colors.onBrand, letterSpacing: -1 }}
+        >
           {formatKobo(pendingBalanceKobo)}
         </Text>
-        <Text style={{ fontSize: 12, color: "rgba(255,255,255,0.4)", marginTop: 8 }}>
-          Earnings awaiting your next settlement
-        </Text>
-        <View
-          style={{
-            marginTop: 24,
-            paddingTop: 16,
-            borderTopWidth: 1,
-            borderTopColor: "rgba(255,255,255,0.1)",
-            flexDirection: "row",
-            justifyContent: "space-between",
-            alignItems: "center",
-          }}
-        >
-          <Text style={{ fontSize: 11, color: "rgba(255,255,255,0.4)" }}>
-            {processedOrderCount.toLocaleString()} orders processed
+        <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 4 }}>
+          <Text style={{ fontSize: 14, color: theme.colors.onBrand, opacity: 0.8 }}>
+            {pendingOrders.length === 0
+              ? "You’re all paid up"
+              : `From ${pendingOrders.length.toLocaleString("en-NG")} ${pendingOrders.length === 1 ? "order" : "orders"}`}
           </Text>
-          <Text style={{ fontSize: 11, fontWeight: "600", color: "rgba(255,255,255,0.25)" }}>
-            Foodo
-          </Text>
+          {pendingOrders.length > 0 && <ChevronRight size={18} color={theme.colors.onBrand} />}
         </View>
-      </View>
+      </Pressable>
 
       {/* Secondary stats */}
       <View style={{ flexDirection: "row", gap: 10, paddingHorizontal: 16, marginTop: 16 }}>
         {[
-          { label: "Total Paid Out", value: formatKobo(totalWithdrawn), sub: "Lifetime" },
-          { label: "Total Orders", value: processedOrderCount.toLocaleString(), sub: "All time" },
-          { label: "Avg Order", value: formatKobo(avgOrderNet), sub: "Net per order" },
+          { label: "Paid to you", value: formatKobo(totalWithdrawn), sub: "All time" },
+          { label: "Orders", value: processedOrderCount.toLocaleString("en-NG"), sub: "All time" },
+          { label: "You keep", value: formatKobo(avgOrderNet), sub: "Per order" },
         ].map((s) => (
           <View
             key={s.label}
@@ -436,11 +447,9 @@ export function WalletScreen({ restaurantId }: WalletScreenProps) {
           >
             <Text
               style={{
-                fontSize: 9,
-                fontWeight: "600",
-                color: theme.colors.ink[400],
-                textTransform: "uppercase",
-                letterSpacing: 0.5,
+                fontSize: 12,
+                fontWeight: "500",
+                color: theme.colors.ink[500],
               }}
               numberOfLines={1}
             >
@@ -454,6 +463,8 @@ export function WalletScreen({ restaurantId }: WalletScreenProps) {
                 marginTop: 6,
               }}
               numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.7}
             >
               {s.value}
             </Text>
@@ -484,7 +495,7 @@ export function WalletScreen({ restaurantId }: WalletScreenProps) {
               paddingHorizontal: 16,
               paddingVertical: 6,
               borderRadius: 8,
-              backgroundColor: activeTab === tab ? theme.colors.white : "transparent",
+              backgroundColor: activeTab === tab ? theme.colors.surface : "transparent",
             }}
           >
             <Text
@@ -516,7 +527,7 @@ export function WalletScreen({ restaurantId }: WalletScreenProps) {
               <View style={{ paddingVertical: 40, alignItems: "center", gap: 8 }}>
                 <Banknote size={26} color={theme.colors.ink[200]} strokeWidth={1.5} />
                 <Text style={{ fontSize: 14, color: theme.colors.ink[400] }}>
-                  No earnings yet
+                  Nothing here yet
                 </Text>
               </View>
             ) : (
@@ -563,18 +574,12 @@ export function WalletScreen({ restaurantId }: WalletScreenProps) {
                             color: theme.colors.ink[900],
                           }}
                         >
-                          {extractOrderNumber(t.description, t.order_id)}
+                          {extractOrderNumber(t.description)}
                         </Text>
                         <Text
                           style={{ fontSize: 12, color: theme.colors.ink[400], marginTop: 2 }}
                         >
-                          {new Date(t.created_at).toLocaleDateString("en-NG", {
-                            day: "numeric",
-                            month: "short",
-                            year: "numeric",
-                            hour: "2-digit",
-                            minute: "2-digit",
-                          })}
+                          {timeLabel(t.created_at)}
                         </Text>
                       </View>
                       <View style={{ alignItems: "flex-end", gap: 4 }}>
@@ -626,11 +631,11 @@ export function WalletScreen({ restaurantId }: WalletScreenProps) {
                 </View>
                 <View style={{ flex: 1, minWidth: 0 }}>
                   <Text style={{ fontSize: 14, fontWeight: "600", color: theme.colors.ink[900] }}>
-                    Pending payout
+                    Outstanding payout
                   </Text>
                   <Text style={{ fontSize: 12, color: theme.colors.ink[400], marginTop: 2 }}>
                     {pendingBreakdown.orderCount} order
-                    {pendingBreakdown.orderCount === 1 ? "" : "s"} awaiting settlement
+                    {pendingBreakdown.orderCount === 1 ? "" : "s"} waiting to be paid
                   </Text>
                 </View>
                 <View style={{ alignItems: "flex-end", gap: 4 }}>
@@ -687,13 +692,7 @@ export function WalletScreen({ restaurantId }: WalletScreenProps) {
                       s.bank_reference,
                       s.monnify_disbursement_reference ?? s.paystack_transfer_ref
                     );
-                    const date = new Date(
-                      s.initiated_at || s.created_at
-                    ).toLocaleDateString("en-NG", {
-                      day: "numeric",
-                      month: "short",
-                      year: "numeric",
-                    });
+                    const date = dayLabel(s.initiated_at || s.created_at);
                     return (
                       <Pressable
                         key={s.id}
@@ -742,7 +741,7 @@ export function WalletScreen({ restaurantId }: WalletScreenProps) {
                             <Text
                               style={{
                                 fontSize: 12,
-                                color: theme.colors.pepper[500],
+                                color: theme.colors.pepper[700],
                                 marginTop: 2,
                               }}
                             >
@@ -758,7 +757,7 @@ export function WalletScreen({ restaurantId }: WalletScreenProps) {
                               color: theme.colors.ink[900],
                             }}
                           >
-                            -{formatKobo(s.amount_kobo)}
+                            {formatKobo(s.amount_kobo)}
                           </Text>
                           <Badge map={SETTLEMENT_BADGE} status={s.status} />
                         </View>
@@ -808,12 +807,7 @@ function PayoutDetailModal({
   const SETTLEMENT_BADGE = SETTLEMENT_BADGEFor(theme);
   if (!settlement) return null;
   const computedNet = settlement.amount_kobo;
-  const dateLabel = new Date(settlement.created_at).toLocaleDateString("en-NG", {
-    weekday: "short",
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
+  const dateLabel = dayLabel(settlement.created_at);
 
   function dispatchLabel(o: OrderRow): string {
     if (o.fulfillment_type === "pickup") return "Pickup";
@@ -824,20 +818,7 @@ function PayoutDetailModal({
   }
 
   return (
-    <Modal visible transparent animationType="slide" onRequestClose={onClose}>
-      <Pressable
-        onPress={onClose}
-        style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.4)", justifyContent: "flex-end" }}
-      >
-        <Pressable
-          onPress={() => {}}
-          style={{
-            backgroundColor: theme.colors.surface,
-            borderTopLeftRadius: 20,
-            borderTopRightRadius: 20,
-            maxHeight: "85%",
-          }}
-        >
+    <Sheet onClose={onClose} style={{ maxHeight: "88%" }}>
           <View
             style={{
               flexDirection: "row",
@@ -851,18 +832,18 @@ function PayoutDetailModal({
           >
             <View>
               <Text style={{ fontSize: 16, fontWeight: "700", color: theme.colors.ink[900] }}>
-                Payout Details
+                Payout
               </Text>
               <Text style={{ fontSize: 12, color: theme.colors.ink[400], marginTop: 2 }}>
                 {dateLabel}
               </Text>
             </View>
-            <Pressable onPress={onClose} hitSlop={10}>
+            <Pressable onPress={onClose} hitSlop={12} accessibilityRole="button" accessibilityLabel="Close">
               <X size={22} color={theme.colors.ink[400]} />
             </Pressable>
           </View>
 
-          <ScrollView contentContainerStyle={{ padding: 20, gap: 16 }}>
+          <ScrollView style={{ flexShrink: 1 }} contentContainerStyle={{ padding: 20, gap: 16 }}>
             <View
               style={{
                 flexDirection: "row",
@@ -871,7 +852,7 @@ function PayoutDetailModal({
               }}
             >
               <View>
-                <Text style={{ fontSize: 12, color: theme.colors.ink[400] }}>Net Payout</Text>
+                <Text style={{ fontSize: 12, color: theme.colors.ink[400] }}>Amount</Text>
                 <Text
                   style={{ fontSize: 24, fontWeight: "800", color: theme.colors.ink[900] }}
                 >
@@ -891,11 +872,11 @@ function PayoutDetailModal({
                   marginBottom: 8,
                 }}
               >
-                Orders in this payout ({orders.length})
+                Orders in this payout ({settlement.order_count || orders.length})
               </Text>
               {orders.length === 0 ? (
                 <Text style={{ fontSize: 14, color: theme.colors.ink[400] }}>
-                  No order details available.
+                  These orders are older than the ones shown here. See them on the web.
                 </Text>
               ) : (
                 <View style={{ gap: 8 }}>
@@ -926,12 +907,7 @@ function PayoutDetailModal({
                             {o.order_number}
                           </Text>
                           <Text style={{ fontSize: 12, color: theme.colors.ink[400] }}>
-                            {new Date(o.created_at).toLocaleDateString("en-NG", {
-                              day: "numeric",
-                              month: "short",
-                              hour: "2-digit",
-                              minute: "2-digit",
-                            })}
+                            {`${dayLabel(o.created_at)}, ${timeLabel(o.created_at)}`}
                             {" · "}
                             {dispatchLabel(o)}
                           </Text>
@@ -957,13 +933,11 @@ function PayoutDetailModal({
               )}
             </View>
           </ScrollView>
-        </Pressable>
-      </Pressable>
-    </Modal>
+    </Sheet>
   );
 }
 
-/* ---- Pending payout modal (read-only) — Foodo's cut shown explicitly ---- */
+/* ---- Outstanding payout modal (read-only) — Foodo's cut shown explicitly ---- */
 function PendingBreakdownRow({
   label,
   hint,
@@ -976,7 +950,7 @@ function PendingBreakdownRow({
   negative?: boolean;
 }) {
   const theme = useTheme();
-  const color = negative ? theme.colors.brand : theme.colors.ink[900];
+  const color = negative ? theme.colors.leaf[700] : theme.colors.ink[900];
   return (
     <View style={{ flexDirection: "row", justifyContent: "space-between", gap: 12 }}>
       <View style={{ minWidth: 0, flex: 1 }}>
@@ -1016,20 +990,7 @@ function PendingPayoutModal({
   const reconciles = breakdown.netKobo === netKobo;
 
   return (
-    <Modal visible transparent animationType="slide" onRequestClose={onClose}>
-      <Pressable
-        onPress={onClose}
-        style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.4)", justifyContent: "flex-end" }}
-      >
-        <Pressable
-          onPress={() => {}}
-          style={{
-            backgroundColor: theme.colors.surface,
-            borderTopLeftRadius: 20,
-            borderTopRightRadius: 20,
-            maxHeight: "85%",
-          }}
-        >
+    <Sheet onClose={onClose} style={{ maxHeight: "88%" }}>
           <View
             style={{
               flexDirection: "row",
@@ -1043,21 +1004,21 @@ function PendingPayoutModal({
           >
             <View>
               <Text style={{ fontSize: 16, fontWeight: "700", color: theme.colors.ink[900] }}>
-                Pending Payout
+                Outstanding payout
               </Text>
               <Text style={{ fontSize: 12, color: theme.colors.ink[400], marginTop: 2 }}>
-                {breakdown.orderCount} order{breakdown.orderCount === 1 ? "" : "s"} awaiting settlement
+                {breakdown.orderCount} order{breakdown.orderCount === 1 ? "" : "s"} waiting to be paid
               </Text>
             </View>
-            <Pressable onPress={onClose} hitSlop={10}>
+            <Pressable onPress={onClose} hitSlop={12} accessibilityRole="button" accessibilityLabel="Close">
               <X size={22} color={theme.colors.ink[400]} />
             </Pressable>
           </View>
 
-          <ScrollView contentContainerStyle={{ padding: 20, gap: 16 }}>
+          <ScrollView style={{ flexShrink: 1 }} contentContainerStyle={{ padding: 20, gap: 16 }}>
             <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
               <View>
-                <Text style={{ fontSize: 12, color: theme.colors.ink[400] }}>Expected Payout</Text>
+                <Text style={{ fontSize: 12, color: theme.colors.ink[400] }}>On its way to you</Text>
                 <Text style={{ fontSize: 24, fontWeight: "800", color: theme.colors.ink[900] }}>
                   {formatKobo(netKobo)}
                 </Text>
@@ -1068,13 +1029,13 @@ function PendingPayoutModal({
             {/* Breakdown */}
             <View style={{ backgroundColor: theme.colors.ink[50], borderRadius: 12, padding: 16, gap: 10 }}>
               <PendingBreakdownRow
-                label="Food sales"
+                label="Food"
                 hint="Your menu items, after any promos"
                 amountKobo={breakdown.foodKobo}
               />
               {breakdown.deliveryFeesKobo > 0 ? (
                 <PendingBreakdownRow
-                  label="Delivery fees collected"
+                  label="Delivery fees"
                   hint="Across all your delivery orders"
                   amountKobo={breakdown.deliveryFeesKobo}
                 />
@@ -1115,8 +1076,8 @@ function PendingPayoutModal({
                   />
                 ) : null}
                 <PendingBreakdownRow
-                  label="Merchant charge"
-                  hint="Payment processing fee"
+                  label="Payment charge"
+                  hint="What it costs to take the payment"
                   amountKobo={breakdown.merchantChargeKobo}
                   negative
                 />
@@ -1133,7 +1094,7 @@ function PendingPayoutModal({
                   }}
                 >
                   <Text style={{ fontSize: 14, fontWeight: "700", color: theme.colors.ink[900] }}>
-                    = Expected Payout
+                    On its way to you
                   </Text>
                   <Text
                     style={{
@@ -1164,7 +1125,7 @@ function PendingPayoutModal({
               </Text>
               {orders.length === 0 ? (
                 <Text style={{ fontSize: 14, color: theme.colors.ink[400] }}>
-                  No order details available.
+                  These orders are older than the ones shown here. See them on the web.
                 </Text>
               ) : (
                 <View style={{ gap: 8 }}>
@@ -1191,12 +1152,7 @@ function PendingPayoutModal({
                             {o.order_number}
                           </Text>
                           <Text style={{ fontSize: 12, color: theme.colors.ink[400] }}>
-                            {new Date(o.created_at).toLocaleDateString("en-NG", {
-                              day: "numeric",
-                              month: "short",
-                              hour: "2-digit",
-                              minute: "2-digit",
-                            })}
+                            {`${dayLabel(o.created_at)}, ${timeLabel(o.created_at)}`}
                           </Text>
                         </View>
                         <View style={{ alignItems: "flex-end" }}>
@@ -1216,8 +1172,6 @@ function PendingPayoutModal({
               )}
             </View>
           </ScrollView>
-        </Pressable>
-      </Pressable>
-    </Modal>
+    </Sheet>
   );
 }

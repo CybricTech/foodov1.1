@@ -75,6 +75,7 @@ export function Input(props: TextInputProps) {
   return (
     <TextInput
       placeholderTextColor={theme.colors.ink[400]}
+      keyboardAppearance={theme.keyboard}
       {...props}
       style={[styles.input, props.multiline && styles.inputMultiline, props.style]}
     />
@@ -100,6 +101,7 @@ export function PrimaryButton({
     <Pressable
       onPress={onPress}
       disabled={isDisabled}
+      accessibilityRole="button"
       style={[styles.primaryBtn, isDisabled && { opacity: 0.6 }]}
     >
       {busy ? (
@@ -132,16 +134,17 @@ export function SecondaryButton({
     <Pressable
       onPress={onPress}
       disabled={isDisabled}
+      accessibilityRole="button"
       style={[
         styles.secondaryBtn,
-        destructive && { borderColor: theme.colors.pepper[500] },
+        destructive && { borderColor: theme.colors.pepper[700] },
         isDisabled && { opacity: 0.5 },
       ]}
     >
       <Text
         style={[
           styles.secondaryBtnText,
-          destructive && { color: theme.colors.pepper[500] },
+          destructive && { color: theme.colors.pepper[700] },
         ]}
       >
         {busy ? "Working…" : label}
@@ -154,7 +157,7 @@ export function SecondaryButton({
 export function ErrorText({ children }: { children: string }) {
   const theme = useTheme();
   const styles = stylesFor(theme);
-  return <Text style={styles.errorText}>{children}</Text>;
+  return <Text accessibilityRole="alert" style={styles.errorText}>{children}</Text>;
 }
 
 export const stylesFor = (theme: AppTheme) => ({
@@ -203,5 +206,5 @@ export const stylesFor = (theme: AppTheme) => ({
     alignItems: "center" as const,
   },
   secondaryBtnText: { fontSize: 13, fontWeight: "700" as const, color: theme.colors.ink[900] },
-  errorText: { fontSize: 13, color: theme.colors.pepper[500] },
+  errorText: { fontSize: 13, color: theme.colors.pepper[700] },
 });

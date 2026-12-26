@@ -21,16 +21,16 @@ import { ErrorText, PrimaryButton, SecondaryButton, Section } from "./ui";
 
 const STATUS_METAFor = (theme: AppTheme): Record<string, { label: string; bg: string; fg: string }> => ({
   draft: { label: "Preparing", bg: theme.colors.ink[100], fg: theme.colors.ink[500] },
-  sent: { label: "Awaiting your signature", bg: theme.colors.leaf[50], fg: theme.colors.leaf[900] },
+  sent: { label: "Ready for you to sign", bg: theme.colors.leaf[50], fg: theme.colors.leaf[900] },
   merchant_signed: {
-    label: "Awaiting Foodo countersignature",
+    label: "Waiting for Foodo to sign",
     bg: theme.colors.saffron[100],
     fg: theme.colors.ink[900],
   },
   completed: { label: "Signed", bg: theme.colors.success[100], fg: theme.colors.success[700] },
-  declined: { label: "Declined", bg: theme.colors.pepper[100], fg: theme.colors.pepper[500] },
-  expired: { label: "Expired — contact Foodo", bg: theme.colors.ink[100], fg: theme.colors.ink[500] },
-  voided: { label: "Voided — contact Foodo", bg: theme.colors.ink[100], fg: theme.colors.ink[500] },
+  declined: { label: "Declined", bg: theme.colors.pepper[100], fg: theme.colors.pepper[700] },
+  expired: { label: "Expired. Contact Foodo.", bg: theme.colors.ink[100], fg: theme.colors.ink[500] },
+  voided: { label: "Cancelled. Contact Foodo.", bg: theme.colors.ink[100], fg: theme.colors.ink[500] },
 });
 
 export function AgreementSection() {
@@ -50,7 +50,7 @@ export function AgreementSection() {
       setAgreement(data.agreement);
       setSignUrl(data.sign_url);
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "Could not load your agreement.");
+      setError(e instanceof ApiError ? e.message : "We couldn’t load your agreement.");
     }
     setLoading(false);
   }, []);
@@ -68,9 +68,9 @@ export function AgreementSection() {
       setAgreement(data.agreement);
       const url = data.sign_url ?? signUrl;
       if (url) await openLink(url);
-      else setError("Signing link isn't ready yet — try again shortly.");
+      else setError("Your agreement isn’t ready to sign yet. Try again in a few minutes.");
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "Failed to load signing link");
+      setError(e instanceof ApiError ? e.message : "We couldn’t open your agreement. Try again.");
     }
     setBusy(false);
   }
@@ -82,7 +82,7 @@ export function AgreementSection() {
       const { url } = await fetchAgreementFileUrl();
       await openLink(url);
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "Could not open the signed agreement.");
+      setError(e instanceof ApiError ? e.message : "We couldn’t open your signed agreement. Try again.");
     }
     setBusy(false);
   }
@@ -104,8 +104,7 @@ export function AgreementSection() {
           <ErrorText>{error}</ErrorText>
         ) : (
           <Text style={styles.muted}>
-            Foodo hasn&rsquo;t sent your Merchant Agreement yet — you&rsquo;ll see it here as soon
-            as it&rsquo;s ready to sign.
+            Nothing to sign yet. We&rsquo;ll put your agreement here when it&rsquo;s ready.
           </Text>
         )}
       </Section>

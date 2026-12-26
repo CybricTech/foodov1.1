@@ -6,8 +6,9 @@
  * the dispatch API (both via Bearer-authed routes). The parent owns the actual
  * API calls + optimistic state; this component is presentational + step state.
  */
-import { Modal, Pressable, Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 
+import { Sheet } from "../../components/sheet";
 import { useTheme } from "../../theme";
 import type { OrderRow } from "./types";
 
@@ -36,33 +37,13 @@ export function DispatchModal({
 }: DispatchModalProps) {
   const theme = useTheme();
   return (
-    <Modal
-      visible={!!state}
-      transparent
-      animationType="slide"
-      onRequestClose={onClose}
-    >
-      <View
-        style={{
-          flex: 1,
-          backgroundColor: "rgba(0,0,0,0.6)",
-          justifyContent: "flex-end",
-        }}
-      >
-        <Pressable style={{ flex: 1 }} onPress={onClose} />
+    <Sheet visible={!!state} onClose={onClose} style={{ paddingBottom: 20 }}>
         {state && (
-          <View
-            style={{
-              backgroundColor: theme.colors.surface,
-              borderTopLeftRadius: 24,
-              borderTopRightRadius: 24,
-              paddingBottom: 32,
-            }}
-          >
+          <>
             {state.step === "select" ? (
               <>
                 <Header
-                  title="Choose Delivery Method"
+                  title="Who’s delivering?"
                   subtitle={`Order #${state.order.order_number}`}
                   onClose={onClose}
                 />
@@ -75,17 +56,17 @@ export function DispatchModal({
                   }}
                 >
                   <Choice
-                    title="Platform Rider"
-                    subtitle="Request from app"
-                    accent={theme.colors.brand}
+                    title="Foodo rider"
+                    subtitle="We find one for you"
+                    accent={theme.colors.leaf[700]}
                     accentSoft={theme.colors.leaf[50]}
                     onPress={() =>
                       onChange({ ...state, selectedType: "platform_rider", step: "confirm" })
                     }
                   />
                   <Choice
-                    title="In-House Rider"
-                    subtitle="Your own rider"
+                    title="My rider"
+                    subtitle="Someone on your team"
                     accent={theme.colors.ink[900]}
                     accentSoft={theme.colors.ink[50]}
                     onPress={() =>
@@ -97,7 +78,7 @@ export function DispatchModal({
             ) : (
               <>
                 <Header
-                  title="Confirm Dispatch"
+                  title="Send it out?"
                   subtitle={`Order #${state.order.order_number}`}
                 />
                 <View style={{ paddingHorizontal: 20 }}>
@@ -117,22 +98,22 @@ export function DispatchModal({
                         fontWeight: "800",
                         color:
                           state.selectedType === "platform_rider"
-                            ? theme.colors.brand
+                            ? theme.colors.leaf[700]
                             : theme.colors.ink[900],
                       }}
                     >
                       {state.selectedType === "platform_rider"
-                        ? "Platform Rider"
-                        : "In-House Rider"}
+                        ? "Foodo rider"
+                        : "My rider"}
                     </Text>
                     <Text style={{ fontSize: 13, color: theme.colors.ink[500], marginTop: 3 }}>
                       {state.selectedType === "platform_rider"
-                        ? "A rider will be requested from the app"
-                        : "Your own rider will handle delivery"}
+                        ? "We’ll find a rider and send them to you"
+                        : "Someone on your team takes it"}
                     </Text>
                   </View>
                   {!!error && (
-                    <Text style={{ fontSize: 13, color: theme.colors.pepper[500], marginTop: 10 }}>
+                    <Text style={{ fontSize: 13, color: theme.colors.pepper[700], marginTop: 10 }}>
                       {error}
                     </Text>
                   )}
@@ -165,22 +146,21 @@ export function DispatchModal({
                         backgroundColor:
                           state.selectedType === "platform_rider"
                             ? theme.colors.brand
-                            : theme.colors.ink[900],
+                            : theme.colors.inverse,
                         opacity: loading ? 0.6 : pressed ? 0.85 : 1,
                       })}
                     >
-                      <Text style={{ fontSize: 14, fontWeight: "800", color: "#fff" }}>
-                        {loading ? "Dispatching…" : "Confirm"}
+                      <Text style={{ fontSize: 14, fontWeight: "800", color: state.selectedType === "platform_rider" ? theme.colors.onBrand : theme.colors.onInverse }}>
+                        {loading ? "Sending…" : "Confirm"}
                       </Text>
                     </Pressable>
                   </View>
                 </View>
               </>
             )}
-          </View>
+          </>
         )}
-      </View>
-    </Modal>
+    </Sheet>
   );
 }
 
@@ -214,7 +194,7 @@ function Header({
         </Text>
       </View>
       {onClose && (
-        <Pressable onPress={onClose} hitSlop={10}>
+        <Pressable onPress={onClose} hitSlop={12} accessibilityRole="button" accessibilityLabel="Close">
           <Text style={{ fontSize: 20, color: theme.colors.ink[400] }}>✕</Text>
         </Pressable>
       )}

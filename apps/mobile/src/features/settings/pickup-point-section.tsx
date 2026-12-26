@@ -55,7 +55,7 @@ export function PickupPointSection({
       setOptions(await fetchPickupOptions());
       setSelected(null);
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "Could not load pickup options");
+      setError(e instanceof ApiError ? e.message : "We couldn’t check nearby. Try again.");
     }
     setLoading(false);
   }
@@ -74,7 +74,7 @@ export function PickupPointSection({
       setSaved(res.label ?? candidate.label);
       setOptions(null);
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "Could not save pickup point");
+      setError(e instanceof ApiError ? e.message : "We couldn’t save that. Try again.");
     }
     setSaving(false);
   }
@@ -83,11 +83,11 @@ export function PickupPointSection({
     <Section
       title="Rider pickup point"
       icon={<Navigation size={18} color={theme.colors.leaf[700]} strokeWidth={2.25} />}
-      subtitle="Riders are given a street name, not your business name — so if the name they get is the road behind you, they arrive on the wrong side and call to ask. Check what they're told, and move the pickup to the street your entrance is on."
+      subtitle="Riders are sent to a street, not to your restaurant’s name. Make sure it’s the street your entrance is on."
     >
       <View style={styles.currentBox}>
         <Text style={styles.muted}>Riders are currently told:</Text>
-        <Text style={styles.currentLabel}>{currentLabel ?? "— not checked yet —"}</Text>
+        <Text style={styles.currentLabel}>{currentLabel ?? "Not checked yet"}</Text>
         {isStorefront && currentLabel ? (
           <Text style={styles.muted}>This is your store address pin.</Text>
         ) : null}
@@ -109,8 +109,7 @@ export function PickupPointSection({
           </Text>
           {options.candidates.length <= 1 && (
             <Text style={styles.muted}>
-              Only one address is available within 100m of this store, so there is nothing to
-              change — riders already get the closest name there is.
+              There&rsquo;s only one address within 100 m, so there&rsquo;s nothing to change.
             </Text>
           )}
           {options.candidates.map((c) => {
@@ -119,6 +118,8 @@ export function PickupPointSection({
             return (
               <Pressable
                 key={key}
+                accessibilityRole="radio"
+                accessibilityState={{ checked: active }}
                 onPress={() => setSelected(key)}
                 style={[
                   styles.candidate,
@@ -127,7 +128,7 @@ export function PickupPointSection({
               >
                 <Text style={styles.candidateLabel}>{c.label}</Text>
                 <Text style={styles.muted}>
-                  {c.distanceM === 0 ? "Your store address pin" : `${c.distanceM}m ${c.direction}`}
+                  {c.distanceM === 0 ? "Your store address pin" : `${c.distanceM} m ${c.direction}`}
                 </Text>
               </Pressable>
             );
@@ -153,7 +154,7 @@ export function PickupPointSection({
       )}
 
       {saved && !options ? (
-        <Text style={styles.savedText}>✓ Saved. Riders will now be told {saved}.</Text>
+        <Text style={styles.savedText}>Saved. Riders will now be told {saved}.</Text>
       ) : null}
       {error && !options ? <ErrorText>{error}</ErrorText> : null}
     </Section>
@@ -179,5 +180,5 @@ const stylesFor = (theme: AppTheme) => ({
     gap: 2,
   },
   candidateLabel: { fontSize: 14, fontWeight: "600" as const, color: theme.colors.ink[900] },
-  savedText: { fontSize: 12, fontWeight: "600" as const, color: theme.colors.success[600] },
+  savedText: { fontSize: 12, fontWeight: "600" as const, color: theme.colors.success[700] },
 });

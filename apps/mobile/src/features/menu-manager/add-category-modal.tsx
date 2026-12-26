@@ -8,7 +8,6 @@
 import { useState } from "react";
 import {
   ActivityIndicator,
-  Modal,
   Pressable,
   Text,
   TextInput,
@@ -17,6 +16,7 @@ import {
 
 import type { MenuCategory, TypedSupabaseClient } from "@foodo/database";
 
+import { Sheet } from "../../components/sheet";
 import { useTheme, type AppTheme } from "../../theme";
 
 interface AddCategoryModalProps {
@@ -42,7 +42,7 @@ export function AddCategoryModal({
 
   async function handleSave() {
     if (!name.trim()) {
-      setError("Name is required");
+      setError("Give it a name.");
       return;
     }
     setSaving(true);
@@ -54,19 +54,17 @@ export function AddCategoryModal({
       .single();
     setSaving(false);
     if (insertError) {
-      setError(insertError.message);
+      setError("We couldn’t add that. Check your connection and try again.");
       return;
     }
     onSave(data as MenuCategory);
   }
 
   return (
-    <Modal visible animationType="slide" transparent onRequestClose={onClose}>
-      <View style={styles.backdrop}>
-        <View style={styles.sheet}>
+    <Sheet onClose={onClose}>
           <View style={styles.header}>
             <Text style={styles.title}>New category</Text>
-            <Pressable onPress={onClose} hitSlop={8}>
+            <Pressable onPress={onClose} hitSlop={12} accessibilityRole="button" accessibilityLabel="Close">
               <Text style={styles.close}>✕</Text>
             </Pressable>
           </View>
@@ -79,6 +77,11 @@ export function AddCategoryModal({
                 autoFocus
                 placeholder="e.g. Starters, Main Course, Drinks"
                 placeholderTextColor={theme.colors.ink[400]}
+                keyboardAppearance={theme.keyboard}
+                maxLength={60}
+                returnKeyType="done"
+                accessibilityLabel="Category name"
+                onSubmitEditing={handleSave}
                 style={styles.input}
               />
             </View>
@@ -91,27 +94,15 @@ export function AddCategoryModal({
               {saving ? (
                 <ActivityIndicator color={theme.colors.white} />
               ) : (
-                <Text style={styles.primaryBtnText}>Create category</Text>
+                <Text style={styles.primaryBtnText}>Add category</Text>
               )}
             </Pressable>
           </View>
-        </View>
-      </View>
-    </Modal>
+    </Sheet>
   );
 }
 
 const stylesFor = (theme: AppTheme) => ({
-  backdrop: {
-    flex: 1,
-    backgroundColor: "rgba(17,17,17,0.5)",
-    justifyContent: "flex-end" as const,
-  },
-  sheet: {
-    backgroundColor: theme.colors.surface,
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
-  },
   header: {
     flexDirection: "row" as const,
     alignItems: "center" as const,
@@ -133,7 +124,7 @@ const stylesFor = (theme: AppTheme) => ({
     fontSize: 14,
     color: theme.colors.ink[900],
   },
-  error: { fontSize: 13, color: theme.colors.pepper[500] },
+  error: { fontSize: 13, color: theme.colors.pepper[700] },
   primaryBtn: {
     backgroundColor: theme.colors.brand,
     borderRadius: 12,

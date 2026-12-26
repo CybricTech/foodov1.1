@@ -26,6 +26,8 @@ import {
   useWindowDimensions,
   View,
 } from "react-native";
+import { Bell, BellOff } from "lucide-react-native";
+import { activateKeepAwakeAsync, deactivateKeepAwake } from "expo-keep-awake";
 import { router, useFocusEffect, useSegments } from "expo-router";
 
 import {
@@ -37,6 +39,7 @@ import {
   type SchedulingSettings,
 } from "@foodo/utils";
 
+import { LoadError } from "../../components/load-error";
 import { getSupabase } from "../../lib/supabase";
 import { useConnection } from "../../lib/connection";
 import { useAuth } from "../../lib/auth";
@@ -73,6 +76,8 @@ const ACTIVE_ORDER_STATUSES = [
 ];
 /** Completed orders fetched per page: first screen, then each scroll-to-end. */
 const COMPLETED_PAGE = 25;
+
+const KEEP_AWAKE_TAG = "kitchen-display";
 
 /* ------------------------------------------------------------------ */
 /*  Orientation control (frontline only) — every call fully guarded so  */
@@ -142,7 +147,10 @@ export function OrdersScreen({
     useCallback(() => {
       if (!allowLandscape) return;
       allowAllOrientations();
+      // A sleeping tablet can't chime: keep the kitchen's screen on.
+      activateKeepAwakeAsync(KEEP_AWAKE_TAG).catch(() => {});
       return () => {
+        deactivateKeepAwake(KEEP_AWAKE_TAG).catch(() => {});
         lockPortrait();
       };
     }, [allowLandscape])
@@ -150,6 +158,7 @@ export function OrdersScreen({
 
   const [orders, setOrders] = useState<OrderRow[]>([]);
   const [initialLoading, setInitialLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [actionLoading, setActionLoading] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -203,6 +212,26 @@ export function OrdersScreen({
   const ordersRef = useRef<OrderRow[]>(orders);
   ordersRef.current = orders;
 
+  /* ---- A new order arrived: highlight it, chime, start the repeating alert ---- */
+  const announce = useCallback((ids: string[]) => {
+    if (ids.length === 0) return;
+    playRef.current();
+    setAlertActive(true);
+    setNewOrderIds((prev) => new Set([...prev, ...ids]));
+    setTimeout(() => {
+      setNewOrderIds((prev) => {
+        const next = new Set(prev);
+        ids.forEach((id) => next.delete(id));
+        return next;
+      });
+    }, 8000);
+  }, []);
+
+  // When each live order reached this phone, so a fetch that was already in
+  // flight can't wipe it off the board.
+  const arrivedAt = useRef(new Map<string, number>());
+  const hasLoaded = useRef(false);
+
   /* ---- Fetch (initial + catch-up + pull-to-refresh) ---- */
   // Two windows instead of "newest 200, everything nested":
   //   1. Every ACTIVE order, in full. These are the work on the board, and they
@@ -216,6 +245,7 @@ export function OrdersScreen({
   // Benchmarked on a busy-store dataset: 299 KB -> 43 KB per open.
   const fetchOrders = useCallback(async () => {
     if (!supabase) return;
+    const startedAt = Date.now();
     const [{ data: active, error }, { data: completed, error: completedError }, { count }] =
       await Promise.all([
         supabase
@@ -240,13 +270,52 @@ export function OrdersScreen({
           .eq("status", "delivered"),
       ]);
     if (error || completedError) {
-      console.error("[orders] fetch error:", (error ?? completedError)?.message);
+      console.warn("[orders] fetch error:", (error ?? completedError)?.message);
+      setLoadFailed(true);
       return;
     }
-    setOrders([...(active ?? []), ...(completed ?? [])] as unknown as OrderRow[]);
-    setHasMoreCompleted((completed?.length ?? 0) === COMPLETED_PAGE);
+    setLoadFailed(false);
+    const fetched = [...(active ?? []), ...(completed ?? [])] as unknown as OrderRow[];
+    const fetchedIds = new Set(fetched.map((o) => o.id));
+    const before = new Map(ordersRef.current.map((o) => [o.id, o]));
+
+    // Orders that came in while we were offline or in the background must ring
+    // like any other new order.
+    if (hasLoaded.current) {
+      announce(
+        fetched
+          .filter((o) => {
+            const known = before.get(o.id);
+            return (
+              getFrontlineColumn(o) === "new" &&
+              (!known || getFrontlineColumn(known) === "scheduled")
+            );
+          })
+          .map((o) => o.id)
+      );
+    }
+    hasLoaded.current = true;
+
+    // Keep what this fetch couldn't know about: orders that arrived while it
+    // ran, and older completed pages already scrolled in.
+    const completedFull = (completed?.length ?? 0) === COMPLETED_PAGE;
+    const oldest = completedFull
+      ? Math.min(...(completed ?? []).map((o) => Date.parse((o as { created_at: string }).created_at)))
+      : null;
+    const isOlderPage = (o: OrderRow) =>
+      oldest !== null && o.status === "delivered" && Date.parse(o.created_at) < oldest;
+    setOrders((prev) => [
+      ...fetched,
+      ...prev.filter(
+        (o) =>
+          !fetchedIds.has(o.id) &&
+          ((arrivedAt.current.get(o.id) ?? 0) >= startedAt || isOlderPage(o))
+      ),
+    ]);
+    if (!completedFull) setHasMoreCompleted(false);
+    else if (!ordersRef.current.some(isOlderPage)) setHasMoreCompleted(true);
     if (typeof count === "number") setCompletedTotal(count);
-  }, [restaurantId, supabase]);
+  }, [announce, restaurantId, supabase]);
 
   // Next page of delivered orders, older than the oldest one loaded. Cursor on
   // created_at rather than an offset, so orders delivered while you scroll
@@ -298,11 +367,39 @@ export function OrdersScreen({
   // screen no longer re-renders every card once a minute to update them.)
 
   /* ---- Realtime subscription ---- */
+  // A channel that errors is rebuilt with backoff, and if live updates have been
+  // down for a minute the board is re-pulled every 30 s anyway.
+  const [generation, setGeneration] = useState(0);
+  const retryAttempt = useRef(0);
+  const retryTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const unhealthySince = useRef<number | null>(null);
+  const scheduleRetry = useCallback(() => {
+    if (retryTimer.current) return;
+    const delay = Math.min(1000 * 2 ** retryAttempt.current, 30_000);
+    retryAttempt.current += 1;
+    retryTimer.current = setTimeout(() => {
+      retryTimer.current = null;
+      setGeneration((g) => g + 1);
+    }, delay);
+  }, []);
+  useEffect(
+    () => () => {
+      if (retryTimer.current) clearTimeout(retryTimer.current);
+    },
+    []
+  );
+  useEffect(() => {
+    const id = setInterval(() => {
+      if (unhealthySince.current && Date.now() - unhealthySince.current > 60_000) void fetchOrders();
+    }, 30_000);
+    return () => clearInterval(id);
+  }, [fetchOrders]);
+
   useEffect(() => {
     if (!supabase) return;
     let intentional = false;
     const channel = supabase
-      .channel(`frontline-orders-${restaurantId}`)
+      .channel(`frontline-orders-${restaurantId}-${generation}`)
       .on(
         "postgres_changes",
         {
@@ -313,35 +410,26 @@ export function OrdersScreen({
         },
         async (payload) => {
           if (payload.eventType === "INSERT") {
+            const id = (payload.new as { id: string }).id;
             const { data } = await supabase
               .from("orders")
-              .select(
-                `*, order_items (id, item_name, quantity, line_total_kobo, selected_options, special_request, menu_items (prep_time_minutes))`
-              )
-              .eq("id", (payload.new as { id: string }).id)
+              .select(ORDERS_SELECT)
+              .eq("id", id)
               .single();
-            if (data) {
-              const newOrder = data as unknown as OrderRow;
-              setOrders((prev) =>
-                prev.some((o) => o.id === newOrder.id) ? prev : [newOrder, ...prev]
-              );
-              playRef.current();
-              if (getFrontlineColumn(newOrder) === "scheduled") {
-                // A pre-order booking lands in Scheduled, not New — don't fire
-                // the repeating "accept me" siren for something due hours out.
-                setActiveTab("scheduled");
-              } else {
-                setNewOrderIds((prev) => new Set(prev).add(newOrder.id));
-                setAlertActive(true);
-                setTimeout(() => {
-                  setNewOrderIds((prev) => {
-                    const next = new Set(prev);
-                    next.delete(newOrder.id);
-                    return next;
-                  });
-                }, 8000);
-              }
+            if (!data) {
+              // The alert got through but the order didn't: re-pull the board
+              // rather than lose it.
+              void fetchOrders();
+              return;
             }
+            const newOrder = data as unknown as OrderRow;
+            const known = ordersRef.current.some((o) => o.id === id);
+            arrivedAt.current.set(id, Date.now());
+            setOrders((prev) => (prev.some((o) => o.id === id) ? prev : [newOrder, ...prev]));
+            if (known) return;
+            // A pre-order booked for later gets one chime, not the siren.
+            if (getFrontlineColumn(newOrder) === "scheduled") playRef.current();
+            else if (getFrontlineColumn(newOrder) === "new") announce([id]);
           } else if (payload.eventType === "UPDATE") {
             const updated = payload.new as Partial<OrderRow> & { id: string };
             // Activation moment (cron or pull-forward on another device):
@@ -353,17 +441,8 @@ export function OrdersScreen({
               getFrontlineColumn(prevRow) === "scheduled" &&
               getFrontlineColumn({ ...prevRow, ...updated }) === "new"
             ) {
-              playRef.current();
-              setNewOrderIds((prev) => new Set(prev).add(updated.id));
-              setAlertActive(true);
+              announce([updated.id]);
               setActiveTab("new");
-              setTimeout(() => {
-                setNewOrderIds((prev) => {
-                  const next = new Set(prev);
-                  next.delete(updated.id);
-                  return next;
-                });
-              }, 8000);
             }
             setOrders((prev) =>
               prev.map((o) => (o.id === updated.id ? { ...o, ...updated } : o))
@@ -374,9 +453,19 @@ export function OrdersScreen({
       .subscribe((channelStatus) => {
         if (intentional) return;
         if (channelStatus === "SUBSCRIBED") {
+          retryAttempt.current = 0;
+          unhealthySince.current = null;
           reportRealtimeStatus(true);
-        } else if (channelStatus === "CHANNEL_ERROR" || channelStatus === "TIMED_OUT") {
+          // Anything that landed before the channel was live.
+          void fetchOrders();
+        } else if (
+          channelStatus === "CHANNEL_ERROR" ||
+          channelStatus === "TIMED_OUT" ||
+          channelStatus === "CLOSED"
+        ) {
+          unhealthySince.current ??= Date.now();
           reportRealtimeStatus(false);
+          scheduleRetry();
         }
       });
 
@@ -385,7 +474,7 @@ export function OrdersScreen({
       reportRealtimeStatus(true);
       channel.unsubscribe();
     };
-  }, [restaurantId, supabase, reportRealtimeStatus]);
+  }, [restaurantId, supabase, reportRealtimeStatus, generation, fetchOrders, announce, scheduleRetry]);
 
   /* ---- Columns ---- */
   const columns = useMemo(() => {
@@ -451,7 +540,7 @@ export function OrdersScreen({
         setActionError(
           err instanceof ApiError || err instanceof Error
             ? err.message
-            : "Failed to update order status"
+            : "Couldn’t update the order. Try again."
         );
       } finally {
         setActionLoading(null);
@@ -482,7 +571,7 @@ export function OrdersScreen({
         setActionError(
           err instanceof ApiError || err instanceof Error
             ? err.message
-            : "Failed to start the order"
+            : "Couldn’t start the order. Try again."
         );
       } finally {
         setActionLoading(null);
@@ -509,7 +598,7 @@ export function OrdersScreen({
           prev.map((o) => (o.id === orderId ? { ...o, scheduled_for: prevSlot } : o))
         );
         setActionError(
-          err instanceof ApiError || err instanceof Error ? err.message : "Failed to reschedule"
+          err instanceof ApiError || err instanceof Error ? err.message : "Couldn’t reschedule. Try again."
         );
       } finally {
         setActionLoading(null);
@@ -538,7 +627,7 @@ export function OrdersScreen({
           )
         );
         setActionError(
-          err instanceof ApiError || err instanceof Error ? err.message : "Failed to decline the order"
+          err instanceof ApiError || err instanceof Error ? err.message : "Couldn’t decline the order. Try again."
         );
       } finally {
         setActionLoading(null);
@@ -559,23 +648,32 @@ export function OrdersScreen({
         prev.map((o) => (o.id === orderId ? { ...o, status: "cancelled" as OrderRow["status"] } : o))
       );
       // Same write as the web owner queue (RLS-scoped to the merchant's orders).
-      const { error } = await supabase
+      // Only while it hasn't been started, and only believed if a row changed:
+      // a blocked update comes back with no error and no rows.
+      const { data, error } = await supabase
         .from("orders")
         .update({ status: "cancelled", cancellation_reason: reason })
-        .eq("id", orderId);
-      if (error) {
+        .eq("id", orderId)
+        .in("status", ["pending", "confirmed"])
+        .select("id");
+      if (error || !data?.length) {
         setOrders((prev) =>
           prev.map((o) =>
             o.id === orderId ? { ...o, status: (prevStatus ?? o.status) as OrderRow["status"] } : o
           )
         );
-        setActionError("Failed to cancel order. Please try again.");
+        setActionError(
+          error
+            ? "Couldn’t cancel the order. Try again."
+            : "This order can’t be cancelled any more. Someone may have started it."
+        );
+        if (!error) void fetchOrders();
       } else {
         capture("order_cancelled");
       }
       setActionLoading(null);
     },
-    [supabase]
+    [supabase, fetchOrders]
   );
 
   /* ---- Dispatch ---- */
@@ -636,7 +734,7 @@ export function OrdersScreen({
       setDispatchError(
         err instanceof ApiError || err instanceof Error
           ? err.message
-          : "Failed to dispatch order"
+          : "Couldn’t send the order out. Try again."
       );
     } finally {
       setDispatchLoading(false);
@@ -661,12 +759,25 @@ export function OrdersScreen({
     );
   }
 
+  if (loadFailed && orders.length === 0) {
+    return (
+      <LoadError
+        what="your orders"
+        onRetry={async () => {
+          setInitialLoading(true);
+          await fetchOrders();
+          setInitialLoading(false);
+        }}
+      />
+    );
+  }
+
   const tabOrders = columns[activeTab];
 
   return (
     <View style={{ flex: 1, backgroundColor: theme.colors.canvas }}>
       <Pressable onPress={() => router.push("/payment-links")} accessibilityRole="button" style={{ backgroundColor: theme.colors.brand, paddingHorizontal: 16, paddingVertical: 12 }}>
-        <Text style={{ color: "#fff", fontWeight: "700", textAlign: "center" }}>Create order / Payment links</Text>
+        <Text style={{ color: theme.colors.onBrand, fontWeight: "700", textAlign: "center" }}>Create an order or payment link</Text>
       </Pressable>
       {/* Header — compact vertical padding in landscape to give the board room */}
       <View
@@ -684,7 +795,7 @@ export function OrdersScreen({
       >
         <View style={{ flexDirection: isLandscape ? "row" : "column", alignItems: isLandscape ? "center" : "flex-start", gap: isLandscape ? 10 : 0 }}>
           <Text style={{ fontSize: isLandscape ? 16 : 19, fontWeight: "800", color: theme.colors.ink[900] }}>
-            Kitchen Display
+            {allowLandscape ? "Kitchen display" : "Orders"}
           </Text>
           <Text style={{ fontSize: 12, color: theme.colors.ink[400], marginTop: isLandscape ? 0 : 2 }}>
             {totalActive} active · {completedCount} completed
@@ -692,7 +803,13 @@ export function OrdersScreen({
         </View>
         <Pressable
           onPress={() => setMuted((m) => !m)}
+          accessibilityRole="switch"
+          accessibilityLabel="New order sound"
+          accessibilityState={{ checked: !muted }}
           style={({ pressed }) => ({
+            flexDirection: "row",
+            alignItems: "center",
+            gap: 6,
             paddingHorizontal: 12,
             paddingVertical: 9,
             borderRadius: 12,
@@ -705,14 +822,19 @@ export function OrdersScreen({
                 : theme.colors.leaf[50],
           })}
         >
+          {muted ? (
+            <BellOff size={15} color={theme.colors.ink[400]} />
+          ) : (
+            <Bell size={15} color={theme.colors.leaf[700]} />
+          )}
           <Text
             style={{
               fontSize: 13,
               fontWeight: "600",
-              color: muted ? theme.colors.ink[400] : theme.colors.brand,
+              color: muted ? theme.colors.ink[400] : theme.colors.leaf[700],
             }}
           >
-            {muted ? "🔇 Muted" : "🔔 Sound"}
+            {muted ? "Sound off" : "Sound on"}
           </Text>
         </Pressable>
       </View>
@@ -730,7 +852,7 @@ export function OrdersScreen({
             paddingVertical: 10,
           }}
         >
-          <Text style={{ fontSize: 13, color: theme.colors.pepper[500] }}>
+          <Text style={{ fontSize: 13, color: theme.colors.pepper[700] }}>
             {actionError} · Tap to dismiss
           </Text>
         </Pressable>
@@ -789,7 +911,7 @@ export function OrdersScreen({
                         justifyContent: "center",
                       }}
                     >
-                      <Text style={{ fontSize: 11, fontWeight: "800", color: "#fff" }}>
+                      <Text style={{ fontSize: 11, fontWeight: "800", color: config.onAccent }}>
                         {count}
                       </Text>
                     </View>
@@ -842,14 +964,14 @@ export function OrdersScreen({
                         }}
                       >
                         {col === "scheduled"
-                          ? "No scheduled orders"
+                          ? "Nothing scheduled"
                           : col === "new"
                           ? "No new orders"
                           : col === "in_progress"
                             ? "Nothing in progress"
                             : col === "in_transit"
-                              ? "Nothing in transit"
-                              : "No completed orders"}
+                              ? "Nothing on the way"
+                              : "Nothing completed yet"}
                       </Text>
                     </View>
                   }
@@ -893,6 +1015,9 @@ export function OrdersScreen({
                 <Pressable
                   key={col}
                   onPress={() => setActiveTab(col)}
+                  accessibilityRole="tab"
+                  accessibilityState={{ selected: isActive }}
+                  accessibilityLabel={`${config.label}, ${count}`}
                   style={{
                     flex: 1,
                     paddingVertical: 12,
@@ -901,20 +1026,20 @@ export function OrdersScreen({
                     borderBottomColor: isActive ? config.accent : "transparent",
                   }}
                 >
-                  <View style={{ flexDirection: "row", alignItems: "center", gap: 5 }}>
+                  <View style={{ flexDirection: "column-reverse", alignItems: "center", gap: 4 }}>
                     <Text
+                      numberOfLines={1}
                       style={{
-                        fontSize: 12,
+                        fontSize: 11.5,
                         fontWeight: "700",
                         color: isActive ? config.accent : theme.colors.ink[400],
                       }}
                     >
                       {config.label}
                     </Text>
-                    {count > 0 && (
                       <View
                         style={{
-                          minWidth: 18,
+                          minWidth: 22,
                           height: 18,
                           paddingHorizontal: 4,
                           borderRadius: 9,
@@ -927,13 +1052,12 @@ export function OrdersScreen({
                           style={{
                             fontSize: 10,
                             fontWeight: "800",
-                            color: isActive ? "#fff" : theme.colors.ink[500],
+                            color: isActive ? config.onAccent : theme.colors.ink[500],
                           }}
                         >
                           {count}
                         </Text>
                       </View>
-                    )}
                   </View>
                 </Pressable>
               );
@@ -964,23 +1088,23 @@ export function OrdersScreen({
               <View style={{ alignItems: "center", paddingVertical: 64 }}>
                 <Text style={{ fontSize: 14, fontWeight: "600", color: theme.colors.ink[400] }}>
                   {activeTab === "scheduled"
-                    ? "No scheduled orders"
+                    ? "Nothing scheduled"
                     : activeTab === "new"
                     ? "No new orders"
                     : activeTab === "in_progress"
                       ? "Nothing in progress"
                       : activeTab === "in_transit"
-                        ? "Nothing in transit"
-                        : "No completed orders"}
+                        ? "Nothing on the way"
+                        : "Nothing completed yet"}
                 </Text>
                 {activeTab === "new" && (
                   <Text style={{ fontSize: 12, color: theme.colors.ink[400], marginTop: 4 }}>
-                    New orders appear here in real time
+                    They’ll show here the moment they come in
                   </Text>
                 )}
                 {activeTab === "scheduled" && (
                   <Text style={{ fontSize: 12, color: theme.colors.ink[400], marginTop: 4 }}>
-                    Pre-orders customers book ahead appear here
+                    Orders booked for later show here
                   </Text>
                 )}
               </View>

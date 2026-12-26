@@ -76,31 +76,36 @@ export const COLUMN_ORDER: Column[] = [
  */
 export function columnConfig(
   theme: AppTheme,
-): Record<Column, { label: string; accent: string; accentSoft: string }> {
+): Record<Column, { label: string; accent: string; onAccent: string; accentSoft: string }> {
   return {
   scheduled: {
     label: "Scheduled",
     accent: theme.colors.leaf[900],
+    onAccent: theme.colors.surface,
     accentSoft: theme.colors.leaf[50],
   },
   new: {
     label: "New",
-    accent: theme.colors.saffron[500],
+    accent: theme.colors.saffron[700],
+    onAccent: theme.colors.surface,
     accentSoft: theme.colors.saffron[100],
   },
   in_progress: {
-    label: "In Progress",
-    accent: theme.colors.brand,
+    label: "In progress",
+    accent: theme.colors.leaf[700],
+    onAccent: theme.colors.surface,
     accentSoft: theme.colors.leaf[50],
   },
   in_transit: {
-    label: "In Transit",
-    accent: theme.colors.info[500],
+    label: "On the way",
+    accent: theme.colors.info[600],
+    onAccent: theme.colors.surface,
     accentSoft: theme.colors.info[50],
   },
   completed: {
     label: "Completed",
-    accent: theme.colors.success[500],
+    accent: theme.colors.success[600],
+    onAccent: theme.colors.surface,
     accentSoft: theme.colors.success[100],
   },
   };

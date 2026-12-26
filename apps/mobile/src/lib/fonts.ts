@@ -1,6 +1,18 @@
-import { Text, TextInput, type TextStyle } from "react-native";
+import {
+  createContext,
+  createElement,
+  useContext,
+  type ComponentType,
+  type ReactNode,
+} from "react";
+import { StyleSheet, type TextStyle } from "react-native";
 
 import { useFonts } from "expo-font";
+
+// The live exports object, not an import copy: applyBrandFontPatch swaps
+// entries on it. (`import * as` would hand us a frozen snapshot.)
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const ReactNative = require("react-native") as typeof import("react-native");
 
 /**
  * Resolved native family names, grouped by role. These are the strings RN's
@@ -88,78 +100,63 @@ function familyForStyle(style: TextStyle): string | undefined {
   return useDisplay ? fonts.display[bucket] : fonts.body[bucket];
 }
 
-/**
- * Flattens a (possibly array / nested / falsy) RN style prop into a single
- * object so we can read `fontWeight` / `fontFamily`. Guards against undefined
- * and arrays so the patch never throws.
- */
-function flattenStyle(style: unknown): TextStyle {
-  if (!style) return {};
-  if (Array.isArray(style)) {
-    return style.reduce<TextStyle>((acc, s) => {
-      return { ...acc, ...flattenStyle(s) };
-    }, {});
-  }
-  if (typeof style === "object") return style as TextStyle;
-  return {};
-}
+const flatten = (style: unknown) => (StyleSheet.flatten(style as TextStyle) ?? {}) as TextStyle;
+
+/** True inside a <Text>, where React Native inherits the parent's font. */
+const InsideText = createContext(false);
 
 let patched = false;
 
 /**
- * Patches `Text.render` and `TextInput.render` once so the brand `fontFamily`
- * is injected based on each element's resolved `fontWeight`. Inline styles still
- * win for everything except `fontFamily` (which the app never sets), because we
- * prepend our family as the FIRST entry of the style array — later (caller)
- * styles override it, but they don't set fontFamily, so ours stands.
+ * Makes every <Text> and <TextInput> in the app use the brand fonts, chosen
+ * from its fontWeight.
  *
- * Idempotent + crash-guarded: safe to call at every module eval / fast-refresh.
+ * React Native 0.81 made both plain components, so the old trick of wrapping
+ * `Text.render` silently did nothing and the app fell back to the system font.
+ * Instead we swap the `Text` / `TextInput` exports for thin wrappers; compiled
+ * imports read them at render time, so every screen (and library) picks them up.
+ *
+ * Each weight is its own font file, so fontWeight is cleared once it has picked
+ * the file: Android falls back to the system font when asked for "Inter_700Bold"
+ * AND weight 700.
  */
 export function applyBrandFontPatch(): void {
   if (patched) return;
   patched = true;
 
-  type RenderComponent = {
-    render?: (...args: unknown[]) => unknown;
-  };
-
-  const patch = (Component: unknown) => {
-    const comp = Component as RenderComponent;
-    const original = comp.render;
-    if (typeof original !== "function") return;
-
-    comp.render = function patchedRender(...args: unknown[]) {
-      // The element being rendered is the first arg (props) on forwardRef
-      // render fns: render(props, ref). We mutate a shallow copy of props so we
-      // don't accidentally share style references.
-      const [props, ref] = args as [
-        { style?: unknown } | undefined,
-        unknown,
-      ];
-
-      let family: string | undefined;
-      try {
-        family = familyForStyle(flattenStyle(props?.style));
-      } catch {
-        family = undefined;
-      }
-
-      if (!family || !props) {
-        return original.apply(this, args as never);
-      }
-
-      const nextProps = {
-        ...props,
-        // Our family goes FIRST so any caller-provided style still overrides
-        // it; callers never set fontFamily, so the brand family wins in
-        // practice while their fontWeight/size/etc. are preserved.
-        style: [{ fontFamily: family }, props.style],
-      };
-
-      return original.apply(this, [nextProps, ref] as never);
+  const wrap = <P extends { style?: unknown; children?: ReactNode }>(
+    name: "Text" | "TextInput",
+    Original: ComponentType<P>
+  ) => {
+    const nests = name === "Text";
+    const Branded = (props: P) => {
+      const nested = useContext(InsideText);
+      const style = flatten(props.style);
+      // Nested text with no weight of its own keeps its parent's font.
+      const family = nested && style.fontWeight == null ? undefined : familyForStyle(style);
+      const next = family
+        ? { ...props, style: { ...style, fontFamily: family, fontWeight: undefined } }
+        : props;
+      const element = createElement(Original, next);
+      // Only text that contains other elements needs to tell them so.
+      return nests && !nested && typeof props.children === "object" && props.children !== null
+        ? createElement(InsideText.Provider, { value: true }, element)
+        : element;
     };
+    Branded.displayName = name;
+    // Keep statics such as TextInput.State.
+    Object.assign(Branded, Original);
+    try {
+      Object.defineProperty(ReactNative, name, {
+        configurable: true,
+        enumerable: true,
+        get: () => Branded,
+      });
+    } catch (e) {
+      console.warn(`[fonts] could not brand ${name}:`, e);
+    }
   };
 
-  patch(Text);
-  patch(TextInput);
+  wrap("Text", ReactNative.Text as unknown as ComponentType<{ style?: unknown; children?: ReactNode }>);
+  wrap("TextInput", ReactNative.TextInput as unknown as ComponentType<{ style?: unknown; children?: ReactNode }>);
 }

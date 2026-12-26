@@ -45,6 +45,7 @@ import { router } from "expo-router";
 import { getSupabase } from "../../lib/supabase";
 import { useTheme, type AppTheme } from "../../theme";
 import { sizedImageUrl } from "../../lib/images";
+import { LoadError } from "../../components/load-error";
 import { ScreenHeader } from "../../components/screen-header";
 import { ItemFormModal } from "./item-form-modal";
 import { AddCategoryModal } from "./add-category-modal";
@@ -53,6 +54,9 @@ import { RenameCategoryModal } from "./rename-category-modal";
 interface MenuManagerScreenProps {
   restaurantId: string;
 }
+
+/** The pill for dishes that aren't in any category. */
+const NO_CATEGORY = "none";
 
 export function MenuManagerScreen({ restaurantId }: MenuManagerScreenProps) {
   const theme = useTheme();
@@ -104,7 +108,7 @@ export function MenuManagerScreen({ restaurantId }: MenuManagerScreenProps) {
           .single() as unknown as Promise<{ data: Record<string, unknown> | null }>,
       ]);
     if (catErr || itemErr) {
-      setLoadError((catErr ?? itemErr)?.message ?? "Could not load your menu.");
+      setLoadError("failed");
       setLoading(false);
       return;
     }
@@ -114,13 +118,26 @@ export function MenuManagerScreen({ restaurantId }: MenuManagerScreenProps) {
     setSchedulingEnabled(
       normalizeSchedulingSettings(restaurantRow?.["scheduling_settings"]).enabled
     );
-    setActiveCategory((prev) => prev ?? loadedCats[0]?.id ?? null);
+    setActiveCategory((prev) => prev ?? loadedCats[0]?.id ?? NO_CATEGORY);
     setLoading(false);
   }, [restaurantId, supabase]);
 
   useEffect(() => {
     void load();
   }, [load]);
+
+  const tellFailed = (what: string) =>
+    Alert.alert(`We couldn’t ${what}`, "Check your connection and try again.");
+
+  /** Save a new order for a list. Puts the old one back if any part fails. */
+  async function saveOrder(updates: Array<PromiseLike<{ error: unknown }>>, undo: () => void) {
+    const results = await Promise.all(updates);
+    if (results.some((r) => r.error)) {
+      undo();
+      tellFailed("save that order");
+    }
+    setReorderBusy(false);
+  }
 
   // ── Featured items, ordered for the storefront carousel (web parity) ─────────
   const featuredItems = useMemo(
@@ -150,12 +167,13 @@ export function MenuManagerScreen({ restaurantId }: MenuManagerScreenProps) {
         orderMap.has(it.id) ? { ...it, featured_order: orderMap.get(it.id)! } : it
       )
     );
-    await Promise.all(
+    const before = items;
+    await saveOrder(
       ordered.map((it, i) =>
         supabase.from("menu_items").update({ featured_order: i }).eq("id", it.id)
-      )
+      ),
+      () => setItems(before)
     );
-    setReorderBusy(false);
   }
 
   // ── Item availability toggle (optimistic + revert, like web frontline) ───────
@@ -173,6 +191,7 @@ export function MenuManagerScreen({ restaurantId }: MenuManagerScreenProps) {
         setItems((prev) =>
           prev.map((i) => (i.id === itemId ? { ...i, is_available: current } : i))
         );
+        tellFailed("update that dish");
       }
     },
     [supabase]
@@ -197,18 +216,36 @@ export function MenuManagerScreen({ restaurantId }: MenuManagerScreenProps) {
           i.id === itemId ? { ...i, stock_quantity: item.stock_quantity } : i
         )
       );
+      tellFailed("update the stock");
     }
   }
 
   function deleteItem(itemId: string) {
-    Alert.alert("Delete item", "Delete this menu item?", [
-      { text: "Cancel", style: "cancel" },
+    const item = items.find((i) => i.id === itemId);
+    const name = item?.name ?? "this dish";
+    Alert.alert(`Delete ${name}?`, "It comes off your menu for good.", [
+      { text: "Keep it", style: "cancel" },
       {
         text: "Delete",
         style: "destructive",
         onPress: async () => {
           if (!supabase) return;
-          await supabase.from("menu_items").delete().eq("id", itemId);
+          const { error } = await supabase.from("menu_items").delete().eq("id", itemId);
+          if (error?.code === "23503") {
+            // Past orders still point at it, so it can only be hidden.
+            Alert.alert(
+              `${name} can’t be deleted`,
+              "It’s part of past orders. You can take it off your menu instead.",
+              item?.is_available
+                ? [
+                    { text: "Not now", style: "cancel" },
+                    { text: "Turn it off", onPress: () => void toggleAvailable(itemId, true) },
+                  ]
+                : [{ text: "OK" }]
+            );
+            return;
+          }
+          if (error) return tellFailed("delete that dish");
           setItems((prev) => prev.filter((i) => i.id !== itemId));
         },
       },
@@ -232,24 +269,25 @@ export function MenuManagerScreen({ restaurantId }: MenuManagerScreenProps) {
       setCategories((prev) =>
         prev.map((c) => (c.id === catId ? { ...c, name: current?.name ?? c.name } : c))
       );
-      Alert.alert("Rename failed", "Could not rename category. Please try again.");
+      Alert.alert("We couldn’t rename that", "Check your connection and try again.");
     }
   }
 
   function deleteCategory(catId: string) {
     const hasItems = items.some((i) => i.category_id === catId);
     if (hasItems) {
-      Alert.alert("Category not empty", "Move or delete all items in this category first.");
+      Alert.alert("This category still has dishes", "Move or delete them first.");
       return;
     }
-    Alert.alert("Delete category", "Delete this category?", [
+    Alert.alert("Delete this category?", "It comes off your menu for good.", [
       { text: "Cancel", style: "cancel" },
       {
         text: "Delete",
         style: "destructive",
         onPress: async () => {
           if (!supabase) return;
-          await supabase.from("menu_categories").delete().eq("id", catId);
+          const { error } = await supabase.from("menu_categories").delete().eq("id", catId);
+          if (error) return tellFailed("delete that category");
           setCategories((prev) => prev.filter((c) => c.id !== catId));
           if (activeCategory === catId) {
             setActiveCategory(categories.find((c) => c.id !== catId)?.id ?? null);
@@ -270,16 +308,20 @@ export function MenuManagerScreen({ restaurantId }: MenuManagerScreenProps) {
     setReorderBusy(true);
     const reindexed = ordered.map((c, i) => ({ ...c, display_order: i }));
     setCategories(reindexed);
-    await Promise.all(
+    const before = categories;
+    await saveOrder(
       reindexed.map((c) =>
         supabase.from("menu_categories").update({ display_order: c.display_order }).eq("id", c.id)
-      )
+      ),
+      () => setCategories(before)
     );
-    setReorderBusy(false);
   }
 
   const categoryItems = useMemo(
-    () => items.filter((i) => i.category_id === activeCategory),
+    () =>
+      activeCategory === NO_CATEGORY
+        ? items.filter((i) => !i.category_id)
+        : items.filter((i) => i.category_id === activeCategory),
     [items, activeCategory]
   );
 
@@ -312,13 +354,15 @@ export function MenuManagerScreen({ restaurantId }: MenuManagerScreenProps) {
 
   if (loadError) {
     return (
-      <View style={{ flex: 1, alignItems: "center", justifyContent: "center", padding: 24 }}>
-        <Text style={{ fontSize: 14, color: theme.colors.pepper[500], textAlign: "center" }}>
-          {loadError}
-        </Text>
-        <Pressable onPress={() => { setLoading(true); void load(); }} style={styles.retryBtn}>
-          <Text style={styles.retryText}>Retry</Text>
-        </Pressable>
+      <View style={{ flex: 1, backgroundColor: theme.colors.canvas }}>
+        <ScreenHeader title="Menu" onBack={() => router.back()} />
+        <LoadError
+          what="your menu"
+          onRetry={() => {
+            setLoading(true);
+            void load();
+          }}
+        />
       </View>
     );
   }
@@ -345,9 +389,9 @@ export function MenuManagerScreen({ restaurantId }: MenuManagerScreenProps) {
             {/* Featured order */}
             {featuredItems.length >= 2 && (
               <View style={styles.section}>
-                <Text style={styles.sectionTitle}>★ Featured order</Text>
+                <Text style={styles.sectionTitle}>Featured order</Text>
                 <Text style={styles.sectionSub}>
-                  The order these appear in your storefront "Featured" carousel.
+                  The order customers see them in.
                 </Text>
                 <View style={{ gap: 8, marginTop: 10 }}>
                   {featuredItems.map((item, idx) => (
@@ -359,6 +403,8 @@ export function MenuManagerScreen({ restaurantId }: MenuManagerScreenProps) {
                       </Text>
                       <Pressable
                         onPress={() => moveFeatured(item.id, "up")}
+                        accessibilityRole="button"
+                        accessibilityLabel={`Move ${item.name} up`}
                         disabled={idx === 0 || reorderBusy}
                         hitSlop={6}
                         style={[styles.moveBtn, (idx === 0 || reorderBusy) && { opacity: 0.3 }]}
@@ -367,6 +413,8 @@ export function MenuManagerScreen({ restaurantId }: MenuManagerScreenProps) {
                       </Pressable>
                       <Pressable
                         onPress={() => moveFeatured(item.id, "down")}
+                        accessibilityRole="button"
+                        accessibilityLabel={`Move ${item.name} down`}
                         disabled={idx === featuredItems.length - 1 || reorderBusy}
                         hitSlop={6}
                         style={[
@@ -411,6 +459,8 @@ export function MenuManagerScreen({ restaurantId }: MenuManagerScreenProps) {
                         </View>
                         <Pressable
                           onPress={() => moveCategory(cat.id, "up")}
+                          accessibilityRole="button"
+                          accessibilityLabel={`Move ${cat.name} up`}
                           disabled={idx === 0 || reorderBusy}
                           hitSlop={6}
                           style={[styles.moveBtn, (idx === 0 || reorderBusy) && { opacity: 0.3 }]}
@@ -419,6 +469,8 @@ export function MenuManagerScreen({ restaurantId }: MenuManagerScreenProps) {
                         </Pressable>
                         <Pressable
                           onPress={() => moveCategory(cat.id, "down")}
+                          accessibilityRole="button"
+                          accessibilityLabel={`Move ${cat.name} down`}
                           disabled={idx === categories.length - 1 || reorderBusy}
                           hitSlop={6}
                           style={[
@@ -428,10 +480,10 @@ export function MenuManagerScreen({ restaurantId }: MenuManagerScreenProps) {
                         >
                           <Text style={styles.moveArrow}>▼</Text>
                         </Pressable>
-                        <Pressable onPress={() => setRenamingCategory(cat)} hitSlop={6} style={styles.moveBtn}>
+                        <Pressable onPress={() => setRenamingCategory(cat)} accessibilityRole="button" accessibilityLabel={`Rename ${cat.name}`} hitSlop={6} style={styles.moveBtn}>
                           <Text style={styles.editGlyph}>✎</Text>
                         </Pressable>
-                        <Pressable onPress={() => deleteCategory(cat.id)} hitSlop={6} style={styles.moveBtn}>
+                        <Pressable onPress={() => deleteCategory(cat.id)} accessibilityRole="button" accessibilityLabel={`Delete ${cat.name}`} hitSlop={6} style={styles.moveBtn}>
                           <Text style={styles.deleteGlyph}>🗑</Text>
                         </Pressable>
                       </View>
@@ -461,6 +513,17 @@ export function MenuManagerScreen({ restaurantId }: MenuManagerScreenProps) {
                       </Pressable>
                     );
                   })}
+                  {/* Dishes with no category would otherwise be impossible to find. */}
+                  {items.some((i) => !i.category_id) && (
+                    <Pressable
+                      onPress={() => setActiveCategory(NO_CATEGORY)}
+                      style={[styles.pill, activeCategory === NO_CATEGORY ? styles.pillActive : styles.pillIdle]}
+                    >
+                      <Text style={activeCategory === NO_CATEGORY ? styles.pillActiveText : styles.pillIdleText}>
+                        No category
+                      </Text>
+                    </Pressable>
+                  )}
                   <Pressable onPress={() => setShowAddCategory(true)} style={styles.pillAdd}>
                     <Text style={styles.pillAddText}>＋ Category</Text>
                   </Pressable>
@@ -575,7 +638,7 @@ export function MenuManagerScreen({ restaurantId }: MenuManagerScreenProps) {
           restaurantId={restaurantId}
           categories={categories}
           item={editingItem}
-          defaultCategoryId={activeCategory}
+          defaultCategoryId={activeCategory === NO_CATEGORY ? null : activeCategory}
           schedulingEnabled={schedulingEnabled}
           addons={addonItems}
           addonCategory={addonCategory}
@@ -751,7 +814,7 @@ const stylesFor = (theme: AppTheme) => ({
   },
   stockBadgeOut: { backgroundColor: theme.colors.pepper[100] },
   stockBadgeText: { fontSize: 11, fontWeight: "700" as const, color: theme.colors.ink[500] },
-  stockBadgeOutText: { color: theme.colors.pepper[500] },
+  stockBadgeOutText: { color: theme.colors.pepper[700] },
   offBadge: {
     backgroundColor: theme.colors.ink[100],
     borderRadius: 999,
@@ -787,13 +850,4 @@ const stylesFor = (theme: AppTheme) => ({
     paddingVertical: 10,
   },
   emptyBtnText: { fontSize: 13, fontWeight: "700" as const, color: theme.colors.white },
-  retryBtn: {
-    marginTop: 16,
-    borderWidth: 1,
-    borderColor: theme.colors.ink[200],
-    borderRadius: 10,
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-  },
-  retryText: { fontSize: 13, fontWeight: "700" as const, color: theme.colors.ink[500] },
 });

@@ -9,8 +9,10 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator,
+  Alert,
   FlatList,
   Pressable,
+  RefreshControl,
   ScrollView,
   Switch,
   Text,
@@ -21,6 +23,8 @@ import {
 import { formatKobo } from "@foodo/utils";
 import type { MenuCategory } from "@foodo/database";
 
+import { LoadError } from "../../components/load-error";
+import { useConnection } from "../../lib/connection";
 import { getSupabase } from "../../lib/supabase";
 import { useTheme } from "../../theme";
 
@@ -51,31 +55,40 @@ export function MenuScreen({ restaurantId, accountName, onOpenAccount }: MenuScr
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
   const [toggling, setToggling] = useState<string | null>(null);
 
-  useEffect(() => {
-    (async () => {
-      if (!supabase) {
-        setLoading(false);
-        return;
-      }
-      const [{ data: cats }, { data: its }] = await Promise.all([
-        supabase
-          .from("menu_categories")
-          .select("*")
-          .eq("restaurant_id", restaurantId)
-          .order("display_order", { ascending: true }),
-        supabase
-          .from("menu_items")
-          .select(
-            "id, name, description, price_kobo, image_url, is_available, is_featured, category_id"
-          )
-          .eq("restaurant_id", restaurantId)
-          .order("display_order", { ascending: true }),
-      ]);
-      setCategories((cats ?? []) as MenuCategory[]);
-      setItems((its ?? []) as MenuItem[]);
-      setLoading(false);
-    })();
+  const [failed, setFailed] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
+  const { onReconnect } = useConnection();
+
+  const load = useCallback(async () => {
+    if (!supabase) return;
+    const [cats, its] = await Promise.all([
+      supabase
+        .from("menu_categories")
+        .select("*")
+        .eq("restaurant_id", restaurantId)
+        .order("display_order", { ascending: true }),
+      supabase
+        .from("menu_items")
+        .select(
+          "id, name, description, price_kobo, image_url, is_available, is_featured, category_id"
+        )
+        .eq("restaurant_id", restaurantId)
+        .order("display_order", { ascending: true }),
+    ]);
+    if (cats.error || its.error) {
+      setFailed(true);
+      return;
+    }
+    setFailed(false);
+    setCategories((cats.data ?? []) as MenuCategory[]);
+    setItems((its.data ?? []) as MenuItem[]);
   }, [restaurantId, supabase]);
+
+  useEffect(() => {
+    void load().then(() => setLoading(false));
+  }, [load]);
+  // Another phone may have sold something out while this one was asleep.
+  useEffect(() => onReconnect(load), [onReconnect, load]);
 
   const toggleAvailability = useCallback(
     async (itemId: string, current: boolean) => {
@@ -94,6 +107,7 @@ export function MenuScreen({ restaurantId, accountName, onOpenAccount }: MenuScr
         setItems((prev) =>
           prev.map((i) => (i.id === itemId ? { ...i, is_available: current } : i))
         );
+        Alert.alert("We couldn’t update that dish", "Check your connection and try again.");
       }
       setToggling(null);
     },
@@ -121,6 +135,19 @@ export function MenuScreen({ restaurantId, accountName, onOpenAccount }: MenuScr
     );
   }
 
+  if (failed && items.length === 0) {
+    return (
+      <LoadError
+        what="the menu"
+        onRetry={async () => {
+          setLoading(true);
+          await load();
+          setLoading(false);
+        }}
+      />
+    );
+  }
+
   return (
     <View style={{ flex: 1, backgroundColor: theme.colors.canvas }}>
       {/* Header */}
@@ -140,7 +167,7 @@ export function MenuScreen({ restaurantId, accountName, onOpenAccount }: MenuScr
               Menu
             </Text>
             <Text style={{ fontSize: 12, color: theme.colors.ink[400], marginTop: 2 }}>
-              {availableCount} available · {unavailableCount} unavailable
+              {availableCount} on · {unavailableCount} sold out
             </Text>
           </View>
           {onOpenAccount && (
@@ -183,7 +210,7 @@ export function MenuScreen({ restaurantId, accountName, onOpenAccount }: MenuScr
           <TextInput
             value={search}
             onChangeText={setSearch}
-            placeholder="Search menu items…"
+            placeholder="Search the menu"
             placeholderTextColor={theme.colors.ink[400]}
             style={{ flex: 1, paddingVertical: 10, fontSize: 14, color: theme.colors.ink[900] }}
           />
@@ -223,10 +250,24 @@ export function MenuScreen({ restaurantId, accountName, onOpenAccount }: MenuScr
         data={filteredItems}
         keyExtractor={(i) => i.id}
         contentContainerStyle={{ padding: 16 }}
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={async () => {
+              setRefreshing(true);
+              await load();
+              setRefreshing(false);
+            }}
+            colors={[theme.colors.brand]}
+            tintColor={theme.colors.leaf[700]}
+          />
+        }
         ListEmptyComponent={
           <View style={{ alignItems: "center", paddingVertical: 64 }}>
             <Text style={{ fontSize: 14, fontWeight: "600", color: theme.colors.ink[500] }}>
-              {search ? "No items match your search" : "No menu items yet"}
+              {search ? "Nothing matches that" : "No dishes yet"}
             </Text>
           </View>
         }
@@ -243,6 +284,7 @@ export function MenuScreen({ restaurantId, accountName, onOpenAccount }: MenuScr
                 alignItems: "center",
                 gap: 12,
                 paddingVertical: 12,
+                paddingHorizontal: 12,
                 backgroundColor: theme.colors.surface,
                 opacity: item.is_available ? 1 : 0.6,
               }}
@@ -278,10 +320,10 @@ export function MenuScreen({ restaurantId, accountName, onOpenAccount }: MenuScr
                         style={{
                           fontSize: 10,
                           fontWeight: "700",
-                          color: theme.colors.pepper[500],
+                          color: theme.colors.pepper[700],
                         }}
                       >
-                        Unavailable
+                        Sold out
                       </Text>
                     </View>
                   )}
@@ -293,6 +335,7 @@ export function MenuScreen({ restaurantId, accountName, onOpenAccount }: MenuScr
               </View>
               <Switch
                 value={item.is_available}
+                accessibilityLabel={`${item.name} available`}
                 disabled={toggling === item.id}
                 onValueChange={() => toggleAvailability(item.id, item.is_available)}
                 trackColor={{ false: theme.colors.ink[200], true: theme.colors.success[500] }}
@@ -330,7 +373,7 @@ function Pill({
         style={{
           fontSize: 12,
           fontWeight: "700",
-          color: active ? "#fff" : theme.colors.ink[500],
+          color: active ? theme.colors.onBrand : theme.colors.ink[500],
         }}
       >
         {label}

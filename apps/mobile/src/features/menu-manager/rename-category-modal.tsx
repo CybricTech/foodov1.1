@@ -6,8 +6,9 @@
  * to the parent, which performs the same optimistic update + revert.
  */
 import { useState } from "react";
-import { Modal, Pressable, Text, TextInput, View } from "react-native";
+import { Pressable, Text, TextInput, View } from "react-native";
 
+import { Sheet } from "../../components/sheet";
 import { useTheme, type AppTheme } from "../../theme";
 
 interface RenameCategoryModalProps {
@@ -26,12 +27,10 @@ export function RenameCategoryModal({
   const [value, setValue] = useState(initialName);
 
   return (
-    <Modal visible animationType="slide" transparent onRequestClose={onClose}>
-      <View style={styles.backdrop}>
-        <View style={styles.sheet}>
+    <Sheet onClose={onClose}>
           <View style={styles.header}>
             <Text style={styles.title}>Rename category</Text>
-            <Pressable onPress={onClose} hitSlop={8}>
+            <Pressable onPress={onClose} hitSlop={12} accessibilityRole="button" accessibilityLabel="Close">
               <Text style={styles.close}>✕</Text>
             </Pressable>
           </View>
@@ -42,29 +41,22 @@ export function RenameCategoryModal({
               autoFocus
               selectTextOnFocus
               placeholderTextColor={theme.colors.ink[400]}
+                keyboardAppearance={theme.keyboard}
+                maxLength={60}
+                returnKeyType="done"
+                accessibilityLabel="Category name"
+                onSubmitEditing={() => onSubmit(value)}
               style={styles.input}
             />
             <Pressable onPress={() => onSubmit(value)} style={styles.primaryBtn}>
               <Text style={styles.primaryBtnText}>Save</Text>
             </Pressable>
           </View>
-        </View>
-      </View>
-    </Modal>
+    </Sheet>
   );
 }
 
 const stylesFor = (theme: AppTheme) => ({
-  backdrop: {
-    flex: 1,
-    backgroundColor: "rgba(17,17,17,0.5)",
-    justifyContent: "flex-end" as const,
-  },
-  sheet: {
-    backgroundColor: theme.colors.surface,
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
-  },
   header: {
     flexDirection: "row" as const,
     alignItems: "center" as const,

@@ -22,6 +22,7 @@ import {
   Dimensions,
   ActivityIndicator,
   Image,
+  KeyboardAvoidingView,
   Modal,
   Pressable,
   ScrollView,
@@ -37,6 +38,7 @@ import type {
   TypedSupabaseClient,
 } from "@foodo/database";
 
+import { nairaToKobo } from "../../lib/money";
 import { useTheme, type AppTheme } from "../../theme";
 import { sizedImageUrl } from "../../lib/images";
 import { pickMenuImage, uploadMenuImage, type PickedImage } from "./image-upload";
@@ -154,7 +156,8 @@ export function ItemFormModal({
       onAddonCreated(created as unknown as MenuItemWithOptions);
       return addon;
     } catch (e: unknown) {
-      setError((e as Error).message ?? "Could not create add-on");
+      console.warn("[menu] add-on failed:", e);
+      setError("We couldn’t create that add-on. Try again.");
       return null;
     }
   }
@@ -292,39 +295,59 @@ export function ItemFormModal({
 
   async function handleSave() {
     if (!name.trim()) {
-      setError("Name is required");
+      setError("Give it a name.");
       return;
     }
     // Add-ons carry no price/sizes of their own — their cost is set per choice.
     if (addonOnly) {
       // nothing to validate
     } else if (hasSizes) {
-      const validSizes = draftSizes.filter((s) => s.name.trim() && s.priceNgn);
-      if (validSizes.length < 2) {
-        setError("Add at least 2 sizes");
+      const started = draftSizes.filter((s) => s.name.trim() || s.priceNgn.trim());
+      if (started.length < 2) {
+        setError("Add at least 2 sizes.");
         return;
       }
-    } else if (!priceNgn || isNaN(parseFloat(priceNgn))) {
-      setError("Valid price required");
+      const bad = started.find((s) => !s.name.trim() || !nairaToKobo(s.priceNgn));
+      if (bad) {
+        setError(bad.name.trim() ? `Enter a price for ${bad.name.trim()}.` : "Give every size a name.");
+        return;
+      }
+    } else if (!nairaToKobo(priceNgn)) {
+      setError("Enter a price, like 1500.");
       return;
+    }
+    if (!addonOnly) {
+      for (const o of draftOptions) {
+        if (!o.name.trim()) continue;
+        const bad = o.choices.find((c) => c.priceModifierNgn.trim() && nairaToKobo(c.priceModifierNgn) === null);
+        if (bad) {
+          setError(`Check the extra price for ${bad.name.trim() || "a choice"} in ${o.name.trim()}.`);
+          return;
+        }
+      }
     }
     if (!addonOnly && isMadeToOrder) {
       const hours = parseInt(madeToOrderLeadHours, 10);
       if (!madeToOrderLeadHours.trim() || !Number.isFinite(hours) || hours <= 0) {
-        setError("Enter how many hours' notice this item needs");
+        setError("Enter how many hours’ notice this dish needs.");
         return;
       }
     }
     if (trackInventory && stockQuantity.trim()) {
       const qty = parseInt(stockQuantity, 10);
       if (!Number.isFinite(qty) || qty < 0) {
-        setError("Stock quantity must be a whole number, 0 or more");
+        setError("Stock must be a whole number, 0 or more.");
         return;
       }
     }
 
     setSaving(true);
     setError("");
+
+    // Everything created on the way, so a save that fails halfway leaves the
+    // dish exactly as it was.
+    const newOptionIds: string[] = [];
+    let createdItemId: string | null = null;
 
     try {
       // 1. Resolve the image URL. Upload a freshly-picked image; otherwise keep
@@ -334,7 +357,7 @@ export function ItemFormModal({
         imageUrl = await uploadMenuImage(supabase, restaurantId, pickedImage);
       }
 
-      const priceKobo = addonOnly ? 0 : hasSizes ? 0 : Math.round(parseFloat(priceNgn) * 100);
+      const priceKobo = addonOnly ? 0 : hasSizes ? 0 : nairaToKobo(priceNgn) ?? 0;
       // Add-on items live in the reserved "Add-ons" category and never appear on
       // the storefront, so featured/NEW are forced off.
       const resolvedCategoryId = addonOnly ? await ensureAddonCategory() : categoryId || null;
@@ -353,24 +376,24 @@ export function ItemFormModal({
         made_to_order_lead_hours:
           !addonOnly && isMadeToOrder ? parseInt(madeToOrderLeadHours, 10) : null,
         track_inventory: trackInventory,
-        stock_quantity: trackInventory
-          ? Math.max(0, parseInt(stockQuantity, 10) || 0)
-          : null,
+        // Orders count stock down while this form is open, so only write a
+        // number the merchant changed.
+        ...(item?.track_inventory && trackInventory && stockQuantity === String(item.stock_quantity ?? "")
+          ? {}
+          : { stock_quantity: trackInventory ? Math.max(0, parseInt(stockQuantity, 10) || 0) : null }),
       };
 
       let itemId: string;
+      let oldOptionIds: string[] = [];
 
       if (item) {
-        const { data, error: updateError } = await supabase
-          .from("menu_items")
-          .update(payload)
-          .eq("id", item.id)
+        itemId = item.id;
+        const { data, error: oldError } = await supabase
+          .from("menu_item_options")
           .select("id")
-          .single();
-        if (updateError) throw updateError;
-        itemId = data.id;
-        // Recreate options from scratch (choices cascade on delete) — like web.
-        await supabase.from("menu_item_options").delete().eq("menu_item_id", itemId);
+          .eq("menu_item_id", itemId);
+        if (oldError) throw oldError;
+        oldOptionIds = data.map((o) => o.id);
       } else {
         const { data, error: insertError } = await supabase
           .from("menu_items")
@@ -379,11 +402,12 @@ export function ItemFormModal({
           .single();
         if (insertError) throw insertError;
         itemId = data.id;
+        createdItemId = data.id;
       }
 
       // 2. Size group → required, single-select option with one choice per size.
       if (!addonOnly && hasSizes) {
-        const validSizes = draftSizes.filter((s) => s.name.trim() && s.priceNgn);
+        const validSizes = draftSizes.filter((s) => s.name.trim() && nairaToKobo(s.priceNgn));
         const { data: sizeOptRow, error: sizeOptError } = await supabase
           .from("menu_item_options")
           .insert({
@@ -397,6 +421,7 @@ export function ItemFormModal({
           .select("id")
           .single();
         if (sizeOptError) throw sizeOptError;
+        newOptionIds.push(sizeOptRow.id);
         const { error: sizeChoiceError } = await supabase
           .from("menu_item_option_choices")
           .insert(
@@ -404,7 +429,7 @@ export function ItemFormModal({
               restaurant_id: restaurantId,
               option_id: sizeOptRow.id,
               name: s.name.trim(),
-              price_modifier_kobo: Math.round(parseFloat(s.priceNgn) * 100),
+              price_modifier_kobo: nairaToKobo(s.priceNgn) ?? 0,
               is_available: true,
             }))
           );
@@ -427,6 +452,7 @@ export function ItemFormModal({
           .select("id")
           .single();
         if (optError) throw optError;
+        newOptionIds.push(optRow.id);
 
         const validChoices = opt.choices.filter((c) => c.name.trim() || c.linkedItemId);
         if (validChoices.length > 0) {
@@ -437,7 +463,7 @@ export function ItemFormModal({
                 restaurant_id: restaurantId,
                 option_id: optRow.id,
                 name: c.name.trim(),
-                price_modifier_kobo: Math.round(parseFloat(c.priceModifierNgn || "0") * 100),
+                price_modifier_kobo: nairaToKobo(c.priceModifierNgn) ?? 0,
                 is_available: true,
                 // Linked choices mirror their add-on item; the DB trigger
                 // overrides name + is_available from that item at write time.
@@ -448,7 +474,26 @@ export function ItemFormModal({
         }
       }
 
-      // 4. Re-fetch the full item so the list reflects the saved options.
+      // 4. The new choices are in: now switch the dish over, then clear the old
+      //    ones. In this order a dropped connection can't leave a dish with
+      //    sizes selling for nothing.
+      if (item) {
+        const { data, error: updateError } = await supabase
+          .from("menu_items")
+          .update(payload)
+          .eq("id", itemId)
+          .select("id");
+        if (updateError) throw updateError;
+        if (!data.length) throw new Error("The dish wasn’t updated");
+        newOptionIds.length = 0; // The dish relies on them from here.
+        if (oldOptionIds.length > 0) {
+          const { error: clearError } = await supabase.from("menu_item_options").delete().in("id", oldOptionIds);
+          if (clearError) throw clearError;
+        }
+      }
+      createdItemId = null;
+
+      // 5. Re-fetch the full item so the list reflects the saved options.
       const { data: fullItem, error: fetchError } = await supabase
         .from("menu_items")
         .select("*, options:menu_item_options(*, choices:menu_item_option_choices(*))")
@@ -458,7 +503,13 @@ export function ItemFormModal({
 
       onSave(fullItem as unknown as MenuItemWithOptions);
     } catch (e: unknown) {
-      setError((e as Error).message ?? "Save failed");
+      console.warn("[menu] save failed:", e);
+      if (createdItemId) {
+        await supabase.from("menu_items").delete().eq("id", createdItemId);
+      } else if (newOptionIds.length > 0) {
+        await supabase.from("menu_item_options").delete().in("id", newOptionIds);
+      }
+      setError("We couldn’t save this. Check your connection and try again.");
     } finally {
       setSaving(false);
     }
@@ -466,7 +517,7 @@ export function ItemFormModal({
 
   return (
     <Modal visible animationType="slide" transparent onRequestClose={onClose}>
-      <View style={styles.backdrop}>
+      <KeyboardAvoidingView behavior="padding" style={styles.backdrop}>
         <View style={styles.sheet}>
           {/* Header */}
           <View style={styles.sheetHeader}>
@@ -476,14 +527,14 @@ export function ItemFormModal({
                 {item ? "Update this item's details" : "Fill in the details below"}
               </Text>
             </View>
-            <Pressable onPress={onClose} hitSlop={8} style={styles.closeBtn}>
+            <Pressable onPress={onClose} hitSlop={8} style={styles.closeBtn} accessibilityRole="button" accessibilityLabel="Close">
               <Text style={styles.closeBtnText}>✕</Text>
             </Pressable>
           </View>
 
           {/* Body */}
           <ScrollView
-            style={{ flexGrow: 0 }}
+            style={{ flexGrow: 0, flexShrink: 1 }}
             contentContainerStyle={{ padding: 20, gap: 18 }}
             keyboardShouldPersistTaps="handled"
           >
@@ -493,7 +544,7 @@ export function ItemFormModal({
                 value={name}
                 onChangeText={setName}
                 placeholder="e.g. Jollof Rice"
-                placeholderTextColor={theme.colors.ink[400]}
+                placeholderTextColor={theme.colors.ink[400]} keyboardAppearance={theme.keyboard}
                 style={styles.input}
               />
             </Field>
@@ -504,7 +555,7 @@ export function ItemFormModal({
                 value={description}
                 onChangeText={setDescription}
                 placeholder="Short description…"
-                placeholderTextColor={theme.colors.ink[400]}
+                placeholderTextColor={theme.colors.ink[400]} keyboardAppearance={theme.keyboard}
                 multiline
                 style={[styles.input, { minHeight: 64, textAlignVertical: "top" }]}
               />
@@ -534,7 +585,7 @@ export function ItemFormModal({
                     value={sizesLabel}
                     onChangeText={setSizesLabel}
                     placeholder="e.g. Choose size"
-                    placeholderTextColor={theme.colors.ink[400]}
+                    placeholderTextColor={theme.colors.ink[400]} keyboardAppearance={theme.keyboard}
                     style={styles.input}
                   />
                 </Field>
@@ -555,7 +606,7 @@ export function ItemFormModal({
                           )
                         }
                         placeholder="e.g. 6 pieces"
-                        placeholderTextColor={theme.colors.ink[400]}
+                        placeholderTextColor={theme.colors.ink[400]} keyboardAppearance={theme.keyboard}
                         style={[styles.input, { flex: 1 }]}
                       />
                       <View style={styles.priceWrap}>
@@ -569,7 +620,7 @@ export function ItemFormModal({
                           }
                           keyboardType="numeric"
                           placeholder="2000"
-                          placeholderTextColor={theme.colors.ink[400]}
+                          placeholderTextColor={theme.colors.ink[400]} keyboardAppearance={theme.keyboard}
                           style={[styles.input, { width: 88 }]}
                         />
                       </View>
@@ -603,7 +654,7 @@ export function ItemFormModal({
                     onChangeText={setPriceNgn}
                     keyboardType="numeric"
                     placeholder="1500"
-                    placeholderTextColor={theme.colors.ink[400]}
+                    placeholderTextColor={theme.colors.ink[400]} keyboardAppearance={theme.keyboard}
                     style={styles.input}
                   />
                 </Field>
@@ -623,7 +674,7 @@ export function ItemFormModal({
                 onChangeText={setPrepMinutes}
                 keyboardType="numeric"
                 placeholder="e.g. 20"
-                placeholderTextColor={theme.colors.ink[400]}
+                placeholderTextColor={theme.colors.ink[400]} keyboardAppearance={theme.keyboard}
                 style={styles.input}
               />
               <Text style={styles.photoSub}>
@@ -639,7 +690,7 @@ export function ItemFormModal({
                 <ToggleRow
                   value={isMadeToOrder}
                   onValueChange={setIsMadeToOrder}
-                  title="Made to Order"
+                  title="Made to order"
                   subtitle={'Customer must book ahead — can’t order this "now"'}
                 />
               </View>
@@ -655,7 +706,7 @@ export function ItemFormModal({
                     onChangeText={setMadeToOrderLeadHours}
                     keyboardType="numeric"
                     placeholder="24"
-                    placeholderTextColor={theme.colors.ink[400]}
+                    placeholderTextColor={theme.colors.ink[400]} keyboardAppearance={theme.keyboard}
                     style={[styles.input, { width: 72 }]}
                   />
                   <Text style={styles.photoSub}>hours ahead, minimum</Text>
@@ -680,7 +731,7 @@ export function ItemFormModal({
                     onChangeText={setStockQuantity}
                     keyboardType="numeric"
                     placeholder="0"
-                    placeholderTextColor={theme.colors.ink[400]}
+                    placeholderTextColor={theme.colors.ink[400]} keyboardAppearance={theme.keyboard}
                     style={[styles.input, { width: 72 }]}
                   />
                   <Text style={styles.photoSub}>units available</Text>
@@ -711,7 +762,7 @@ export function ItemFormModal({
               </Pressable>
               {imagePreview ? (
                 <Pressable onPress={handleRemoveImage}>
-                  <Text style={[styles.addLink, { color: theme.colors.pepper[500] }]}>
+                  <Text style={[styles.addLink, { color: theme.colors.pepper[700] }]}>
                     Remove photo
                   </Text>
                 </Pressable>
@@ -756,7 +807,7 @@ export function ItemFormModal({
                       value={opt.name}
                       onChangeText={(t) => updateOption(oi, { name: t })}
                       placeholder="Group name (e.g. Choose Protein)"
-                      placeholderTextColor={theme.colors.ink[400]}
+                      placeholderTextColor={theme.colors.ink[400]} keyboardAppearance={theme.keyboard}
                       style={[styles.input, { flex: 1, backgroundColor: theme.colors.surface }]}
                     />
                     <Pressable onPress={() => removeOption(oi)} hitSlop={6} style={styles.iconBtn}>
@@ -822,7 +873,7 @@ export function ItemFormModal({
                             onChangeText={(t) => updateChoice(oi, ci, { priceModifierNgn: t })}
                             keyboardType="numeric"
                             placeholder="0"
-                            placeholderTextColor={theme.colors.ink[400]}
+                            placeholderTextColor={theme.colors.ink[400]} keyboardAppearance={theme.keyboard}
                             style={[styles.input, { width: 64, textAlign: "right", paddingVertical: 8, backgroundColor: theme.colors.surface }]}
                           />
                         </View>
@@ -865,7 +916,7 @@ export function ItemFormModal({
             </Pressable>
           </View>
         </View>
-      </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }
@@ -925,7 +976,7 @@ function ChoiceField({
         // Delay so a tap on a suggestion lands before the list unmounts.
         onBlur={() => setTimeout(() => setFocused(false), 200)}
         placeholder="Choice or add-on (e.g. Chicken)"
-        placeholderTextColor={theme.colors.ink[400]}
+        placeholderTextColor={theme.colors.ink[400]} keyboardAppearance={theme.keyboard}
         style={[styles.input, { paddingVertical: 8, backgroundColor: theme.colors.surface }]}
       />
       {open && (
@@ -1022,7 +1073,7 @@ function CheckRow({
           borderRadius: 5,
           borderWidth: 1.5,
           borderColor: checked ? theme.colors.brand : theme.colors.ink[400],
-          backgroundColor: checked ? theme.colors.brand : theme.colors.white,
+          backgroundColor: checked ? theme.colors.brand : theme.colors.surface,
           alignItems: "center",
           justifyContent: "center",
         }}
@@ -1087,14 +1138,14 @@ function CatChip({
         borderRadius: 999,
         borderWidth: 1,
         borderColor: active ? theme.colors.brand : theme.colors.ink[200],
-        backgroundColor: active ? theme.colors.leaf[50] : theme.colors.white,
+        backgroundColor: active ? theme.colors.leaf[50] : theme.colors.surface,
       }}
     >
       <Text
         style={{
           fontSize: 13,
           fontWeight: "600",
-          color: active ? theme.colors.brand : theme.colors.ink[500],
+          color: active ? theme.colors.leaf[700] : theme.colors.ink[500],
         }}
       >
         {label}
@@ -1223,12 +1274,12 @@ const stylesFor = (theme: AppTheme) => ({
   errorBox: {
     backgroundColor: theme.colors.pepper[100],
     borderWidth: 1,
-    borderColor: theme.colors.pepper[500],
+    borderColor: theme.colors.pepper[700],
     borderRadius: 12,
     paddingHorizontal: 14,
     paddingVertical: 12,
   },
-  errorText: { fontSize: 13, color: theme.colors.pepper[500] },
+  errorText: { fontSize: 13, color: theme.colors.pepper[700] },
   footer: {
     paddingHorizontal: 20,
     paddingVertical: 14,

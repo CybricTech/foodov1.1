@@ -7,10 +7,11 @@
  * (RLS lets a user stamp their own row). Self-fetching, given the user id.
  */
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Modal, Pressable, ScrollView, Text, View, Image } from "react-native";
+import { Pressable, ScrollView, Text, View, Image } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { Sparkles, X, ChevronLeft, ChevronRight } from "lucide-react-native";
 
+import { Sheet } from "../../components/sheet";
 import { getSupabase } from "../../lib/supabase";
 import { useTheme, type AppTheme } from "../../theme";
 
@@ -26,7 +27,7 @@ type Entry = {
 
 const TAG_STYLESFor = (theme: AppTheme): Record<string, { label: string; bg: string; fg: string }> => ({
   new: { label: "New", bg: theme.colors.success[100], fg: theme.colors.success[700] },
-  improved: { label: "Improved", bg: theme.colors.leaf[50], fg: theme.colors.brand },
+  improved: { label: "Improved", bg: theme.colors.leaf[50], fg: theme.colors.leaf[700] },
   fixed: { label: "Fixed", bg: theme.colors.saffron[100], fg: theme.colors.saffron[700] },
 });
 
@@ -35,7 +36,7 @@ export function WhatsNew({
   autoOpenBlocked = false,
 }: {
   userId: string;
-  /** Hold the one-time auto-open (e.g. while Kitchyn Wrapped is on screen). */
+  /** Hold the one-time auto-open (e.g. while Foodo Wrapped is on screen). */
   autoOpenBlocked?: boolean;
 }) {
   const theme = useTheme();
@@ -163,21 +164,7 @@ export function WhatsNew({
         ) : null}
       </Pressable>
 
-      <Modal visible={open && !!current} transparent animationType="slide" onRequestClose={close}>
-        <Pressable
-          onPress={close}
-          style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.5)", justifyContent: "flex-end" }}
-        >
-          <Pressable
-            onPress={() => {}}
-            style={{
-              backgroundColor: theme.colors.surface,
-              borderTopLeftRadius: 24,
-              borderTopRightRadius: 24,
-              overflow: "hidden",
-              maxHeight: "88%",
-            }}
-          >
+      <Sheet visible={open && !!current} onClose={close}>
             {current ? (
               <>
                 {/* Branded gradient header */}
@@ -207,7 +194,7 @@ export function WhatsNew({
                         WHAT&rsquo;S NEW
                       </Text>
                     </View>
-                    <Pressable onPress={close} hitSlop={10}>
+                    <Pressable onPress={close} hitSlop={10} accessibilityRole="button" accessibilityLabel="Close">
                       <X size={20} color="rgba(255,255,255,0.8)" />
                     </Pressable>
                   </View>
@@ -230,7 +217,7 @@ export function WhatsNew({
                 </LinearGradient>
 
                 {/* Body */}
-                <ScrollView contentContainerStyle={{ padding: 24 }}>
+                <ScrollView style={{ flexShrink: 1 }} contentContainerStyle={{ padding: 24 }}>
                   <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 10 }}>
                     <View
                       style={{
@@ -296,7 +283,7 @@ export function WhatsNew({
                     alignItems: "center",
                     gap: 10,
                     paddingHorizontal: 24,
-                    paddingBottom: 28,
+                    paddingBottom: 16,
                     paddingTop: 4,
                   }}
                 >
@@ -364,9 +351,7 @@ export function WhatsNew({
                 </View>
               </>
             ) : null}
-          </Pressable>
-        </Pressable>
-      </Modal>
+      </Sheet>
     </>
   );
 }

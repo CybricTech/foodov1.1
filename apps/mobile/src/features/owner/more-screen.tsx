@@ -64,25 +64,25 @@ export function MoreScreen({
       links: [
         {
           label: "Customers",
-          description: "Browse customers and order history",
+          description: "Who orders, and how often",
           icon: Users,
           onPress: onOpenCustomers,
         },
         {
           label: "Menu",
-          description: "Edit items and categories",
+          description: "Dishes, prices and what’s sold out",
           icon: UtensilsCrossed,
           onPress: onOpenMenu,
         },
         {
           label: "Marketing",
-          description: "Promotions and campaigns",
+          description: "Offers and your loyalty card",
           icon: Megaphone,
           onPress: onOpenMarketing,
         },
         {
           label: "Settings",
-          description: "Store profile and preferences",
+          description: "Your store, hours and delivery",
           icon: Settings,
           onPress: onOpenSettings,
         },
@@ -92,8 +92,8 @@ export function MoreScreen({
       title: "Workspace",
       links: [
         {
-          label: "Frontline mode",
-          description: "Open the live kitchen order queue",
+          label: "Kitchen display",
+          description: "Live orders, full screen",
           icon: LayoutDashboard,
           onPress: onEnterFrontline,
         },
@@ -104,7 +104,7 @@ export function MoreScreen({
       links: [
         {
           label: "Account & help",
-          description: "Support, privacy, terms, delete account",
+          description: "Support, privacy and terms",
           icon: LifeBuoy,
           onPress: onOpenAccount,
         },
@@ -147,9 +147,7 @@ export function MoreScreen({
                 fontSize: 11,
                 fontWeight: "700",
                 color: theme.colors.ink[400],
-                textTransform: "uppercase",
-                letterSpacing: 1,
-                marginBottom: 8,
+                                marginBottom: 8,
                 marginLeft: 4,
               }}
             >
@@ -169,6 +167,7 @@ export function MoreScreen({
                 return (
                 <Pressable
                   key={link.label}
+                  accessibilityRole="button"
                   onPress={link.onPress}
                   style={{
                     flexDirection: "row",
@@ -195,7 +194,7 @@ export function MoreScreen({
                     <Icon
                       size={18}
                       color={
-                        link.destructive ? theme.colors.pepper[500] : theme.colors.brand
+                        link.destructive ? theme.colors.pepper[700] : theme.colors.leaf[700]
                       }
                       strokeWidth={2.25}
                     />
@@ -206,7 +205,7 @@ export function MoreScreen({
                         fontSize: 15,
                         fontWeight: "600",
                         color: link.destructive
-                          ? theme.colors.pepper[500]
+                          ? theme.colors.pepper[700]
                           : theme.colors.ink[900],
                       }}
                     >

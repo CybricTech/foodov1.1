@@ -8,7 +8,7 @@
  * with the same `* 100` the web form uses.
  */
 import { useState } from "react";
-import { Modal, Pressable, ScrollView, Switch, Text, View } from "react-native";
+import { Modal, KeyboardAvoidingView, Pressable, ScrollView, Text, View } from "react-native";
 
 import {
   DISCOUNT_TYPE_LABELS,
@@ -18,6 +18,7 @@ import {
 import type { Discount } from "@foodo/database";
 
 import { getSupabase } from "../../lib/supabase";
+import { nairaToKobo } from "../../lib/money";
 import { useTheme, type AppTheme } from "../../theme";
 import { Field, Input, ErrorText } from "../settings/ui";
 
@@ -83,8 +84,7 @@ export function DiscountForm({ restaurantId, discount, onClose, onSaved }: Disco
       if (!v || v <= 0 || v > 100) return "Enter a percentage between 1 and 100.";
     }
     if (type === "fixed") {
-      const v = Number(fixedNaira);
-      if (!v || v <= 0) return "Enter a discount amount greater than ₦0.";
+      if (!nairaToKobo(fixedNaira)) return "Enter a discount amount greater than ₦0.";
     }
     return null;
   }
@@ -99,8 +99,6 @@ export function DiscountForm({ restaurantId, discount, onClose, onSaved }: Disco
     setError("");
     setSaving(true);
 
-    const naira = (s: string) => (s ? Math.round(Number(s) * 100) : null);
-
     const payload = {
       restaurant_id: restaurantId,
       name: name.trim(),
@@ -111,13 +109,13 @@ export function DiscountForm({ restaurantId, discount, onClose, onSaved }: Disco
         type === "percentage"
           ? Number(percentValue)
           : type === "fixed"
-            ? naira(fixedNaira)
+            ? nairaToKobo(fixedNaira)
             : null,
-      max_discount_kobo: type === "percentage" ? naira(maxDiscountNaira) : null,
-      min_order_kobo: naira(minOrderNaira) ?? 0,
+      max_discount_kobo: type === "percentage" ? nairaToKobo(maxDiscountNaira) : null,
+      min_order_kobo: nairaToKobo(minOrderNaira) ?? 0,
       fulfillment_type: fulfillment || null,
-      usage_limit_total: usageTotal ? Number(usageTotal) : null,
-      usage_limit_per_customer: perCustomer ? Number(perCustomer) : null,
+      usage_limit_total: Number(usageTotal) || null,
+      usage_limit_per_customer: Number(perCustomer) || null,
     };
 
     const result =
@@ -132,7 +130,7 @@ export function DiscountForm({ restaurantId, discount, onClose, onSaved }: Disco
       if (msg.includes("discounts_restaurant_code_unique")) {
         setError("That promo code is already in use. Pick another.");
       } else {
-        setError(msg || "Could not save this offer. Please try again.");
+        setError("We couldn’t save this offer. Check your connection and try again.");
       }
       return;
     }
@@ -142,7 +140,7 @@ export function DiscountForm({ restaurantId, discount, onClose, onSaved }: Disco
 
   return (
     <Modal visible animationType="slide" transparent onRequestClose={onClose}>
-      <View style={styles.backdrop}>
+      <KeyboardAvoidingView behavior="padding" style={styles.backdrop}>
         <View style={styles.sheet}>
           <View style={styles.sheetHeader}>
             <Text style={styles.sheetTitle}>{isEdit ? "Edit offer" : "New offer"}</Text>
@@ -151,7 +149,7 @@ export function DiscountForm({ restaurantId, discount, onClose, onSaved }: Disco
             </Pressable>
           </View>
 
-          <ScrollView contentContainerStyle={{ padding: 20, gap: 16 }} keyboardShouldPersistTaps="handled">
+          <ScrollView style={{ flexShrink: 1 }} contentContainerStyle={{ padding: 20, gap: 16 }} keyboardShouldPersistTaps="handled">
             <Field label="Offer name">
               <Input value={name} onChangeText={setName} placeholder="e.g. Weekend 20% off" />
             </Field>
@@ -275,7 +273,7 @@ export function DiscountForm({ restaurantId, discount, onClose, onSaved }: Disco
                             fontWeight: "600",
                             color:
                               fulfillment === opt.value
-                                ? theme.colors.brand
+                                ? theme.colors.leaf[700]
                                 : theme.colors.ink[500],
                           }}
                         >
@@ -329,7 +327,7 @@ export function DiscountForm({ restaurantId, discount, onClose, onSaved }: Disco
             </Pressable>
           </View>
         </View>
-      </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }
@@ -359,7 +357,7 @@ function SegBtn({
         style={{
           fontSize: small ? 11 : 13,
           fontWeight: active ? "700" : "600",
-          color: active ? theme.colors.brand : theme.colors.ink[500],
+          color: active ? theme.colors.leaf[700] : theme.colors.ink[500],
           textAlign: "center",
         }}
       >

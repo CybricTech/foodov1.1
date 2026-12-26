@@ -31,7 +31,7 @@ export function LocationSection({
   initialLat,
   initialLng,
   initialVerified,
-  initialMaxRadius,
+  maxRadiusKm,
   onSaved,
 }: {
   initialAddress: string | null;
@@ -39,7 +39,8 @@ export function LocationSection({
   initialLng: number | null;
   /** True when the stored coordinates came from a picked place. */
   initialVerified: boolean;
-  initialMaxRadius: number | null;
+  /** Saved with the address by the same route, so it has to be passed back. */
+  maxRadiusKm: number | null;
   /** Fired after a new address is saved (the pickup point depends on it). */
   onSaved?: (place: PickedPlace) => void;
 }) {
@@ -50,7 +51,7 @@ export function LocationSection({
   const [searching, setSearching] = useState(false);
   const [resolving, setResolving] = useState(false);
   const [picked, setPicked] = useState<PickedPlace | null>(null);
-  const [maxRadius, setMaxRadius] = useState(initialMaxRadius != null ? String(initialMaxRadius) : "");
+  const [savedAddress, setSavedAddress] = useState(initialAddress ?? "");
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState("");
@@ -121,38 +122,32 @@ export function LocationSection({
       setError(
         e instanceof ApiError && e.status === 0
           ? e.message
-          : "Could not pin that address — pick another suggestion."
+          : "We couldn’t find that spot on the map. Try another suggestion."
       );
     }
     setResolving(false);
   }
 
   async function handleSave() {
+    if (!picked) return;
     setSaving(true);
     setError("");
     try {
       await saveLocation({
-        // Omitted when nothing new was picked, so saving just the radius
-        // never disturbs an already-confirmed address.
-        ...(picked
-          ? {
-              address: picked.address,
-              latitude: picked.lat,
-              longitude: picked.lng,
-              place_id: picked.placeId,
-            }
-          : {}),
-        max_delivery_radius_km: maxRadius ? parseInt(maxRadius, 10) : null,
+        address: picked.address,
+        latitude: picked.lat,
+        longitude: picked.lng,
+        place_id: picked.placeId,
+        max_delivery_radius_km: maxRadiusKm,
       });
-      if (picked) {
-        setConfirmed({ lat: picked.lat, lng: picked.lng, verified: true });
-        onSaved?.(picked);
-        setPicked(null);
-      }
+      setConfirmed({ lat: picked.lat, lng: picked.lng, verified: true });
+      setSavedAddress(picked.address);
+      onSaved?.(picked);
+      setPicked(null);
       setSaved(true);
       setTimeout(() => setSaved(false), 3000);
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "Failed to save location.");
+      setError(e instanceof ApiError && e.status < 500 ? e.message : "We couldn’t save your address. Check your connection and try again.");
     } finally {
       setSaving(false);
     }
@@ -164,15 +159,15 @@ export function LocationSection({
   const hasCoords = activeLat != null && activeLng != null;
   // Typed text that hasn't been turned into a place yet would be silently
   // ignored by the save, so say so.
-  const unpickedEdit = !picked && input.trim() !== (initialAddress ?? "").trim() && input.trim().length > 0;
+  const unpickedEdit = !picked && input.trim() !== savedAddress.trim() && input.trim().length > 0;
 
   return (
     <Section
-      title="Restaurant location"
+      title="Your address"
       icon={<MapPin size={18} color={theme.colors.leaf[700]} strokeWidth={2.25} />}
-      subtitle="Pick your exact address below. This is the address shown on your storefront, the point delivery fees are measured from, and where riders are sent to collect orders."
+      subtitle="Customers see this address, delivery fees are measured from it, and riders come here to collect."
     >
-      <Field label="Store address" hint="Choose from the suggestions so we can pin your exact location.">
+      <Field label="Store address" hint="Choose from the suggestions so we get the exact spot.">
         <Input
           value={input}
           onChangeText={handleChange}
@@ -184,6 +179,7 @@ export function LocationSection({
             {predictions.map((p) => (
               <Pressable
                 key={p.placeId}
+                accessibilityRole="button"
                 onPress={() => void selectPrediction(p.description, p.placeId)}
                 style={styles.suggestRow}
               >
@@ -196,45 +192,38 @@ export function LocationSection({
       </Field>
 
       {searching && <StatusLine text="Searching addresses…" />}
-      {resolving && <StatusLine text="Pinning location…" />}
+      {resolving && <StatusLine text="Finding it on the map…" />}
       {!searching && !resolving && input.trim().length >= 3 && predictions.length === 0 && unpickedEdit && (
         <Text style={styles.muted}>
-          No registered places match — try the area, estate or a nearby landmark.
+          No match. Try the area, the estate or a landmark nearby.
         </Text>
       )}
 
       {!searching && !resolving && hasCoords && (
         <View style={[styles.pill, { backgroundColor: isVerified ? theme.colors.success[100] : theme.colors.saffron[100] }]}>
-          <Text style={[styles.pillTitle, { color: isVerified ? theme.colors.success[500] : theme.colors.ink[900] }]}>
-            {isVerified ? "✓ Location confirmed" : "⚠ Location unconfirmed"}
+          <Text style={[styles.pillTitle, { color: isVerified ? theme.colors.success[700] : theme.colors.ink[900] }]}>
+            {isVerified ? "Address confirmed" : "Address not confirmed"}
           </Text>
           <Text style={styles.muted}>
-            {Number(activeLat).toFixed(6)}, {Number(activeLng).toFixed(6)}
-            {!isVerified && " — pick your address above to confirm it"}
+            {isVerified ? "We know exactly where you are." : "Pick your address above to confirm it."}
           </Text>
         </View>
       )}
       {!hasCoords && !searching && !resolving && (
         <View style={[styles.pill, { backgroundColor: theme.colors.saffron[100] }]}>
-          <Text style={[styles.pillTitle, { color: theme.colors.ink[900] }]}>⚠ Location not set</Text>
-          <Text style={styles.muted}>Delivery fees fall back to the flat base rate until this is set.</Text>
+          <Text style={[styles.pillTitle, { color: theme.colors.ink[900] }]}>No address yet</Text>
+          <Text style={styles.muted}>Until you add one, every delivery is charged the base fee.</Text>
         </View>
       )}
 
-      <Field
-        label="Max delivery radius (km)"
-        hint="Orders beyond this distance will be rejected. Leave blank to use the platform default."
-      >
-        <Input value={maxRadius} onChangeText={setMaxRadius} keyboardType="numeric" placeholder="e.g. 15" />
-      </Field>
 
       {unpickedEdit && (
         <Text style={[styles.muted, { color: theme.colors.ink[500] }]}>
-          Pick a suggestion to change your address — typed text alone isn&apos;t saved.
+          Pick a suggestion to change your address. Typing alone doesn&apos;t save it.
         </Text>
       )}
       {error ? <ErrorText>{error}</ErrorText> : null}
-      <PrimaryButton label={saved ? "Saved!" : "Save location"} onPress={handleSave} busy={saving} />
+      <PrimaryButton label={saved && !picked ? "Saved" : "Save address"} onPress={handleSave} busy={saving} disabled={!picked && !saved} />
     </Section>
   );
 }

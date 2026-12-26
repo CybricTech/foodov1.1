@@ -11,7 +11,7 @@
  */
 import { Tabs } from "expo-router";
 import { View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   Home,
   ClipboardList,
@@ -25,6 +25,7 @@ import { useTheme } from "../../../src/theme";
 
 export default function OwnerTabsLayout() {
   const theme = useTheme();
+  const insets = useSafeAreaInsets();
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: theme.colors.canvas }} edges={["top"]}>
       <ConnectionBanner />
@@ -32,13 +33,15 @@ export default function OwnerTabsLayout() {
         <Tabs
           screenOptions={{
             headerShown: false,
-            tabBarActiveTintColor: theme.colors.brand,
+            tabBarActiveTintColor: theme.colors.leaf[700],
             tabBarInactiveTintColor: theme.colors.ink[400],
             tabBarStyle: {
+              // The default 49pt clips the labels on phones without a home indicator.
+              height: 58 + insets.bottom,
               backgroundColor: theme.colors.surface,
               borderTopColor: theme.colors.ink[100],
             },
-            tabBarLabelStyle: { fontSize: 11, fontWeight: "700" },
+            tabBarLabelStyle: { fontSize: 11, lineHeight: 14, fontWeight: "700" },
           }}
         >
           <Tabs.Screen

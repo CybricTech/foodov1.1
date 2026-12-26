@@ -39,6 +39,9 @@ export function StaffSection() {
   const [staff, setStaff] = useState<StaffUser | null>(null);
   const [loading, setLoading] = useState(true);
 
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+
   const [showCreate, setShowCreate] = useState(false);
   const [showReset, setShowReset] = useState(false);
 
@@ -59,12 +62,14 @@ export function StaffSection() {
 
   useEffect(() => {
     let alive = true;
+    setFailed(false);
     (async () => {
       try {
         const { staff: s } = await fetchStaff();
         if (alive) setStaff(s);
       } catch {
-        // ignore — owner can still create
+        // Not "no staff": offering to create a second account would be wrong.
+        if (alive) setFailed(true);
       } finally {
         if (alive) setLoading(false);
       }
@@ -72,7 +77,7 @@ export function StaffSection() {
     return () => {
       alive = false;
     };
-  }, []);
+  }, [attempt]);
 
   async function handleCreate() {
     setCreating(true);
@@ -80,15 +85,17 @@ export function StaffSection() {
     setSuccessMsg("");
     try {
       await createStaff({ email: email.trim(), password, fullName: fullName.trim() });
-      const { staff: s } = await fetchStaff();
-      setStaff(s);
-      setSuccessMsg("Staff account created successfully!");
+      // The account exists now, whatever happens to this second request.
+      const refreshed = await fetchStaff().catch(() => null);
+      if (refreshed) setStaff(refreshed.staff);
+      else setFailed(true);
+      setSuccessMsg("Done. They can sign in now.");
       setEmail("");
       setPassword("");
       setFullName("");
       setShowCreate(false);
     } catch (e) {
-      setCreateError(e instanceof ApiError ? e.message : "Failed to create staff account.");
+      setCreateError(e instanceof ApiError ? e.message : "We couldn’t create the account. Try again.");
     } finally {
       setCreating(false);
     }
@@ -100,11 +107,11 @@ export function StaffSection() {
     setSuccessMsg("");
     try {
       await resetStaffPassword(newPassword);
-      setSuccessMsg("Password updated successfully!");
+      setSuccessMsg("Their password is changed.");
       setNewPassword("");
       setShowReset(false);
     } catch (e) {
-      setResetError(e instanceof ApiError ? e.message : "Failed to reset password.");
+      setResetError(e instanceof ApiError ? e.message : "We couldn’t change the password. Try again.");
     } finally {
       setResetting(false);
     }
@@ -112,12 +119,12 @@ export function StaffSection() {
 
   function confirmDelete() {
     Alert.alert(
-      "Remove staff account",
-      "Delete this staff account? This action cannot be undone.",
+      "Remove this person?",
+      "They won’t be able to sign in any more. You can’t undo this.",
       [
-        { text: "Cancel", style: "cancel" },
+        { text: "Keep them", style: "cancel" },
         {
-          text: "Delete",
+          text: "Remove",
           style: "destructive",
           onPress: async () => {
             setDeleting(true);
@@ -127,8 +134,8 @@ export function StaffSection() {
               setShowReset(false);
             } catch (e) {
               Alert.alert(
-                "Delete failed",
-                e instanceof ApiError ? e.message : "Could not delete the staff account."
+                "We couldn’t remove them",
+                e instanceof ApiError ? e.message : "Check your connection and try again."
               );
             } finally {
               setDeleting(false);
@@ -141,7 +148,7 @@ export function StaffSection() {
 
   if (loading) {
     return (
-      <Section title="Frontline staff" icon={STAFF_SECTION_ICON}>
+      <Section title="Staff" icon={STAFF_SECTION_ICON}>
         <View style={{ paddingVertical: 16, alignItems: "center" }}>
           <ActivityIndicator color={theme.colors.leaf[700]} />
         </View>
@@ -151,9 +158,9 @@ export function StaffSection() {
 
   return (
     <Section
-      title="Frontline staff"
+      title="Staff"
       icon={STAFF_SECTION_ICON}
-      subtitle="Create a staff account for your operations team. They'll get a simplified app with just Orders and Menu."
+      subtitle="A sign-in for your kitchen. They only see Orders and Menu."
     >
       {successMsg ? (
         <View style={styles.successBox}>
@@ -187,7 +194,7 @@ export function StaffSection() {
                   value={newPassword}
                   onChangeText={setNewPassword}
                   secureTextEntry
-                  placeholder="Minimum 8 characters"
+                  placeholder="At least 8 characters"
                   autoCapitalize="none"
                 />
               </Field>
@@ -223,6 +230,17 @@ export function StaffSection() {
             </View>
           )}
         </View>
+      ) : failed ? (
+        <View style={{ gap: 10 }}>
+          <Text style={styles.staffEmail}>We couldn’t check your staff account just now.</Text>
+          <SecondaryButton
+            label="Try again"
+            onPress={() => {
+              setLoading(true);
+              setAttempt((n) => n + 1);
+            }}
+          />
+        </View>
       ) : showCreate ? (
         <View style={{ gap: 12 }}>
           <Field label="Full name">
@@ -246,7 +264,7 @@ export function StaffSection() {
               value={password}
               onChangeText={setPassword}
               secureTextEntry
-              placeholder="Minimum 8 characters"
+              placeholder="At least 8 characters"
               autoCapitalize="none"
             />
           </Field>
@@ -274,8 +292,8 @@ export function StaffSection() {
           </View>
         </View>
       ) : (
-        <Pressable onPress={() => setShowCreate(true)} style={styles.addBtn}>
-          <Text style={styles.addBtnText}>＋ Add staff member</Text>
+        <Pressable accessibilityRole="button" onPress={() => setShowCreate(true)} style={styles.addBtn}>
+          <Text style={styles.addBtnText}>Add a staff sign-in</Text>
         </Pressable>
       )}
     </Section>
@@ -284,6 +302,7 @@ export function StaffSection() {
 
 function initials(name: string): string {
   return name
+    .trim()
     .split(/\s+/)
     .map((n) => n[0])
     .join("")
@@ -300,7 +319,7 @@ const stylesFor = (theme: AppTheme) => ({
     paddingHorizontal: 14,
     paddingVertical: 10,
   },
-  successText: { fontSize: 13, color: theme.colors.success[600], fontWeight: "600" as const },
+  successText: { fontSize: 13, color: theme.colors.success[700], fontWeight: "600" as const },
   staffCard: {
     flexDirection: "row" as const,
     alignItems: "center" as const,
@@ -327,7 +346,7 @@ const stylesFor = (theme: AppTheme) => ({
     paddingHorizontal: 8,
     paddingVertical: 2,
   },
-  activeBadgeText: { fontSize: 10, fontWeight: "700" as const, color: theme.colors.success[600] },
+  activeBadgeText: { fontSize: 10, fontWeight: "700" as const, color: theme.colors.success[700] },
   addBtn: {
     paddingVertical: 12,
     alignItems: "center" as const,

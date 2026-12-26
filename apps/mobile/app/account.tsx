@@ -46,10 +46,8 @@ export default function AccountScreen() {
 
   const isOwner = profile.role === "merchant_owner";
 
-  async function handleSignOut() {
-    await signOut();
-    router.replace("/login");
-  }
+  // With no profile this screen redirects to /login by itself.
+  const handleSignOut = () => signOut();
 
   async function submitDeletion() {
     setDeleting(true);
@@ -163,7 +161,7 @@ function RowItem({ row, first }: { row: Row; first: boolean }) {
   const theme = useTheme();
   const styles = stylesFor(theme);
   const Icon = row.icon;
-  const tint = row.destructive ? theme.colors.pepper[500] : theme.colors.brand;
+  const tint = row.destructive ? theme.colors.pepper[700] : theme.colors.leaf[700];
   return (
     <Pressable
       onPress={row.onPress}
@@ -190,7 +188,7 @@ function RowItem({ row, first }: { row: Row; first: boolean }) {
         <Text
           style={[
             styles.rowLabel,
-            row.destructive && { color: theme.colors.pepper[500] },
+            row.destructive && { color: theme.colors.pepper[700] },
           ]}
         >
           {row.label}

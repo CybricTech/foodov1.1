@@ -10,7 +10,7 @@
     "web": "expo start --web",
     "build": "echo \"mobile builds run via EAS (eas build) — see README\" && exit 0",
     "type-check": "tsc --noEmit",
-    "lint": "expo lint",
+    "lint": "eslint src app --ext .ts,.tsx",
     "bundle:android": "expo export --platform android --output-dir dist",
     "clean": "rm -rf dist .expo node_modules/.cache"
   },
@@ -35,6 +35,7 @@
     "expo-font": "~14.0.8",
     "expo-image-manipulator": "~14.0.8",
     "expo-image-picker": "~17.0.11",
+    "expo-keep-awake": "~15.0.8",
     "expo-linear-gradient": "~15.0.8",
     "expo-linking": "~8.0.8",
     "expo-notifications": "~0.32.17",
