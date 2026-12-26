@@ -13,3 +13,5 @@ export * from "./delivery-address";
 export * from "./payment-links";
 export * from "./rider-contact";
 export * from "./wrapped";
+export * from "./analytics";
+export * from "./customer-insights";

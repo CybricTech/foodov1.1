@@ -53,6 +53,8 @@ interface MarketingClientProps {
   standing: LoyaltyStanding | null;
   menuItems: LoyaltyMenuItem[];
   now: number;
+  /** Open the new-offer sheet straight away (from a suggestion in Analytics). */
+  startNew?: boolean;
 }
 
 const naira = (kobo: number) => formatKobo(Math.round(kobo / 100) * 100);
@@ -86,12 +88,13 @@ export function MarketingClient({
   standing,
   menuItems,
   now,
+  startNew = false,
 }: MarketingClientProps) {
   const supabase = useMemo(() => createBrowserClient(), []);
   const [discounts, setDiscounts] = useState<Discount[]>(initialDiscounts);
   const [tab, setTab] = useState<"offers" | "stamps">("offers");
   const [openId, setOpenId] = useState<string | null>(null);
-  const [form, setForm] = useState<FormIntent | null>(null);
+  const [form, setForm] = useState<FormIntent | null>(startNew ? { kind: "new" } : null);
   const [showEnded, setShowEnded] = useState(false);
   const [busy, setBusy] = useState(false);
 

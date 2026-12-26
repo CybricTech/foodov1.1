@@ -1,1244 +1,872 @@
 "use client";
 
-import { useState, useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
 import {
-  AreaChart,
-  Area,
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-  PieChart,
-  Pie,
-  Cell,
-  Legend,
-} from "recharts";
-import {
-  CalendarDays,
-  ChevronDown,
-  TrendingUp,
-  Minus,
-  ShoppingBag,
-  Users,
-  CreditCard,
-  Bike,
-  Store,
-  Package,
-  ArrowUpRight,
   ArrowDownRight,
+  ArrowUpRight,
+  ChevronDown,
+  ChevronRight,
+  Download,
+  Loader2,
+  MessageCircle,
+  Pencil,
+  Target,
 } from "lucide-react";
-import { createBrowserClient } from "@/lib/supabase/client";
-import { formatKobo } from "@foodo/utils";
 import { cn } from "@foodo/ui";
+import {
+  PERIOD_LABELS,
+  hourLabel,
+  lagosDateKey,
+  percentChange,
+  type PeriodKey,
+  type SalesPoint,
+  type SalesTotals,
+} from "@foodo/utils";
+import { createBrowserClient } from "@/lib/supabase/client";
+import { sinceLabel } from "@/lib/customers/customer-insights";
+import {
+  analyticsCsv,
+  goalProgress,
+  naira,
+  unfinishedMessage,
+  type AnalyticsData,
+  type Busy,
+  type UnfinishedCheckout,
+} from "@foodo/utils/src/insights";
 
-// ---------------------------------------------------------------------------
-// Types
-// ---------------------------------------------------------------------------
+const plural = (n: number, one: string, many = `${one}s`) => `${n.toLocaleString("en-NG")} ${n === 1 ? one : many}`;
 
-type TimeFilter =
-  | "today"
-  | "yesterday"
-  | "last_7days"
-  | "last_30days"
-  | "this_month"
-  | "last_month"
-  | "custom";
+type Goal = { monthlyKobo: number | null; soldKobo: number };
 
-interface AnalyticsOrder {
-  id: string;
-  total_kobo: number;
-  status: string;
-  fulfillment_type: string;
-  payment_status: string;
-  created_at: string;
-  subtotal_kobo: number;
-  delivery_fee_kobo: number;
-  service_fee_kobo: number;
-}
-
-/**
- * Merchant-facing revenue for one order: everything the customer paid except
- * the (Foodo-owned) customer service fee. Mirrors the canonical settlement
- * `gross` (subtotal + VAT + delivery, post-discount) so the merchant dashboard
- * and admin settlements agree. The service fee never reaches the merchant.
- */
-function orderRevenue(o: AnalyticsOrder): number {
-  return (o.total_kobo ?? 0) - (o.service_fee_kobo ?? 0);
-}
-
-interface AnalyticsOrderItem {
-  item_name: string;
-  quantity: number;
-  line_total_kobo: number;
-}
-
-interface AnalyticsCustomer {
-  id: string;
-  first_order_at: string | null;
-}
-
-interface DailyData {
-  date: string;
-  displayDate: string;
-  revenue: number;
-  orders: number;
-}
-
-interface HourlyData {
-  hour: number;
-  label: string;
-  orders: number;
-}
-
-interface StatusData {
-  name: string;
-  value: number;
-  color: string;
-}
-
-interface PeriodMetrics {
-  revenue: number;
-  orders: number;
-  aov: number;
-  newCustomers: number;
-}
-
-// ---------------------------------------------------------------------------
-// Constants
-// ---------------------------------------------------------------------------
-
-const FILTER_LABELS: Record<TimeFilter, string> = {
-  today: "Today",
-  yesterday: "Yesterday",
-  last_7days: "Last 7 days",
-  last_30days: "Last 30 days",
-  this_month: "This month",
-  last_month: "Last month",
-  custom: "Custom range",
-};
-
-// Token variables, not hex: the charts follow light / dark with the page.
-const STATUS_COLORS: Record<string, string> = {
-  pending: "rgb(var(--c-saffron-500))",
-  confirmed: "rgb(var(--c-leaf-300))",
-  preparing: "rgb(var(--c-leaf-400))",
-  ready_for_pickup: "rgb(var(--c-leaf-500))",
-  assigned_to_rider: "rgb(var(--c-info-400))",
-  in_transit: "rgb(var(--c-info-500))",
-  delivered: "rgb(var(--c-leaf-700))",
-  cancelled: "rgb(var(--c-pepper-500))",
-};
-
-const STATUS_LABELS: Record<string, string> = {
-  pending: "Pending",
-  confirmed: "Confirmed",
-  preparing: "Preparing",
-  ready_for_pickup: "Ready",
-  assigned_to_rider: "Assigned",
-  in_transit: "In Transit",
-  delivered: "Delivered",
-  cancelled: "Cancelled",
-};
-
-const FULFILLMENT_COLORS: Record<string, string> = {
-  delivery: "rgb(var(--c-leaf-500))",
-  pickup: "rgb(var(--c-saffron-500))",
-};
-
-// ---------------------------------------------------------------------------
-// Helpers
-// ---------------------------------------------------------------------------
-
-function getRange(filter: TimeFilter, customFrom?: Date, customTo?: Date) {
-  const now = new Date();
-  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-
-  switch (filter) {
-    case "today":
-      return {
-        from: today,
-        to: new Date(today.getTime() + 24 * 60 * 60 * 1000),
-      };
-    case "yesterday": {
-      const yest = new Date(today.getTime() - 24 * 60 * 60 * 1000);
-      return { from: yest, to: today };
-    }
-    case "last_7days":
-      return {
-        from: new Date(today.getTime() - 7 * 24 * 60 * 60 * 1000),
-        to: new Date(today.getTime() + 24 * 60 * 60 * 1000),
-      };
-    case "last_30days":
-      return {
-        from: new Date(today.getTime() - 30 * 24 * 60 * 60 * 1000),
-        to: new Date(today.getTime() + 24 * 60 * 60 * 1000),
-      };
-    case "this_month":
-      return {
-        from: new Date(now.getFullYear(), now.getMonth(), 1),
-        to: new Date(now.getFullYear(), now.getMonth() + 1, 1),
-      };
-    case "last_month": {
-      const firstOfThisMonth = new Date(now.getFullYear(), now.getMonth(), 1);
-      return {
-        from: new Date(now.getFullYear(), now.getMonth() - 1, 1),
-        to: firstOfThisMonth,
-      };
-    }
-    case "custom":
-      return {
-        from: customFrom ?? today,
-        to: customTo
-          ? new Date(customTo.getTime() + 24 * 60 * 60 * 1000)
-          : new Date(today.getTime() + 24 * 60 * 60 * 1000),
-      };
-  }
-}
-
-function getPreviousPeriodRange(from: Date, to: Date) {
-  const duration = to.getTime() - from.getTime();
-  return {
-    from: new Date(from.getTime() - duration),
-    to: from,
-  };
-}
-
-function formatChartCurrency(kobo: number): string {
-  const ngn = kobo / 100;
-  if (ngn >= 1_000_000) return `₦${(ngn / 1_000_000).toFixed(1)}M`;
-  if (ngn >= 1_000) return `₦${(ngn / 1_000).toFixed(0)}K`;
-  return `₦${ngn.toFixed(0)}`;
-}
-
-function formatDateLabel(dateStr: string, filter: TimeFilter): string {
-  const d = new Date(dateStr);
-  if (filter === "today" || filter === "yesterday") {
-    return d.toLocaleTimeString("en-NG", { hour: "2-digit", minute: "2-digit" });
-  }
-  if (filter === "last_7days") {
-    return d.toLocaleDateString("en-NG", { weekday: "short" });
-  }
-  return d.toLocaleDateString("en-NG", { day: "numeric", month: "short" });
-}
-
-function buildDailyData(
-  orders: AnalyticsOrder[],
-  rangeFrom: Date,
-  rangeTo: Date,
-  filter: TimeFilter
-): DailyData[] {
-  const days: Record<string, DailyData> = {};
-
-  for (
-    let d = new Date(rangeFrom);
-    d < rangeTo;
-    d.setDate(d.getDate() + 1)
-  ) {
-    const key = d.toISOString().split("T")[0];
-    days[key] = {
-      date: key,
-      displayDate: formatDateLabel(key, filter),
-      revenue: 0,
-      orders: 0,
-    };
-  }
-
-  orders.forEach((o) => {
-    const key = o.created_at.split("T")[0];
-    if (days[key]) {
-      days[key].revenue += orderRevenue(o);
-      days[key].orders += 1;
-    }
-  });
-
-  return Object.values(days).sort((a, b) => a.date.localeCompare(b.date));
-}
-
-function buildHourlyData(orders: AnalyticsOrder[]): HourlyData[] {
-  const hours = Array.from({ length: 24 }, (_, i) => ({
-    hour: i,
-    label: `${i.toString().padStart(2, "0")}:00`,
-    orders: 0,
-  }));
-  orders.forEach((o) => {
-    const h = new Date(o.created_at).getHours();
-    hours[h].orders += 1;
-  });
-  return hours;
-}
-
-function buildStatusData(orders: AnalyticsOrder[]): StatusData[] {
-  const counts: Record<string, number> = {};
-  orders.forEach((o) => {
-    counts[o.status] = (counts[o.status] ?? 0) + 1;
-  });
-  return Object.entries(counts)
-    .map(([status, value]) => ({
-      name: STATUS_LABELS[status] ?? status,
-      value,
-      color: STATUS_COLORS[status] ?? "rgb(var(--c-ink-400))",
-    }))
-    .sort((a, b) => b.value - a.value);
-}
-
-function computeMetrics(
-  orders: AnalyticsOrder[],
-  customers: AnalyticsCustomer[]
-): PeriodMetrics {
-  const validOrders = orders.filter((o) => o.status !== "cancelled");
-  const revenue = validOrders.reduce((sum, o) => sum + orderRevenue(o), 0);
-  const orderCount = validOrders.length;
-  const aov = orderCount > 0 ? Math.round(revenue / orderCount) : 0;
-  const newCustomers = customers.length;
-  return { revenue, orders: orderCount, aov, newCustomers };
-}
-
-function computeComparison(current: number, previous: number): number {
-  if (previous === 0) return current > 0 ? 100 : 0;
-  return Math.round(((current - previous) / previous) * 100);
-}
-
-// ---------------------------------------------------------------------------
-// Sub-components
-// ---------------------------------------------------------------------------
-
-function KPICard({
-  label,
-  value,
-  icon,
-  accentClass,
-  iconBgClass,
-  change,
-  isPositiveGood = true,
+export function AnalyticsClient({
+  restaurantId,
+  restaurantName,
+  storeUrl,
+  data,
+  unfinished,
+  goal,
+  now,
 }: {
-  label: string;
-  value: string;
-  icon: React.ReactNode;
-  accentClass: string;
-  iconBgClass: string;
-  change: number;
-  isPositiveGood?: boolean;
+  restaurantId: string;
+  restaurantName: string;
+  storeUrl: string;
+  data: AnalyticsData;
+  unfinished: UnfinishedCheckout[];
+  goal: Goal | null;
+  now: number;
 }) {
-  const isPositive = change > 0;
-  const isNeutral = change === 0;
-  const isGood = isPositiveGood ? isPositive : !isPositive;
+  const [pending, startTransition] = useTransition();
+  const router = useRouter();
+  const pathname = usePathname();
 
-  return (
-    <div className="bg-surface rounded-2xl border border-ink-100 p-3.5 flex flex-col gap-2.5">
-      <div
-        className={cn(
-          "w-8 h-8 rounded-xl flex items-center justify-center flex-shrink-0",
-          iconBgClass
-        )}
-      >
-        {icon}
-      </div>
-      <div>
-        <p className="text-[11px] text-ink-400 font-medium leading-none">
-          {label}
-        </p>
-        <p
-          className={cn(
-            "text-xl font-extrabold mt-1 leading-tight tracking-tight truncate",
-            accentClass
-          )}
-        >
-          {value}
-        </p>
-        <div className="flex items-center gap-1 mt-1.5">
-          {isNeutral ? (
-            <Minus size={12} className="text-ink-400" />
-          ) : isPositive ? (
-            <ArrowUpRight
-              size={12}
-              className={isGood ? "text-success-500" : "text-pepper-500"}
-            />
-          ) : (
-            <ArrowDownRight
-              size={12}
-              className={isGood ? "text-success-500" : "text-pepper-500"}
-            />
-          )}
-          <span
-            className={cn(
-              "text-[11px] font-semibold",
-              isNeutral
-                ? "text-ink-400"
-                : isGood
-                  ? "text-success-500"
-                  : "text-pepper-500"
-            )}
-          >
-            {isNeutral ? "No change" : `${Math.abs(change)}%`}
-          </span>
-          <span className="text-[10px] text-ink-400">vs last period</span>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function ChartCard({
-  title,
-  subtitle,
-  children,
-  className,
-}: {
-  title: string;
-  subtitle?: string;
-  children: React.ReactNode;
-  className?: string;
-}) {
-  return (
-    <div
-      className={cn(
-        "bg-surface rounded-2xl border border-ink-100 overflow-hidden",
-        className
-      )}
-    >
-      <div className="px-4 py-3 border-b border-ink-100">
-        <h3 className="font-semibold text-ink-900 text-sm">{title}</h3>
-        {subtitle && (
-          <p className="text-xs text-ink-400 mt-0.5">{subtitle}</p>
-        )}
-      </div>
-      <div className="p-4">{children}</div>
-    </div>
-  );
-}
-
-function CustomTooltip({
-  active,
-  payload,
-  label,
-  valuePrefix = "",
-}: {
-  active?: boolean;
-  payload?: Array<{ value: number; color: string; name: string }>;
-  label?: string;
-  valuePrefix?: string;
-}) {
-  if (!active || !payload?.length) return null;
-  return (
-    <div className="bg-surface border border-ink-200 rounded-xl shadow-xl px-3 py-2">
-      <p className="text-xs font-semibold text-ink-700 mb-1">{label}</p>
-      {payload.map((entry, i) => (
-        <div key={i} className="flex items-center gap-2 text-xs">
-          <span
-            className="w-2 h-2 rounded-full flex-shrink-0"
-            style={{ backgroundColor: entry.color }}
-          />
-          <span className="text-ink-500">{entry.name}:</span>
-          <span className="font-semibold text-ink-900">
-            {valuePrefix === "currency"
-              ? formatKobo(entry.value)
-              : entry.value.toLocaleString()}
-          </span>
-        </div>
-      ))}
-    </div>
-  );
-}
-
-function EmptyChartState({ message }: { message: string }) {
-  return (
-    <div className="flex flex-col items-center justify-center py-12 text-center gap-2">
-      <BarChart2Fallback />
-      <p className="text-sm text-ink-400">{message}</p>
-    </div>
-  );
-}
-
-function BarChart2Fallback() {
-  return (
-    <div className="w-10 h-10 rounded-xl bg-ink-100 flex items-center justify-center">
-      <svg
-        width="20"
-        height="20"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="rgb(var(--c-ink-400))"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <line x1="18" y1="20" x2="18" y2="10" />
-        <line x1="12" y1="20" x2="12" y2="4" />
-        <line x1="6" y1="20" x2="6" y2="14" />
-      </svg>
-    </div>
-  );
-}
-
-function SkeletonCard() {
-  return (
-    <div className="bg-surface rounded-2xl border border-ink-100 p-3.5 animate-pulse">
-      <div className="w-8 h-8 rounded-xl bg-ink-100 mb-2.5" />
-      <div className="h-3 bg-ink-100 rounded w-16 mb-1.5" />
-      <div className="h-6 bg-ink-100 rounded w-24" />
-    </div>
-  );
-}
-
-// ---------------------------------------------------------------------------
-// Main component
-// ---------------------------------------------------------------------------
-
-export function AnalyticsClient({ restaurantId }: { restaurantId: string }) {
-  const supabase = createBrowserClient();
-
-  const [timeFilter, setTimeFilter] = useState<TimeFilter>("last_30days");
-  const [customFrom, setCustomFrom] = useState<Date | undefined>();
-  const [customTo, setCustomTo] = useState<Date | undefined>();
-  const [dropdownOpen, setDropdownOpen] = useState(false);
-  const dropdownRef = useRef<HTMLDivElement>(null);
-
-  const [loading, setLoading] = useState(true);
-  const [orders, setOrders] = useState<AnalyticsOrder[]>([]);
-  const [orderItems, setOrderItems] = useState<AnalyticsOrderItem[]>([]);
-  const [customers, setCustomers] = useState<AnalyticsCustomer[]>([]);
-  const [prevOrders, setPrevOrders] = useState<AnalyticsOrder[]>([]);
-
-  // Close dropdown on outside click
-  useEffect(() => {
-    function handleClick(e: MouseEvent) {
-      if (
-        dropdownRef.current &&
-        !dropdownRef.current.contains(e.target as Node)
-      ) {
-        setDropdownOpen(false);
-      }
-    }
-    document.addEventListener("mousedown", handleClick);
-    return () => document.removeEventListener("mousedown", handleClick);
-  }, []);
-
-  // Fetch data when filter changes
-  useEffect(() => {
-    async function fetchData() {
-      setLoading(true);
-      const { from, to } = getRange(timeFilter, customFrom, customTo);
-      const { from: prevFrom, to: prevTo } = getPreviousPeriodRange(from, to);
-
-      const [
-        { data: currentOrders },
-        { data: currentCustomers },
-        { data: previousOrders },
-      ] = await Promise.all([
-        supabase
-          .from("orders")
-          .select(
-            "id, total_kobo, status, fulfillment_type, payment_status, created_at, subtotal_kobo, delivery_fee_kobo, service_fee_kobo"
-          )
-          .eq("restaurant_id", restaurantId)
-          .gte("created_at", from.toISOString())
-          .lt("created_at", to.toISOString())
-          .order("created_at", { ascending: true }),
-
-        supabase
-          .from("customers")
-          .select("id, first_order_at")
-          .eq("restaurant_id", restaurantId)
-          .gte("first_order_at", from.toISOString())
-          .lt("first_order_at", to.toISOString()),
-
-        supabase
-          .from("orders")
-          .select("total_kobo, status, created_at, service_fee_kobo")
-          .eq("restaurant_id", restaurantId)
-          .gte("created_at", prevFrom.toISOString())
-          .lt("created_at", prevTo.toISOString()),
-      ]);
-
-      const orderIds = (currentOrders ?? []).map((o) => o.id);
-
-      const { data: currentItems } =
-        orderIds.length > 0
-          ? await supabase
-              .from("order_items")
-              .select("item_name, quantity, line_total_kobo")
-              .eq("restaurant_id", restaurantId)
-              .in("order_id", orderIds)
-          : { data: [] };
-
-      setOrders((currentOrders as AnalyticsOrder[]) ?? []);
-      setOrderItems((currentItems as AnalyticsOrderItem[]) ?? []);
-      setCustomers((currentCustomers as AnalyticsCustomer[]) ?? []);
-      setPrevOrders((previousOrders as AnalyticsOrder[]) ?? []);
-      setLoading(false);
-    }
-
-    fetchData();
-  }, [supabase, restaurantId, timeFilter, customFrom, customTo]);
-
-  // Computed metrics
-  const currentMetrics = useMemo(
-    () => computeMetrics(orders, customers),
-    [orders, customers]
-  );
-  const prevMetrics = useMemo(
-    () => computeMetrics(prevOrders, []),
-    [prevOrders]
-  );
-
-  const revenueChange = computeComparison(
-    currentMetrics.revenue,
-    prevMetrics.revenue
-  );
-  const ordersChange = computeComparison(
-    currentMetrics.orders,
-    prevMetrics.orders
-  );
-  const aovChange = computeComparison(currentMetrics.aov, prevMetrics.aov);
-  const customersChange = computeComparison(
-    currentMetrics.newCustomers,
-    prevMetrics.newCustomers
-  );
-
-  // Chart data
-  const { from, to } = useMemo(
-    () => getRange(timeFilter, customFrom, customTo),
-    [timeFilter, customFrom, customTo]
-  );
-
-  const dailyData = useMemo(
-    () =>
-      buildDailyData(
-        orders.filter((o) => o.status !== "cancelled"),
-        from,
-        to,
-        timeFilter
-      ),
-    [orders, from, to, timeFilter]
-  );
-
-  const hourlyData = useMemo(() => buildHourlyData(orders), [orders]);
-
-  const statusData = useMemo(() => buildStatusData(orders), [orders]);
-
-  // Top items
-  const topItems = useMemo(() => {
-    const map = new Map<string, { quantity: number; revenue: number }>();
-    orderItems.forEach((item) => {
-      const existing = map.get(item.item_name);
-      if (existing) {
-        existing.quantity += item.quantity;
-        existing.revenue += item.line_total_kobo ?? 0;
-      } else {
-        map.set(item.item_name, {
-          quantity: item.quantity,
-          revenue: item.line_total_kobo ?? 0,
-        });
-      }
-    });
-    return [...map.entries()]
-      .map(([name, data]) => ({ name, ...data }))
-      .sort((a, b) => b.quantity - a.quantity)
-      .slice(0, 10);
-  }, [orderItems]);
-
-  const maxTopItemQty = topItems[0]?.quantity ?? 0;
-
-  // Fulfillment breakdown
-  const fulfillmentData = useMemo(() => {
-    const delivery = orders.filter((o) => o.fulfillment_type === "delivery").length;
-    const pickup = orders.filter((o) => o.fulfillment_type === "pickup").length;
-    const total = delivery + pickup;
-    return [
-      {
-        label: "Delivery",
-        count: delivery,
-        percentage: total > 0 ? (delivery / total) * 100 : 0,
-        color: FULFILLMENT_COLORS.delivery,
-        icon: <Bike size={14} className="text-leaf-600" />,
-      },
-      {
-        label: "Pickup",
-        count: pickup,
-        percentage: total > 0 ? (pickup / total) * 100 : 0,
-        color: FULFILLMENT_COLORS.pickup,
-        icon: <Store size={14} className="text-success-600" />,
-      },
-    ];
-  }, [orders]);
-
-  // Payment breakdown
-  const paymentData = useMemo(() => {
-    const paid = orders.filter((o) => o.payment_status === "paid").length;
-    const pending = orders.filter((o) => o.payment_status === "pending").length;
-    const failed = orders.filter((o) => o.payment_status === "failed").length;
-    return { paid, pending, failed };
-  }, [orders]);
-
-  function selectFilter(f: TimeFilter) {
-    setTimeFilter(f);
-    if (f !== "custom") setDropdownOpen(false);
+  function choose(key: PeriodKey, dates?: { from: string; to: string }) {
+    const q = new URLSearchParams({ period: key, ...dates });
+    startTransition(() => router.push(`${pathname}?${q}`, { scroll: false }));
   }
 
-  const hasData = orders.length > 0;
+  function download() {
+    const url = URL.createObjectURL(new Blob([analyticsCsv(data)], { type: "text/csv;charset=utf-8" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `foodo-sales-${lagosDateKey(data.period.from)}-to-${lagosDateKey(data.period.to - 1)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  const empty = data.totals.orders === 0;
 
   return (
-    <div className="pb-24 md:pb-10 min-h-screen bg-canvas">
-      {/* Header */}
-      <div className="bg-surface border-b border-ink-100 px-4 pt-5 pb-4">
-        <h1 className="text-xl font-extrabold text-ink-900 leading-tight">
-          Analytics
-        </h1>
-        <p className="text-sm text-ink-400 mt-0.5">
-          Insights to help you grow your business
-        </p>
-
-        {/* Time filter */}
-        <div className="relative mt-3" ref={dropdownRef}>
-          <button
-            onClick={() => setDropdownOpen((o) => !o)}
-            className={cn(
-              "flex items-center gap-1.5 text-sm font-semibold px-3 py-2 rounded-xl transition-all duration-150 cursor-pointer min-h-[36px]",
-              dropdownOpen
-                ? "bg-brand text-white shadow-sm"
-                : "bg-leaf-50 text-leaf-600 hover:bg-leaf-100"
-            )}
-          >
-            <CalendarDays size={13} strokeWidth={2.5} />
-            {FILTER_LABELS[timeFilter]}
-            <ChevronDown
-              size={12}
-              strokeWidth={2.5}
-              className={cn(
-                "transition-transform duration-150",
-                dropdownOpen && "rotate-180"
-              )}
-            />
-          </button>
-
-          {dropdownOpen && (
-            <div className="absolute left-0 top-full mt-1.5 z-50 bg-surface border border-ink-100 rounded-2xl shadow-xl py-1.5 min-w-[200px]">
-              {(Object.keys(FILTER_LABELS) as TimeFilter[]).map((f) => (
-                <button
-                  key={f}
-                  onClick={() => selectFilter(f)}
-                  className={cn(
-                    "w-full text-left px-4 py-2.5 text-sm transition-colors duration-100 cursor-pointer min-h-[44px] flex items-center",
-                    timeFilter === f
-                      ? "text-leaf-600 font-semibold bg-leaf-50"
-                      : "text-ink-700 hover:bg-ink-50"
-                  )}
-                >
-                  {FILTER_LABELS[f]}
-                </button>
-              ))}
-
-              {timeFilter === "custom" && (
-                <div className="px-4 py-3 border-t border-ink-50 space-y-2.5">
-                  <div>
-                    <label className="block text-[10px] font-bold text-ink-400 uppercase tracking-wide mb-1">
-                      From
-                    </label>
-                    <input
-                      type="date"
-                      className="w-full px-3 py-2 text-xs border border-ink-200 rounded-xl focus:outline-none focus:border-leaf-500 focus:ring-2 focus:ring-leaf-100 transition-colors"
-                      onChange={(e) =>
-                        setCustomFrom(
-                          e.target.value ? new Date(e.target.value) : undefined
-                        )
-                      }
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-[10px] font-bold text-ink-400 uppercase tracking-wide mb-1">
-                      To
-                    </label>
-                    <input
-                      type="date"
-                      className="w-full px-3 py-2 text-xs border border-ink-200 rounded-xl focus:outline-none focus:border-leaf-500 focus:ring-2 focus:ring-leaf-100 transition-colors"
-                      onChange={(e) =>
-                        setCustomTo(
-                          e.target.value ? new Date(e.target.value) : undefined
-                        )
-                      }
-                    />
-                  </div>
-                  <button
-                    onClick={() => setDropdownOpen(false)}
-                    className="w-full text-xs font-bold bg-brand text-white py-2 rounded-xl hover:bg-brand-hover transition-colors cursor-pointer"
-                  >
-                    Apply
-                  </button>
-                </div>
-              )}
-            </div>
+    <div className="min-h-screen bg-canvas pb-28 md:pb-12">
+      <div className="mx-auto max-w-5xl px-4 md:px-8">
+        <header className="flex items-center justify-between gap-3 pt-5 pb-4 md:pt-8">
+          <h1 className="font-display text-[28px] font-extrabold leading-[34px] tracking-[-0.02em] text-ink-900 md:text-[34px] md:leading-10">
+            Analytics
+          </h1>
+          {!empty && (
+            <button
+              onClick={download}
+              aria-label="Download as a spreadsheet"
+              title="Download as a spreadsheet"
+              className="flex size-10 flex-shrink-0 items-center justify-center rounded-full text-ink-700 ring-1 ring-inset ring-ink-200 transition-colors hover:bg-ink-50"
+            >
+              <Download size={18} />
+            </button>
           )}
-        </div>
-      </div>
+        </header>
 
-      <div className="px-4 pt-4 space-y-4">
-        {/* KPI Cards */}
-        {loading ? (
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-            <SkeletonCard />
-            <SkeletonCard />
-            <SkeletonCard />
-            <SkeletonCard />
-          </div>
-        ) : (
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-            <KPICard
-              label="Revenue"
-              value={formatKobo(currentMetrics.revenue)}
-              icon={
-                <TrendingUp
-                  size={16}
-                  className="text-leaf-600"
-                  strokeWidth={2.5}
-                />
-              }
-              accentClass="text-ink-900"
-              iconBgClass="bg-leaf-100"
-              change={revenueChange}
-            />
-            <KPICard
-              label="Orders"
-              value={currentMetrics.orders.toLocaleString()}
-              icon={
-                <ShoppingBag
-                  size={16}
-                  className="text-success-600"
-                  strokeWidth={2.5}
-                />
-              }
-              accentClass="text-ink-900"
-              iconBgClass="bg-success-100"
-              change={ordersChange}
-            />
-            <KPICard
-              label="Avg Order"
-              value={formatKobo(currentMetrics.aov)}
-              icon={
-                <CreditCard
-                  size={16}
-                  className="text-saffron-600"
-                  strokeWidth={2.5}
-                />
-              }
-              accentClass="text-ink-900"
-              iconBgClass="bg-saffron-100"
-              change={aovChange}
-            />
-            <KPICard
-              label="New Customers"
-              value={currentMetrics.newCustomers.toLocaleString()}
-              icon={
-                <Users
-                  size={16}
-                  className="text-info-600"
-                  strokeWidth={2.5}
-                />
-              }
-              accentClass="text-ink-900"
-              iconBgClass="bg-info-100"
-              change={customersChange}
-            />
-          </div>
-        )}
+        <PeriodPicker data={data} now={now} pending={pending} onChoose={choose} />
 
-        {/* Revenue Trend */}
-        <ChartCard
-          title="Revenue Trend"
-          subtitle={
-            hasData
-              ? `${dailyData.length} day${dailyData.length !== 1 ? "s" : ""} · ${formatKobo(currentMetrics.revenue)} total`
-              : "No data for selected period"
-          }
+        <div
+          className={cn("mt-4 space-y-4 transition-opacity duration-200", pending && "pointer-events-none opacity-50")}
+          aria-busy={pending}
         >
-          {loading ? (
-            <div className="h-64 animate-pulse bg-ink-50 rounded-xl" />
-          ) : !hasData ? (
-            <EmptyChartState message="No orders in this period" />
-          ) : (
-            <div className="h-64">
-              <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={dailyData}>
-                  <defs>
-                    <linearGradient id="revGradient" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="rgb(var(--c-leaf-500))" stopOpacity={0.15} />
-                      <stop offset="95%" stopColor="rgb(var(--c-leaf-500))" stopOpacity={0} />
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke="rgb(var(--c-ink-100))" />
-                  <XAxis
-                    dataKey="displayDate"
-                    tick={{ fontSize: 11, fill: "rgb(var(--c-ink-400))" }}
-                    axisLine={{ stroke: "rgb(var(--c-ink-200))" }}
-                    tickLine={false}
-                  />
-                  <YAxis
-                    tick={{ fontSize: 11, fill: "rgb(var(--c-ink-400))" }}
-                    axisLine={false}
-                    tickLine={false}
-                    tickFormatter={(v: number) => formatChartCurrency(v)}
-                    width={60}
-                  />
-                  <Tooltip
-                    content={
-                      <CustomTooltip valuePrefix="currency" />
-                    }
-                  />
-                  <Area
-                    type="monotone"
-                    dataKey="revenue"
-                    name="Revenue"
-                    stroke="rgb(var(--c-leaf-500))"
-                    strokeWidth={2}
-                    fill="url(#revGradient)"
-                  />
-                </AreaChart>
-              </ResponsiveContainer>
-            </div>
-          )}
-        </ChartCard>
+          <SalesCard data={data} now={now} />
 
-        {/* Orders by Day */}
-        <ChartCard
-          title="Orders by Day"
-          subtitle={
-            hasData
-              ? `${currentMetrics.orders} total orders`
-              : "No data for selected period"
-          }
-        >
-          {loading ? (
-            <div className="h-64 animate-pulse bg-ink-50 rounded-xl" />
-          ) : !hasData ? (
-            <EmptyChartState message="No orders in this period" />
-          ) : (
-            <div className="h-64">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={dailyData}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="rgb(var(--c-ink-100))" />
-                  <XAxis
-                    dataKey="displayDate"
-                    tick={{ fontSize: 11, fill: "rgb(var(--c-ink-400))" }}
-                    axisLine={{ stroke: "rgb(var(--c-ink-200))" }}
-                    tickLine={false}
-                  />
-                  <YAxis
-                    tick={{ fontSize: 11, fill: "rgb(var(--c-ink-400))" }}
-                    axisLine={false}
-                    tickLine={false}
-                    allowDecimals={false}
-                    width={40}
-                  />
-                  <Tooltip
-                    content={
-                      <CustomTooltip />
-                    }
-                  />
-                  <Bar
-                    dataKey="orders"
-                    name="Orders"
-                    fill="rgb(var(--c-leaf-700))"
-                    radius={[4, 4, 0, 0]}
-                  />
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
-          )}
-        </ChartCard>
+          {goal && <GoalCard restaurantId={restaurantId} goal={goal} now={now} />}
 
-        {/* Two-column charts on desktop */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {/* Order Status Breakdown */}
-          <ChartCard
-            title="Order Status"
-            subtitle={
-              hasData
-                ? `${orders.length} orders total`
-                : "No data"
-            }
-          >
-            {loading ? (
-              <div className="h-56 animate-pulse bg-ink-50 rounded-xl" />
-            ) : !hasData ? (
-              <EmptyChartState message="No orders to analyze" />
-            ) : (
-              <div className="h-56">
-                <ResponsiveContainer width="100%" height="100%">
-                  <PieChart>
-                    <Pie
-                      data={statusData}
-                      cx="50%"
-                      cy="50%"
-                      innerRadius={50}
-                      outerRadius={80}
-                      paddingAngle={3}
-                      dataKey="value"
-                      stroke="none"
+          {data.suggestions.length > 0 && (
+            <Card title="Worth doing">
+              <ul className="-mx-5 -mb-5 -mt-2 divide-y divide-ink-100">
+                {data.suggestions.map((s) => (
+                  <li key={s.key}>
+                    <Link
+                      href={s.href}
+                      className="flex min-h-[64px] items-center gap-3 px-5 py-3.5 transition-colors hover:bg-ink-25"
                     >
-                      {statusData.map((entry, index) => (
-                        <Cell key={`cell-${index}`} fill={entry.color} />
-                      ))}
-                    </Pie>
-                    <Tooltip
-                      content={({ active, payload }) => {
-                        if (!active || !payload?.length) return null;
-                        const data = payload[0].payload as StatusData;
-                        return (
-                          <div className="bg-surface border border-ink-200 rounded-xl shadow-xl px-3 py-2">
-                            <div className="flex items-center gap-2">
-                              <span
-                                className="w-2 h-2 rounded-full"
-                                style={{ backgroundColor: data.color }}
-                              />
-                              <span className="text-xs font-semibold text-ink-700">
-                                {data.name}
-                              </span>
-                            </div>
-                            <p className="text-xs text-ink-500 mt-1">
-                              {data.value} orders (
-                              {(
-                                (data.value / orders.length) *
-                                100
-                              ).toFixed(1)}
-                              %)
-                            </p>
-                          </div>
-                        );
-                      }}
-                    />
-                    <Legend
-                      verticalAlign="bottom"
-                      height={36}
-                      iconType="circle"
-                      iconSize={8}
-                      formatter={(value: string) => (
-                        <span className="text-xs text-ink-500">{value}</span>
-                      )}
-                    />
-                  </PieChart>
-                </ResponsiveContainer>
-              </div>
-            )}
-          </ChartCard>
-
-          {/* Peak Hours */}
-          <ChartCard
-            title="Peak Hours"
-            subtitle={
-              hasData
-                ? "Orders by hour of day"
-                : "No data"
-            }
-          >
-            {loading ? (
-              <div className="h-56 animate-pulse bg-ink-50 rounded-xl" />
-            ) : !hasData ? (
-              <EmptyChartState message="No orders to analyze" />
-            ) : (
-              <div className="h-56">
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={hourlyData}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="rgb(var(--c-ink-100))" />
-                    <XAxis
-                      dataKey="label"
-                      tick={{ fontSize: 10, fill: "rgb(var(--c-ink-400))" }}
-                      axisLine={{ stroke: "rgb(var(--c-ink-200))" }}
-                      tickLine={false}
-                      interval={2}
-                    />
-                    <YAxis
-                      tick={{ fontSize: 11, fill: "rgb(var(--c-ink-400))" }}
-                      axisLine={false}
-                      tickLine={false}
-                      allowDecimals={false}
-                      width={30}
-                    />
-                    <Tooltip
-                      content={({ active, payload, label }) => {
-                        if (!active || !payload?.length) return null;
-                        return (
-                          <div className="bg-surface border border-ink-200 rounded-xl shadow-xl px-3 py-2">
-                            <p className="text-xs font-semibold text-ink-700">
-                              {label}
-                            </p>
-                            <p className="text-xs text-ink-500">
-                              {payload[0].value} orders
-                            </p>
-                          </div>
-                        );
-                      }}
-                    />
-                    <Bar
-                      dataKey="orders"
-                      name="Orders"
-                      fill="rgb(var(--c-saffron-500))"
-                      radius={[3, 3, 0, 0]}
-                    />
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
-            )}
-          </ChartCard>
-        </div>
-
-        {/* Fulfillment Breakdown */}
-        <ChartCard title="Fulfillment Type" subtitle="Delivery vs Pickup">
-          {loading ? (
-            <div className="h-24 animate-pulse bg-ink-50 rounded-xl" />
-          ) : !hasData ? (
-            <EmptyChartState message="No orders to analyze" />
-          ) : (
-            <div className="space-y-4 py-2">
-              {fulfillmentData.map((item) => (
-                <div key={item.label} className="space-y-2">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <div
-                        className="w-8 h-8 rounded-xl flex items-center justify-center"
-                        style={{
-                          backgroundColor: `color-mix(in srgb, ${item.color} 8%, transparent)`,
-                        }}
-                      >
-                        {item.icon}
-                      </div>
-                      <div>
-                        <p className="text-sm font-semibold text-ink-900">
-                          {item.label}
-                        </p>
-                        <p className="text-xs text-ink-400">
-                          {item.count} orders
-                        </p>
-                      </div>
-                    </div>
-                    <span className="text-sm font-bold text-ink-900">
-                      {item.percentage.toFixed(1)}%
-                    </span>
-                  </div>
-                  <div className="h-2 bg-ink-100 rounded-full overflow-hidden">
-                    <div
-                      className="h-full rounded-full transition-all duration-500"
-                      style={{
-                        width: `${item.percentage}%`,
-                        backgroundColor: item.color,
-                      }}
-                    />
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </ChartCard>
-
-        {/* Payment Status */}
-        {hasData && !loading && (
-          <div className="bg-surface rounded-2xl border border-ink-100 p-4">
-            <h3 className="font-semibold text-ink-900 text-sm mb-3">
-              Payment Status
-            </h3>
-            <div className="grid grid-cols-3 gap-3">
-              <div className="text-center p-3 bg-success-50 rounded-xl">
-                <p className="text-lg font-bold text-success-600">
-                  {paymentData.paid}
-                </p>
-                <p className="text-[11px] text-success-600 font-medium mt-0.5">
-                  Paid
-                </p>
-              </div>
-              <div className="text-center p-3 bg-saffron-50 rounded-xl">
-                <p className="text-lg font-bold text-saffron-600">
-                  {paymentData.pending}
-                </p>
-                <p className="text-[11px] text-saffron-600 font-medium mt-0.5">
-                  Pending
-                </p>
-              </div>
-              <div className="text-center p-3 bg-pepper-50 rounded-xl">
-                <p className="text-lg font-bold text-pepper-500">
-                  {paymentData.failed}
-                </p>
-                <p className="text-[11px] text-pepper-500 font-medium mt-0.5">
-                  Failed
-                </p>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* Top Items */}
-        <div className="bg-surface rounded-2xl border border-ink-100 overflow-hidden">
-          <div className="px-4 py-3 border-b border-ink-100 flex items-center justify-between">
-            <div>
-              <h2 className="font-semibold text-ink-900 text-sm">
-                Top Items
-              </h2>
-              <p className="text-xs text-ink-400 mt-0.5">
-                By quantity sold
-              </p>
-            </div>
-            <Package size={16} className="text-ink-300" />
-          </div>
-
-          {loading ? (
-            <div className="p-4 space-y-3">
-              {Array.from({ length: 5 }).map((_, i) => (
-                <div key={i} className="animate-pulse flex items-center gap-3">
-                  <div className="w-5 h-4 bg-ink-100 rounded" />
-                  <div className="flex-1 h-4 bg-ink-100 rounded" />
-                  <div className="w-16 h-4 bg-ink-100 rounded" />
-                </div>
-              ))}
-            </div>
-          ) : topItems.length === 0 ? (
-            <p className="text-sm text-ink-400 px-4 py-8 text-center">
-              No item sales in this period
-            </p>
-          ) : (
-            <div>
-              {topItems.map((item, i) => {
-                const pct =
-                  maxTopItemQty > 0
-                    ? (item.quantity / maxTopItemQty) * 100
-                    : 0;
-                return (
-                  <div
-                    key={item.name}
-                    className="px-4 py-3 border-b border-ink-50 last:border-0"
-                  >
-                    <div className="flex items-center gap-3">
-                      <span className="text-sm font-bold text-leaf-500 w-5 flex-shrink-0">
-                        {i + 1}
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-[15px] font-semibold leading-snug text-ink-900">{s.text}</span>
+                        <span className="mt-0.5 block text-[13px] leading-snug text-ink-500">{s.detail}</span>
                       </span>
-                      <div className="flex-1 min-w-0">
-                        <p className="text-sm font-medium text-ink-900 truncate">
-                          {item.name}
-                        </p>
-                        <div className="flex items-center gap-2 mt-1.5">
-                          <div className="flex-1 h-1.5 bg-ink-100 rounded-full overflow-hidden">
-                            <div
-                              className="h-full bg-brand rounded-full transition-all duration-500"
-                              style={{ width: `${pct}%` }}
-                            />
-                          </div>
-                        </div>
-                      </div>
-                      <div className="text-right flex-shrink-0">
-                        <p className="text-sm font-semibold text-ink-900">
-                          {item.quantity} sold
-                        </p>
-                        <p className="text-[11px] text-ink-400">
-                          {formatKobo(item.revenue)}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
+                      <span className="flex flex-shrink-0 items-center gap-0.5 text-[14px] font-semibold text-leaf-700">
+                        {s.action} <ChevronRight size={16} />
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </Card>
           )}
+
+          {unfinished.length > 0 && (
+            <Unfinished list={unfinished} restaurantName={restaurantName} storeUrl={storeUrl} now={now} />
+          )}
+
+          {!empty && (
+            <>
+              <div className="grid items-start gap-4 md:grid-cols-2">
+                <div className="space-y-4">
+                  <CustomersCard c={data.customers} />
+                  <BusyCard busy={data.busy} />
+                  {data.areas.length > 0 && <AreasCard areas={data.areas} />}
+                </div>
+                <div className="space-y-4">
+                  <MenuCard menu={data.menu} />
+                  {data.pairs.length > 0 && (
+                    <Card title="Often ordered together">
+                      <ul className="space-y-3">
+                        {data.pairs.map((p) => (
+                          <li key={`${p.a}|${p.b}`} className="flex items-baseline justify-between gap-3">
+                            <span className="min-w-0 text-[15px] leading-snug text-ink-900">
+                              {p.a} <span className="text-ink-400">+</span> {p.b}
+                            </span>
+                            <span className="flex-shrink-0 text-[13px] tabular-nums text-ink-500">
+                              {plural(p.count, "order")}
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    </Card>
+                  )}
+                </div>
+              </div>
+            </>
+          )}
+
+          {data.lost.orders > 0 && <LostCard lost={data.lost} />}
         </div>
       </div>
     </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/*  Period                                                              */
+/* ------------------------------------------------------------------ */
+
+const QUICK: Array<[PeriodKey, string]> = [
+  ["7d", "7 days"],
+  ["30d", "30 days"],
+  ["90d", "90 days"],
+];
+const MORE: PeriodKey[] = ["today", "yesterday", "this_month", "last_month"];
+
+function PeriodPicker({
+  data,
+  now,
+  pending,
+  onChoose,
+}: {
+  data: AnalyticsData;
+  now: number;
+  pending: boolean;
+  onChoose: (key: PeriodKey, dates?: { from: string; to: string }) => void;
+}) {
+  const active = data.period.key;
+  const [open, setOpen] = useState(false);
+  const today = lagosDateKey(now);
+  const [from, setFrom] = useState(lagosDateKey(data.period.from));
+  const [to, setTo] = useState(lagosDateKey(data.period.to - 1));
+  const box = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: MouseEvent) => !box.current?.contains(e.target as Node) && setOpen(false);
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("mousedown", away);
+    document.addEventListener("keydown", esc);
+    return () => {
+      document.removeEventListener("mousedown", away);
+      document.removeEventListener("keydown", esc);
+    };
+  }, [open]);
+
+  const chip = (on: boolean) =>
+    cn(
+      "flex h-9 flex-shrink-0 items-center gap-1 rounded-full px-3 text-[14px] font-semibold transition-colors sm:px-3.5",
+      on ? "bg-ink-900 text-canvas" : "bg-surface text-ink-700 ring-1 ring-inset ring-ink-200 hover:bg-ink-50",
+    );
+  const inMore = !QUICK.some(([k]) => k === active);
+  const dateInput =
+    "h-11 w-full rounded-xl bg-surface px-3 text-[15px] text-ink-900 ring-1 ring-inset ring-ink-200 focus:outline-none focus:ring-2 focus:ring-leaf-500";
+
+  return (
+    <div ref={box} className="relative flex flex-wrap items-center gap-1.5 sm:gap-2">
+      {QUICK.map(([key, label]) => (
+        <button key={key} onClick={() => onChoose(key)} aria-pressed={active === key} className={chip(active === key)}>
+          {label}
+        </button>
+      ))}
+      <button onClick={() => setOpen((v) => !v)} aria-expanded={open} className={chip(inMore)}>
+        <span>{inMore ? data.period.label : "More"}</span>
+        <ChevronDown size={15} className={cn("flex-shrink-0 transition-transform", open && "rotate-180")} />
+      </button>
+      {pending && <Loader2 size={17} className="animate-spin text-ink-400" aria-label="Updating" />}
+
+      {open && (
+        <div className="absolute left-0 right-0 top-full z-30 mt-2 rounded-3xl bg-elevated p-2 shadow-overlay ring-1 ring-ink-200/70 sm:left-auto sm:right-auto sm:w-80">
+          {MORE.map((key) => (
+            <button
+              key={key}
+              onClick={() => {
+                setOpen(false);
+                onChoose(key);
+              }}
+              aria-pressed={active === key}
+              className={cn(
+                "flex h-11 w-full items-center rounded-2xl px-3.5 text-left text-[15px] hover:bg-ink-50",
+                active === key ? "font-semibold text-leaf-700" : "text-ink-800",
+              )}
+            >
+              {PERIOD_LABELS[key]}
+            </button>
+          ))}
+          <form
+            className="mt-1 border-t border-ink-100 px-3 pb-2 pt-3"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (!from || !to) return;
+              setOpen(false);
+              onChoose("custom", { from, to });
+            }}
+          >
+            <p className="text-[13px] font-semibold text-ink-500">Pick your dates</p>
+            <div className="mt-2 grid grid-cols-2 gap-2">
+              <label className="text-[12px] text-ink-500">
+                From
+                <input type="date" required max={today} value={from} onChange={(e) => setFrom(e.target.value)} className={dateInput} />
+              </label>
+              <label className="text-[12px] text-ink-500">
+                To
+                <input type="date" required max={today} value={to} onChange={(e) => setTo(e.target.value)} className={dateInput} />
+              </label>
+            </div>
+            <button className="mt-3 h-11 w-full rounded-full bg-brand text-[15px] font-semibold text-on-brand hover:bg-brand-hover">
+              Show
+            </button>
+          </form>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/*  Sales                                                               */
+/* ------------------------------------------------------------------ */
+
+type Metric = keyof SalesTotals;
+const METRICS: Array<[Metric, string]> = [
+  ["sales", "Sales"],
+  ["orders", "Orders"],
+  ["average", "Average order"],
+];
+const show = (metric: Metric, n: number) => (metric === "orders" ? n.toLocaleString("en-NG") : naira(n));
+
+function Change({ pct, label }: { pct: number; label?: string }) {
+  const Icon = pct > 0 ? ArrowUpRight : ArrowDownRight;
+  return (
+    <span className="inline-flex flex-wrap items-center gap-x-1 text-[13px] text-ink-500">
+      {pct !== 0 && <Icon size={15} strokeWidth={2.5} className={pct > 0 ? "text-success-600" : "text-pepper-600"} />}
+      <span className={cn("font-semibold", pct > 0 ? "text-success-700" : pct < 0 ? "text-pepper-600" : "text-ink-700")}>
+        {pct === 0 ? "No change" : `${Math.abs(pct)}% ${pct > 0 ? "up" : "down"}`}
+      </span>
+      {label && <span>on {label}</span>}
+    </span>
+  );
+}
+
+function SalesCard({ data, now }: { data: AnalyticsData; now: number }) {
+  const [metric, setMetric] = useState<Metric>("sales");
+  const { totals, previous, period } = data;
+  const pct = previous ? percentChange(totals[metric], previous[metric]) : null;
+  const orders = data.split.delivery + data.split.pickup;
+
+  return (
+    <section className="rounded-3xl border border-ink-200/70 bg-surface p-5">
+      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
+        <div>
+          <p className="text-[14px] text-ink-500">
+            {METRICS.find(([k]) => k === metric)?.[1]}, {period.key === "custom" ? period.label : period.label.toLowerCase()}
+          </p>
+          <p className="mt-0.5 font-display text-[36px] font-extrabold leading-[42px] tracking-[-0.02em] tabular-nums text-ink-900 md:text-[44px] md:leading-[52px]">
+            {show(metric, totals[metric])}
+          </p>
+          <div className="mt-1 min-h-5">
+            {pct !== null ? (
+              <Change pct={pct} label={period.compareLabel} />
+            ) : (
+              totals.orders > 0 && <p className="text-[13px] text-ink-500">{data.compareNote}</p>
+            )}
+          </div>
+        </div>
+        <div role="group" aria-label="Show on the chart" className="flex w-full rounded-full bg-ink-50 p-1 sm:w-auto">
+          {METRICS.map(([key, label]) => (
+            <button
+              key={key}
+              onClick={() => setMetric(key)}
+              aria-pressed={metric === key}
+              className={cn(
+                "h-8 flex-1 whitespace-nowrap rounded-full px-3 text-[13px] font-semibold transition-colors sm:flex-none",
+                metric === key ? "bg-surface text-ink-900 shadow-sm ring-1 ring-ink-200/70" : "text-ink-500 hover:text-ink-900",
+              )}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {totals.orders === 0 ? (
+        <div className="mt-6 rounded-2xl bg-ink-25 px-5 py-10 text-center">
+          <p className="text-[15px] font-semibold text-ink-900">No orders in this period</p>
+          <p className="mt-1 text-[14px] text-ink-500">Try a longer one, or share your ordering link to get things moving.</p>
+        </div>
+      ) : (
+        <>
+          <SalesChart points={data.series} metric={metric} compare={previous ? period.compareLabel : null} now={now} />
+          <div className="mt-5 space-y-1.5 border-t border-ink-100 pt-4 text-[15px] leading-snug">
+            {data.why && <p className="text-ink-900">{data.why}</p>}
+            <p className="text-[14px] text-ink-500">
+              {plural(data.split.delivery, "delivery", "deliveries")} and {plural(data.split.pickup, "pickup")}
+              {orders >= 5 && `. ${Math.round((data.split.delivery / orders) * 100)}% of orders are delivered.`}
+            </p>
+          </div>
+        </>
+      )}
+    </section>
+  );
+}
+
+function SalesChart({
+  points: all,
+  metric,
+  compare,
+  now,
+}: {
+  points: SalesPoint[];
+  metric: Metric;
+  compare: string | null;
+  now: number;
+}) {
+  const [hover, setHover] = useState<number | null>(null);
+
+  // By the hour, start at 7am unless someone ordered earlier.
+  const points = useMemo(() => {
+    if (all.length !== 24 || !/^(midnight|\d+[ap]m)$/.test(all[0].tick)) return all;
+    const first = all.findIndex((p) => p.totals.orders > 0 || (compare && p.previous.orders > 0));
+    return all.slice(Math.min(7, first === -1 ? 7 : first));
+  }, [all, compare]);
+
+  const values = points.map((p) => p.totals[metric]);
+  const prior = points.map((p) => p.previous[metric]);
+  const max = Math.max(...values, ...(compare ? prior : []), 1);
+  const n = points.length;
+  const every = Math.max(1, Math.ceil(n / (n > 7 ? 6 : 7)));
+  const at = hover !== null ? points[hover] : null;
+
+  // The period before, as a line across the middle of each slot.
+  const line = prior.map((v, i) => `${i === 0 ? "M" : "L"}${((i + 0.5) / n) * 100},${100 - (v / max) * 100}`).join(" ");
+
+  function track(e: React.PointerEvent<HTMLDivElement>) {
+    const r = e.currentTarget.getBoundingClientRect();
+    setHover(Math.max(0, Math.min(n - 1, Math.floor(((e.clientX - r.left) / r.width) * n))));
+  }
+
+  return (
+    <figure className="mt-5">
+      <div className="flex min-h-10 items-start justify-between gap-4 text-[13px] text-ink-500">
+        {at ? (
+          <p aria-live="polite">
+            <span className="font-semibold text-ink-900">{at.label}</span>
+            <br />
+            <span className="font-semibold tabular-nums text-ink-900">
+              {metric === "orders" ? plural(at.totals.orders, "order") : show(metric, at.totals[metric])}
+            </span>
+            {compare && <span className="tabular-nums"> · {show(metric, at.previous[metric])} before</span>}
+          </p>
+        ) : (
+          <p>
+            Highest <span className="font-semibold tabular-nums text-ink-900">{show(metric, Math.max(...values))}</span>
+            <br />
+            {points[values.indexOf(Math.max(...values))].label}
+          </p>
+        )}
+        {compare && (
+          <ul className="flex flex-shrink-0 flex-col gap-1 text-[12px] sm:flex-row sm:gap-4">
+            <li className="flex items-center gap-1.5">
+              <span className="size-2.5 rounded-[3px] bg-leaf-500" /> This period
+            </li>
+            <li className="flex items-center gap-1.5">
+              <span className="w-3.5 border-t-2 border-dashed border-ink-400" /> Before
+            </li>
+          </ul>
+        )}
+      </div>
+
+      <div
+        className="relative mt-2 h-40 touch-pan-y md:h-48"
+        onPointerMove={track}
+        onPointerDown={track}
+        onPointerLeave={() => setHover(null)}
+        aria-hidden="true"
+      >
+        <div className="absolute inset-0 flex flex-col justify-between">
+          {[0, 1, 2].map((i) => (
+            <span key={i} className={cn("border-t", i === 2 ? "border-ink-200" : "border-ink-100")} />
+          ))}
+        </div>
+        <div className="absolute inset-0 flex items-end">
+          {points.map((p, i) => (
+            <div key={p.start} className="flex h-full flex-1 items-end justify-center" style={{ padding: "0 1px" }}>
+              <div
+                className={cn(
+                  "w-full max-w-9 rounded-t-[4px] transition-[height,background-color] duration-300",
+                  hover === null ? "bg-leaf-500" : hover === i ? "bg-leaf-700" : "bg-leaf-300",
+                )}
+                style={{ height: values[i] > 0 ? `max(3px, ${(values[i] / max) * 100}%)` : 0 }}
+              />
+            </div>
+          ))}
+        </div>
+        {compare && (
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="pointer-events-none absolute inset-0 size-full overflow-visible">
+            <path d={line} fill="none" stroke="rgb(var(--c-ink-400))" strokeWidth="2" strokeDasharray="4 4" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+          </svg>
+        )}
+      </div>
+
+      <div className="relative mt-1.5 h-4 text-[11px] text-ink-500" aria-hidden="true">
+        {points.map(
+          (p, i) =>
+            i % every === 0 && (
+              <span
+                key={p.start}
+                className="absolute -translate-x-1/2 whitespace-nowrap"
+                style={{ left: `clamp(16px, ${((i + 0.5) / n) * 100}%, calc(100% - 16px))` }}
+              >
+                {p.tick}
+              </span>
+            ),
+        )}
+      </div>
+
+      <table className="sr-only">
+        <caption>{METRICS.find(([k]) => k === metric)?.[1]}</caption>
+        <tbody>
+          {points
+            .filter((p) => p.start <= now)
+            .map((p) => (
+              <tr key={p.start}>
+                <th scope="row">{p.label}</th>
+                <td>{show(metric, p.totals[metric])}</td>
+                {compare && <td>{show(metric, p.previous[metric])} before</td>}
+              </tr>
+            ))}
+        </tbody>
+      </table>
+    </figure>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/*  Goal                                                                */
+/* ------------------------------------------------------------------ */
+
+function GoalCard({ restaurantId, goal, now }: { restaurantId: string; goal: Goal; now: number }) {
+  const [target, setTarget] = useState(goal.monthlyKobo);
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  const g = target ? goalProgress(target, goal.soldKobo, now) : null;
+
+  function edit() {
+    setDraft(target ? (target / 100).toLocaleString("en-NG") : "");
+    setError("");
+    setEditing(true);
+  }
+
+  async function save(e: React.FormEvent) {
+    e.preventDefault();
+    const amount = Number(draft.replace(/[^\d]/g, ""));
+    if (!amount) return setError("Enter how much you want to sell this month.");
+    if (amount > 1_000_000_000) return setError("Enter an amount up to ₦1 billion.");
+    setSaving(true);
+    const { error: failed } = await createBrowserClient()
+      .from("restaurant_sales_goals")
+      .upsert({ restaurant_id: restaurantId, monthly_kobo: amount * 100, updated_at: new Date().toISOString() });
+    setSaving(false);
+    if (failed) return setError("We couldn’t save your goal. Check your connection and try again.");
+    setTarget(amount * 100);
+    setEditing(false);
+  }
+
+  if (editing) {
+    return (
+      <form onSubmit={save} className="rounded-3xl border border-ink-200/70 bg-surface p-5">
+        <label htmlFor="goal" className="text-[15px] font-semibold text-ink-900">
+          How much do you want to sell each month?
+        </label>
+        <div className="mt-3 flex gap-2">
+          <div className="relative flex-1">
+            <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[15px] text-ink-500">₦</span>
+            <input
+              id="goal"
+              autoFocus
+              inputMode="numeric"
+              value={draft}
+              onChange={(e) => {
+                const digits = e.target.value.replace(/[^\d]/g, "");
+                setDraft(digits ? Number(digits).toLocaleString("en-NG") : "");
+              }}
+              placeholder="1,000,000"
+              aria-invalid={!!error}
+              className="h-11 w-full rounded-xl bg-surface pl-8 pr-3 text-[15px] text-ink-900 ring-1 ring-inset ring-ink-200 placeholder:text-ink-400 focus:outline-none focus:ring-2 focus:ring-leaf-500"
+            />
+          </div>
+          <button disabled={saving} className="h-11 rounded-full bg-brand px-5 text-[15px] font-semibold text-on-brand hover:bg-brand-hover disabled:opacity-60">
+            {saving ? "Saving…" : "Save"}
+          </button>
+        </div>
+        {error && (
+          <p role="alert" className="mt-2 text-[13px] font-medium text-pepper-600">
+            {error}
+          </p>
+        )}
+        <button type="button" onClick={() => setEditing(false)} className="mt-2 h-9 text-[14px] font-semibold text-ink-600 hover:text-ink-900">
+          Cancel
+        </button>
+      </form>
+    );
+  }
+
+  if (!g) {
+    return (
+      <button
+        onClick={edit}
+        className="flex min-h-[64px] w-full items-center gap-3 rounded-3xl border border-ink-200/70 bg-surface px-5 py-3.5 text-left transition-colors hover:bg-ink-25"
+      >
+        <span className="flex size-10 flex-shrink-0 items-center justify-center rounded-2xl bg-leaf-50 text-leaf-700">
+          <Target size={19} />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-[15px] font-semibold text-ink-900">Set a monthly goal</span>
+          <span className="block text-[13px] text-ink-500">You’ve sold {naira(goal.soldKobo)} so far this month.</span>
+        </span>
+        <ChevronRight size={18} className="text-ink-300" />
+      </button>
+    );
+  }
+
+  return (
+    <section className="rounded-3xl border border-ink-200/70 bg-surface p-5">
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="text-[15px] font-semibold text-ink-900">This month’s goal</h2>
+        <button onClick={edit} className="flex h-9 items-center gap-1.5 text-[14px] font-semibold text-leaf-700">
+          <Pencil size={14} /> Change
+        </button>
+      </div>
+      <p className="mt-1 text-[14px] text-ink-500">
+        <span className="font-display text-[20px] font-bold tabular-nums text-ink-900">{naira(g.soldKobo)}</span> of {naira(g.goalKobo)}
+      </p>
+      <div
+        role="progressbar"
+        aria-label="Progress to this month’s goal"
+        aria-valuenow={g.pct}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        className="mt-3 h-2.5 overflow-hidden rounded-full bg-ink-100"
+      >
+        <div className="h-full rounded-full bg-leaf-500 transition-[width] duration-500" style={{ width: `${g.pct}%` }} />
+      </div>
+      <p className="mt-2.5 text-[14px] text-ink-700">{g.line}</p>
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/*  Cards                                                               */
+/* ------------------------------------------------------------------ */
+
+function Card({ title, note, children }: { title: string; note?: string; children: React.ReactNode }) {
+  return (
+    <section className="overflow-hidden rounded-3xl border border-ink-200/70 bg-surface p-5">
+      <h2 className="text-[15px] font-semibold text-ink-900">{title}</h2>
+      {note && <p className="mt-0.5 text-[13px] text-ink-500">{note}</p>}
+      <div className="mt-4">{children}</div>
+    </section>
+  );
+}
+
+function Unfinished({
+  list,
+  restaurantName,
+  storeUrl,
+  now,
+}: {
+  list: UnfinishedCheckout[];
+  restaurantName: string;
+  storeUrl: string;
+  now: number;
+}) {
+  const [all, setAll] = useState(false);
+  const total = list.reduce((n, c) => n + c.kobo, 0);
+  return (
+    <Card
+      title="Almost ordered"
+      note={`${plural(list.length, "person", "people")} reached payment in the last 7 days but didn’t pay. Worth ${naira(total)}.`}
+    >
+      <ul className="-mx-5 divide-y divide-ink-100 border-t border-ink-100">
+        {(all ? list : list.slice(0, 3)).map((c) => (
+          <li key={c.id} className="flex min-h-[64px] items-center gap-3 px-5 py-3">
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-[15px] font-semibold text-ink-900">{c.name ?? c.phone}</span>
+              <span className="block truncate text-[13px] text-ink-500">
+                <span className="font-semibold tabular-nums text-ink-800">{naira(c.kobo)}</span> · {sinceLabel(c.at, now)}
+                {c.basket && ` · ${c.basket}`}
+              </span>
+            </span>
+            {c.whatsapp && (
+              <a
+                href={`https://wa.me/${c.whatsapp}?text=${encodeURIComponent(unfinishedMessage(c.name, restaurantName, storeUrl))}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`Message ${c.name ?? c.phone} on WhatsApp`}
+                className="flex h-10 flex-shrink-0 items-center gap-1.5 rounded-full px-3 text-[14px] font-semibold text-ink-900 ring-1 ring-inset ring-ink-200 transition-colors hover:bg-ink-50"
+              >
+                <MessageCircle size={16} />
+                <span className="hidden sm:inline">WhatsApp</span>
+              </a>
+            )}
+          </li>
+        ))}
+      </ul>
+      {list.length > 3 && (
+        <button onClick={() => setAll((v) => !v)} className="-mb-2 mt-1 h-10 text-[14px] font-semibold text-leaf-700">
+          {all ? "Show fewer" : `Show all ${list.length}`}
+        </button>
+      )}
+    </Card>
+  );
+}
+
+function CustomersCard({ c }: { c: AnalyticsData["customers"] }) {
+  const pct = (n: number) => (c.total ? (n / c.total) * 100 : 0);
+  return (
+    <Card title="Customers">
+      <div className="grid grid-cols-2 gap-4">
+        {(
+          [
+            ["New", c.new, "bg-leaf-300"],
+            ["Came back", c.returning, "bg-leaf-700"],
+          ] as const
+        ).map(([label, n, dot]) => (
+          <div key={label}>
+            <p className="flex items-center gap-1.5 text-[13px] text-ink-500">
+              <span className={cn("size-2.5 rounded-[3px]", dot)} /> {label}
+            </p>
+            <p className="mt-0.5 font-display text-[24px] font-bold tabular-nums text-ink-900">{n.toLocaleString("en-NG")}</p>
+          </div>
+        ))}
+      </div>
+      <div className="mt-3 flex h-2.5 gap-0.5 overflow-hidden rounded-full" aria-hidden="true">
+        {c.new > 0 && <span className="bg-leaf-300" style={{ width: `${pct(c.new)}%` }} />}
+        {c.returning > 0 && <span className="bg-leaf-700" style={{ width: `${pct(c.returning)}%` }} />}
+      </div>
+      {c.repeatPct !== null && (
+        <p className="mt-4 text-[14px] leading-snug text-ink-700">
+          <span className="font-semibold text-ink-900">{c.repeatPct}%</span> of everyone who has ever ordered from you has ordered
+          again.
+        </p>
+      )}
+    </Card>
+  );
+}
+
+function MenuCard({ menu }: { menu: AnalyticsData["menu"] }) {
+  const [openList, setOpenList] = useState(false);
+  const most = menu.top[0]?.quantity ?? 1;
+  return (
+    <Card title="Best sellers">
+      <ol className="space-y-3.5">
+        {menu.top.map((d, i) => (
+          <li key={d.key} className="flex gap-3">
+            <span className="w-4 flex-shrink-0 pt-px text-[14px] font-semibold tabular-nums text-ink-400">{i + 1}</span>
+            <div className="min-w-0 flex-1">
+              <div className="flex items-baseline justify-between gap-3">
+                <span className="truncate text-[15px] font-medium text-ink-900">{d.name}</span>
+                <span className="flex-shrink-0 text-[14px] font-semibold tabular-nums text-ink-900">
+                  {d.quantity.toLocaleString("en-NG")} sold
+                </span>
+              </div>
+              <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-ink-50">
+                <div className="h-full rounded-full bg-leaf-500" style={{ width: `${(d.quantity / most) * 100}%` }} />
+              </div>
+              <div className="mt-1 flex justify-between text-[13px] text-ink-500">
+                <span className="tabular-nums">{naira(d.sales)}</span>
+                {d.trend && (
+                  <span className={cn("flex items-center gap-0.5 font-medium", d.trend === "up" ? "text-success-700" : "text-pepper-600")}>
+                    {d.trend === "up" ? <ArrowUpRight size={14} /> : <ArrowDownRight size={14} />}
+                    {d.trend === "up" ? "Selling more" : "Selling less"}
+                  </span>
+                )}
+              </div>
+            </div>
+          </li>
+        ))}
+      </ol>
+      {menu.notSelling.length > 0 && (
+        <div className="mt-4 border-t border-ink-100 pt-3">
+          <button
+            onClick={() => setOpenList((v) => !v)}
+            aria-expanded={openList}
+            className="flex h-9 w-full items-center justify-between text-left text-[14px] font-semibold text-ink-800"
+          >
+            {plural(menu.notSelling.length, "dish", "dishes")} with no orders
+            <ChevronDown size={17} className={cn("text-ink-400 transition-transform", openList && "rotate-180")} />
+          </button>
+          {openList && <p className="pb-1 text-[14px] leading-relaxed text-ink-500">{menu.notSelling.join(", ")}</p>}
+        </div>
+      )}
+    </Card>
+  );
+}
+
+const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+
+function BusyCard({ busy }: { busy: Busy | null }) {
+  const [at, setAt] = useState<[number, number] | null>(null);
+  if (!busy) {
+    return (
+      <Card title="When people order">
+        <p className="text-[14px] leading-snug text-ink-500">
+          Once this period has 20 orders, you’ll see your busiest days and times here.
+        </p>
+      </Card>
+    );
+  }
+  const cols = { gridTemplateColumns: `32px repeat(${busy.blocks.length}, minmax(0, 1fr))` };
+  const span = (b: number) => `${hourLabel(busy.blocks[b])} to ${hourLabel(busy.blocks[b] + 2)}`;
+  return (
+    <Card title="When people order">
+      <p className="-mt-3 mb-4 min-h-5 text-[13px] text-ink-500" aria-live="polite">
+        {at ? (
+          <>
+            <span className="font-semibold text-ink-900">{plural(busy.grid[at[0]][at[1]], "order")}</span>, {DAYS[at[0]]} {span(at[1])}
+          </>
+        ) : (
+          <>
+            Busiest: <span className="font-semibold text-ink-900">{busy.peak}</span>
+          </>
+        )}
+      </p>
+      <div className="space-y-0.5" onPointerLeave={() => setAt(null)}>
+        {busy.grid.map((row, d) => (
+          <div key={DAYS[d]} className="grid items-center gap-0.5" style={cols}>
+            <span className="text-[12px] text-ink-500">{DAYS[d]}</span>
+            {row.map((n, b) => (
+              <button
+                key={b}
+                type="button"
+                aria-label={`${DAYS[d]} ${span(b)}: ${plural(n, "order")}`}
+                onPointerEnter={() => setAt([d, b])}
+                onFocus={() => setAt([d, b])}
+                onClick={() => setAt([d, b])}
+                className="h-7 rounded-[5px] ring-inset hover:ring-2 hover:ring-ink-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-900"
+                style={{
+                  backgroundColor:
+                    n === 0
+                      ? "rgb(var(--c-ink-50))"
+                      : `color-mix(in srgb, rgb(var(--c-leaf-600)) ${Math.round(18 + (n / busy.max) * 82)}%, rgb(var(--c-surface)))`,
+                }}
+              />
+            ))}
+          </div>
+        ))}
+        <div className="grid gap-0.5 pt-1 text-[11px] text-ink-500" style={cols} aria-hidden="true">
+          <span />
+          {busy.blocks.map((h, i) => (
+            <span key={h} className="whitespace-nowrap">
+              {i % 2 === 0 ? (h === 0 ? "12am" : hourLabel(h)) : ""}
+            </span>
+          ))}
+        </div>
+      </div>
+      <p className="mt-3 text-[12px] text-ink-500">The stronger the colour, the more orders.</p>
+    </Card>
+  );
+}
+
+function AreasCard({ areas }: { areas: AnalyticsData["areas"] }) {
+  return (
+    <Card title="Where deliveries go">
+      <ul className="space-y-3">
+        {areas.map((a) => (
+          <li key={a.name}>
+            <div className="flex items-baseline justify-between gap-3">
+              <span className="truncate text-[15px] text-ink-900">{a.name}</span>
+              <span className="flex-shrink-0 text-[13px] tabular-nums text-ink-500">
+                {plural(a.orders, "order")} · {naira(a.sales)}
+              </span>
+            </div>
+            <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-ink-50">
+              <div className="h-full rounded-full bg-leaf-500" style={{ width: `${(a.orders / areas[0].orders) * 100}%` }} />
+            </div>
+          </li>
+        ))}
+      </ul>
+    </Card>
+  );
+}
+
+function LostCard({ lost }: { lost: AnalyticsData["lost"] }) {
+  return (
+    <Card title="Lost sales" note="Orders that were paid for, then cancelled.">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <p>
+          <span className="block font-display text-[24px] font-bold tabular-nums text-ink-900">{naira(lost.kobo)}</span>
+          <span className="text-[13px] text-ink-500">{plural(lost.orders, "order")}</span>
+        </p>
+        <ul className="flex flex-wrap gap-2">
+          {lost.reasons.slice(0, 4).map((r) => (
+            <li key={r.label} className="max-w-full truncate rounded-full px-3 py-1.5 text-[13px] text-ink-800 ring-1 ring-inset ring-ink-200">
+              {r.label} <span className="font-semibold tabular-nums text-ink-500">×{r.count}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </Card>
   );
 }

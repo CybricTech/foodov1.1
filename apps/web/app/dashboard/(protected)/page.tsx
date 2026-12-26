@@ -6,7 +6,7 @@ import { lagosHour, todayHourly, todayPace } from "@/lib/home/today-pace";
 import { getCachedRatingSummary, withFallback } from "@/lib/supabase/storefront-cache";
 import { laneFor } from "@/lib/orders/board-logic";
 import { storefrontHost, storefrontUrl } from "@/lib/site";
-import type { OpeningHours, WrappedEdition } from "@foodo/utils";
+import { fetchAllRows, saleKobo, type OpeningHours, type WrappedEdition } from "@foodo/utils";
 
 export const dynamic = "force-dynamic";
 
@@ -52,13 +52,18 @@ export default async function DashboardHomePage() {
       .order("period_key", { ascending: false })
       .limit(1)
       .maybeSingle(),
-    supabase
-      .from("orders")
-      .select("created_at, total_kobo")
-      .eq("restaurant_id", restaurantId)
-      .eq("payment_status", "paid")
-      .neq("status", "cancelled")
-      .gte("created_at", since),
+    // Every order, not the first 1,000: these get added up.
+    fetchAllRows<{ created_at: string; total_kobo: number; service_fee_kobo: number }>((from, to) =>
+      supabase
+        .from("orders")
+        .select("created_at, total_kobo, service_fee_kobo", { count: "exact" })
+        .eq("restaurant_id", restaurantId)
+        .eq("payment_status", "paid")
+        .neq("status", "cancelled")
+        .gte("created_at", since)
+        .order("id")
+        .range(from, to),
+    ),
     supabase
       .from("orders")
       .select("id, order_number, status, created_at, activated_at, scheduled_for, dispatch_state")
@@ -84,6 +89,8 @@ export default async function DashboardHomePage() {
   }>;
 
   const now = Date.now();
+  // Sales everywhere are what reaches the restaurant: without Foodo's service fee.
+  const paid = paidRes.map((o) => ({ created_at: o.created_at, total_kobo: saleKobo(o) }));
   const needs: NeedsYou = { newCount: 0, missedCount: 0, riderAtCounter: [], noRider: [] };
   const liveNow = { new: 0, preparing: 0, ready: 0, out: 0 };
   for (const o of live) {
@@ -119,8 +126,8 @@ export default async function DashboardHomePage() {
         openingHours: (restaurant.opening_hours as unknown as OpeningHours | null) ?? null,
       }}
       storefront={{ host: storefrontHost(restaurant.slug), url: storefrontUrl(restaurant.slug) }}
-      pace={todayPace(paidRes.data ?? [], now)}
-      hourly={todayHourly(paidRes.data ?? [], now)}
+      pace={todayPace(paid, now)}
+      hourly={todayHourly(paid, now)}
       nowHour={lagosHour(now)}
       live={liveNow}
       rating={rating}

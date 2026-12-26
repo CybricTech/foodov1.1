@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { MarketingClient } from "@/components/dashboard/marketing-client";
 import type { LoyaltyMenuItem } from "@/components/dashboard/loyalty-config";
 import type { Discount, LoyaltyProgram } from "@foodo/database";
+import { fetchAllRows, saleKobo } from "@foodo/utils";
 import { storefrontUrl } from "@/lib/site";
 import {
   lagosMonthStart,
@@ -14,7 +15,7 @@ import {
 
 export const dynamic = "force-dynamic";
 
-export default async function MarketingPage() {
+export default async function MarketingPage({ searchParams }: { searchParams: { new?: string } }) {
   const session = await getDashboardUser();
   if (!session) redirect("/dashboard/login");
 
@@ -26,7 +27,7 @@ export default async function MarketingPage() {
   const [
     { data: discounts },
     { data: restaurant },
-    { data: offerOrders },
+    offerOrders,
     { data: loyaltyProgram },
     { data: menuItems },
   ] = await Promise.all([
@@ -37,13 +38,23 @@ export default async function MarketingPage() {
       .order("created_at", { ascending: false }),
     supabase.from("restaurants").select("name, slug").eq("id", restaurantId).single(),
     // Every paid order that used an offer: the source of each offer's results.
-    supabase
-      .from("orders")
-      .select("discount_id, total_kobo, discount_kobo, created_at")
-      .eq("restaurant_id", restaurantId)
-      .eq("payment_status", "paid")
-      .neq("status", "cancelled")
-      .not("discount_id", "is", null),
+    fetchAllRows<{
+      discount_id: string | null;
+      total_kobo: number;
+      service_fee_kobo: number;
+      discount_kobo: number;
+      created_at: string;
+    }>((from, to) =>
+      supabase
+        .from("orders")
+        .select("discount_id, total_kobo, service_fee_kobo, discount_kobo, created_at", { count: "exact" })
+        .eq("restaurant_id", restaurantId)
+        .eq("payment_status", "paid")
+        .neq("status", "cancelled")
+        .not("discount_id", "is", null)
+        .order("id")
+        .range(from, to),
+    ),
     supabase.from("loyalty_programs").select("*").eq("restaurant_id", restaurantId).maybeSingle(),
     supabase
       .from("menu_items")
@@ -57,11 +68,15 @@ export default async function MarketingPage() {
   // Stamp card standing, plus the names of the people closest to a reward.
   let standing = null;
   if (program) {
-    const { data: stamps } = await supabase
-      .from("loyalty_stamps")
-      .select("customer_phone, delta, reason")
-      .eq("program_id", program.id);
-    const s = stampStanding((stamps ?? []) as StampRow[], program.stamps_required);
+    const stamps = await fetchAllRows<StampRow>((from, to) =>
+      supabase
+        .from("loyalty_stamps")
+        .select("customer_phone, delta, reason", { count: "exact" })
+        .eq("program_id", program.id)
+        .order("id")
+        .range(from, to),
+    );
+    const s = stampStanding(stamps, program.stamps_required);
     const phones = s.close.slice(0, 20).map((c) => c.phone);
     const { data: people } = phones.length
       ? await supabase
@@ -80,7 +95,8 @@ export default async function MarketingPage() {
     };
   }
 
-  const orders = offerOrders ?? [];
+  // Sales everywhere are what reaches the restaurant: without Foodo's service fee.
+  const orders = offerOrders.map((o) => ({ ...o, total_kobo: saleKobo(o) }));
   const monthStartMs = Date.parse(monthStart);
   const thisMonth = orders.filter((o) => Date.parse(o.created_at) >= monthStartMs);
 
@@ -99,6 +115,7 @@ export default async function MarketingPage() {
       standing={standing}
       menuItems={(menuItems ?? []) as LoyaltyMenuItem[]}
       now={now}
+      startNew={searchParams.new === "1"}
     />
   );
 }

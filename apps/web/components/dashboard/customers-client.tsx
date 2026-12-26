@@ -20,6 +20,7 @@ import {
   favouriteDishes,
   inGroup,
   initials,
+  optionsLabel,
   sinceLabel,
   whatsappNumber,
   type CustomerGroup,
@@ -49,7 +50,7 @@ type CustomerOrder = {
     quantity: number;
     item_price_kobo: number;
     line_total_kobo: number;
-    selected_options: Record<string, string> | null;
+    selected_options: unknown;
   }>;
 };
 
@@ -129,11 +130,12 @@ interface CustomersClientProps {
   initialCustomers: CustomerRow[];
   /** Server time, so "2 days ago" reads the same on server and client. */
   now: number;
+  initialGroup?: CustomerGroup;
 }
 
-export function CustomersClient({ restaurantId, initialCustomers, now }: CustomersClientProps) {
+export function CustomersClient({ restaurantId, initialCustomers, now, initialGroup = "all" }: CustomersClientProps) {
   const [customers, setCustomers] = useState(initialCustomers);
-  const [group, setGroup] = useState<CustomerGroup>("all");
+  const [group, setGroup] = useState<CustomerGroup>(initialGroup);
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState<SortKey>("spent");
   const [openId, setOpenId] = useState<string | null>(null);
@@ -686,12 +688,8 @@ function OrderItem({ order: o, customerName }: { order: CustomerOrder; customerN
               <li key={item.id} className="flex justify-between gap-3">
                 <span className="min-w-0 text-ink-800">
                   {item.quantity} × {item.item_name}
-                  {item.selected_options && Object.keys(item.selected_options).length > 0 && (
-                    <span className="block text-[12px] text-ink-500">
-                      {Object.entries(item.selected_options)
-                        .map(([k, v]) => `${k}: ${v}`)
-                        .join(", ")}
-                    </span>
+                  {optionsLabel(item.selected_options) && (
+                    <span className="block text-[12px] text-ink-500">{optionsLabel(item.selected_options)}</span>
                   )}
                 </span>
                 <span className="tabular-nums text-ink-800">{formatKobo(item.line_total_kobo)}</span>

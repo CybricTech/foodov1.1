@@ -1799,6 +1799,24 @@ export type Database = {
         }
         Relationships: []
       }
+      restaurant_sales_goals: {
+        Row: {
+          monthly_kobo: number
+          restaurant_id: string
+          updated_at: string
+        }
+        Insert: {
+          monthly_kobo: number
+          restaurant_id: string
+          updated_at?: string
+        }
+        Update: {
+          monthly_kobo?: number
+          restaurant_id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       restaurant_wallets: {
         Row: {
           available_balance_kobo: number

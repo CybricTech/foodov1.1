@@ -203,8 +203,8 @@ export function formatLagosTime(d: Date): string {
 }
 
 /** "2026-07-03" in Africa/Lagos — stable key for grouping slots by day. */
-export function lagosDateKey(d: Date): string {
-  return d.toLocaleDateString("en-CA", { timeZone: "Africa/Lagos" });
+export function lagosDateKey(d: Date | number): string {
+  return new Date(d).toLocaleDateString("en-CA", { timeZone: "Africa/Lagos" });
 }
 
 /** "Today" / "Tomorrow" / "Thu, Jul 3" in Africa/Lagos. */
