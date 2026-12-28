@@ -4,9 +4,13 @@ Checked 26 December 2026. Work from top to bottom.
 
 ## 1. Accounts (owner of the company)
 
-- [ ] Confirm the D-U-N-S record's legal name matches the CAC certificate exactly.
-      Our policies name KITCHYN TECHNOLOGIES LIMITED. This name appears as the seller.
-- [ ] Apple Developer Program, enrolled as an **Organization** with the D-U-N-S number.
+- [ ] Enrol with **Kitchyn's D-U-N-S number** (decided 28 December 2026). The stores will show
+      Kitchyn's registered legal name as the seller. Its name and address on the D-U-N-S
+      record must match Kitchyn's CAC certificate exactly.
+- [ ] Our policies name **OSpace Technologies Ltd** as the operator. Have the lawyer confirm how
+      the two companies are connected, and add a line saying so to the policies, so a store
+      reviewer who sees both names has an answer.
+- [ ] Apple Developer Program, enrolled as an **Organization** with Kitchyn's D-U-N-S number.
 - [ ] Google Play Console, **Organization** account with the same number.
 - [ ] A working support@foodo.ng inbox. Reviewers and users write to it.
 
