@@ -2,6 +2,7 @@ import { createServiceClient } from "@/lib/supabase/server";
 import { notFound } from "next/navigation";
 import { resolveDeliveryCommissionPct } from "@foodo/utils";
 import { SettlementDayDetailClient } from "@/components/admin/settlement-day-detail-client";
+import { requireAdminPage } from "@/lib/admin-access";
 
 export const dynamic = "force-dynamic";
 
@@ -22,6 +23,7 @@ function watDayBoundsUtc(date: string): { startIso: string; endIso: string } | n
 }
 
 export default async function SettlementDayDetailPage({ params }: PageProps) {
+  await requireAdminPage();
   const { restaurantId, date } = await params;
   const bounds = watDayBoundsUtc(date);
   if (!bounds) return notFound();

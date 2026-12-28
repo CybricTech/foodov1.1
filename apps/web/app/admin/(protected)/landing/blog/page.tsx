@@ -1,9 +1,11 @@
 import { createServiceClient } from "@/lib/supabase/server";
 import { LandingBlogListClient } from "@/components/admin/landing-blog-list-client";
+import { requireAdminPage } from "@/lib/admin-access";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminLandingBlogPage() {
+  await requireAdminPage();
   const supabase = createServiceClient();
   const { data } = await supabase
     .from("blog_posts")

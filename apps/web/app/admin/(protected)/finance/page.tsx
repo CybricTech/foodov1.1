@@ -5,6 +5,7 @@ import { FinanceTabs } from "@/components/admin/finance-tabs";
 import { FinanceFilters } from "@/components/admin/finance-filters";
 import { FinanceExportButton } from "@/components/admin/finance-export-button";
 import { FinanceOverviewClient } from "@/components/admin/finance-overview-client";
+import { requireAdminPage } from "@/lib/admin-access";
 
 export const dynamic = "force-dynamic";
 
@@ -13,6 +14,7 @@ export default async function AdminFinancePage({
 }: {
   searchParams: { period?: string; from?: string; to?: string };
 }) {
+  await requireAdminPage();
   const supabase = createServiceClient();
   const range = resolveFinanceRange(searchParams);
 

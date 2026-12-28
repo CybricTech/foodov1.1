@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createServerClient, createServiceClient } from "@/lib/supabase/server";
+import { requireAdmin } from "@/lib/api/require-admin";
 import { formatLoyaltyReward, loyaltyProgress } from "@foodo/utils";
 
 /**
@@ -7,25 +7,10 @@ import { formatLoyaltyReward, loyaltyProgress } from "@foodo/utils";
  * restaurant's active program, so the earn→redeem loop can be re-run cleanly.
  * Super-admin only; service client (bypasses RLS) on the admin's own request.
  */
-async function requireSuperAdmin() {
-  const supabase = await createServerClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return null;
-  const service = createServiceClient();
-  const { data: profile } = await service
-    .from("user_profiles")
-    .select("role")
-    .eq("id", user.id)
-    .single();
-  if (profile?.role !== "super_admin") return null;
-  return service;
-}
-
 export async function POST(req: NextRequest) {
-  const service = await requireSuperAdmin();
-  if (!service) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  const auth = await requireAdmin();
+  if (auth.error) return auth.error;
+  const service = auth.serviceClient;
 
   let body: { action?: string; restaurantId?: string; phone?: string };
   try {

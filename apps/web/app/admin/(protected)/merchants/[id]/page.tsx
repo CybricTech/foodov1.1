@@ -11,6 +11,7 @@ import { readBoltSettings } from "@/lib/bolt/book-ride";
 import { getRiderContactStatus } from "@/lib/delivery/rider-contact";
 import type { AuditRow } from "@/components/admin/audit-log-client";
 import { storefrontUrl } from "@/lib/site";
+import { requireAdminPage } from "@/lib/admin-access";
 
 export const dynamic = "force-dynamic";
 
@@ -19,6 +20,7 @@ export default async function MerchantDetailPage({
 }: {
   params: { id: string };
 }) {
+  await requireAdminPage();
   const supabase = createServiceClient();
   const { id } = params;
 

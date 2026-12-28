@@ -1,10 +1,12 @@
 import { createServiceClient } from "@/lib/supabase/server";
 import { SettingsAdminClient } from "@/components/admin/settings-admin-client";
 import type { RiderContactStoreRow } from "@/components/admin/rider-contact-store-list";
+import { requireAdminPage } from "@/lib/admin-access";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminSettingsPage() {
+  await requireAdminPage();
   const supabase = createServiceClient();
 
   // `*` rather than a column list: naming a column a newer migration hasn't

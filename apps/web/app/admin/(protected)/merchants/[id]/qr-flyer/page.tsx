@@ -3,6 +3,7 @@ import QRCode from "qrcode";
 import { createServiceClient } from "@/lib/supabase/server";
 import { QrFlyerCustomizer } from "@/components/admin/qr-flyer-customizer";
 import { sanitizeBrandColor, storefrontHost, storefrontQrUrl } from "@/lib/qr-flyer";
+import { requireAdminPage } from "@/lib/admin-access";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "QR flyer" };
@@ -12,6 +13,7 @@ export default async function MerchantQrFlyerPage({
 }: {
   params: { id: string };
 }) {
+  await requireAdminPage();
   const supabase = createServiceClient();
 
   const { data: restaurant } = await supabase

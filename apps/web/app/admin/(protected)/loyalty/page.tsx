@@ -1,10 +1,12 @@
 import { createServiceClient } from "@/lib/supabase/server";
 import { LoyaltyTestClient } from "@/components/admin/loyalty-test-client";
+import { requireAdminPage } from "@/lib/admin-access";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminLoyaltyTestPage() {
-  // Layout gates super_admin. Offer the test merchants first (Copper Pot), then
+  await requireAdminPage();
+  // Offer the test merchants first (Copper Pot), then
   // any other restaurant with a loyalty program.
   const supabase = createServiceClient();
   const { data: programs } = await supabase

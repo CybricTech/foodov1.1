@@ -3,10 +3,12 @@ import { getNgnBalanceKobo } from "@/lib/paystack";
 import { resolveFinanceRange } from "@/lib/finance/date-range";
 import { formatKobo } from "@foodo/utils";
 import { FinanceTabs } from "@/components/admin/finance-tabs";
+import { requireAdminPage } from "@/lib/admin-access";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminFinanceCashPage() {
+  await requireAdminPage();
   const supabase = createServiceClient();
 
   // Keep wallet balances canonical before reading them (same as Settlements).

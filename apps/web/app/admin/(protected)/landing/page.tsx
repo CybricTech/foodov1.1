@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { createServiceClient } from "@/lib/supabase/server";
 import { FileText, Inbox, Globe } from "lucide-react";
+import { requireAdminPage } from "@/lib/admin-access";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminLandingOverviewPage() {
+  await requireAdminPage();
   const supabase = createServiceClient();
 
   const [{ count: publishedCount }, { count: draftCount }, { count: totalRequestCount }, { count: newRequestCount }] =

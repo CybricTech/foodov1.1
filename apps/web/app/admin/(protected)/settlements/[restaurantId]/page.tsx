@@ -2,6 +2,7 @@ import { createServiceClient } from "@/lib/supabase/server";
 import { notFound } from "next/navigation";
 import { resolveDeliveryCommissionPct } from "@foodo/utils";
 import { MerchantSettlementDetailClient } from "@/components/admin/merchant-settlement-detail-client";
+import { requireAdminPage } from "@/lib/admin-access";
 
 export const dynamic = "force-dynamic";
 
@@ -10,6 +11,7 @@ interface PageProps {
 }
 
 export default async function MerchantSettlementDetailPage({ params }: PageProps) {
+  await requireAdminPage();
   const { restaurantId } = await params;
   const supabase = createServiceClient();
 

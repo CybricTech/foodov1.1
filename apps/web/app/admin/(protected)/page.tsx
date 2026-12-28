@@ -10,6 +10,7 @@ import {
   type LiveOrderRow,
   type MerchantRow,
 } from "@/components/admin/live-ops-client";
+import { requireAdminPage } from "@/lib/admin-access";
 
 export const dynamic = "force-dynamic";
 
@@ -28,6 +29,7 @@ const WAT_OFFSET_MS = 60 * 60 * 1000;
 const HOUR_MS = 60 * 60 * 1000;
 
 export default async function AdminLiveOpsPage() {
+  await requireAdminPage();
   const supabase = createServiceClient();
 
   // The 104 RPCs (ops_summary / ops_hourly) aren't in the generated

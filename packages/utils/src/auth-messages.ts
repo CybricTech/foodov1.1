@@ -47,3 +47,25 @@ export function newPasswordMessage(e: AuthProblem): string {
   if (e.code === "session_not_found" || e.name === "AuthSessionMissingError") return "Your reset link has run out. Ask for a new one.";
   return "We couldn’t change your password. Try again in a moment.";
 }
+
+/** The six digits, however they were typed or pasted. */
+export function cleanCode(input: string): string {
+  return input.replace(/\D/g, "").slice(0, 6);
+}
+
+export function codeMessage(e: AuthProblem): string {
+  if (isOffline(e)) return OFFLINE;
+  if (e.status === 429) return TOO_MANY;
+  if (e.code === "mfa_verification_failed" || e.code === "mfa_challenge_expired") {
+    return "That code isn’t right. Use the newest one in your authenticator app.";
+  }
+  if (e.code === "mfa_totp_enroll_not_enabled" || e.code === "mfa_totp_verify_not_enabled") {
+    return "Authenticator codes are switched off for Foodo. Turn on “TOTP” in Supabase, under Authentication, Multi-Factor, then try again.";
+  }
+  return "We couldn’t check your code. Try again in a moment.";
+}
+
+/** A password change refused because this account also needs its code. */
+export function needsCode(e: AuthProblem): boolean {
+  return e.code === "insufficient_aal";
+}

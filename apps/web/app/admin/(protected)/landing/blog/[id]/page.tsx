@@ -4,6 +4,7 @@ import {
   LandingBlogEditorClient,
   type BlogPostFull,
 } from "@/components/admin/landing-blog-editor-client";
+import { requireAdminPage } from "@/lib/admin-access";
 
 export const dynamic = "force-dynamic";
 
@@ -12,6 +13,7 @@ export default async function EditBlogPostPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
+  await requireAdminPage();
   const { id } = await params;
   const supabase = createServiceClient();
   const { data } = await supabase

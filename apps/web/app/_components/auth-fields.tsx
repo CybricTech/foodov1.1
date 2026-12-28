@@ -3,6 +3,7 @@
 import { useId, useState, type ReactNode } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { cn } from "@foodo/ui";
+import { cleanCode } from "@foodo/utils";
 
 // 16px text: anything smaller makes iPhones zoom the page when a field is tapped.
 const fieldCls =
@@ -88,5 +89,28 @@ export function Problem({ children }: { children: ReactNode }) {
     <p role="alert" className="rounded-xl bg-pepper-100 px-3.5 py-2.5 text-[14px] leading-5 text-pepper-700">
       {children}
     </p>
+  );
+}
+
+/** The six digits from an authenticator app. */
+export function CodeField({ value, onChange, invalid, autoFocus }: FieldProps) {
+  const id = useId();
+  return (
+    <div>
+      <label htmlFor={id} className="mb-1.5 block text-[14px] font-medium text-ink-700">6-digit code</label>
+      <input
+        id={id}
+        name="code"
+        type="text"
+        inputMode="numeric"
+        autoComplete="one-time-code"
+        required
+        autoFocus={autoFocus}
+        value={value}
+        onChange={(e) => onChange(cleanCode(e.target.value))}
+        aria-invalid={invalid || undefined}
+        className={cn(fieldCls, "tabular text-center !text-[22px] font-semibold tracking-[0.3em]")}
+      />
+    </div>
   );
 }

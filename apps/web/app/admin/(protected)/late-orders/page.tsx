@@ -1,9 +1,11 @@
 import { createServiceClient } from "@/lib/supabase/server";
 import { LateOrdersClient } from "@/components/admin/late-orders-client";
+import { requireAdminPage } from "@/lib/admin-access";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminLateOrdersPage() {
+  await requireAdminPage();
   const supabase = createServiceClient();
 
   const { data: lateOrders } = await supabase

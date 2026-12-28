@@ -1,32 +1,12 @@
 import { NextResponse } from "next/server";
-import { createServerClient, createServiceClient } from "@/lib/supabase/server";
-
-async function requireSuperAdmin() {
-  const supabase = await createServerClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) return null;
-
-  const serviceClient = createServiceClient();
-  const { data: profile } = await serviceClient
-    .from("user_profiles")
-    .select("role")
-    .eq("id", user.id)
-    .single();
-
-  if (profile?.role !== "super_admin") return null;
-
-  return { user, serviceClient };
-}
+import { requireAdmin } from "@/lib/api/require-admin";
 
 export async function GET(
   _request: Request,
   { params }: { params: { id: string } }
 ) {
-  const auth = await requireSuperAdmin();
-  if (!auth) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  const auth = await requireAdmin();
+  if (auth.error) return auth.error;
 
   const customerId = params.id;
 

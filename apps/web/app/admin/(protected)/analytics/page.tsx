@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { createServiceClient } from "@/lib/supabase/server";
 import { formatKobo } from "@foodo/utils";
 import { DeliveryFilters } from "@/components/admin/delivery-filters";
+import { requireAdminPage } from "@/lib/admin-access";
 
 export const dynamic = "force-dynamic";
 
@@ -11,6 +12,7 @@ export default async function AdminAnalyticsPage({
 }: {
   searchParams: { restaurant?: string; status?: string; period?: string; from?: string; to?: string };
 }) {
+  await requireAdminPage();
   const supabase = createServiceClient();
   const restaurantFilter = searchParams.restaurant ?? null;
   const statusFilter = searchParams.status ?? null;

@@ -2,9 +2,9 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { MIN_PASSWORD_LENGTH, isOffline, newPasswordMessage } from "@foodo/utils";
+import { MIN_PASSWORD_LENGTH, codeMessage, isOffline, needsCode, newPasswordMessage } from "@foodo/utils";
 import { AuthCard } from "../_components/auth-card";
-import { PasswordInput, Problem, authBtn } from "../_components/auth-fields";
+import { CodeField, PasswordInput, Problem, authBtn } from "../_components/auth-fields";
 import { accountKind } from "@/lib/account-kind";
 import { createBrowserClient } from "@/lib/supabase/client";
 
@@ -22,6 +22,9 @@ const READ_MS = 1800;
 export function ResetPasswordForm() {
   const [state, setState] = useState<State>("checking");
   const [password, setPassword] = useState("");
+  /** Only for the Foodo team: an account with an authenticator needs its code too. */
+  const [askCode, setAskCode] = useState(false);
+  const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState("");
 
@@ -53,9 +56,19 @@ export function ResetPasswordForm() {
     setProblem("");
     const supabase = createBrowserClient();
     try {
+      if (askCode) {
+        const { data: factors } = await supabase.auth.mfa.listFactors();
+        const { error: codeError } = await supabase.auth.mfa.challengeAndVerify({ factorId: factors?.totp[0]?.id ?? "", code });
+        if (codeError) {
+          setProblem(codeMessage(codeError));
+          setBusy(false);
+          return;
+        }
+      }
       const { data, error } = await supabase.auth.updateUser({ password });
       if (error) {
-        setProblem(newPasswordMessage(error));
+        if (needsCode(error)) setAskCode(true);
+        setProblem(needsCode(error) ? "Enter the code from your authenticator app too." : newPasswordMessage(error));
         setBusy(false);
         return;
       }
@@ -123,6 +136,7 @@ export function ResetPasswordForm() {
           autoFocus
           isNew
         />
+        {askCode && <CodeField value={code} onChange={setCode} />}
         {problem && <Problem>{problem}</Problem>}
         <button type="submit" disabled={busy} className={authBtn}>{busy ? "Saving…" : "Save password"}</button>
       </form>

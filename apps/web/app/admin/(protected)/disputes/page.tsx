@@ -1,9 +1,11 @@
 import { createServiceClient } from "@/lib/supabase/server";
 import { DisputesClient } from "@/components/admin/disputes-client";
+import { requireAdminPage } from "@/lib/admin-access";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminDisputesPage() {
+  await requireAdminPage();
   const supabase = createServiceClient();
 
   const { data: cancelledOrders } = await supabase

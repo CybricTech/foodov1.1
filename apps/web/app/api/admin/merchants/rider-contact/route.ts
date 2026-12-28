@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createServerClient, createServiceClient } from "@/lib/supabase/server";
+import { requireAdmin } from "@/lib/api/require-admin";
 import { getRiderContactStatus } from "@/lib/delivery/rider-contact";
 import { parseRiderContactInput } from "@foodo/utils";
 
@@ -21,28 +21,6 @@ import { parseRiderContactInput } from "@foodo/utils";
  * Responds with the refreshed { status, selected } so callers re-render from
  * what was actually saved.
  */
-async function requireAdmin() {
-  const supabase = await createServerClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) return { error: NextResponse.json({ error: "Unauthorized" }, { status: 401 }) };
-
-  const serviceClient = createServiceClient();
-  const { data: profile } = await serviceClient
-    .from("user_profiles")
-    .select("role")
-    .eq("id", user.id)
-    .single();
-
-  if (profile?.role !== "super_admin") {
-    return { error: NextResponse.json({ error: "Forbidden" }, { status: 403 }) };
-  }
-
-  return { serviceClient };
-}
-
 export async function PATCH(request: NextRequest) {
   const auth = await requireAdmin();
   if (auth.error) return auth.error;

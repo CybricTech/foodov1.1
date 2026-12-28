@@ -1,9 +1,11 @@
 import { createServiceClient } from "@/lib/supabase/server";
 import { SmsLogsClient } from "@/components/admin/sms-logs-client";
+import { requireAdminPage } from "@/lib/admin-access";
 
 export const dynamic = "force-dynamic";
 
 export default async function SmsLogsPage() {
+  await requireAdminPage();
   const supabase = createServiceClient();
 
   const { data: logsData } = await supabase

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createServerClient, createServiceClient } from "@/lib/supabase/server";
+import { requireAdmin } from "@/lib/api/require-admin";
 
 /**
  * POST /api/admin/test-order
@@ -22,27 +22,9 @@ import { createServerClient, createServiceClient } from "@/lib/supabase/server";
  * carries a delivery fee and DROP-OFF COORDINATES, without which a Bolt booking
  * aborts to the Telegram fallback and the thing you meant to test never runs.
  */
-async function requireSuperAdmin() {
-  const supabase = await createServerClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return null;
-
-  const serviceClient = createServiceClient();
-  const { data: profile } = await serviceClient
-    .from("user_profiles")
-    .select("role")
-    .eq("id", user.id)
-    .single();
-
-  if (profile?.role !== "super_admin") return null;
-  return { serviceClient };
-}
-
 export async function POST(req: NextRequest) {
-  const auth = await requireSuperAdmin();
-  if (!auth) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  const auth = await requireAdmin();
+  if (auth.error) return auth.error;
   const supabase = auth.serviceClient;
 
   // Optional override; defaults to CopperPot. Matched with ILIKE %target%, so

@@ -2,10 +2,12 @@ import { createServiceClient } from "@/lib/supabase/server";
 import { SettlementsClient } from "@/components/admin/settlements-client";
 import { getNgnBalanceKobo } from "@/lib/paystack";
 import { resolveDeliveryCommissionPct } from "@foodo/utils";
+import { requireAdminPage } from "@/lib/admin-access";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminSettlementsPage() {
+  await requireAdminPage();
   const supabase = createServiceClient();
 
   // Re-derive every wallet's counters from the source of truth (orders +

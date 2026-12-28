@@ -3,10 +3,12 @@ import {
   ScheduledOrdersClient,
   type ScheduledOrderRow,
 } from "@/components/admin/scheduled-orders-client";
+import { requireAdminPage } from "@/lib/admin-access";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminScheduledOrdersPage() {
+  await requireAdminPage();
   const supabase = createServiceClient();
 
   // Every booked-ahead order across every real merchant (is_test excluded,

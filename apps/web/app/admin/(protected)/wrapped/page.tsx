@@ -1,6 +1,7 @@
 import { createServiceClient } from "@/lib/supabase/server";
 import { WrappedAdminClient, type AdminWrappedRow } from "@/components/admin/wrapped-admin-client";
 import type { WrappedEdition, WrappedStats } from "@foodo/utils";
+import { requireAdminPage } from "@/lib/admin-access";
 
 export const dynamic = "force-dynamic";
 
@@ -15,7 +16,7 @@ export default async function AdminWrappedPage({
 }: {
   searchParams: { live?: string };
 }) {
-  // Layout already gates super_admin.
+  await requireAdminPage();
   const supabase = createServiceClient();
 
   const [{ data: restaurants }, { data: editions }] = await Promise.all([

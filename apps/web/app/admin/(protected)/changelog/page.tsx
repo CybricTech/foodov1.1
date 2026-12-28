@@ -1,10 +1,12 @@
 import { createServiceClient } from "@/lib/supabase/server";
 import { ChangelogAdminClient } from "@/components/admin/changelog-admin-client";
+import { requireAdminPage } from "@/lib/admin-access";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminChangelogPage() {
-  // Layout already gates super_admin. Load all entries (incl. drafts) for editing.
+  await requireAdminPage();
+  // Load all entries (incl. drafts) for editing.
   const supabase = createServiceClient();
   const { data: entries } = await supabase
     .from("changelog_entries")

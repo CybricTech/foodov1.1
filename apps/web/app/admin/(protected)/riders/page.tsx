@@ -1,5 +1,6 @@
 import { createServiceClient } from "@/lib/supabase/server";
 import { RidersClient } from "@/components/admin/riders-client";
+import { requireAdminPage } from "@/lib/admin-access";
 
 export const dynamic = "force-dynamic";
 
@@ -15,6 +16,7 @@ const RIDE_COLUMNS =
   "driver_assigned_at, picked_up_at, completed_at, cancelled_at, tracking_url";
 
 export default async function AdminRidersPage() {
+  await requireAdminPage();
   const supabase = createServiceClient();
 
   const [{ data: activeDeliveries }, { data: history }, { data: settings }] = await Promise.all([

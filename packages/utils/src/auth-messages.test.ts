@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isOffline, newPasswordMessage, resetEmailMessage, signInMessage } from "./auth-messages";
+import { cleanCode, codeMessage, isOffline, needsCode, newPasswordMessage, resetEmailMessage, signInMessage } from "./auth-messages";
 
 describe("auth messages", () => {
   it("never repeats the service's own words", () => {
@@ -22,5 +22,12 @@ describe("auth messages", () => {
     expect(newPasswordMessage({ code: "same_password", status: 422 })).toContain("current password");
     expect(newPasswordMessage({ code: "weak_password", status: 422 })).toContain("easy to guess");
     expect(newPasswordMessage({ name: "AuthSessionMissingError", status: 400 })).toContain("new one");
+  });
+  it("handles authenticator codes", () => {
+    expect(cleanCode("123 456")).toBe("123456");
+    expect(cleanCode("12345678")).toBe("123456");
+    expect(codeMessage({ code: "mfa_verification_failed", status: 422 })).toContain("newest");
+    expect(codeMessage({ code: "mfa_totp_enroll_not_enabled", status: 422 })).toContain("Supabase");
+    expect(needsCode({ code: "insufficient_aal", status: 401 })).toBe(true);
   });
 });
