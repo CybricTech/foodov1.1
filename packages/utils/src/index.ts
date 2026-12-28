@@ -15,3 +15,4 @@ export * from "./rider-contact";
 export * from "./wrapped";
 export * from "./analytics";
 export * from "./customer-insights";
+export * from "./auth-messages";

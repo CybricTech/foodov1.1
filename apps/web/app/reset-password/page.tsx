@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { AuthCard } from "../_components/auth-card";
+import { ThemeRoot } from "@/components/theme/theme-provider";
 import { ResetPasswordForm } from "./reset-password-form";
 
 export const metadata: Metadata = {
@@ -11,11 +11,9 @@ export const metadata: Metadata = {
 
 export default function ResetPasswordPage() {
   return (
-    <AuthCard
-      title="Choose a new password"
-      subtitle="Use at least 8 characters. You'll use this password in the Foodo Merchant app and on the web dashboard."
-    >
+    <>
+      <ThemeRoot />
       <ResetPasswordForm />
-    </AuthCard>
+    </>
   );
 }

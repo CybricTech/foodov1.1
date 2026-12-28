@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
-  KITCHYN_COMPANY,
+  COMPANY,
   LEGAL_EFFECTIVE_DATE,
   LegalPage,
   LegalSection,
@@ -11,7 +11,7 @@ import {
 
 const TITLE = "Privacy Policy";
 const DESCRIPTION =
-  "How Kitchyn Technologies Limited collects, uses, shares and protects personal data across Foodo storefronts, the merchant dashboard and the Foodo Merchant app.";
+  "How OSpace Technologies Ltd collects, uses, shares and protects personal data across Foodo storefronts, the merchant dashboard and the Foodo Merchant app.";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -49,14 +49,21 @@ const TOC: TocItem[] = [
 export default function PrivacyPage() {
   return (
     <LegalPage
-      eyebrow="Legal"
       title={TITLE}
       lastUpdated={LEGAL_EFFECTIVE_DATE}
       toc={TOC}
+      summary={[
+        "We collect what’s needed to take, pay for and deliver an order: your name, phone number, address and what you ordered.",
+        "The restaurant you order from gets those details, and so does the rider when we arrange the delivery.",
+        "Our payment partners handle your card. We never see or keep the full number, CVV or PIN.",
+        "We don’t sell your personal data or use it for other companies’ adverts.",
+        "Some of the services we use store data outside Nigeria.",
+        "You can ask to see, correct or delete your data at any time. Some records, like payments, we have to keep by law.",
+      ]}
       intro={
         <>
           <p>
-            This Privacy Policy explains how {KITCHYN_COMPANY.legalName} (&ldquo;Foodo&rdquo;,
+            This Privacy Policy explains how {COMPANY.legalName} (&ldquo;Foodo&rdquo;,
             &ldquo;we&rdquo;, &ldquo;us&rdquo;) collects, uses, shares and protects personal data
             when you use the Foodo platform: restaurant storefronts (for example{" "}
             <em>restaurant-name</em>.foodo.ng), the foodo.ng website, the merchant web
@@ -69,9 +76,9 @@ export default function PrivacyPage() {
     >
       <LegalSection id="who-we-are" number={1} title="Who we are">
         <p>
-          Foodo is operated by {KITCHYN_COMPANY.legalName}, a private limited liability company
+          Foodo is operated by {COMPANY.legalName}, a private limited liability company
           incorporated under the Companies and Allied Matters Act, 2020, with its registered address
-          at {KITCHYN_COMPANY.address}.
+          at {COMPANY.address}.
         </p>
         <p>
           We process personal data in line with the Nigeria Data Protection Act, 2023 and the
@@ -472,9 +479,9 @@ export default function PrivacyPage() {
 
       <LegalSection id="contact" number={16} title="Contact us">
         <p>
-          {KITCHYN_COMPANY.legalName}
+          {COMPANY.legalName}
           <br />
-          {KITCHYN_COMPANY.address}
+          {COMPANY.address}
           <br />
           Email: <SupportEmailLink subject="Privacy question" />
         </p>

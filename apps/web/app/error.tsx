@@ -7,42 +7,20 @@
  */
 import { useEffect } from "react";
 import * as Sentry from "@sentry/nextjs";
+import { MessagePage, messageBtn } from "./_components/message-page";
 
-export default function RootError({
-  error,
-  reset,
-}: {
-  error: Error & { digest?: string };
-  reset: () => void;
-}) {
+export default function RootError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   useEffect(() => {
-    Sentry.captureException(error, {
-      tags: { boundary: "root" },
-    });
+    Sentry.captureException(error, { tags: { boundary: "root" } });
   }, [error]);
 
   return (
-    <div className="min-h-screen bg-surface flex items-center justify-center px-6">
-      <div className="max-w-sm w-full text-center space-y-5">
-        <div className="space-y-2">
-          <h1 className="text-xl font-extrabold text-ink-900">
-            Something went wrong
-          </h1>
-          <p className="text-sm text-ink-500 leading-relaxed">
-            An unexpected error occurred. It&apos;s usually temporary — try
-            again in a moment.
-          </p>
-        </div>
-        <button
-          onClick={reset}
-          className="w-full bg-inverse text-on-inverse py-3.5 rounded-2xl font-bold text-sm hover:opacity-90 transition-opacity"
-        >
-          Try again
-        </button>
-        {error.digest && (
-          <p className="text-[11px] text-ink-400">Ref: {error.digest}</p>
-        )}
-      </div>
-    </div>
+    <MessagePage
+      title="Something went wrong"
+      text="It’s on our side. Try again in a moment."
+      reference={error.digest}
+    >
+      <button type="button" onClick={reset} className={messageBtn}>Try again</button>
+    </MessagePage>
   );
 }

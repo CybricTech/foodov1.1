@@ -1,42 +1,31 @@
-import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { Logo } from "@foodo/ui";
 
 /**
- * Centered card shell for the public account-recovery pages
- * (/forgot-password, /reset-password). Matches /dashboard/login so the flow
- * feels like one place, and is narrow enough to read comfortably when opened
- * from a phone's mail app.
+ * The one shell for signing in, asking for a reset link and choosing a new
+ * password. Follows the light / dark theme; whoever renders it outside
+ * /dashboard mounts <ThemeRoot /> (the dashboard layout already does).
  */
-export function AuthCard({
-  title,
-  subtitle,
-  children,
-}: {
-  title: string;
-  subtitle?: string;
-  children: ReactNode;
-}) {
+export function AuthCard({ title, subtitle, children }: { title: string; subtitle?: ReactNode; children: ReactNode }) {
   return (
-    <div className="min-h-screen bg-canvas flex flex-col items-center justify-center px-4 py-12">
-      <div className="w-full max-w-sm">
-        <div className="text-center mb-8">
-          <Link href="/" aria-label="Foodo home" className="inline-block">
-            <Image src="/logo.png" alt="Foodo" width={120} height={40} className="h-10 w-auto mx-auto mb-6" />
-          </Link>
-          <h1 className="text-2xl font-bold text-ink-900">{title}</h1>
-          {subtitle && <p className="text-sm text-ink-400 mt-2">{subtitle}</p>}
+    <div className="flex min-h-[100dvh] flex-col bg-canvas px-4 pb-8 pt-10 sm:justify-center sm:py-12">
+      <main className="mx-auto w-full max-w-[400px]">
+        <Logo className="mx-auto !h-8" />
+        <div className="mt-8 rounded-3xl border border-ink-200/70 bg-surface p-5 sm:p-7">
+          <h1 className="font-display text-[26px] font-extrabold leading-8 text-ink-900">{title}</h1>
+          {subtitle && <p className="mt-1.5 text-[15px] leading-6 text-ink-500">{subtitle}</p>}
+          <div className="mt-6">{children}</div>
         </div>
-
-        <div className="bg-surface rounded-2xl border border-ink-100 p-6">{children}</div>
-
-        <p className="mt-6 text-center text-xs text-ink-400">
+        <p className="mt-6 text-center text-[14px] text-ink-500">
           Need help?{" "}
-          <Link href="/support" className="font-semibold text-leaf-500 hover:underline">
+          <Link href="/support" className={linkCls}>
             Contact support
           </Link>
         </p>
-      </div>
+      </main>
     </div>
   );
 }
+
+export const linkCls = "font-semibold text-leaf-700 underline-offset-2 hover:underline";

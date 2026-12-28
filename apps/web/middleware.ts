@@ -18,6 +18,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import type { Database } from "@foodo/database";
 import type { CookieOptions } from "@supabase/ssr";
+import { isOffline } from "@foodo/utils";
 import { classifyHost, isHostRootPath, legacyRedirectHost } from "@/lib/site";
 
 export async function middleware(request: NextRequest) {
@@ -150,6 +151,12 @@ export async function middleware(request: NextRequest) {
       ),
     ]);
     user = result.data.user;
+    // getUser() returns, rather than throws, when it can't reach the auth
+    // server. That says nothing about the session, so don't sign anyone out.
+    if (!user && result.error && isOffline(result.error)) {
+      console.warn("[middleware] auth server unreachable, keeping the session");
+      authCheckFailed = true;
+    }
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
     if (msg === "supabase_timeout") {
@@ -213,7 +220,7 @@ export async function middleware(request: NextRequest) {
     // auth via getSession() (cookie-based, no network needed).
     if (!user && !authCheckFailed) {
       const loginUrl = new URL("/dashboard/login", request.url);
-      loginUrl.searchParams.set("redirect", pathname);
+      loginUrl.searchParams.set("redirect", pathname + request.nextUrl.search);
       const redirectRes = withSessionCookies(NextResponse.redirect(loginUrl));
       clearPoisonedAuthCookies(redirectRes);
       return redirectRes;
@@ -224,7 +231,7 @@ export async function middleware(request: NextRequest) {
   if (pathname.startsWith("/admin") && !pathname.startsWith("/admin/login")) {
     if (!user && !authCheckFailed) {
       const loginUrl = new URL("/admin/login", request.url);
-      loginUrl.searchParams.set("redirect", pathname);
+      loginUrl.searchParams.set("redirect", pathname + request.nextUrl.search);
       const redirectRes = withSessionCookies(NextResponse.redirect(loginUrl));
       clearPoisonedAuthCookies(redirectRes);
       return redirectRes;

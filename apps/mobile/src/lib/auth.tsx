@@ -21,6 +21,7 @@ import {
 } from "react";
 import { isAuthRetryableFetchError, type Session } from "@supabase/supabase-js";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { signInMessage } from "@foodo/utils";
 
 import { getSupabase, isSupabaseConfigured } from "./supabase";
 import { capture, getPostHog } from "./observability";
@@ -243,12 +244,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         password,
       });
       if (error) {
-        if (isAuthRetryableFetchError(error)) return { error: OFFLINE };
-        return {
-          error: /invalid login credentials/i.test(error.message)
-            ? "That email or password isn’t right. Check them and try again."
-            : error.message,
-        };
+        return { error: isAuthRetryableFetchError(error) ? OFFLINE : signInMessage(error) };
       }
       // Eagerly resolve the profile so routing has it immediately, and reject
       // accounts that aren't merchants (mirrors web's restaurant_id gate).
@@ -259,7 +255,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         await supabase.auth.signOut({ scope: "local" });
         return {
           error: definitive
-            ? "This account isn’t linked to a restaurant. Contact support."
+            ? "This account isn’t linked to a restaurant. Ask the owner to add you as staff, or contact support."
             : OFFLINE,
         };
       }

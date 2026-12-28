@@ -21,7 +21,6 @@ export const metadata: Metadata = {
 export default function DeleteAccountPage() {
   return (
     <LegalPage
-      eyebrow="Your data"
       title={TITLE}
       lastUpdated={LEGAL_EFFECTIVE_DATE}
       intro={

@@ -1,159 +1,131 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import { MIN_PASSWORD_LENGTH, isOffline, newPasswordMessage } from "@foodo/utils";
+import { AuthCard } from "../_components/auth-card";
+import { PasswordInput, Problem, authBtn } from "../_components/auth-fields";
+import { accountKind } from "@/lib/account-kind";
 import { createBrowserClient } from "@/lib/supabase/client";
 
-const MIN_PASSWORD_LENGTH = 8;
+type State = "checking" | "ready" | "missing" | "offline" | "done" | "done-sign-in";
 
-type SessionState = "checking" | "ready" | "missing";
+/** Long enough to read "Password changed" before the dashboard opens. */
+const READ_MS = 1800;
 
 /**
  * Relies on the recovery session that /auth/confirm established (via
- * verifyOtp) in this browser's cookies. Without it — link opened twice, expired,
- * or someone navigating here directly — updateUser would fail, so we check up
+ * verifyOtp) in this browser's cookies. Without it (link opened twice, expired,
+ * or someone navigating here directly) updateUser would fail, so we check up
  * front and point them back to /forgot-password.
  */
 export function ResetPasswordForm() {
-  const [session, setSession] = useState<SessionState>("checking");
+  const [state, setState] = useState<State>("checking");
   const [password, setPassword] = useState("");
-  const [confirm, setConfirm] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
-  const [done, setDone] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState("");
 
-  useEffect(() => {
-    let cancelled = false;
-    createBrowserClient()
-      .auth.getUser()
-      .then(({ data }) => {
-        if (!cancelled) setSession(data.user ? "ready" : "missing");
-      })
-      .catch(() => {
-        if (!cancelled) setSession("missing");
-      });
-    return () => {
-      cancelled = true;
-    };
+  const check = useCallback(async () => {
+    setState("checking");
+    try {
+      const { data, error } = await createBrowserClient().auth.getUser();
+      setState(data.user ? "ready" : error && isOffline(error) ? "offline" : "missing");
+    } catch {
+      setState("offline");
+    }
   }, []);
 
-  async function handleSubmit(e: React.FormEvent) {
+  useEffect(() => {
+    void check();
+  }, [check]);
+
+  useEffect(() => {
+    if (state !== "done") return;
+    const t = setTimeout(() => window.location.replace("/dashboard"), READ_MS);
+    return () => clearTimeout(t);
+  }, [state]);
+
+  async function save(e: React.FormEvent) {
     e.preventDefault();
-    setError("");
-
-    if (password.length < MIN_PASSWORD_LENGTH) {
-      setError(`Password must be at least ${MIN_PASSWORD_LENGTH} characters.`);
-      return;
-    }
-    if (password !== confirm) {
-      setError("The two passwords don't match.");
-      return;
-    }
-
-    setLoading(true);
+    if (busy) return;
+    if (password.length < MIN_PASSWORD_LENGTH) return setProblem(`Use at least ${MIN_PASSWORD_LENGTH} characters.`);
+    setBusy(true);
+    setProblem("");
     const supabase = createBrowserClient();
-    const { error: updateError } = await supabase.auth.updateUser({ password });
-
-    if (updateError) {
-      setLoading(false);
-      setError(updateError.message || "Could not update your password. Please try again.");
-      return;
+    try {
+      const { data, error } = await supabase.auth.updateUser({ password });
+      if (error) {
+        setProblem(newPasswordMessage(error));
+        setBusy(false);
+        return;
+      }
+      // Restaurants go straight in. Anyone else (the Foodo team, who also need
+      // their authenticator code) signs in again from the start.
+      const kind = await accountKind(supabase, data.user.id).catch(() => "unknown" as const);
+      if (kind === "merchant") return setState("done");
+      // This browser only: a global sign-out would stop orders on their tablet.
+      await supabase.auth.signOut({ scope: "local" }).catch(() => undefined);
+      setState("done-sign-in");
+    } catch (error) {
+      setProblem(newPasswordMessage(error as Error));
+      setBusy(false);
     }
-
-    // End the recovery session in THIS browser only (scope: local) — the reset
-    // link is often opened in a phone's mail app or a shared browser, and a
-    // global sign-out would also log the merchant out of the app on the tablet
-    // running their orders.
-    await supabase.auth.signOut({ scope: "local" }).catch(() => undefined);
-    setLoading(false);
-    setDone(true);
   }
 
-  if (session === "checking") {
-    return <p className="text-center text-sm text-ink-400" role="status">Checking your reset link…</p>;
-  }
-
-  if (done) {
+  if (state === "checking") {
     return (
-      <div className="space-y-4 text-center" role="status">
-        <p className="text-sm font-semibold text-ink-900">Your password has been updated.</p>
-        <p className="text-sm text-ink-500">
-          You can now sign in on the Foodo Merchant app or the web dashboard.
-        </p>
-        <Link
-          href="/dashboard/login"
-          className="block w-full bg-brand hover:bg-brand-hover text-white font-semibold py-3 rounded-xl transition-colors"
-        >
-          Go to sign in
-        </Link>
-      </div>
+      <AuthCard title="Choose a new password">
+        <p role="status" className="text-[15px] text-ink-500">Checking your link…</p>
+      </AuthCard>
     );
   }
-
-  if (session === "missing") {
+  if (state === "offline") {
     return (
-      <div className="space-y-4 text-center">
-        <p className="text-sm text-pepper-500 bg-pepper-100 px-4 py-3 rounded-xl" role="alert">
-          This reset link has expired or has already been used.
-        </p>
-        <Link
-          href="/forgot-password"
-          className="block w-full bg-brand hover:bg-brand-hover text-white font-semibold py-3 rounded-xl transition-colors"
-        >
-          Request a new link
-        </Link>
-      </div>
+      <AuthCard title="We can’t reach Foodo" subtitle="Check your connection, then try again.">
+        <button type="button" onClick={check} className={authBtn}>Try again</button>
+      </AuthCard>
+    );
+  }
+  if (state === "missing") {
+    return (
+      <AuthCard title="That link has run out" subtitle="Reset links work once, and only for a short time.">
+        <Link href="/forgot-password" className={authBtn}>Get a new link</Link>
+      </AuthCard>
+    );
+  }
+  if (state === "done") {
+    return (
+      <AuthCard title="Password changed" subtitle="Opening your dashboard… Use the new password in the Foodo Merchant app too.">
+        <a href="/dashboard" className={authBtn}>Open your dashboard</a>
+      </AuthCard>
+    );
+  }
+  if (state === "done-sign-in") {
+    return (
+      <AuthCard title="Password changed" subtitle="Sign in with your new password.">
+        <a href="/dashboard/login" className={authBtn}>Sign in</a>
+      </AuthCard>
     );
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
-      <div>
-        <label htmlFor="new-password" className="block text-sm font-medium text-ink-500 mb-1">
-          New password
-        </label>
-        <input
-          id="new-password"
-          type="password"
-          autoComplete="new-password"
+    <AuthCard title="Choose a new password" subtitle="You’ll use it here and in the Foodo Merchant app.">
+      <form onSubmit={save} className="space-y-4">
+        <PasswordInput
+          label="New password"
+          hint={`At least ${MIN_PASSWORD_LENGTH} characters.`}
           value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          required
-          minLength={MIN_PASSWORD_LENGTH}
+          onChange={(v) => {
+            setPassword(v);
+            setProblem("");
+          }}
+          invalid={!!problem}
           autoFocus
-          className="w-full px-4 py-3 rounded-xl border border-ink-200 text-base sm:text-sm text-ink-900 focus:outline-none focus:ring-2 focus:ring-leaf-500/20 focus:border-leaf-500"
+          isNew
         />
-      </div>
-
-      <div>
-        <label htmlFor="confirm-password" className="block text-sm font-medium text-ink-500 mb-1">
-          Confirm new password
-        </label>
-        <input
-          id="confirm-password"
-          type="password"
-          autoComplete="new-password"
-          value={confirm}
-          onChange={(e) => setConfirm(e.target.value)}
-          required
-          minLength={MIN_PASSWORD_LENGTH}
-          className="w-full px-4 py-3 rounded-xl border border-ink-200 text-base sm:text-sm text-ink-900 focus:outline-none focus:ring-2 focus:ring-leaf-500/20 focus:border-leaf-500"
-        />
-      </div>
-
-      {error && (
-        <p className="text-sm text-pepper-500 bg-pepper-100 px-4 py-2 rounded-xl" role="alert">
-          {error}
-        </p>
-      )}
-
-      <button
-        type="submit"
-        disabled={loading}
-        className="w-full bg-brand hover:bg-brand-hover disabled:opacity-60 text-white font-semibold py-3 rounded-xl transition-colors"
-      >
-        {loading ? "Saving…" : "Update password"}
-      </button>
-    </form>
+        {problem && <Problem>{problem}</Problem>}
+        <button type="submit" disabled={busy} className={authBtn}>{busy ? "Saving…" : "Save password"}</button>
+      </form>
+    </AuthCard>
   );
 }

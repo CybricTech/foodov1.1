@@ -8,47 +8,22 @@
  */
 import { useEffect } from "react";
 import * as Sentry from "@sentry/nextjs";
+import { MessagePage, messageBtn } from "@/app/_components/message-page";
+import { cn } from "@foodo/ui";
 
-export default function StorefrontError({
-  error,
-  reset,
-}: {
-  error: Error & { digest?: string };
-  reset: () => void;
-}) {
+export default function StorefrontError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   useEffect(() => {
-    Sentry.captureException(error, {
-      tags: { boundary: "storefront" },
-    });
+    Sentry.captureException(error, { tags: { boundary: "storefront" } });
   }, [error]);
 
   return (
-    <div className="min-h-screen bg-surface flex items-center justify-center px-6">
-      <div className="max-w-sm w-full text-center space-y-5">
-        <div className="mx-auto w-16 h-16 rounded-3xl bg-ink-100 flex items-center justify-center">
-          <span className="text-3xl" role="img" aria-label="plate">
-            🍽️
-          </span>
-        </div>
-        <div className="space-y-2">
-          <h1 className="text-xl font-extrabold text-ink-900">
-            Something went wrong
-          </h1>
-          <p className="text-sm text-ink-500 leading-relaxed">
-            We couldn&apos;t load this page just now. It&apos;s usually
-            temporary — give it another try.
-          </p>
-        </div>
-        <button
-          onClick={reset}
-          className="w-full bg-primary text-white py-3.5 rounded-2xl font-bold text-sm hover:opacity-90 transition-opacity"
-        >
-          Try again
-        </button>
-        {error.digest && (
-          <p className="text-[11px] text-ink-400">Ref: {error.digest}</p>
-        )}
-      </div>
-    </div>
+    <MessagePage
+      logo={false}
+      title="This page didn’t load"
+      text="It’s usually over in a moment. Try again."
+      reference={error.digest}
+    >
+      <button type="button" onClick={reset} className={cn(messageBtn, "!bg-primary !text-white hover:opacity-90")}>Try again</button>
+    </MessagePage>
   );
 }

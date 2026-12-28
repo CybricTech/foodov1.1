@@ -1,7 +1,9 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { NavBar } from "./nav-bar";
-import { SUPPORT_EMAIL } from "@/lib/site";
+import { Check } from "lucide-react";
+import { Logo } from "@foodo/ui";
+import { SUPPORT_EMAIL, apexOrigin } from "@/lib/site";
+import { ContentsBar, ContentsList, type TocItem } from "./legal-contents";
 
 /**
  * Shared shell for the public legal / help pages (/privacy, /terms, /support,
@@ -13,111 +15,91 @@ import { SUPPORT_EMAIL } from "@/lib/site";
 
 export const LEGAL_EFFECTIVE_DATE = "14 September 2026";
 
-export const KITCHYN_COMPANY = {
-  legalName: "KITCHYN TECHNOLOGIES LIMITED",
-  address: "No. 22, T.Y. Danjuma Street, Asokoro, FCT-Abuja, Nigeria",
+export const COMPANY = {
+  legalName: "OSpace Technologies Ltd",
+  address: "16 Ahmed Joda Crescent, Kado, Abuja, Nigeria",
 } as const;
-
-const POPPINS = { fontFamily: "Gabarito, system-ui, sans-serif" };
 
 // No @tailwindcss/typography in this app, so body copy is styled with
 // descendant arbitrary variants scoped to the article body.
 const PROSE =
-  "text-[15px] leading-7 text-ink-900/80 break-words " +
+  "text-[16px] leading-7 text-ink-700 break-words " +
   "[&_p]:mb-4 [&_ul]:mb-4 [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:mb-4 [&_ol]:list-decimal [&_ol]:pl-5 " +
-  "[&_li]:mb-1.5 [&_h3]:mt-6 [&_h3]:mb-2 [&_h3]:text-base [&_h3]:font-semibold [&_h3]:text-ink-900 " +
+  "[&_li]:mb-2 [&_li]:pl-1 marker:[&_li]:text-ink-400 [&_h3]:mt-6 [&_h3]:mb-2 [&_h3]:text-[17px] [&_h3]:font-semibold [&_h3]:text-ink-900 " +
   "[&_a]:text-leaf-700 [&_a]:underline [&_a]:underline-offset-2 hover:[&_a]:text-leaf-800 " +
   "[&_strong]:font-semibold [&_strong]:text-ink-900";
 
-export type TocItem = { id: string; label: string };
+export type { TocItem };
 
 export function LegalPage({
-  eyebrow,
   title,
   lastUpdated,
   intro,
+  summary,
   toc,
   children,
 }: {
-  eyebrow?: string;
   title: string;
   lastUpdated?: string;
   intro?: ReactNode;
+  /** The gist in plain words. A reading aid: the full text is what applies. */
+  summary?: ReactNode[];
   toc?: TocItem[];
   children: ReactNode;
 }) {
+  const hasToc = !!toc?.length;
   return (
-    <div className="min-h-screen bg-surface">
-      <NavBar />
+    <div className="min-h-screen bg-canvas">
+      <HelpHeader />
 
-      <main className="px-4 sm:px-6 lg:px-8 py-10 sm:py-16">
-        <article className="mx-auto max-w-3xl">
-          <header className="mb-8 sm:mb-10 border-b border-ink-100 pb-8">
-            {eyebrow && (
-              <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-leaf-700/70">
-                {eyebrow}
-              </p>
-            )}
-            <h1
-              className="text-3xl sm:text-4xl font-semibold tracking-tight text-ink-900"
-              style={POPPINS}
-            >
-              {title}
-            </h1>
-            {lastUpdated && (
-              <p className="mt-3 text-sm text-ink-900/50">Last updated: {lastUpdated}</p>
+      {hasToc && <ContentsBar items={toc} />}
+
+      <div className={hasToc ? "mx-auto max-w-5xl gap-12 px-4 sm:px-6 lg:grid lg:grid-cols-[240px_minmax(0,1fr)]" : "mx-auto max-w-3xl px-4 sm:px-6"}>
+        {hasToc && <ContentsList items={toc} />}
+
+        <main className="min-w-0 max-w-3xl py-8 sm:py-12">
+          <header className="mb-10">
+            <h1 className="font-display text-[32px] font-extrabold leading-9 text-ink-900 sm:text-[40px] sm:leading-[46px]">{title}</h1>
+            {lastUpdated && <p className="mt-2 text-[15px] text-ink-500">Last updated: {lastUpdated}</p>}
+            {summary && (
+              <section aria-labelledby="in-short" className="mt-6 rounded-3xl border border-ink-200/70 bg-surface p-5 sm:p-6">
+                <h2 id="in-short" className="font-display text-[20px] font-bold text-ink-900">In short</h2>
+                <ul className="mt-3 space-y-2.5">
+                  {summary.map((line, i) => (
+                    <li key={i} className="flex gap-3 text-[16px] leading-6 text-ink-700">
+                      <Check size={18} aria-hidden className="mt-[3px] shrink-0 text-leaf-600" />
+                      <span>{line}</span>
+                    </li>
+                  ))}
+                </ul>
+                <p className="mt-4 text-[14px] leading-5 text-ink-500">
+                  This is only a guide. The full text below is what applies.
+                </p>
+              </section>
             )}
             {intro && <div className={`mt-6 ${PROSE} [&_p:last-child]:mb-0`}>{intro}</div>}
           </header>
 
-          {toc && toc.length > 0 && (
-            <nav
-              aria-label="Contents"
-              className="mb-10 sm:mb-12 rounded-2xl border border-leaf-700/10 bg-brand/[0.04] p-5 sm:p-6"
-            >
-              <h2 className="text-sm font-semibold text-ink-900">Contents</h2>
-              <ol className="mt-3 grid gap-x-8 gap-y-2 pl-5 text-sm list-decimal marker:text-leaf-700/50 sm:grid-cols-2">
-                {toc.map((item) => (
-                  <li key={item.id}>
-                    <a
-                      href={`#${item.id}`}
-                      className="text-ink-900/70 underline-offset-2 hover:text-leaf-700 hover:underline"
-                    >
-                      {item.label}
-                    </a>
-                  </li>
-                ))}
-              </ol>
-            </nav>
-          )}
-
           <div className={PROSE}>{children}</div>
-        </article>
-      </main>
+        </main>
+      </div>
 
-      <LegalFooter />
+      <HelpFooter />
     </div>
   );
 }
 
-export function LegalSection({
-  id,
-  number,
-  title,
-  children,
-}: {
+export function LegalSection({ id, number, title, children }: {
   id: string;
   number?: number;
   title: string;
   children: ReactNode;
 }) {
   return (
-    <section id={id} className="scroll-mt-24 mb-10">
-      <h2
-        className="mb-4 text-xl sm:text-2xl font-semibold tracking-tight text-ink-900"
-        style={POPPINS}
-      >
-        {number !== undefined && <span className="mr-2 text-leaf-700/60">{number}.</span>}
+    // The phone's contents bar covers the top 52px, so sections stop below it.
+    <section id={id} className="mb-10 scroll-mt-20 lg:scroll-mt-8">
+      <h2 className="mb-3 font-display text-[22px] font-bold leading-7 text-ink-900 sm:text-[24px]">
+        {number !== undefined && <span className="mr-2 text-ink-400">{number}.</span>}
         {title}
       </h2>
       {children}
@@ -126,37 +108,53 @@ export function LegalSection({
 }
 
 export function SupportEmailLink({ subject }: { subject?: string }) {
-  const href = subject
-    ? `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(subject)}`
-    : `mailto:${SUPPORT_EMAIL}`;
-  return <a href={href}>{SUPPORT_EMAIL}</a>;
+  return <a href={supportMailto(subject)}>{SUPPORT_EMAIL}</a>;
+}
+
+export function supportMailto(subject?: string): string {
+  return subject ? `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(subject)}` : `mailto:${SUPPORT_EMAIL}`;
+}
+
+export function HelpHeader() {
+  return (
+    <header className="border-b border-ink-200/70 bg-surface">
+      <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-4 sm:px-6">
+        <a href={apexOrigin()} aria-label="Foodo home" className="flex h-11 items-center">
+          <Logo className="!h-6" />
+        </a>
+        <Link
+          href="/dashboard/login"
+          className="inline-flex h-11 items-center rounded-full px-4 text-[15px] font-semibold text-ink-900 ring-1 ring-inset ring-ink-200 hover:bg-ink-50"
+        >
+          Sign in
+        </Link>
+      </div>
+    </header>
+  );
 }
 
 const FOOTER_LINKS = [
+  { label: "Support", href: "/support" },
   { label: "Privacy Policy", href: "/privacy" },
   { label: "Terms of Service", href: "/terms" },
-  { label: "Support", href: "/support" },
-  { label: "Delete account", href: "/delete-account" },
+  { label: "Delete your account", href: "/delete-account" },
 ];
 
-function LegalFooter() {
+export function HelpFooter() {
   return (
-    <footer className="bg-leaf-800 text-white px-4 sm:px-6 lg:px-8 py-10">
-      <div className="mx-auto max-w-3xl">
-        <ul className="flex flex-wrap gap-x-6 gap-y-3" role="list">
+    <footer className="border-t border-ink-200/70 px-4 py-8 sm:px-6">
+      <div className="mx-auto max-w-5xl">
+        <ul className="flex flex-wrap gap-x-6">
           {FOOTER_LINKS.map((link) => (
             <li key={link.href}>
-              <Link
-                href={link.href}
-                className="text-sm text-white/60 transition-colors duration-200 hover:text-white"
-              >
+              <Link href={link.href} className="inline-flex h-11 items-center text-[15px] font-medium text-ink-700 underline-offset-2 hover:underline">
                 {link.label}
               </Link>
             </li>
           ))}
         </ul>
-        <p className="mt-6 text-xs leading-relaxed text-white/40">
-          &copy; {new Date().getFullYear()} {KITCHYN_COMPANY.legalName}. {KITCHYN_COMPANY.address}.
+        <p className="mt-3 text-[13px] leading-5 text-ink-500">
+          &copy; {new Date().getFullYear()} {COMPANY.legalName}. {COMPANY.address}.
         </p>
       </div>
     </footer>

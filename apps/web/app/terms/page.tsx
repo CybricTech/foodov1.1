@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
-  KITCHYN_COMPANY,
+  COMPANY,
   LEGAL_EFFECTIVE_DATE,
   LegalPage,
   LegalSection,
@@ -56,17 +56,24 @@ const TOC: TocItem[] = [
 export default function TermsPage() {
   return (
     <LegalPage
-      eyebrow="Legal"
       title={TITLE}
       lastUpdated={LEGAL_EFFECTIVE_DATE}
       toc={TOC}
+      summary={[
+        "You buy your food from the restaurant. Foodo runs the ordering page and collects the payment for them.",
+        "You see the full price, with any delivery fee and VAT, before you pay.",
+        "Food is made to order, so you may not be able to cancel once the restaurant has started.",
+        "If something is wrong with your order, contact the restaurant first. If that doesn’t fix it, email us, ideally within 24 hours.",
+        "If you have an allergy, speak to the restaurant before you order.",
+        "Restaurants also sign a Merchant Agreement with us. Where the two differ, that agreement applies.",
+      ]}
       intro={
         <>
           <p>
             These Terms of Service (&ldquo;Terms&rdquo;) govern your use of the Foodo platform: the
             foodo.ng website, restaurant storefronts hosted by Foodo, the merchant web dashboard,
             the <strong>Foodo Merchant</strong> mobile app, and related services (together, the
-            &ldquo;Platform&rdquo;). The Platform is operated by {KITCHYN_COMPANY.legalName}{" "}
+            &ldquo;Platform&rdquo;). The Platform is operated by {COMPANY.legalName}{" "}
             (&ldquo;Foodo&rdquo;, &ldquo;we&rdquo;, &ldquo;us&rdquo;).
           </p>
           <p>
@@ -516,9 +523,9 @@ export default function TermsPage() {
 
       <LegalSection id="contact" number={22} title="Contact us">
         <p>
-          {KITCHYN_COMPANY.legalName}
+          {COMPANY.legalName}
           <br />
-          {KITCHYN_COMPANY.address}
+          {COMPANY.address}
           <br />
           Email: <SupportEmailLink subject="Question about the Terms of Service" />
         </p>

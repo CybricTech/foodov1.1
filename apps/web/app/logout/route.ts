@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { safeRedirect } from "@/lib/safe-redirect";
 
 /**
  * Unauthenticated escape hatch for poisoned Supabase sessions.
@@ -9,7 +10,7 @@ import { NextRequest, NextResponse } from "next/server";
  * subdomain's middleware then redirects to the appropriate login page.
  */
 export function GET(request: NextRequest) {
-  const target = new URL(request.nextUrl.searchParams.get("to") ?? "/", request.url);
+  const target = new URL(safeRedirect(request.nextUrl.searchParams.get("to"), "/"), request.url);
   const response = NextResponse.redirect(target);
 
   for (const cookie of request.cookies.getAll()) {
