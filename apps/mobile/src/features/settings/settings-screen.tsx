@@ -66,7 +66,7 @@ import { getSupabase } from "../../lib/supabase";
 import { LoadError } from "../../components/load-error";
 import { nairaToKobo } from "../../lib/money";
 import { ScreenHeader } from "../../components/screen-header";
-import { saveDeliveryPricing, ApiError } from "../../lib/api";
+import { saveDeliveryPricing, saveStoreRules, ApiError } from "../../lib/api";
 import { useTheme, type AppTheme } from "../../theme";
 import { sizedImageUrl } from "../../lib/images";
 import { pickMenuImage, uploadMenuImage } from "../menu-manager/image-upload";
@@ -136,6 +136,9 @@ function toClock(text: string): string | null {
   if (h > 23 || min > 59) return null;
   return `${String(h).padStart(2, "0")}:${String(min).padStart(2, "0")}`;
 }
+
+/** Columns the database only accepts through /api/merchant/store-rules. */
+const RULE_FIELDS = ["vat_percentage", "dispatch_policy"];
 
 const WHATSAPP_RE = /^\+[0-9]{9,14}$/;
 
@@ -424,20 +427,36 @@ export function SettingsScreen({ restaurantId }: { restaurantId: string }) {
     const changed = Object.fromEntries(
       Object.entries(next).filter(([k, v]) => JSON.stringify(v) !== JSON.stringify(loadedFields.current[k]))
     );
+    // VAT and who delivers have their own route; everything else is one update.
+    const rules = Object.fromEntries(Object.entries(changed).filter(([k]) => RULE_FIELDS.includes(k)));
+    const profile = Object.fromEntries(Object.entries(changed).filter(([k]) => !RULE_FIELDS.includes(k)));
     if (Object.keys(changed).length > 0) {
       setSaving(true);
-      const { data, error: updateErr } = await supabase
-        .from("restaurants")
-        .update(changed as never)
-        .eq("id", restaurantId)
-        .select("id");
-      setSaving(false);
-      if (updateErr || !data?.length) {
-        console.warn("[settings] save failed:", updateErr?.message ?? "no row changed");
-        setError("We couldn’t save your changes. Check your connection and try again.");
+      try {
+        if (Object.keys(profile).length > 0) {
+          const { data, error: updateErr } = await supabase
+            .from("restaurants")
+            .update(profile as never)
+            .eq("id", restaurantId)
+            .select("id");
+          if (updateErr || !data?.length) throw new Error(updateErr?.message ?? "no row changed");
+          loadedFields.current = { ...loadedFields.current, ...profile };
+        }
+        if (Object.keys(rules).length > 0) {
+          await saveStoreRules(rules);
+          loadedFields.current = { ...loadedFields.current, ...rules };
+        }
+      } catch (e) {
+        console.warn("[settings] save failed:", e instanceof Error ? e.message : e);
+        setError(
+          e instanceof ApiError && e.status === 409
+            ? e.message
+            : "We couldn’t save your changes. Check your connection and try again."
+        );
         return;
+      } finally {
+        setSaving(false);
       }
-      loadedFields.current = next;
     }
     setSaved(true);
     setTimeout(() => setSaved(false), 3000);

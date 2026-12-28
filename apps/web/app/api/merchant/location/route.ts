@@ -46,9 +46,9 @@ export async function PATCH(request: NextRequest) {
     max_delivery_radius_km?: number | null;
   };
 
-  const update: Record<string, unknown> = {
-    max_delivery_radius_km: max_delivery_radius_km ?? null,
-  };
+  // Left out means left alone: saving an address must never wipe the distance.
+  const update: Record<string, unknown> = {};
+  if (max_delivery_radius_km !== undefined) update.max_delivery_radius_km = max_delivery_radius_km;
 
   const hasAddressUpdate =
     latitude !== undefined ||
@@ -85,6 +85,8 @@ export async function PATCH(request: NextRequest) {
     update.place_id = place_id;
     update.location_verified_at = new Date().toISOString();
   }
+
+  if (Object.keys(update).length === 0) return NextResponse.json({ success: true });
 
   const { error } = await serviceClient
     .from("restaurants")

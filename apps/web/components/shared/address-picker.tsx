@@ -73,10 +73,8 @@ export function AddressPicker({
     setInput(value);
     setError("");
     // Editing the text invalidates the picked place and its coordinates.
-    if (picked) {
-      setPicked(null);
-      onInvalidate?.();
-    }
+    setPicked(null);
+    onInvalidate?.();
 
     if (debounceRef.current) clearTimeout(debounceRef.current);
 
@@ -135,7 +133,7 @@ export function AddressPicker({
         `/api/places/resolve?placeId=${encodeURIComponent(placeId)}`
       );
       if (!res.ok) {
-        setError("Could not pin that address — pick another suggestion.");
+        setError("We couldn’t place that address. Choose another one from the list.");
         setResolving(false);
         return;
       }
@@ -154,7 +152,7 @@ export function AddressPicker({
       setPicked(value);
       onSelect(value);
     } catch {
-      setError("Network error — try again.");
+      setError("We couldn’t reach the map. Check your connection and try again.");
     }
     setResolving(false);
   }
@@ -163,10 +161,12 @@ export function AddressPicker({
   const activeLng = picked?.lng ?? initialLng;
   const isVerified = picked !== null || initialVerified;
   const hasCoords = activeLat !== null && activeLng !== null;
+  // Typed over but nothing chosen: the saved address still stands.
+  const unchosen = hasCoords && isVerified && input.trim() !== (picked?.address ?? initialAddress ?? "").trim();
 
   return (
     <div>
-      <label className="block text-xs font-medium text-ink-500 mb-1">
+      <label className="mb-1.5 block text-[14px] font-medium text-ink-700">
         {label}
       </label>
       <div className="relative">
@@ -181,7 +181,7 @@ export function AddressPicker({
           }}
           placeholder="Start typing your street, estate or a landmark"
           autoComplete="off"
-          className="w-full px-3 py-2.5 rounded-xl border border-ink-200 text-sm text-ink-900 focus:outline-none focus:border-leaf-500 disabled:opacity-60"
+          className="h-11 w-full rounded-xl bg-surface px-3 text-[15px] text-ink-900 ring-1 ring-inset ring-ink-200 placeholder:text-ink-400 focus:outline-none focus:ring-2 focus:ring-leaf-500 disabled:opacity-60"
         />
         {showPredictions && predictions.length > 0 && (
           <div className="absolute z-50 w-full bg-surface border border-ink-200 rounded-xl shadow-lg mt-1 overflow-hidden">
@@ -208,7 +208,7 @@ export function AddressPicker({
         )}
       </div>
 
-      {hint && <p className="text-xs text-ink-400 mt-1">{hint}</p>}
+      {hint && <p className="mt-1.5 text-[13px] leading-5 text-ink-500">{hint}</p>}
 
       {searching && (
         <p className="text-xs text-ink-400 mt-1 flex items-center gap-1">
@@ -231,9 +231,13 @@ export function AddressPicker({
           </p>
         )}
 
-      {error && <p className="text-xs text-pepper-500 mt-1">{error}</p>}
+      {error && <p className="text-xs text-pepper-600 mt-1">{error}</p>}
 
-      {!searching && !resolving && hasCoords && (
+      {!searching && !resolving && unchosen && (
+        <p className="mt-1.5 text-[13px] leading-5 text-ink-700">Choose an address from the list to change yours.</p>
+      )}
+
+      {!searching && !resolving && hasCoords && !unchosen && (
         <div
           className={cn(
             "mt-2 rounded-xl px-3 py-2 flex items-start gap-2",
@@ -260,10 +264,7 @@ export function AddressPicker({
             >
               {isVerified ? "Location confirmed" : "Location unconfirmed"}
             </p>
-            <p className="text-xs text-ink-400">
-              {Number(activeLat).toFixed(6)}, {Number(activeLng).toFixed(6)}
-              {!isVerified && " — pick your address above to confirm it"}
-            </p>
+            {!isVerified && <p className="text-xs text-ink-500">Choose your address above to confirm it.</p>}
           </div>
         </div>
       )}

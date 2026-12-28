@@ -61,9 +61,9 @@ export function normalizeSchedulingSettings(
     alert_lead_minutes:
       numOr(r.alert_lead_minutes, SCHEDULING_DEFAULTS.alert_lead_minutes),
     self_cancel_cutoff_minutes:
-      numOr(r.self_cancel_cutoff_minutes, SCHEDULING_DEFAULTS.self_cancel_cutoff_minutes),
+      numOr(r.self_cancel_cutoff_minutes, SCHEDULING_DEFAULTS.self_cancel_cutoff_minutes, true),
     min_lead_minutes:
-      numOr(r.min_lead_minutes, SCHEDULING_DEFAULTS.min_lead_minutes),
+      numOr(r.min_lead_minutes, SCHEDULING_DEFAULTS.min_lead_minutes, true),
     paused_ranges: Array.isArray(r.paused_ranges)
       ? r.paused_ranges.filter(
           (p): p is PausedRange =>
@@ -73,8 +73,9 @@ export function normalizeSchedulingSettings(
   };
 }
 
-function numOr(v: unknown, fallback: number): number {
-  return typeof v === "number" && Number.isFinite(v) && v > 0 ? v : fallback;
+/** `zeroOk`: 0 is a real choice ("no notice needed"), not a missing value. */
+function numOr(v: unknown, fallback: number, zeroOk = false): number {
+  return typeof v === "number" && Number.isFinite(v) && (v > 0 || (zeroOk && v === 0)) ? v : fallback;
 }
 
 /**

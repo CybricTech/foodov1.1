@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { Check, ChevronDown, X } from "lucide-react";
 import { cn } from "@foodo/ui";
 import { isWithinOpeningHours, nextOpenLabel, type OpeningHours } from "@foodo/utils";
@@ -27,12 +28,15 @@ export function StoreSwitch({
   initialClosureMessage,
   initialHistory,
   openingHours,
+  onChange,
 }: {
   restaurantId: string;
   initialAcceptsOrders: boolean;
   initialClosureMessage: string | null;
   initialHistory: string[];
   openingHours: OpeningHours | null;
+  /** Told once the change is saved. */
+  onChange?: (acceptsOrders: boolean, closureMessage: string | null) => void;
 }) {
   const [supabase] = useState(() => createBrowserClient());
   const [acceptsOrders, setAcceptsOrders] = useState(initialAcceptsOrders);
@@ -60,18 +64,20 @@ export function StoreSwitch({
     const trimmed = closureMessage.trim();
     const nextHistory =
       !nextOpen && trimmed ? [trimmed, ...history.filter((m) => m !== trimmed)].slice(0, MAX_HISTORY) : history;
-    const { error: e } = await supabase
+    const { data, error: e } = await supabase
       .from("restaurants")
       .update({ accepts_orders: nextOpen, closure_message: trimmed || null, closure_message_history: nextHistory })
-      .eq("id", restaurantId);
+      .eq("id", restaurantId)
+      .select("id");
     setSaving(false);
-    if (e) {
-      setError("Couldn't update your store. Try again.");
+    if (e || !data?.length) {
+      setError("We couldn’t update your store. Check your connection and try again.");
       return;
     }
     setHistory(nextHistory);
     setAcceptsOrders(nextOpen);
     setPanel(false);
+    onChange?.(nextOpen, trimmed || null);
   }
 
   const label = open ? "Open" : outsideHours ? "Closed for now" : "Closed";
@@ -134,7 +140,11 @@ export function StoreSwitch({
 
             {outsideHours && (
               <p className="mt-3 rounded-xl bg-saffron-50 px-3.5 py-2.5 text-sm leading-5 text-ink-700">
-                You&rsquo;re set to take orders, but it&rsquo;s outside your opening hours. Change them in Settings.
+                You&rsquo;re set to take orders, but it&rsquo;s outside your{" "}
+                <Link href="/dashboard/settings?section=hours" onClick={() => setPanel(false)} className="font-semibold text-leaf-700 underline underline-offset-4">
+                  opening hours
+                </Link>
+                .
               </p>
             )}
 

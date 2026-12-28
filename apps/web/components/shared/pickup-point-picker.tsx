@@ -40,12 +40,15 @@ export function PickupPointPicker({
   restaurantId,
   initialLabel,
   initialIsStorefront,
+  onSaved,
 }: {
   endpoint: string;
   /** Admin callers only — merchants act on their own store implicitly. */
   restaurantId?: string;
   initialLabel: string | null;
   initialIsStorefront: boolean;
+  /** Told where riders now go, so the page around it stays right. */
+  onSaved?: (next: { label: string | null; isStorefront: boolean }) => void;
 }) {
   const [mode, setMode] = useState<Mode>("idle");
   const [options, setOptions] = useState<PickupOptionsResponse | null>(null);
@@ -132,6 +135,7 @@ export function PickupPointPicker({
     setStatus(next);
     setJustSaved(true);
     close();
+    onSaved?.(next);
   }
 
   async function saveCandidate(candidate: PickupCandidateOption) {
@@ -170,9 +174,9 @@ export function PickupPointPicker({
       <div className="flex items-start gap-2 bg-ink-50 rounded-xl px-3 py-2.5">
         <MapPin className="w-4 h-4 text-ink-400 mt-0.5 shrink-0" />
         <div className="text-xs">
-          <p className="text-ink-500">Riders are currently told:</p>
+          <p className="text-ink-500">Riders are told</p>
           <p className="font-semibold text-ink-900 mt-0.5">
-            {status.label ?? "— not checked yet —"}
+            {status.label ?? "Not checked yet"}
           </p>
           {status.isStorefront && status.label && (
             <p className="text-ink-400 mt-0.5">This is your store address pin.</p>
@@ -222,7 +226,7 @@ export function PickupPointPicker({
           {options.candidates.length <= 1 && (
             <p className="text-xs text-ink-400">
               Only one address is available within 100m of this store, so there is nothing
-              to change — riders already get the closest name there is.
+              to change. Riders already get the closest name there is.
             </p>
           )}
 
@@ -232,7 +236,7 @@ export function PickupPointPicker({
             onSelect={(c) => setSelected(candidateKey(c))}
           />
 
-          {error && <p className="text-xs text-pepper-500">{error}</p>}
+          {error && <p className="text-xs text-pepper-600">{error}</p>}
 
           <div className="flex items-center gap-2">
             <button
@@ -242,7 +246,7 @@ export function PickupPointPicker({
                 const c = options.candidates.find((x) => candidateKey(x) === selected);
                 if (c) saveCandidate(c);
               }}
-              className="inline-flex items-center gap-2 bg-brand hover:bg-brand-hover disabled:opacity-60 text-white text-sm font-semibold px-5 py-2 rounded-xl transition-colors"
+              className="inline-flex items-center gap-2 bg-brand hover:bg-brand-hover disabled:opacity-60 text-on-brand text-sm font-semibold px-5 py-2 rounded-xl transition-colors"
             >
               {saving && <Loader2 className="w-4 h-4 animate-spin" />}
               {saving ? "Saving…" : "Save pickup point"}
@@ -269,7 +273,7 @@ export function PickupPointPicker({
         </p>
       )}
 
-      {error && mode !== "list" && <p className="text-xs text-pepper-500">{error}</p>}
+      {error && mode !== "list" && <p className="text-xs text-pepper-600">{error}</p>}
     </div>
   );
 }

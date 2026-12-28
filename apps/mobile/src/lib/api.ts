@@ -278,6 +278,17 @@ export function fetchBanking(restaurantId: string): Promise<BankingInfo> {
   return apiGet(`/api/merchant/banking?restaurantId=${encodeURIComponent(restaurantId)}`);
 }
 
+/**
+ * PATCH /api/merchant/store-rules. VAT and who delivers: the database refuses
+ * these from a merchant's own session, so they can't go in the profile update.
+ */
+export function saveStoreRules(payload: {
+  vat_percentage?: number | null;
+  dispatch_policy?: "platform" | "in_house" | "hybrid";
+}): Promise<{ success: true }> {
+  return apiSend("PATCH", "/api/merchant/store-rules", payload);
+}
+
 /** PATCH /api/merchant/delivery-pricing */
 export function saveDeliveryPricing(payload: {
   restaurant_base_fee_kobo: number | null;

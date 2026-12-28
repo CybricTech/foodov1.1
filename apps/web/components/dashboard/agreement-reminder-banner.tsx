@@ -9,7 +9,7 @@ import { FileSignature } from "lucide-react";
 export function AgreementReminderBanner() {
   return (
     <Link
-      href="/dashboard/settings"
+      href="/dashboard/settings?section=account"
       className="flex items-center gap-2 bg-leaf-50 hover:bg-leaf-100 text-leaf-700 text-sm px-4 py-2.5 transition-colors border-b border-leaf-100"
     >
       <FileSignature size={15} strokeWidth={2.5} className="shrink-0" />

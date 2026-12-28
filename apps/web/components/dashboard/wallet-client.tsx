@@ -103,7 +103,7 @@ interface WalletClientProps {
   platformSettings: Fees;
 }
 
-const BANK_SETTINGS = "/dashboard/settings#bank-account";
+const BANK_SETTINGS = "/dashboard/settings?section=payouts";
 
 /* ------------------------------------------------------------------ */
 /*  Helpers                                                             */
