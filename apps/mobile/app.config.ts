@@ -81,6 +81,9 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     ...(hasGoogleServices ? { googleServicesFile: GOOGLE_SERVICES_PATH } : {}),
   },
   ios: {
+    // Square and opaque: iOS rounds the corners itself, and the transparent ones
+    // in icon.png would be filled with white.
+    icon: "./assets/icon-ios.png",
     bundleIdentifier: "com.foodo.merchant",
     supportsTablet: true,
     config: {

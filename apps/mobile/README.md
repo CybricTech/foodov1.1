@@ -1,6 +1,6 @@
-# Kitchyn Merchant — Mobile App (`@foodo/mobile`)
+# Foodo Merchant app (`@foodo/mobile`)
 
-Native Android (iOS fast-follow) app for the Kitchyn **merchant platform** —
+Native Android (iOS fast-follow) app for the Foodo **merchant platform** —
 serves both `merchant_owner` and `merchant_staff` (frontline) roles. Built with
 Expo + React Native + Expo Router, living inside this monorepo so it shares the
 schema types (`@foodo/database`), money/format logic (`@foodo/utils`), and brand
@@ -26,7 +26,7 @@ What's in place:
 - **Brand theme** from `@foodo/tokens` (NativeWind + JS `theme`).
 - **Observability** ([src/lib/observability.ts](src/lib/observability.ts)):
   Sentry + PostHog, env-guarded (no-op without credentials).
-- App identity, Android package id `com.kitchyn.merchant`, placeholder brand
+- App identity, Android package id `com.foodo.merchant`, placeholder brand
   icon/splash, and `eas.json` build profiles.
 
 Deferred to **Phase 1** (the order loop): login + role routing, orders queue,
@@ -66,18 +66,21 @@ npm run bundle:android   # produce a production JS bundle (Metro export) — CI/
 
 ## Build & release (EAS)
 
+Launching on the stores: see [store/LAUNCH.md](store/LAUNCH.md) and
+[store/listing.md](store/listing.md).
+
 Builds run in the cloud via EAS (not local `turbo build` — the root `build`
 script is a no-op for this app on purpose, so `apps/web` deploys are untouched).
 
 ```bash
 eas login
 eas init                 # sets extra.eas.projectId
-eas build -p android --profile preview      # internal AAB
+eas build -p android --profile preview      # internal APK
 eas submit -p android --profile production   # upload to Play Console
 ```
 
 Profiles are in [eas.json](eas.json): `development` (dev client), `preview`
-(internal AAB), `production` (store AAB).
+(internal APK), `production` (store AAB).
 
 ---
 
