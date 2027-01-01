@@ -25,6 +25,7 @@ import {
 } from "@foodo/utils";
 import type { Withdrawing, WithdrawalView } from "@/lib/wallet/load-withdrawing";
 import { maxWithdrawable } from "@/lib/wallet/withdraw-rules";
+import { BRAND_CARD, BRAND_GLOW } from "./brand-card";
 import { WithdrawSheet } from "./wallet/withdraw-sheet";
 import {
   payoutDayLabel,
@@ -116,13 +117,6 @@ const BANK_SETTINGS = "/dashboard/settings?section=payouts";
 /* ------------------------------------------------------------------ */
 
 const LAGOS = "Africa/Lagos";
-
-const BALANCE_CARD =
-  "relative overflow-hidden rounded-3xl bg-brand p-5 text-on-brand shadow-[0_12px_32px_-12px_rgba(13,92,69,0.55)] md:p-6";
-const BALANCE_GLOW = {
-  backgroundImage:
-    "radial-gradient(120% 90% at 100% 0%, rgba(255,255,255,0.16), transparent 55%), radial-gradient(80% 70% at 0% 100%, rgba(0,0,0,0.18), transparent 60%)",
-};
 
 function lagosDayKey(ms: number): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: LAGOS }).format(new Date(ms));
@@ -473,7 +467,7 @@ function AvailableCard({
   ].filter((l): l is { label: string; kobo: number } => Boolean(l));
 
   return (
-    <section className={BALANCE_CARD} style={BALANCE_GLOW}>
+    <section className={BRAND_CARD} style={BRAND_GLOW}>
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-[14px] font-medium text-white/75">Available to withdraw</h2>
         {bankAccount && (
@@ -560,8 +554,8 @@ function BalanceCard({
 
   return (
     <section
-      className={BALANCE_CARD}
-      style={BALANCE_GLOW}
+      className={BRAND_CARD}
+      style={BRAND_GLOW}
     >
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-[14px] font-medium text-white/75">Outstanding payout</h2>

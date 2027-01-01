@@ -28,10 +28,24 @@ const config: Config = {
           from: { opacity: "0", transform: "translateY(6px) scale(0.99)" },
           to: { opacity: "1", transform: "none" },
         },
+        "pop-in": {
+          from: { transform: "scale(0.7)" },
+          "60%": { transform: "scale(1.12)" },
+          to: { transform: "none" },
+        },
+        flow: { to: { backgroundPosition: "16px 0" } },
+        confetti: {
+          "0%": { opacity: "1", transform: "translateY(0) rotate(0deg)" },
+          "80%": { opacity: "1" },
+          "100%": { opacity: "0", transform: "translateY(440px) rotate(620deg)" },
+        },
       },
       animation: {
         // A card arriving in its new lane: the motion confirms the tap.
         "ticket-in": "ticket-in 220ms cubic-bezier(0.22, 1, 0.36, 1)",
+        "pop-in": "pop-in 420ms cubic-bezier(0.22, 1, 0.36, 1)",
+        flow: "flow 900ms linear infinite",
+        confetti: "confetti 2s ease-in both",
       },
     },
   },

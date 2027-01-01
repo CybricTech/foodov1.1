@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { lagosHour, paceDeltaLine, paceLine, todayHourly, todayPace } from "@/lib/home/today-pace";
+import { dayToBeat, lagosHour, paceDeltaLine, todayHourly, todayPace } from "@/lib/home/today-pace";
 
 // Thursday 4 Dec 2026, 1pm in Lagos (12:00 UTC).
 const NOW = new Date("2026-12-04T13:00:00+01:00").getTime();
@@ -28,13 +28,15 @@ describe("todayPace", () => {
     const p = todayPace(orders, NOW);
     expect(p.usualCount).toBe(4);
     expect(p.verdict).toBe("busier");
-    expect(paceLine(p)).toBe("Busier than your usual Friday.");
+    // 14, 4 and 4 whole-day orders of ₦5,000: the evening counts here
+    expect(p.usualKobo).toBe(3_666_700);
   });
 
   it("leaves out weekdays with no trade and stays silent without history", () => {
     const p = todayPace([...many(3, 0, "10:00"), ...many(4, 7, "10:00")], NOW);
     expect(p.verdict).toBeNull();
-    expect(paceLine(p)).toBeNull();
+    expect(p.usualKobo).toBeNull();
+    expect(dayToBeat(p)).toBeNull();
   });
 
   it("calls a quiet day quiet, and an ordinary one usual", () => {
@@ -51,7 +53,7 @@ describe("todayPace", () => {
 });
 
 describe("paceDeltaLine", () => {
-  const base = { todayKobo: 0, weekday: "Friday" };
+  const base = { todayKobo: 0, usualKobo: null, weekday: "Friday" };
   it("says how much busier, in plain words", () => {
     expect(paceDeltaLine({ ...base, todayCount: 47, usualCount: 39.8, verdict: "busier" })).toBe(
       "18% more orders than your usual Friday",
@@ -64,6 +66,20 @@ describe("paceDeltaLine", () => {
   });
   it("stays silent without enough history", () => {
     expect(paceDeltaLine({ ...base, todayCount: 6, usualCount: null, verdict: null })).toBeNull();
+  });
+});
+
+describe("dayToBeat", () => {
+  const day = (todayKobo: number) =>
+    dayToBeat({ todayKobo, todayCount: 1, weekday: "Friday", usualCount: 4, usualKobo: 5_000_000, verdict: null });
+  it("says what's left", () => {
+    expect(day(3_800_000)).toEqual({ percent: 76, beaten: false, line: "₦12,000 to beat your usual Friday" });
+  });
+  it("needs more than a tie", () => {
+    expect(day(5_000_000)).toMatchObject({ percent: 100, beaten: false });
+  });
+  it("says by how much, and the bar stops at full", () => {
+    expect(day(5_300_000)).toEqual({ percent: 100, beaten: true, line: "You beat your usual Friday by ₦3,000" });
   });
 });
 
