@@ -9,13 +9,17 @@ in_postgres <<'INNER'
 set -eu
 cd /work
 export PGOPTIONS="-c default_transaction_read_only=on"
-cat > facts.sql <<'SQL'
-select format('select %L, count(*)::text%s from public.%I', t.tablename,
+cat > questions.sql <<'SQL'
+select format('select %L, count(*)::text%s from public.%I;', t.tablename,
   coalesce((select string_agg(format(' || '' %s='' || coalesce(sum(%I),0)::text', column_name, column_name), '' order by column_name)
     from information_schema.columns where table_schema='public' and table_name=t.tablename
       and column_name like '%\_kobo' and data_type in ('integer','bigint','numeric')), ''), t.tablename)
-from pg_tables t where schemaname='public' and tablename not in ('monnify_auth_tokens','bolt_auth_tokens') order by tablename
-\gexec
+from pg_tables t where schemaname='public' and tablename not in ('monnify_auth_tokens','bolt_auth_tokens') order by tablename;
+SQL
+# Write the questions once, from Kitchyn's tables and columns: Foodo has some of
+# its own (withdrawals, sales goals) that Kitchyn never had.
+psql "$KITCHYN_DB_URL" -X -A -t -v ON_ERROR_STOP=1 -f questions.sql > facts.sql
+cat >> facts.sql <<'SQL'
 select 'sign-in accounts', count(*)::text || ' passwords=' || md5(coalesce(string_agg(id::text || coalesce(encrypted_password,''), ',' order by id), '')) from auth.users;
 select 'order numbers', last_value::text from public.order_number_seq;
 SQL

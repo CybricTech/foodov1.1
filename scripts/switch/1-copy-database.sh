@@ -28,6 +28,13 @@ unset PGOPTIONS
 cat > before.sql <<'SQL'
 \set ON_ERROR_STOP on
 set session_replication_role = replica; -- no triggers: a copy must not send messages or move wallets
+-- Once a merchant has withdrawn on Foodo, a copy would forget it and pay twice.
+do $$ declare n bigint := 0; begin
+  if to_regclass('public.merchant_withdrawals') is not null then
+    execute 'select count(*) from public.merchant_withdrawals' into n;
+  end if;
+  if n > 0 then raise exception 'Foodo already has % withdrawals. It is live: do not copy over it.', n; end if;
+end $$;
 create temp table keep_authenticators as select * from auth.mfa_factors;
 do $$ declare t text; begin
   select string_agg(format('public.%I', tablename), ', ') into t from pg_tables where schemaname = 'public';

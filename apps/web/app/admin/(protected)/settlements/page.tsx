@@ -3,6 +3,8 @@ import { SettlementsClient } from "@/components/admin/settlements-client";
 import { getNgnBalanceKobo } from "@/lib/paystack";
 import { resolveDeliveryCommissionPct } from "@foodo/utils";
 import { requireAdminPage } from "@/lib/admin-access";
+import { fossapayConfigured, getMasterBalanceKobo } from "@/lib/fossapay";
+import type { AdminWithdrawals } from "@/components/admin/withdrawals-panel";
 
 export const dynamic = "force-dynamic";
 
@@ -233,6 +235,8 @@ export default async function AdminSettlementsPage() {
     };
   });
 
+  const withdrawals = await loadWithdrawals(supabase);
+
   return (
     <div className="p-6 pb-24">
       <div className="mb-6">
@@ -255,7 +259,63 @@ export default async function AdminSettlementsPage() {
           shadow: (platformSettings as { auto_payout_shadow?: boolean } | null)?.auto_payout_shadow ?? true,
         }}
         paystackBalanceKobo={paystackBalanceKobo}
+        withdrawals={withdrawals}
       />
     </div>
   );
+}
+
+async function loadWithdrawals(supabase: ReturnType<typeof createServiceClient>): Promise<AdminWithdrawals> {
+  const configured = fossapayConfigured();
+  const [{ data: settings }, { data: wallets }, { data: recent }, floatKobo] = await Promise.all([
+    supabase.from("platform_settings").select("withdrawals_enabled" as never).maybeSingle() as unknown as Promise<{
+      data: { withdrawals_enabled: boolean } | null;
+    }>,
+    supabase
+      .from("restaurant_wallets")
+      .select("restaurant_id, pending_balance_kobo, withdrawals_enabled, restaurants (name, is_test, bank_account_number)" as never) as unknown as Promise<{
+      data:
+        | {
+            restaurant_id: string;
+            pending_balance_kobo: number;
+            withdrawals_enabled: boolean;
+            restaurants: { name: string; is_test: boolean | null; bank_account_number: string | null } | null;
+          }[]
+        | null;
+    }>,
+    supabase
+      .from("merchant_withdrawals" as never)
+      .select("id, amount_kobo, status, reference, created_at, restaurants (name)")
+      .order("created_at", { ascending: false })
+      .limit(50) as unknown as Promise<{
+      data:
+        | { id: string; amount_kobo: number; status: "processing" | "paid" | "failed"; reference: string; created_at: string; restaurants: { name: string } | null }[]
+        | null;
+    }>,
+    // A FossaPay outage must never break this page.
+    configured ? getMasterBalanceKobo().catch(() => null) : null,
+  ]);
+  return {
+    configured,
+    enabled: settings?.withdrawals_enabled ?? false,
+    floatKobo,
+    restaurants: (wallets ?? [])
+      .filter((w) => w.restaurants && !w.restaurants.is_test)
+      .map((w) => ({
+        id: w.restaurant_id,
+        name: w.restaurants!.name,
+        enabled: w.withdrawals_enabled,
+        owedKobo: w.pending_balance_kobo ?? 0,
+        hasBank: Boolean(w.restaurants!.bank_account_number),
+      }))
+      .sort((a, b) => a.name.localeCompare(b.name)),
+    recent: (recent ?? []).map((w) => ({
+      id: w.id,
+      restaurant: w.restaurants?.name ?? "Unknown",
+      amountKobo: w.amount_kobo,
+      status: w.status,
+      reference: w.reference,
+      createdAt: w.created_at,
+    })),
+  };
 }

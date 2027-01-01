@@ -5,6 +5,7 @@ import { formatKobo, computeOrderNet, gatewayFee } from "@foodo/utils";
 import Link from "next/link";
 import { Download, ChevronDown, ChevronRight } from "lucide-react";
 import { PayoutControls, MerchantPayoutToggle, MerchantCommissionEditor } from "./payout-controls";
+import { WithdrawalsPanel, type AdminWithdrawals } from "./withdrawals-panel";
 
 /* ── Types ─────────────────────────────────────────────────────────────────── */
 
@@ -77,13 +78,15 @@ interface SettlementsClientProps {
   autoPayout: { enabled: boolean; shadow: boolean };
   /** Live Paystack balance (kobo) that transfers draw from; null if unreadable. */
   paystackBalanceKobo: number | null;
+  withdrawals: AdminWithdrawals;
 }
 
 /* ── Tabs ──────────────────────────────────────────────────────────────────── */
 
-type TabKey = "payouts" | "merchants" | "history" | "pnl" | "orders";
+type TabKey = "withdrawals" | "payouts" | "merchants" | "history" | "pnl" | "orders";
 
 const TABS: { key: TabKey; label: string; hint: string }[] = [
+  { key: "withdrawals", label: "Withdrawals", hint: "Merchants taking money out themselves" },
   { key: "payouts", label: "Daily Payouts", hint: "Record & track per-day merchant payouts" },
   { key: "merchants", label: "Merchants", hint: "Per-merchant balances & bank status" },
   { key: "history", label: "Payout History", hint: "Every transfer, chronological" },
@@ -133,6 +136,7 @@ export function SettlementsClient({
   platformSettings,
   autoPayout,
   paystackBalanceKobo,
+  withdrawals,
 }: SettlementsClientProps) {
   const [activeTab, setActiveTab] = useState<TabKey>("payouts");
   const [statusFilter, setStatusFilter] = useState<string>("all");
@@ -454,6 +458,7 @@ export function SettlementsClient({
       </div>
 
       {/* ── Section 2: Daily Foodo P&L ────────────────────────────────────── */}
+      {activeTab === "withdrawals" && <WithdrawalsPanel data={withdrawals} />}
       {activeTab === "pnl" && (
       <section className="space-y-3">
         <SectionHeader

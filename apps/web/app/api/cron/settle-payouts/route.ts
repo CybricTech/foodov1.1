@@ -149,7 +149,21 @@ export async function POST(request: NextRequest) {
     wouldPay: [] as Array<{ restaurantId: string; name: string | null; orderCount: number; netKobo: number }>,
   };
 
+  // A merchant who withdraws, or has, is paid by FossaPay: this engine would pay
+  // the same orders again.
+  const [{ data: onWallet, error: onWalletErr }, { data: withdrew, error: withdrewErr }] = await Promise.all([
+    supabase.from("restaurant_wallets").select("restaurant_id").eq("withdrawals_enabled" as never, true as never),
+    supabase.from("merchant_withdrawals" as never).select("restaurant_id"),
+  ]);
+  if (onWalletErr || withdrewErr) {
+    return NextResponse.json({ error: "Couldn't tell who withdraws their own money, so nobody was paid" }, { status: 500 });
+  }
+  const withdraws = new Set(
+    [...(onWallet ?? []), ...((withdrew ?? []) as Array<{ restaurant_id: string }>)].map((w) => w.restaurant_id)
+  );
+
   for (const m of eligible) {
+    if (withdraws.has(m.id)) continue;
     try {
       // 1. Already settled this period? (defence in depth; unique index also guards)
       const { data: existing } = await supabase

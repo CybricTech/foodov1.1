@@ -11,4 +11,12 @@ select cron.alter_job(
   command := replace(command, 'hcyxbmfbyvgybriloffo', 'uhaefuadwklrtxndgjsv'),
   active := jobname <> 'settle-payouts'
 ) from cron.job;
+-- New on Foodo: ask FossaPay about withdrawals still on their way.
+select cron.schedule('sync-withdrawals', '*/5 * * * *', $c$
+  select net.http_post(
+    url := 'https://www.foodo.ng/api/cron/sync-withdrawals',
+    headers := jsonb_build_object('Content-Type', 'application/json',
+      'Authorization', 'Bearer ' || (select decrypted_secret from vault.decrypted_secrets where name = 'cron_bearer_key')),
+    body := '{}'::jsonb);
+$c$);
 select jobname, active, command like '%uhaefuadwklrtxndgjsv%' as calls_foodo, command like '%hcyxbmfbyvgybriloffo%' as calls_kitchyn from cron.job order by jobname;

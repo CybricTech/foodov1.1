@@ -126,6 +126,26 @@ export async function POST(request: NextRequest) {
   const deliveryCommission = computed.deliveryCommissionTotal;
   const netPayout = computed.netPayout;
 
+  // Money can leave by hand or by the merchant's own withdrawal, never both.
+  const [{ data: access }, { data: balances }] = await Promise.all([
+    auth.serviceClient.from("restaurant_wallets").select("withdrawals_enabled" as never).eq("restaurant_id", restaurant_id).maybeSingle(),
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    (auth.serviceClient.rpc as any)("foodo_wallet_balances", { p_restaurant: restaurant_id }).maybeSingle(),
+  ]);
+  if ((access as { withdrawals_enabled?: boolean } | null)?.withdrawals_enabled) {
+    return NextResponse.json(
+      { error: "This restaurant withdraws its own money. Turn its withdrawals off before paying it by hand." },
+      { status: 409 }
+    );
+  }
+  const spentKobo = Number(balances?.spent_kobo ?? 0);
+  if (spentKobo > 0 && netPayout > Number(balances?.owed_kobo ?? 0)) {
+    return NextResponse.json(
+      { error: "This restaurant has already withdrawn some of this money. Recording this would pay it twice." },
+      { status: 409 }
+    );
+  }
+
   const now = new Date().toISOString();
 
   const { data: settlement, error: insertErr } = await auth.serviceClient

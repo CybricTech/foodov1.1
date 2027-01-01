@@ -14,7 +14,7 @@ import { getRequestUser } from "@/lib/supabase/get-request-user";
  */
 export async function requireMerchantOwner(
   request: NextRequest
-): Promise<{ error: NextResponse; restaurantId?: never } | { error?: never; restaurantId: string }> {
+): Promise<{ error: NextResponse; restaurantId?: never; userId?: never } | { error?: never; restaurantId: string; userId: string }> {
   const user = await getRequestUser(request);
   if (!user) return { error: NextResponse.json({ error: "Unauthorized" }, { status: 401 }) };
 
@@ -29,5 +29,5 @@ export async function requireMerchantOwner(
     return { error: NextResponse.json({ error: "Forbidden" }, { status: 403 }) };
   }
 
-  return { restaurantId: profile.restaurant_id as string };
+  return { restaurantId: profile.restaurant_id as string, userId: user.id };
 }

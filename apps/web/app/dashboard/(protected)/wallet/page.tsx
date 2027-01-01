@@ -4,12 +4,14 @@ import { redirect } from "next/navigation";
 import { resolveDeliveryCommissionPct } from "@foodo/utils";
 import { WalletClient } from "@/components/dashboard/wallet-client";
 import { nextPayoutRun } from "@/lib/wallet/payout-schedule";
+import { loadWithdrawing } from "@/lib/wallet/load-withdrawing";
 
 export const dynamic = "force-dynamic";
 
 export default async function WalletPage() {
   const session = await getDashboardUser();
   if (!session) redirect("/dashboard/login");
+  if (session.role !== "merchant_owner") redirect("/dashboard/frontline/orders");
 
   const supabase = await createServerClient();
 
@@ -33,6 +35,7 @@ export default async function WalletPage() {
     { data: restaurant },
     { data: wallet },
     { data: payoutControls },
+    withdrawing,
   ] = await Promise.all([
     // Activity tab: recent wallet transactions
     supabase
@@ -117,6 +120,9 @@ export default async function WalletPage() {
           settlement_hold_hours: number | null;
         } | null;
       }>,
+
+    // Null unless this merchant withdraws their own money.
+    loadWithdrawing(serviceClient, session.restaurantId),
   ]);
 
   // A payout date is a promise, so show one only when this merchant really is
@@ -178,6 +184,7 @@ export default async function WalletPage() {
       pendingBalanceKobo={wallet?.pending_balance_kobo ?? 0}
       bankAccount={bankAccount}
       schedule={schedule}
+      withdrawing={withdrawing}
       now={now}
       platformSettings={{
         merchantChargePct: platformSettings?.merchant_charge_pct ?? 0.01,

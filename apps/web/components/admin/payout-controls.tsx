@@ -31,13 +31,16 @@ async function patchMerchant(restaurantId: string, enabled: boolean) {
 }
 
 /* ── A small switch ──────────────────────────────────────────────────────── */
-function Switch({
+export function Switch({
   on,
   onClick,
   disabled,
+  label,
   tone = "purple",
 }: {
   on: boolean;
+  /** For screen readers, when nothing beside it names it. */
+  label?: string;
   onClick: () => void;
   disabled?: boolean;
   tone?: "purple" | "cinnabar";
@@ -46,6 +49,7 @@ function Switch({
     <button
       type="button"
       role="switch"
+      aria-label={label}
       aria-checked={on}
       disabled={disabled}
       onClick={onClick}
